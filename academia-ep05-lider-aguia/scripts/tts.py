@@ -5,7 +5,7 @@ CALM = dict(stability=.65, similarity_boost=.72, style=.15, speed=.93, use_speak
 WARM = dict(stability=.63, similarity_boost=.72, style=.18, speed=.94, use_speaker_boost=True)
 HOT = dict(stability=.58, similarity_boost=.72, style=.25, speed=.95, use_speaker_boost=True)
 LINES = {
-  'l1': ('Líder bom não descobre o problema no fim do mês. Descobre hoje de manhã, aqui.', dict(stability=.62, similarity_boost=.72, style=.2, speed=.9, use_speaker_boost=True)),
+  'l1': ('Líder bom não descobre o problema no fim do mês. Descobre logo cedo, aqui.', dict(stability=.62, similarity_boost=.72, style=.2, speed=.9, use_speaker_boost=True)),
   'l2': ('Este vídeo é para líderes de loja e Líderes Águia. Você vai ver a loja inteira em uma tela, e agir antes que a venda escape.', WARM),
   'l3': ('Comece pelo Painel do Líder. No topo ficam os números da loja: vendas de hoje e do mês, somando online e loja, a meta do mês, o tíquete médio, as visitas de hoje e os orçamentos abertos. E o olhinho esconde os valores; assim, você mostra a tela sem expor os números.', WARM),
   'l4': ('Logo abaixo, os Contatos do dia. A meta é de vinte contatos por vendedor, por dia, contados pelo envio na plataforma. Aqui você vê quem já bateu hoje, e quantos dias cada um bateu no mês. Em Mês passado, você compara com o mês anterior. É a sua ferramenta de cobrança.', WARM),
@@ -23,7 +23,7 @@ LINES = {
   'l16': ('Cada card mostra o valor, o produto, o cliente, o vendedor e o líder da loja. Mostra também quando vence, e a última interação. Em Por que apareceu aqui, você entende o motivo: sem resposta há dias, orçamento de alto valor, ou cliente que já visitou a loja. E você filtra por loja, e por prioridade: Crítica, Alta e Atenção.', WARM),
   'l17': ('Toque em Ver últimas mensagens para entender a conversa, e em Entrar como Águia para assumir o apoio. O card também mostra o bônus Águia estimado. E lembre: o vendedor continua dono da venda.', WARM),
   'l18': ('O Modo Caça mostra uma oportunidade por vez, com foco total. Em Desempenho, você vê os seus resultados e o seu bônus. E em Configurações ficam as regras do Águia.', WARM),
-  'l19': ('A rotina do líder: de manhã, os contatos do dia e a atenção do líder. Durante o dia, as aprovações. E sempre que possível, a Central Águia. Antes de ir, confira o checklist e faça cada item no seu painel.', HOT),
+  'l19': ('A rotina do líder: ao abrir a loja, os contatos do dia e a atenção do líder. Durante o dia, as aprovações. E sempre que possível, a Central Águia. Antes de ir, confira o checklist e faça cada item no seu painel.', HOT),
   'l20': ('Com isso, você completou a trilha do Portal, do começo do dia até a Central Águia. Boas vendas!', HOT),
 }
 only = sys.argv[1:] or list(LINES)

@@ -779,7 +779,7 @@ function escalaInfo(c, t) {
   days.forEach((d, j) => txt(c, d, cx0 + j * cw + cw / 2 - 6, Y + 118, 16, C.slate, { al: 'center', ls: 2 }));
   const plan = ['TTTFTTT', 'TTTTFTF', 'FTTTTTT', 'EEEEEEE', 'TTFTTTT'], col = { T: ['#E3E9F3', C.slate], F: [C.coralL, C.coral], E: ['#FFF1D6', '#B07A12'] };
   SELL.forEach(([ini, n], i) => { const y = Y + 150 + i * 80; txt(c, n.split(' ')[0], X + 50, y + 42, 26, C.ink);
-    [...plan[i]].forEach((ch, j) => { const k = pr(t, S.voStart + .2 + (i * 7 + j) * .03, .3); if (k <= 0) return; c.save(); c.globalAlpha *= clamp(k * 2); rr(c, cx0 + j * cw, y + 8, cw - 14, 50, 12); c.fillStyle = col[ch][0]; c.fill(); txt(c, ch === 'T' ? '•' : ch === 'F' ? 'F' : 'Fé', cx0 + j * cw + (cw - 14) / 2, y + 42, 20, col[ch][1], { al: 'center' }); c.restore(); }); });
+    [...plan[i]].forEach((ch, j) => { const k = pr(t, S.voStart + .2 + (i * 7 + j) * .03, .3); if (k <= 0) return; c.save(); c.globalAlpha *= clamp(k * 2); rr(c, cx0 + j * cw, y + 8, cw - 14, 50, 12); c.fillStyle = col[ch][0]; c.fill(); txt(c, ch === 'T' ? 'T' : ch === 'F' ? 'F' : 'Fé', cx0 + j * cw + (cw - 14) / 2, y + 42, 20, col[ch][1], { al: 'center' }); c.restore(); }); });
   [['Trabalho', 'T', 'trabalho'], ['Folga', 'F', 'folga'], ['Férias', 'E', 'ferias']].forEach(([l, ch, w], i) => { const q = ap(t, Wd(11, w) - .2, .4); if (q.a <= 0) return; const x = X + 270 + i * 220, y = Y + 590;
     c.save(); c.globalAlpha *= q.a; rr(c, x, y - 26, 40, 34, 10); c.fillStyle = col[ch][0]; c.fill(); txt(c, l, x + 54, y, 24, C.ink); c.restore(); });
   c.restore();
@@ -788,7 +788,7 @@ function summary(c, t) {
   const S = SC[18], t0 = S.voStart - .4, t1 = Wd(18, 'antes') - .4; if (t < t0 - .1 || t > t1 + .6) return;
   const ko = eio(pr(t, t1, .5)); c.save(); c.globalAlpha = 1 - ko;
   kicker(c, 'A ROTINA DO LÍDER', 960, 300, t, t0, { size: 24, al: 'center' });
-  const st = [['DE MANHÃ', 'Contatos do dia', 'e Atenção do líder', 'manha'], ['DURANTE O DIA', 'Aprovações', 'responda rápido', 'durante'], ['SEMPRE QUE POSSÍVEL', 'Central Águia', 'oportunidades em risco', 'sempre']];
+  const st = [['AO ABRIR A LOJA', 'Contatos do dia', 'e Atenção do líder', 'abrir'], ['DURANTE O DIA', 'Aprovações', 'responda rápido', 'durante'], ['SEMPRE QUE POSSÍVEL', 'Central Águia', 'oportunidades em risco', 'sempre']];
   st.forEach(([k1, a, b, w], i) => { const q = ap(t, Wd(18, w) - .25, .5); if (q.a <= 0) return; const x = 290 + i * 460, y = 390 + q.dy;
     c.save(); c.globalAlpha *= q.a; card(c, x, y, 420, 320, { r: 28 }); txt(c, k1, x + 34, y + 70, 20, C.coral, { ls: 4 }); txt(c, a, x + 34, y + 150, 38, C.ink, { mw: 360 }); txt(c, b, x + 34, y + 196, 22, C.slate, { w: 600, mw: 360 }); c.fillStyle = C.coral; c.fillRect(x + 34, y + 236, 60, 5); c.restore(); });
   c.restore();
@@ -1005,7 +1005,7 @@ async function composite(c, t) {
       const k = ap(t, tB0 + .9, .7); if (k.a > 0) { c.save(); c.globalAlpha *= k.a * (1 - pr(t, tTab0 - .4, .4)); txt(c, 'EPISÓDIO 05', 140, 790, 22, C.coral, { ls: 8 }); txt(c, 'Painel do Líder', 136, 870, 76, '#FFFFFF'); txt(c, 'e Central Águia', 140, 930, 40, 'rgba(255,255,255,.88)'); c.restore(); } }
     if (inTab) { await drawBroll(c, 'tablet_res', t, tTab0, { letterbox: .6, dur: 10 }); const a0 = 1 - clamp(pr(t, tTab0, .35)); if (a0 > 0) { c.save(); c.globalAlpha *= a0; await drawBroll(c, 'abertura', t, tB0, { speed: .8 }); c.restore(); }
       pill(c, 'Não descubra no fim do mês', 140, 260, 28, 'rgba(20,27,38,.82)', '#fff', pr(t, Wd(0, 'problema') - .2, .5), { shadow: true });
-      pill(c, 'Descubra hoje de manhã', 140, 346, 28, C.coral, '#fff', pr(t, Wd(0, 'hoje') - .2, .5), { shadow: true });
+      pill(c, 'Descubra logo cedo', 140, 346, 28, C.coral, '#fff', pr(t, Wd(0, 'cedo') - .2, .5), { shadow: true });
       tag(c, t, 'Aqui, no Painel do Líder', Wd(0, 'aqui') - .3, tStage0 + .4, { y: 860, bg: C.ink, size: 32 }); }
     c.restore();
   }
@@ -1040,8 +1040,9 @@ window.ready = (async () => {
   chapIcons.forEach((m, i) => addIcon(m, 1480, 560, [1.2, 1.3, 1.25][i], tCh[i] + .25, tCh[i] + 2.6, { anim: i === 1 ? 'spin' : 'swing', z: 3, ry: -.4 }));
   const HX = 830, HY = 850, nxt = i => CS.includes(i + 1) ? tCh[CS.indexOf(i + 1)] - .7 : S[i + 1].voStart - .9;
   const tin = i => CS.includes(i) ? tCh[CS.indexOf(i)] + 2.7 : S[i].voStart - .5;
-  const HERO = [[1, mStore, .95, 'beat'], [2, mTrend, 1.0, 'beat'], [3, mBubbles, .88, 'beat'], [4, mTarget, 1.0, 'beat'], [5, mBell, 1.0, 'swing'], [6, mFunnel, 1.0, 'beat'], [7, mPerson, 1.05, 'beat'], [8, mQuote, .95, 'beat'],
-    [9, mBolt, 1.0, 'beat'], [10, mShield, 1.05, 'beat'], [11, mCalendar, 1.05, 'beat'], [12, mTag, 1.0, 'swing'], [13, mBolt, 1.0, 'beat'], [14, mCard, .95, 'beat'], [15, mTarget, 1.0, 'beat'], [16, mPerson, 1.05, 'beat'], [17, mWatch, 1.0, 'beat']];
+  Object.assign(HPOS, { 1: [870, 790], 7: [860, 800], 12: [900, 830], 16: [950, 800], 17: [870, 800] });
+  const HERO = [[1, mStore, .82, 'beat'], [2, mTrend, 1.0, 'beat'], [3, mBubbles, .88, 'beat'], [4, mTarget, 1.0, 'beat'], [5, mBell, 1.0, 'swing'], [6, mFunnel, 1.0, 'beat'], [7, mPerson, .88, 'beat'], [8, mQuote, .95, 'beat'],
+    [9, mBolt, 1.0, 'beat'], [10, mShield, 1.05, 'beat'], [11, mCalendar, 1.05, 'beat'], [12, mTag, .9, 'swing'], [13, mBolt, 1.0, 'beat'], [14, mCard, .95, 'beat'], [15, mTarget, 1.0, 'beat'], [16, mPerson, .88, 'beat'], [17, mWatch, .88, 'beat']];
   for (const [i, mk, sc, anim] of HERO) { const p = (HPOS[i] || [HX, HY]); addIcon(mk(), p[0], p[1], sc, i === 1 ? tin(1) + .4 : tin(i), i === 17 ? S[18].voStart - 1.0 : nxt(i), { anim, z: 2.4, ry: .45, hero: true, r: p[2] || 1 }); }
   renderer.compile(scene, camera);
   return true;
