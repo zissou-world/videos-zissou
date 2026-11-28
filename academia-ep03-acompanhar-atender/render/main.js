@@ -488,7 +488,7 @@ const sp = (px, py, z = 0) => V(toU(px - W / 2), -toU(py - H / 2), z);
 const ICONS = [];
 function addIcon(model, x, y, scale, tIn, tOut, o = {}) { const grp = new THREE.Group(); grp.add(model); scene.add(grp); ICONS.push({ model, grp, x, y, scale, tIn, tOut, o }); }
 let ZICON;
-const HPOS = { 1: [985, 880], 6: [985, 880] };   // per-scene override [x, y, r]
+const HPOS = { 1: [985, 800], 6: [985, 880], 10: [1720, 330] };   // per-scene override [x, y, r]
 function whiteIcon(pts) {   // premium hero logo: thick pearl-ceramic body, glossy coat, coral edge light from the rims
   const s = new THREE.Shape(pts.map(p => new THREE.Vector2(p[0], p[1])));
   const z = new THREE.Group();
@@ -600,7 +600,7 @@ function chrome(c, t, a) {
   if (a <= 0) return; c.save(); c.globalAlpha = a;
   if (IMG.icon) { c.drawImage(IMG.iconC, TX, 74, 34, 34 * IMG.icon.height / IMG.icon.width); }
   txt(c, 'ZISSOU WORLD ACADEMY', TX + 48, 98, 18, C.ink, { ls: 5 }); const tw1 = tw(c, 'ZISSOU WORLD ACADEMY', 18, 700, 5); txt(c, '·  EP. 03 · ACOMPANHAR E ATENDER', TX + 48 + tw1 + 18, 98, 18, C.slate, { ls: 4 });
-  const starts = [...TCH(), SC[16].voStart - .8];
+  const starts = [...TCH(), SC[17].voStart - .8];
   for (let i = 0; i < 4; i++) { const x = 1240 + i * 150, k = clamp((t - starts[i]) / (starts[i + 1] - starts[i])); rr(c, x, 88, 136, 6, 3); c.fillStyle = C.grayL; c.fill(); if (k > 0) { rr(c, x, 88, 136 * k, 6, 3); c.fillStyle = C.coral; c.fill(); }
     txt(c, CHAPS[i][0], x, 78, 14, k > 0 && k < 1 ? C.coral : C.slate, { ls: 2 }); }
   c.restore();
@@ -670,23 +670,23 @@ function convScreen(cc, t, st) {
     its.forEach(([w, it], i) => convItem(cc, 240 + i * 96, it, pr(t, Wd(9, w) - .2, .45)));
   }
   if (st === 'fila' || st === 'aceito') {
-    const tA = st === 'aceito' ? Wd(11, 'aceitar') + .2 : 1e9, acc = t > tA;
+    const tA = st === 'aceito' ? Wd(12, 'aceitar') + .2 : 1e9, acc = t > tA;
     txt(cc, acc ? 'MINHAS CONVERSAS' : 'FILA · VENDAS ITAIM BIBI', 80, 252, 11, acc ? '#6B7280' : '#C2574C', { ls: 2 });
-    convItem(cc, 264, { ini: 'BC', name: 'Beatriz Camargo', msg: acc ? 'Oi! Vi o colchão no site…' : 'Quer comprar · colchão', ch: 'whatsapp', btn: acc ? null : 'Aceitar', time: acc ? 'agora' : null, border: acc ? '#1F8A57' : '#F2B8AE', bg: acc ? '#F4FBF7' : '#FFF7F5', tag: acc ? 'Sua' : null, tagBg: '#E7F6EE', tagCol: '#1F8A57' }, st === 'fila' ? pr(t, S[10].voStart + .6, .5) : 1);
-    if (!acc) convItem(cc, 360, { ini: 'TR', name: 'Thiago Rangel', msg: 'Quer comprar · travesseiro', ch: 'instagram', btn: 'Aceitar' }, st === 'fila' ? pr(t, Wd(10, 'aviso') - .2, .5) : 1);
+    convItem(cc, 264, { ini: 'BC', name: 'Beatriz Camargo', msg: acc ? 'Oi! Vi o colchão no site…' : 'Quer comprar · colchão', ch: 'whatsapp', btn: acc ? null : 'Aceitar', time: acc ? 'agora' : null, border: acc ? '#1F8A57' : '#F2B8AE', bg: acc ? '#F4FBF7' : '#FFF7F5', tag: acc ? 'Sua' : null, tagBg: '#E7F6EE', tagCol: '#1F8A57' }, st === 'fila' ? pr(t, S[11].voStart + .6, .5) : 1);
+    if (!acc) convItem(cc, 360, { ini: 'TR', name: 'Thiago Rangel', msg: 'Quer comprar · travesseiro', ch: 'instagram', btn: 'Aceitar' }, st === 'fila' ? pr(t, Wd(11, 'aviso') - .2, .5) : 1);
   }
   if (st === 'aceito') {
-    const tA = Wd(11, 'aceitar') + .2;
+    const tA = Wd(12, 'aceitar') + .2;
     if (t > tA) { chatArea(cc, 'Beatriz Camargo', 'WhatsApp'); bubble(cc, 'Oi! Vi o colchão no site.\nTem para ver na loja?', false, 100, pr(t, tA + .2, .4), { time: '10:02' });
-      bubble(cc, 'Oi, Beatriz! Tem sim 😊 Posso\nte mandar o orçamento agora?', true, 200, pr(t, Wd(11, 'responda') + .3, .4), { time: '10:02' });
-      contextPanel(cc, pr(t, Wd(11, 'lado') - .2, .5));
-      const kj = pr(t, Wd(11, 'janela') - .2, .5); if (kj > 0) { cc.save(); cc.globalAlpha *= clamp(kj * 2); rr(cc, 424, 700, 676, 56, 14); cc.fillStyle = '#FFF6E3'; cc.fill(); txt(cc, 'Fora da janela de 24h: use um modelo aprovado', 448, 734, 14, '#8A5A00'); rr(cc, 958, 712, 126, 32, 16); cc.fillStyle = '#141B26'; cc.fill(); txt(cc, 'Modelos', 1021, 733, 13, '#fff', { al: 'center' }); cc.restore(); } }
+      bubble(cc, 'Oi, Beatriz! Tem sim 😊 Posso\nte mandar o orçamento agora?', true, 200, pr(t, Wd(12, 'responda') + .3, .4), { time: '10:02' });
+      contextPanel(cc, pr(t, Wd(12, 'lado') - .2, .5));
+      const kj = pr(t, Wd(12, 'janela') - .2, .5); if (kj > 0) { cc.save(); cc.globalAlpha *= clamp(kj * 2); rr(cc, 424, 700, 676, 56, 14); cc.fillStyle = '#FFF6E3'; cc.fill(); txt(cc, 'Fora da janela de 24h: use um modelo aprovado', 448, 734, 14, '#8A5A00'); rr(cc, 958, 712, 126, 32, 16); cc.fillStyle = '#141B26'; cc.fill(); txt(cc, 'Modelos', 1021, 733, 13, '#fff', { al: 'center' }); cc.restore(); } }
   }
   if (st === 'posvenda') {
     txt(cc, 'MINHAS CONVERSAS', 80, 252, 11, '#6B7280', { ls: 2 });
     convItem(cc, 264, { ini: 'CP', name: 'Carolina Prado', msg: 'Quando chega minha entrega?', ch: 'whatsapp', tag: 'Pós-Venda', tagBg: '#FFF1E0', tagCol: '#B8650B', border: '#F5C98B', bg: '#FFFBF5' }, 1);
-    chatArea(cc, 'Carolina Prado', 'WhatsApp'); bubble(cc, 'Oi! Quando chega a minha entrega?\nE a nota fiscal, onde encontro?', false, 100, pr(t, SC[12].voStart + .2, .4), { time: '14:10' });
-    const kr = pr(t, Wd(12, 'encaminha') - .2, .5); if (kr > 0) { cc.save(); cc.globalAlpha *= clamp(kr * 2); rr(cc, 560, 230, 404, 64, 32); cc.fillStyle = '#FFF1E0'; cc.fill(); txt(cc, '🤖  Encaminhado ao time de Pós-Venda', 762, 268, 15, '#B8650B', { al: 'center' }); cc.restore(); }
+    chatArea(cc, 'Carolina Prado', 'WhatsApp'); bubble(cc, 'Oi! Quando chega a minha entrega?\nE a nota fiscal, onde encontro?', false, 100, pr(t, SC[13].voStart + .2, .4), { time: '14:10' });
+    const kr = pr(t, Wd(13, 'encaminha') - .2, .5); if (kr > 0) { cc.save(); cc.globalAlpha *= clamp(kr * 2); rr(cc, 560, 230, 404, 64, 32); cc.fillStyle = '#FFF1E0'; cc.fill(); txt(cc, '🤖  Encaminhado ao time de Pós-Venda', 762, 268, 15, '#B8650B', { al: 'center' }); cc.restore(); }
   }
 }
 // whatsapp tab rows (fictional demo clients)
@@ -713,7 +713,7 @@ function condModal(cc, t) {   // recovery: 5% or 10%
   cc.restore();
 }
 function followNew(cc, t) {
-  const k = pr(t, Wd(14, 'agende') + .3, .5); if (k <= 0) return; cc.save(); cc.globalAlpha *= clamp(k * 2);
+  const k = pr(t, Wd(15, 'agende') + .3, .5); if (k <= 0) return; cc.save(); cc.globalAlpha *= clamp(k * 2);
   cover(cc, 96, 245, 1312, 360, SW.fu);
   rr(cc, 96, 248, 1312, 110, 16); cc.fillStyle = '#fff'; cc.fill(); cc.lineWidth = 2; cc.strokeStyle = '#F2B8AE'; cc.stroke();
   rr(cc, 120, 274, 58, 58, 14); cc.fillStyle = '#141B26'; cc.fill(); txt(cc, '🔔', 149, 312, 26, '#fff', { al: 'center' });
@@ -721,17 +721,31 @@ function followNew(cc, t) {
   rr(cc, 1230, 284, 150, 38, 19); cc.fillStyle = '#FBE9E6'; cc.fill(); txt(cc, 'Lembrete no dia', 1305, 309, 13, '#C2574C', { al: 'center' });
   cc.restore();
 }
+function statInfo(c, t) {   // research: Lead Response Management Study (MIT + InsideSales, 2007)
+  const S = SC[10], X = 820, Y = 200, Wb = 1020;
+  const p = ap(t, S.voStart - .3, .6), ko = eio(pr(t, SC[11].voStart - .9, .4)); if (p.a <= 0 || ko >= 1) return;
+  c.save(); c.globalAlpha = p.a * (1 - ko); card(c, X, Y, Wb, 690, { r: 32 });
+  txt(c, 'PESQUISA · TEMPO DE RESPOSTA', X + 50, Y + 70, 20, C.coral, { ls: 5 });
+  const k5 = eo(pr(t, Wd(10, 'cinco') - .3, .8)), k30 = eo(pr(t, Wd(10, 'trinta') - .3, .8)), kx = pr(t, Wd(10, 'vezes') - .5, .7);
+  const bar = (y, lab, frac, col, k, sub) => { if (k <= 0) return; txt(c, lab, X + 50, y + 44, 30, C.ink); rr(c, X + 230, y + 10, 560, 52, 26); c.fillStyle = C.grayL; c.fill();
+    rr(c, X + 230, y + 10, Math.max(52, 560 * frac * k), 52, 26); c.fillStyle = col; c.fill(); txt(c, sub, X + 810, y + 46, 22, C.slate, { w: 600, a: clamp(k * 2) }); };
+  bar(Y + 120, 'até 5 min', 1, '#3BA776', k5, '21×'); bar(Y + 210, '30 min', 1 / 21, C.gray, k30, '1×');
+  if (kx > 0) { num(c, 21, kx, X + 50, Y + 470, 170, C.coral, { suf: '×' }); txt(c, 'mais chance de avançar', X + 330, Y + 420, 34, C.ink, { a: clamp(kx * 2) }); txt(c, 'com o cliente na venda', X + 330, Y + 464, 34, C.ink, { a: clamp(kx * 2) }); }
+  const ks = pr(t, Wd(10, 'conta') - .4, .5); if (ks > 0) pill(c, 'Cada minuto conta', X + 50, Y + 530, 26, C.ink, '#fff', ks);
+  txt(c, 'Fonte: Lead Response Management Study, MIT e InsideSales (2007). Chance de qualificar o lead.', X + 50, Y + 655, 15, C.slate, { w: 600, mw: Wb - 100 });
+  c.restore();
+}
 function summary(c, t) {
-  const S = SC[16], t0 = S.voStart - .4, t1 = Wd(16, 'antes') - .4; if (t < t0 - .1 || t > t1 + .6) return;
+  const S = SC[17], t0 = S.voStart - .4, t1 = Wd(17, 'antes') - .4; if (t < t0 - .1 || t > t1 + .6) return;
   const ko = eio(pr(t, t1, .5)); c.save(); c.globalAlpha = 1 - ko;
   kicker(c, 'ROTINA VENCEDORA', 960, 300, t, t0, { size: 24, al: 'center' });
   const st = [['01', 'Foco do dia', 'foco'], ['02', 'Recuperação de quem sumiu', 'recuperacao'], ['03', 'Aceitar rápido', 'aceitar'], ['04', 'Agendar o retorno', 'agendar']];
-  st.forEach(([n, s, w], i) => { const q = ap(t, Wd(16, w) - .25, .5); if (q.a <= 0) return; const x = 250 + i * 362, y = 400 + q.dy;
+  st.forEach(([n, s, w], i) => { const q = ap(t, Wd(17, w) - .25, .5); if (q.a <= 0) return; const x = 250 + i * 362, y = 400 + q.dy;
     c.save(); c.globalAlpha *= q.a; card(c, x, y, 320, 300, { r: 28 }); txt(c, n, x + 30, y + 110, 72, C.coral, { ls: -2 }); txt(c, s, x + 30, y + 220, 30, C.ink, { mw: 270 }); c.fillStyle = C.coral; c.fillRect(x + 30, y + 245, 60, 5); c.restore(); });
   c.restore();
 }
 function checklist(c, t) {
-  const t0 = Wd(16, 'antes') - .2, t1 = SC[17].voStart - .6; if (t < t0 - .1 || t > t1 + .6) return;
+  const t0 = Wd(17, 'antes') - .2, t1 = SC[18].voStart - .6; if (t < t0 - .1 || t > t1 + .6) return;
   const p = ap(t, t0, .6), ko = eio(pr(t, t1, .5)); c.save(); c.globalAlpha = p.a * (1 - ko);
   card(c, 400, 170, 1120, 760, { r: 36 }); txt(c, 'CHECKLIST · FAÇA AGORA NO SEU PORTAL', 460, 245, 20, C.coral, { ls: 5 });
   const items = ['Usei o Modo Foco', 'Vi quem abriu o PDF no WhatsApp', 'Enviei uma Recuperação', 'Aceitei um cliente da fila e respondi', 'Movi um card no quadro', 'Agendei um follow-up'];
@@ -758,15 +772,28 @@ function openingText(c, t) {
   return eio(pr(t, 5.7, .8));
 }
 // ---------- main composition ----------
-const TCH = () => { const S = SC; return [S[2].voStart - 3.4, S[5].voStart - 3.4, S[9].voStart - 3.4, S[13].voStart - 3.4]; };
+const TCH = () => { const S = SC; return [S[2].voStart - 3.4, S[5].voStart - 3.4, S[9].voStart - 3.4, S[14].voStart - 3.4]; };
+function endCard(c, t, te) {   // branded end card: same mood as the opening, staggered titles
+  const ke = eio(pr(t, te, 1.1)); if (ke <= 0) return;
+  c.save(); c.globalAlpha = ke;
+  const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0E131C'); g.addColorStop(1, '#1D2A40'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  const pulse = .5 + .5 * Math.sin(t * 2), gl = c.createRadialGradient(960, 440, 0, 960, 440, 760); gl.addColorStop(0, `rgba(228,121,111,${.24 + .08 * pulse})`); gl.addColorStop(1, 'rgba(228,121,111,0)'); c.fillStyle = gl; c.fillRect(0, 0, W, H);
+  c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 5; i++) { const x = (-600 + ((t - te) * 380 + i * 520) % 3000); const gg = c.createLinearGradient(x, 0, x + 220, 0); gg.addColorStop(0, 'rgba(255,220,200,0)'); gg.addColorStop(.5, 'rgba(255,220,200,.06)'); gg.addColorStop(1, 'rgba(255,220,200,0)'); c.fillStyle = gg; c.save(); c.translate(x, 0); c.rotate(.25); c.fillRect(0, -200, 220, 1600); c.restore(); }
+  c.restore();
+  renderer.render(scene, camera); c.save(); c.globalAlpha = ke; c.drawImage(glc, 0, 0); c.restore();
+  rise(c, 'ZISSOU WORLD ACADEMY', 960, 712, 54, '#FFFFFF', t, te + .8, { al: 'center', ls: 12 });
+  c.fillStyle = C.coral; const lw = 520 * eo(pr(t, te + 1.1, .8)); c.fillRect(960 - lw / 2, 742, lw, 4);
+  rise(c, 'PORTAL DO VENDEDOR', 960, 790, 22, 'rgba(255,255,255,.78)', t, te + 1.3, { al: 'center', ls: 10 });
+  pill(c, 'Até o próximo episódio!', 960, 836, 26, C.coral, '#fff', pr(t, te + 1.9, .6), { al: 'center' });
+}
 async function composite(c, t) {
   const S = SC, D_ = CUES.duration, tCh = TCH();
-  const tB0 = 5.9, tTab0 = S[0].voStart - .35, tStage0 = S[1].voStart - .45, tClose = S[17].voStart - .5;
+  const tB0 = 5.9, tTab0 = S[0].voStart - .35, tStage0 = S[1].voStart - .45, tClose = S[18].voStart - .5;
   const inOpen = t < 6.6, inBroll = t >= tB0 && t < tTab0 + .3, inTab = t >= tTab0 && t < tStage0 + .45, inClose = t >= tClose;
   drawBG(c, t); upd3D(t);
-  const showStage = t >= tStage0 && !inClose;
+  const showStage = t >= tStage0 && t < tClose + .8;
   if (showStage) {
-    chrome(c, t, eo(pr(t, tStage0, .6)) * (1 - eio(pr(t, S[16].voStart - .8, .5))));
+    chrome(c, t, eo(pr(t, tStage0, .6)) * (1 - eio(pr(t, S[17].voStart - .8, .5))));
     // 1 · intro
     if (t < tCh[0] + .5) {
       head(c, t, 'EPISÓDIO 03 · ACOMPANHAR', 'Orçamento parado', 'é venda esperando.', S[1].voStart - .3, S[1].voEnd + .8, { size: 64 });
@@ -850,72 +877,79 @@ async function composite(c, t) {
       a = map(94, 234); b = map(1411, 337); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(8, 'motivo') - .1);
     }
     // 9 · conversas
-    if (t > tCh[2] + 2.4 && t < S[10].voStart) {
+    if (t > tCh[2] + 2.4 && t < S[11].voStart) {
       head(c, t, 'CAPÍTULO 03', 'Conversas', 'em tempo real.', S[9].voStart - .3, S[9].voEnd + .4);
       [['WhatsApp', 'whatsapp'], ['Instagram', 'instagram'], ['Messenger', 'messenger']].forEach(([s, w], i) => bullet(c, t, s, null, 600 + i * 70, Wd(9, w) - .2, S[9].voEnd + .4, { icon: 'chat', col: '#F3F5F8' }));
       tag(c, t, 'Responder rápido = vender', Wd(9, 'velocidade') - .3, S[9].voEnd + .4, { y: 880, bg: C.coral });
       tabletShot(c, IMG.conversas, t, [[S[9].voStart - .6, 720, 421, 1], [S[9].voStart + .5, 330, 380, 1.6]], { draw: withScreen(cc => convScreen(cc, t, 'canais')) });
     }
-    // 10 · como o cliente chega (fila)
+    // 10 · pesquisa: velocidade de resposta
     if (t > S[10].voStart - .8 && t < S[11].voStart) {
-      head(c, t, 'CAPÍTULO 03', 'A fila', 'da loja.', S[10].voStart - .3, S[10].voEnd + .4);
-      bullet(c, t, 'Robô faz a triagem', null, 600, Wd(10, 'triagem') - .2, S[10].voEnd + .4, { n: '1' });
-      bullet(c, t, 'Todos recebem o aviso', 'o primeiro que aceitar leva', 680, Wd(10, 'aviso') - .2, S[10].voEnd + .4, { n: '2' });
-      bullet(c, t, '20 min sem aceite', 'com a loja aberta: fila geral', 780, Wd(10, 'vinte') - .2, S[10].voEnd + .4, { icon: 'clock' });
-      tag(c, t, 'Primeiro que aceitar leva', Wd(10, 'aceitar') - .2, S[10].voEnd + .4, { y: 880, bg: C.coral });
-      const map = tabletShot(c, IMG.conversas, t, [[S[10].voStart - .6, 330, 380, 1.6]], { draw: withScreen(cc => convScreen(cc, t, 'fila')) });
-      const kt = ap(t, S[10].voStart + .4, .5); if (kt.a > 0) { c.save(); c.globalAlpha = kt.a; card(c, 1360, 200 + kt.dy, 400, 96, { r: 22 }); c.beginPath(); c.arc(1410, 248 + kt.dy, 22, 0, Math.PI * 2); c.fillStyle = C.coralL; c.fill(); uiIcon(c, 'chat', 1410, 248 + kt.dy, 26, C.coral); txt(c, 'Cliente novo na fila', 1446, 240 + kt.dy, 22, C.ink); txt(c, 'Vendas · Itaim Bibi', 1446, 268 + kt.dy, 17, C.slate, { w: 600 }); c.restore(); }
-      const kv = ap(t, Wd(10, 'vinte') - .3, .5); if (kv.a > 0) { const left = Math.max(0, 20 - (t - Wd(10, 'vinte') + .3) * 4); c.save(); c.globalAlpha = kv.a; card(c, 1360, 700 + kv.dy, 400, 150, { r: 22 }); txt(c, 'SEM ACEITE EM', 1390, 742 + kv.dy, 15, C.slate, { ls: 3 }); txt(c, `${String(Math.floor(left)).padStart(2, '0')}:${String(Math.floor((left % 1) * 60)).padStart(2, '0')}`, 1390, 806 + kv.dy, 48, C.coral); txt(c, '→ fila geral', 1590, 800 + kv.dy, 22, C.ink); c.restore(); }
+      head(c, t, 'CAPÍTULO 03', 'Cada minuto', 'conta.', S[10].voStart - .3, S[10].voEnd + .4);
+      bullet(c, t, 'Responda em até 5 minutos', null, 600, Wd(10, 'cinco') - .3, S[10].voEnd + .4, { icon: 'clock' });
+      tag(c, t, 'Responder rápido = vender', Wd(10, 'conta') - .6, S[10].voEnd + .4, { y: 880, bg: C.coral });
+      statInfo(c, t);
+    }
+    // 10 · como o cliente chega (fila)
+    if (t > S[11].voStart - .8 && t < S[12].voStart) {
+      head(c, t, 'CAPÍTULO 03', 'A fila', 'da loja.', S[11].voStart - .3, S[11].voEnd + .4);
+      bullet(c, t, 'Robô faz a triagem', null, 600, Wd(11, 'triagem') - .2, S[11].voEnd + .4, { n: '1' });
+      bullet(c, t, 'Todos recebem o aviso', 'o primeiro que aceitar leva', 680, Wd(11, 'aviso') - .2, S[11].voEnd + .4, { n: '2' });
+      bullet(c, t, '20 min sem aceite', 'com a loja aberta: fila geral', 780, Wd(11, 'vinte') - .2, S[11].voEnd + .4, { icon: 'clock' });
+      tag(c, t, 'Primeiro que aceitar leva', Wd(11, 'aceitar') - .2, S[11].voEnd + .4, { y: 880, bg: C.coral });
+      const map = tabletShot(c, IMG.conversas, t, [[S[11].voStart - .6, 330, 380, 1.6]], { draw: withScreen(cc => convScreen(cc, t, 'fila')) });
+      const kt = ap(t, S[11].voStart + .4, .5); if (kt.a > 0) { c.save(); c.globalAlpha = kt.a; card(c, 1360, 200 + kt.dy, 400, 96, { r: 22 }); c.beginPath(); c.arc(1410, 248 + kt.dy, 22, 0, Math.PI * 2); c.fillStyle = C.coralL; c.fill(); uiIcon(c, 'chat', 1410, 248 + kt.dy, 26, C.coral); txt(c, 'Cliente novo na fila', 1446, 240 + kt.dy, 22, C.ink); txt(c, 'Vendas · Itaim Bibi', 1446, 268 + kt.dy, 17, C.slate, { w: 600 }); c.restore(); }
+      const kv = ap(t, Wd(11, 'vinte') - .3, .5); if (kv.a > 0) { const left = Math.max(0, 20 - (t - Wd(11, 'vinte') + .3) * 4); c.save(); c.globalAlpha = kv.a; card(c, 1360, 700 + kv.dy, 400, 150, { r: 22 }); txt(c, 'SEM ACEITE EM', 1390, 742 + kv.dy, 15, C.slate, { ls: 3 }); txt(c, `${String(Math.floor(left)).padStart(2, '0')}:${String(Math.floor((left % 1) * 60)).padStart(2, '0')}`, 1390, 806 + kv.dy, 48, C.coral); txt(c, '→ fila geral', 1590, 800 + kv.dy, 22, C.ink); c.restore(); }
     }
     // 11 · aceitar e responder
-    if (t > S[11].voStart - .8 && t < S[12].voStart) {
-      head(c, t, 'CAPÍTULO 03', 'Aceite', 'e responda.', S[11].voStart - .3, S[11].voEnd + .4);
-      bullet(c, t, 'Aceitou: a conversa é sua', null, 600, Wd(11, 'aceitar') - .1, S[11].voEnd + .4, { n: '1' });
-      bullet(c, t, 'Contexto do cliente', 'último orçamento e compras', 680, Wd(11, 'lado') - .2, S[11].voEnd + .4, { n: '2' });
-      bullet(c, t, 'Fora das 24h', 'use um modelo aprovado', 780, Wd(11, 'janela') - .3, S[11].voEnd + .4, { icon: 'clock' });
-      tag(c, t, 'Aceitou? Responda já', Wd(11, 'responda') - .2, S[11].voEnd + .4, { y: 880, bg: C.coral });
-      const tA = Wd(11, 'aceitar') + .2;
-      const map = tabletShot(c, IMG.conversas, t, [[S[11].voStart - .6, 330, 380, 1.6], [tA + .3, 720, 300, 1.15], [Wd(11, 'lado') - .4, 1000, 300, 1.35], [Wd(11, 'janela') - .4, 760, 600, 1.4]], { draw: withScreen(cc => convScreen(cc, t, 'aceito')) });
-      const [bx, by] = map(343, 322); if (t < tA + .4) { ring(c, bx, by, 46, t, Wd(11, 'aceitar') - .3); const cp = cursorAt(t, [[S[11].voStart, bx + 140, by + 120], [Wd(11, 'aceitar') - .1, bx, by], [tA + .4, bx, by]]); if (cp) cursor(c, cp[0], cp[1], pr(t, Wd(11, 'aceitar'), .4)); }
-      const kc = ap(t, Wd(11, 'colega') - .2, .5), kco = 1 - pr(t, Wd(11, 'lado') - .5, .4); if (kc.a > 0 && kco > 0) { c.save(); c.globalAlpha = kc.a * kco; card(c, 1300, 190 + kc.dy, 470, 96, { r: 22, fill: '#FFF6E3' }); txt(c, 'Um colega aceitou antes', 1330, 232 + kc.dy, 22, '#8A5A00'); txt(c, 'a conversa saiu da sua fila', 1330, 262 + kc.dy, 17, '#8A5A00', { w: 600 }); c.restore(); }
+    if (t > S[12].voStart - .8 && t < S[13].voStart) {
+      head(c, t, 'CAPÍTULO 03', 'Aceite', 'e responda.', S[12].voStart - .3, S[12].voEnd + .4);
+      bullet(c, t, 'Aceitou: a conversa é sua', null, 600, Wd(12, 'aceitar') - .1, S[12].voEnd + .4, { n: '1' });
+      bullet(c, t, 'Contexto do cliente', 'último orçamento e compras', 680, Wd(12, 'lado') - .2, S[12].voEnd + .4, { n: '2' });
+      bullet(c, t, 'Fora das 24h', 'use um modelo aprovado', 780, Wd(12, 'janela') - .3, S[12].voEnd + .4, { icon: 'clock' });
+      tag(c, t, 'Aceitou? Responda já', Wd(12, 'responda') - .2, S[12].voEnd + .4, { y: 880, bg: C.coral });
+      const tA = Wd(12, 'aceitar') + .2;
+      const map = tabletShot(c, IMG.conversas, t, [[S[12].voStart - .6, 330, 380, 1.6], [tA + .3, 720, 300, 1.15], [Wd(12, 'lado') - .4, 1000, 300, 1.35], [Wd(12, 'janela') - .4, 760, 600, 1.4]], { draw: withScreen(cc => convScreen(cc, t, 'aceito')) });
+      const [bx, by] = map(343, 322); if (t < tA + .4) { ring(c, bx, by, 46, t, Wd(12, 'aceitar') - .3); const cp = cursorAt(t, [[S[12].voStart, bx + 140, by + 120], [Wd(12, 'aceitar') - .1, bx, by], [tA + .4, bx, by]]); if (cp) cursor(c, cp[0], cp[1], pr(t, Wd(12, 'aceitar'), .4)); }
+      const kc = ap(t, Wd(12, 'colega') - .2, .5), kco = 1 - pr(t, Wd(12, 'lado') - .5, .4); if (kc.a > 0 && kco > 0) { c.save(); c.globalAlpha = kc.a * kco; card(c, 1300, 190 + kc.dy, 470, 96, { r: 22, fill: '#FFF6E3' }); txt(c, 'Um colega aceitou antes', 1330, 232 + kc.dy, 22, '#8A5A00'); txt(c, 'a conversa saiu da sua fila', 1330, 262 + kc.dy, 17, '#8A5A00', { w: 600 }); c.restore(); }
     }
     // 12 · pós-venda
-    if (t > S[12].voStart - .8 && t < tCh[3]) {
-      head(c, t, 'CAPÍTULO 03', 'Pós-venda', 'tem time próprio.', S[12].voStart - .3, S[12].voEnd + .4, { size: 64 });
-      bullet(c, t, 'Entrega, nota fiscal', 'troca ou garantia', 600, Wd(12, 'duvida') - .2, S[12].voEnd + .4, { icon: 'doc' });
-      bullet(c, t, 'Robô encaminha', 'com o histórico completo', 700, Wd(12, 'encaminha') - .2, S[12].voEnd + .4, { icon: 'chat' });
-      tag(c, t, 'Pós-venda tem time próprio', Wd(12, 'sozinho') - .6, S[12].voEnd + .4, { y: 880 });
-      tabletShot(c, IMG.conversas, t, [[S[12].voStart - .6, 640, 260, 1.4]], { draw: withScreen(cc => convScreen(cc, t, 'posvenda')) });
+    if (t > S[13].voStart - .8 && t < tCh[3]) {
+      head(c, t, 'CAPÍTULO 03', 'Pós-venda', 'tem time próprio.', S[13].voStart - .3, S[13].voEnd + .4, { size: 64 });
+      bullet(c, t, 'Entrega, nota fiscal', 'troca ou garantia', 600, Wd(13, 'duvida') - .2, S[13].voEnd + .4, { icon: 'doc' });
+      bullet(c, t, 'Robô encaminha', 'com o histórico completo', 700, Wd(13, 'encaminha') - .2, S[13].voEnd + .4, { icon: 'chat' });
+      tag(c, t, 'Pós-venda tem time próprio', Wd(13, 'sozinho') - .6, S[13].voEnd + .4, { y: 880 });
+      tabletShot(c, IMG.conversas, t, [[S[13].voStart - .6, 640, 260, 1.4]], { draw: withScreen(cc => convScreen(cc, t, 'posvenda')) });
     }
     // 13 · clientes em negociação (quadro)
-    if (t > tCh[3] + 2.4 && t < S[14].voStart) {
-      head(c, t, 'CAPÍTULO 04', 'Clientes em', 'negociação.', S[13].voStart - .3, S[13].voEnd + .4, { size: 64 });
-      bullet(c, t, 'Todos em andamento', 'como num quadro', 600, Wd(13, 'quadro') - .3, S[13].voEnd + .4, { icon: 'doc' });
-      bullet(c, t, 'Arraste o card', 'conforme a conversa avança', 700, Wd(13, 'arraste') - .2, S[13].voEnd + .4, { icon: 'spark' });
-      tag(c, t, 'Arraste para avançar', Wd(13, 'arraste') - .2, S[13].voEnd + .4, { y: 880, bg: C.coral });
-      const kd = eio(pr(t, Wd(13, 'arraste') + .1, 1.4));
-      const map = tabletShot(c, IMG.pipeline, t, [[S[13].voStart - .6, 720, 421, 1], [Wd(13, 'arraste') - .5, 700, 400, 1.3]], { draw: withScreen(cc => {
+    if (t > tCh[3] + 2.4 && t < S[15].voStart) {
+      head(c, t, 'CAPÍTULO 04', 'Clientes em', 'negociação.', S[14].voStart - .3, S[14].voEnd + .4, { size: 64 });
+      bullet(c, t, 'Todos em andamento', 'como num quadro', 600, Wd(14, 'quadro') - .3, S[14].voEnd + .4, { icon: 'doc' });
+      bullet(c, t, 'Arraste o card', 'conforme a conversa avança', 700, Wd(14, 'arraste') - .2, S[14].voEnd + .4, { icon: 'spark' });
+      tag(c, t, 'Arraste para avançar', Wd(14, 'arraste') - .2, S[14].voEnd + .4, { y: 880, bg: C.coral });
+      const kd = eio(pr(t, Wd(14, 'arraste') + .1, 1.4));
+      const map = tabletShot(c, IMG.pipeline, t, [[S[14].voStart - .6, 720, 421, 1], [Wd(14, 'arraste') - .5, 700, 400, 1.3]], { draw: withScreen(cc => {
         if (kd <= 0) return; cover(cc, 433, 226, 308, 148, SW.col); const x = lerp(437, 768, kd), y = lerp(230, 566, kd), lift = Math.sin(Math.PI * kd);
         cc.save(); cc.translate(x + 150, y + 70); cc.rotate(lift * .05); cc.shadowColor = `rgba(20,27,38,${.25 * lift})`; cc.shadowBlur = 30 * lift; cc.shadowOffsetY = 14 * lift; cc.drawImage(IMG.pipeline, 437, 230, 300, 141, -150, -70, 300, 141); cc.restore(); }) });
     }
     // 14 · follow-ups
-    if (t > S[14].voStart - .8 && t < S[15].voStart) {
-      head(c, t, 'CAPÍTULO 04', 'Follow-', 'ups.', S[14].voStart - .3, S[14].voEnd + .4);
-      bullet(c, t, 'Combinou um retorno?', 'agende o follow-up', 600, Wd(14, 'sexta') - .4, S[14].voEnd + .4, { icon: 'clock' });
-      bullet(c, t, 'O sistema lembra no dia', null, 700, Wd(14, 'lembra') - .3, S[14].voEnd + .4, { icon: 'spark' });
-      tag(c, t, 'Combinou? Agende', Wd(14, 'agende') - .2, S[14].voEnd + .4, { y: 880, bg: C.coral });
-      const map = tabletShot(c, IMG.followups, t, [[S[14].voStart - .6, 720, 421, 1], [S[14].voStart + .2, 900, 260, 1.3]], { draw: withScreen(cc => followNew(cc, t)) });
-      const [nx, ny] = map(1303, 192); ring(c, nx, ny, 50, t, Wd(14, 'agende') - .3);
-      const cp = cursorAt(t, [[S[14].voStart + .3, nx - 160, ny + 140], [Wd(14, 'agende'), nx, ny], [S[14].voEnd, nx, ny]]); if (cp) cursor(c, cp[0], cp[1], pr(t, Wd(14, 'agende') + .05, .4));
+    if (t > S[15].voStart - .8 && t < S[16].voStart) {
+      head(c, t, 'CAPÍTULO 04', 'Follow-', 'ups.', S[15].voStart - .3, S[15].voEnd + .4);
+      bullet(c, t, 'Combinou um retorno?', 'agende o follow-up', 600, Wd(15, 'sexta') - .4, S[15].voEnd + .4, { icon: 'clock' });
+      bullet(c, t, 'O sistema lembra no dia', null, 700, Wd(15, 'lembra') - .3, S[15].voEnd + .4, { icon: 'spark' });
+      tag(c, t, 'Combinou? Agende', Wd(15, 'agende') - .2, S[15].voEnd + .4, { y: 880, bg: C.coral });
+      const map = tabletShot(c, IMG.followups, t, [[S[15].voStart - .6, 720, 421, 1], [S[15].voStart + .2, 900, 260, 1.3]], { draw: withScreen(cc => followNew(cc, t)) });
+      const [nx, ny] = map(1303, 192); ring(c, nx, ny, 50, t, Wd(15, 'agende') - .3);
+      const cp = cursorAt(t, [[S[15].voStart + .3, nx - 160, ny + 140], [Wd(15, 'agende'), nx, ny], [S[15].voEnd, nx, ny]]); if (cp) cursor(c, cp[0], cp[1], pr(t, Wd(15, 'agende') + .05, .4));
     }
     // 15 · agenda
-    if (t > S[15].voStart - .8 && t < S[16].voStart - .2) {
-      head(c, t, 'CAPÍTULO 04', 'A', 'Agenda.', S[15].voStart - .3, S[15].voEnd + .4);
-      [['Urgentes', 'urgentes', '#FDECEA'], ['Atenção', 'atencao', '#F3F5F8'], ['Em dia', 'dia', '#E7F6EE']].forEach(([s, w, col], i) => bullet(c, t, s, null, 600 + i * 70, Wd(15, w, w === 'dia' ? 2 : 1) - .2, S[15].voEnd + .4, { n: String(i + 1), col }));
-      tag(c, t, 'Comece pelos urgentes', Wd(15, 'vermelhos') - .4, S[15].voEnd + .4, { y: 880, bg: C.coral });
-      const map = tabletShot(c, IMG.agenda, t, [[S[15].voStart - .6, 720, 421, 1], [Wd(15, 'urgentes') - .3, 720, 260, 1.2], [Wd(15, 'vermelhos') - .4, 560, 380, 1.35]]);
-      [['urgentes', 94, 524], ['atencao', 531, 965], ['dia', 977, 1411]].forEach(([w, x0, x1]) => { const a = map(x0, 106), b = map(x1, 172); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(15, w, w === 'dia' ? 2 : 1) - .15, Wd(15, 'vermelhos') - .4); });
-      const a = map(94, 245), b = map(1411, 530); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(15, 'vermelhos') - .2);
+    if (t > S[16].voStart - .8 && t < S[17].voStart - .2) {
+      head(c, t, 'CAPÍTULO 04', 'A', 'Agenda.', S[16].voStart - .3, S[16].voEnd + .4);
+      [['Urgentes', 'urgentes', '#FDECEA'], ['Atenção', 'atencao', '#F3F5F8'], ['Em dia', 'dia', '#E7F6EE']].forEach(([s, w, col], i) => bullet(c, t, s, null, 600 + i * 70, Wd(16, w, w === 'dia' ? 2 : 1) - .2, S[16].voEnd + .4, { n: String(i + 1), col }));
+      tag(c, t, 'Comece pelos urgentes', Wd(16, 'vermelhos') - .4, S[16].voEnd + .4, { y: 880, bg: C.coral });
+      const map = tabletShot(c, IMG.agenda, t, [[S[16].voStart - .6, 720, 421, 1], [Wd(16, 'urgentes') - .3, 720, 260, 1.2], [Wd(16, 'vermelhos') - .4, 560, 380, 1.35]]);
+      [['urgentes', 94, 524], ['atencao', 531, 965], ['dia', 977, 1411]].forEach(([w, x0, x1]) => { const a = map(x0, 106), b = map(x1, 172); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(16, w, w === 'dia' ? 2 : 1) - .15, Wd(16, 'vermelhos') - .4); });
+      const a = map(94, 245), b = map(1411, 530); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(16, 'vermelhos') - .2);
     }
     summary(c, t); checklist(c, t);
   }
@@ -936,17 +970,15 @@ async function composite(c, t) {
   if (inOpen) { opening(c, t); renderer.render(scene, camera); c.drawImage(glc, 0, 0); const kw = openingText(c, t);
     if (kw > 0) { c.save(); c.beginPath(); c.arc(960, 540, 1200 * kw, 0, Math.PI * 2); c.clip(); await drawBroll(c, 'abertura', t, tB0, { speed: .8 }); c.restore(); } }
   if (inClose) {
-    await drawBroll(c, 'fechamento', t, tClose, { speed: .75, dur: 8 });
-    const k = ap(t, tClose + .6, .7); if (k.a > 0) { c.save(); c.globalAlpha = k.a; txt(c, 'PRÓXIMO EPISÓDIO', 140, 760, 22, C.coral, { ls: 8 }); txt(c, '04 · Clientes e resultados', 136, 850, 72, '#FFFFFF'); txt(c, 'Os seus clientes e os seus números', 140, 905, 28, 'rgba(255,255,255,.85)', { w: 600 }); c.restore(); }
-    const te = D_ - 5.4; if (t > te) { const ke = eo(pr(t, te, .8)); c.save(); c.globalAlpha = ke; const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0E131C'); g.addColorStop(1, '#1D2A40'); c.fillStyle = g; c.fillRect(0, 0, W, H); c.restore();
-      renderer.render(scene, camera); c.save(); c.globalAlpha = ke; c.drawImage(glc, 0, 0); c.restore();
-      txt(c, 'ZISSOU WORLD ACADEMY', 960, 700, 54, '#FFFFFF', { al: 'center', ls: 12, a: ke }); txt(c, 'PORTAL DO VENDEDOR', 960, 760, 22, 'rgba(255,255,255,.75)', { al: 'center', ls: 10, a: ke }); rise(c, 'Até o próximo episódio!', 960, 860, 34, C.coral, t, te + 1.0, { al: 'center' }); }
+    const kc = eio(pr(t, tClose, .8)); c.save(); c.globalAlpha = kc; await drawBroll(c, 'fechamento', t, tClose, { speed: .75, dur: 8 }); c.restore();
+    const k = ap(t, tClose + .7, .7); if (k.a > 0) { c.save(); c.globalAlpha = k.a * (1 - pr(t, D_ - 5.9, .5)); txt(c, 'PRÓXIMO EPISÓDIO', 140, 760, 22, C.coral, { ls: 8 }); txt(c, '04 · Clientes e resultados', 136, 850, 72, '#FFFFFF'); txt(c, 'Os seus clientes e os seus números', 140, 905, 28, 'rgba(255,255,255,.85)', { w: 600 }); c.restore(); }
+    const te = D_ - 5.4; if (t > te) endCard(c, t, te);
   }
   const fi = 1 - eo(pr(t, 0, .6)), fo = eio(pr(t, D_ - 1.1, 1.1)); if (fi > 0 || fo > 0) { c.fillStyle = `rgba(10,14,20,${Math.max(fi, fo)})`; c.fillRect(0, 0, W, H); }
 }
 async function renderAt(t) { camera.position.set(0, 0, D); camera.lookAt(0, 0, 0); await composite(ctx, t); return 1; }
 window.makeScreen = (name) => { const base = name === 'conversa' ? IMG.conversas : IMG.agenda; const c = document.createElement('canvas'); c.width = base.width; c.height = base.height; const g = c.getContext('2d'); g.drawImage(base, 0, 0);
-  if (name === 'conversa') { const t = Wd(11, 'janela') - .5; convScreen(g, t, 'aceito'); } return c.toDataURL('image/png'); };
+  if (name === 'conversa') { const t = Wd(12, 'janela') - .5; convScreen(g, t, 'aceito'); } return c.toDataURL('image/png'); };
 window.ready = (async () => {
   await document.fonts.load('700 40px Zona'); await document.fonts.load('600 40px Zona');
   CUES = await (await fetch('../cues.json')).json(); SC = CUES.scenes;
@@ -964,11 +996,11 @@ window.ready = (async () => {
   addIcon(whiteIcon(shape.pts), 960, 470, 1.5, CUES.duration - 5.4, CUES.duration + 2, { anim: 'spin', z: 3, ry: -.3 });
   const chapIcons = [mTarget(), mTag(), mBell(), mCalendar()];
   chapIcons.forEach((m, i) => addIcon(m, 1480, 560, [1.25, 1.3, 1.25, 1.2][i], tCh[i] + .25, tCh[i] + 2.6, { anim: i === 0 ? 'spin' : 'swing', z: 3, ry: -.4 }));
-  const CS = [2, 5, 9, 13], HX = 830, HY = 850, nxt = i => CS.includes(i + 1) ? tCh[CS.indexOf(i + 1)] - .7 : S[i + 1].voStart - .9;
+  const CS = [2, 5, 9, 14], HX = 830, HY = 850, nxt = i => CS.includes(i + 1) ? tCh[CS.indexOf(i + 1)] - .7 : S[i + 1].voStart - .9;
   const tin = i => CS.includes(i) ? tCh[CS.indexOf(i)] + 2.7 : S[i].voStart - .5;
-  const HERO = [[1, mQuote, .95, 'spin'], [2, mTarget, 1.0, 'beat'], [3, mBolt, 1.05, 'beat'], [4, mFunnel, 1.0, 'beat'], [5, mBubbles, .88, 'beat'], [6, mTag, 1.0, 'beat'], [7, mShield, 1.05, 'beat'], [8, mTrophy, 1.05, 'spin'],
-    [9, mQuotes, 1.05, 'beat'], [10, mBell, 1.1, 'swing'], [11, mPerson, 1.05, 'beat'], [12, mTruck, .85, 'beat'], [13, mTrend, 1.0, 'beat'], [14, mCalendar, 1.05, 'beat'], [15, mWatch, 1.0, 'beat']];
-  for (const [i, mk, sc, anim] of HERO) { const p = (HPOS[i] || [HX, HY]); addIcon(mk(), p[0], p[1], sc, i === 1 ? tin(1) + .4 : tin(i), i === 15 ? S[16].voStart - 1.0 : nxt(i), { anim, z: 2.4, ry: .45, hero: true, r: p[2] || 1 }); }
+  const HERO = [[1, mQuote, .9, 'spin'], [2, mTarget, 1.0, 'beat'], [3, mBolt, 1.05, 'beat'], [4, mFunnel, 1.0, 'beat'], [5, mBubbles, .88, 'beat'], [6, mTag, 1.0, 'beat'], [7, mShield, 1.05, 'beat'], [8, mTrophy, 1.05, 'spin'],
+    [9, mQuotes, 1.05, 'beat'], [10, mWatch, 1.0, 'beat'], [11, mBell, 1.1, 'swing'], [12, mPerson, 1.05, 'beat'], [13, mTruck, .85, 'beat'], [14, mTrend, 1.0, 'beat'], [15, mCalendar, 1.05, 'beat'], [16, mTarget, 1.0, 'beat']];
+  for (const [i, mk, sc, anim] of HERO) { const p = (HPOS[i] || [HX, HY]); addIcon(mk(), p[0], p[1], sc, i === 1 ? tin(1) + .4 : tin(i), i === 16 ? S[17].voStart - 1.0 : nxt(i), { anim, z: 2.4, ry: .45, hero: true, r: p[2] || 1 }); }
   renderer.compile(scene, camera);
   return true;
 })();

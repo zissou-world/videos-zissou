@@ -1,7 +1,7 @@
 """Linha do tempo: falas por cena, com pausas maiores antes dos capítulos. Uso: python3 scripts/cues.py"""
 import json
-SCENES = [['l' + str(i)] for i in range(1, 19)]
-PRE = {1: .4, 2: 3.2, 5: 3.2, 9: 3.2, 13: 3.2, 16: 1.6, 17: 1.4}   # extra room for chapter cards / checklist / closing
+SCENES = [['l1'], ['l2'], ['l3'], ['l4'], ['l5'], ['l6'], ['l7'], ['l8'], ['l9'], ['l10'], ['l19'], ['l11'], ['l12'], ['l13'], ['l14'], ['l15'], ['l16'], ['l17'], ['l18']]
+PRE = {1: .4, 2: 3.2, 5: 3.2, 9: 3.2, 14: 3.2, 17: 1.6, 18: 1.4}   # extra room for chapter cards / checklist / closing
 START, GAP_IN, GAP_SCENE, TAIL = 10.0, .5, 1.1, 7.0
 def words_of(k):
     a = json.load(open(f'audio/vo/{k}.json'))

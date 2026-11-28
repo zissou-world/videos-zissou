@@ -13,15 +13,15 @@ def Wd(si, w, n=1):
             if k == n: return x['t']
     raise SystemExit(f'palavra {w} na cena {si}')
 SC = cues['scenes']; TR = [(SC[i]['voEnd'] + SC[i + 1]['voStart']) / 2 for i in range(len(SC) - 1)]
-CH = (2, 5, 9, 13)
+CH = (2, 5, 9, 14)
 SFX = [('reveal', 1.4, -16), ('whoosh', 5.6, -16)] + [('whoosh', SC[i]['voStart'] - 3.6, -17) for i in CH] + [('reveal', SC[i]['voStart'] - 3.2, -21) for i in CH]
 POPS = [(0, 'risco', 'pop'), (0, 'dinheiro', 'pop'), (2, 'card', 'pop'), (2, 'whatsapp', 'click'), (2, 'ligar', 'click'), (2, 'adiar', 'click'), (3, 'contato', 'click'), (3, 'registrou', 'click'), (3, 'proximo', 'tick'),
         (4, 'followup', 'tick'), (4, 'meus', 'tick'), (4, 'loja', 'tick'), (4, 'fechados', 'tick'), (4, 'perdidos', 'tick'), (5, 'recebeu', 'tick'), (5, 'abriu', 'tick'), (5, 'respondeu', 'tick'),
-        (6, 'filtros', 'click'), (7, 'cinco', 'click'), (7, 'dez', 'click'), (7, 'avisa', 'pop'), (7, 'aprovacao', 'pop'), (8, 'passado', 'pop'), (9, 'whatsapp', 'pop'), (9, 'instagram', 'pop'), (9, 'messenger', 'pop'),
-        (10, 'aviso', 'pop'), (10, 'vinte', 'tick'), (11, 'aceitar', 'click'), (11, 'responda', 'pop'), (11, 'colega', 'pop'), (12, 'encaminha', 'pop'), (13, 'arraste', 'snap'), (14, 'agende', 'click'),
-        (15, 'urgentes', 'tick'), (15, 'atencao', 'tick'), (15, 'vermelhos', 'pop'), (16, 'foco', 'tick'), (16, 'recuperacao', 'tick'), (16, 'aceitar', 'tick'), (16, 'agendar', 'tick')]
+        (6, 'filtros', 'click'), (7, 'cinco', 'click'), (7, 'dez', 'click'), (7, 'avisa', 'pop'), (7, 'aprovacao', 'pop'), (8, 'passado', 'pop'), (9, 'whatsapp', 'pop'), (9, 'instagram', 'pop'), (9, 'messenger', 'pop'), (10, 'cinco', 'pop'), (10, 'vezes', 'reveal'),
+        (11, 'aviso', 'pop'), (11, 'vinte', 'tick'), (12, 'aceitar', 'click'), (12, 'responda', 'pop'), (12, 'colega', 'pop'), (13, 'encaminha', 'pop'), (14, 'arraste', 'snap'), (15, 'agende', 'click'),
+        (16, 'urgentes', 'tick'), (16, 'atencao', 'tick'), (16, 'vermelhos', 'pop'), (17, 'foco', 'tick'), (17, 'recuperacao', 'tick'), (17, 'aceitar', 'tick'), (17, 'agendar', 'tick')]
 SFX += [(k, Wd(si, w) - .05, -21 if k in ('tick', 'type') else (-16 if k == 'click' else -18)) for si, w, k in POPS]
-SFX += [('swell', SC[17]['voStart'] - 1.2, -19), ('reveal', cues['duration'] - 5.4, -17)]
+SFX += [('swell', SC[18]['voStart'] - 1.2, -19), ('reveal', cues['duration'] - 5.4, -17)]
 SFX = [(k, t + PRE, g) for k, t, g in SFX] + ([('swell', .4, -17), ('whoosh', 3.3, -13), ('whoosh', 4.5, -15)] if PRE else [])
 DUR = cues['duration'] + PRE
 inp, fc, mixv = ['-i', 'audio/music_a.mp3'], [], []

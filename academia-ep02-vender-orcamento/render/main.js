@@ -755,12 +755,25 @@ function openingText(c, t) {
 }
 // ---------- main composition ----------
 const TCH = () => { const S = SC; return [S[2].voStart - 3.4, S[5].voStart - 3.4, S[7].voStart - 3.4, S[9].voStart - 3.4, S[14].voStart - 3.4]; };
+function endCard(c, t, te) {   // branded end card: same mood as the opening, staggered titles
+  const ke = eio(pr(t, te, 1.1)); if (ke <= 0) return;
+  c.save(); c.globalAlpha = ke;
+  const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0E131C'); g.addColorStop(1, '#1D2A40'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  const pulse = .5 + .5 * Math.sin(t * 2), gl = c.createRadialGradient(960, 440, 0, 960, 440, 760); gl.addColorStop(0, `rgba(228,121,111,${.24 + .08 * pulse})`); gl.addColorStop(1, 'rgba(228,121,111,0)'); c.fillStyle = gl; c.fillRect(0, 0, W, H);
+  c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 5; i++) { const x = (-600 + ((t - te) * 380 + i * 520) % 3000); const gg = c.createLinearGradient(x, 0, x + 220, 0); gg.addColorStop(0, 'rgba(255,220,200,0)'); gg.addColorStop(.5, 'rgba(255,220,200,.06)'); gg.addColorStop(1, 'rgba(255,220,200,0)'); c.fillStyle = gg; c.save(); c.translate(x, 0); c.rotate(.25); c.fillRect(0, -200, 220, 1600); c.restore(); }
+  c.restore();
+  renderer.render(scene, camera); c.save(); c.globalAlpha = ke; c.drawImage(glc, 0, 0); c.restore();
+  rise(c, 'ZISSOU WORLD ACADEMY', 960, 712, 54, '#FFFFFF', t, te + .8, { al: 'center', ls: 12 });
+  c.fillStyle = C.coral; const lw = 520 * eo(pr(t, te + 1.1, .8)); c.fillRect(960 - lw / 2, 742, lw, 4);
+  rise(c, 'PORTAL DO VENDEDOR', 960, 790, 22, 'rgba(255,255,255,.78)', t, te + 1.3, { al: 'center', ls: 10 });
+  pill(c, 'Até o próximo episódio!', 960, 836, 26, C.coral, '#fff', pr(t, te + 1.9, .6), { al: 'center' });
+}
 async function composite(c, t) {
   const S = SC, D_ = CUES.duration, tCh = TCH();
   const tB0 = 5.9, tTab0 = S[0].voStart - .35, tStage0 = S[1].voStart - .45, tClose = S[17].voStart - .5;
   const inOpen = t < 6.6, inBroll = t >= tB0 && t < tTab0 + .3, inTab = t >= tTab0 && t < tStage0 + .45, inClose = t >= tClose;
   drawBG(c, t); upd3D(t);
-  const showStage = t >= tStage0 && !inClose;
+  const showStage = t >= tStage0 && t < tClose + .8;
   if (showStage) {
     chrome(c, t, eo(pr(t, tStage0, .6)) * (1 - eio(pr(t, S[16].voStart - .8, .5))));
     // 1 · intro: the quote screen
@@ -952,11 +965,9 @@ async function composite(c, t) {
     if (kw > 0) { c.save(); c.beginPath(); c.arc(960, 540, 1200 * kw, 0, Math.PI * 2); c.clip(); await drawBroll(c, 'abertura', t, tB0, { speed: .8 }); c.restore(); } }
   // ---- closing ----
   if (inClose) {
-    await drawBroll(c, 'fechamento', t, tClose, { speed: .75, dur: 8 });
-    const k = ap(t, tClose + .6, .7); if (k.a > 0) { c.save(); c.globalAlpha = k.a; txt(c, 'PRÓXIMO EPISÓDIO', 140, 760, 22, C.coral, { ls: 8 }); txt(c, '03 · Acompanhar e atender', 136, 850, 72, '#FFFFFF'); txt(c, 'Acompanhar os orçamentos até virar venda', 140, 905, 28, 'rgba(255,255,255,.85)', { w: 600 }); c.restore(); }
-    const te = D_ - 5.4; if (t > te) { const ke = eo(pr(t, te, .8)); c.save(); c.globalAlpha = ke; const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0E131C'); g.addColorStop(1, '#1D2A40'); c.fillStyle = g; c.fillRect(0, 0, W, H); c.restore();
-      renderer.render(scene, camera); c.save(); c.globalAlpha = ke; c.drawImage(glc, 0, 0); c.restore();
-      txt(c, 'ZISSOU WORLD ACADEMY', 960, 700, 54, '#FFFFFF', { al: 'center', ls: 12, a: ke }); txt(c, 'PORTAL DO VENDEDOR', 960, 760, 22, 'rgba(255,255,255,.75)', { al: 'center', ls: 10, a: ke }); rise(c, 'Até o próximo episódio!', 960, 860, 34, C.coral, t, te + 1.0, { al: 'center' }); }
+    const kc = eio(pr(t, tClose, .8)); c.save(); c.globalAlpha = kc; await drawBroll(c, 'fechamento', t, tClose, { speed: .75, dur: 8 }); c.restore();
+    const k = ap(t, tClose + .7, .7); if (k.a > 0) { c.save(); c.globalAlpha = k.a * (1 - pr(t, D_ - 5.9, .5)); txt(c, 'PRÓXIMO EPISÓDIO', 140, 760, 22, C.coral, { ls: 8 }); txt(c, '03 · Acompanhar e atender', 136, 850, 72, '#FFFFFF'); txt(c, 'Acompanhar os orçamentos até virar venda', 140, 905, 28, 'rgba(255,255,255,.85)', { w: 600 }); c.restore(); }
+    const te = D_ - 5.4; if (t > te) endCard(c, t, te);
   }
   const fi = 1 - eo(pr(t, 0, .6)), fo = eio(pr(t, D_ - 1.1, 1.1)); if (fi > 0 || fo > 0) { c.fillStyle = `rgba(10,14,20,${Math.max(fi, fo)})`; c.fillRect(0, 0, W, H); }
 }

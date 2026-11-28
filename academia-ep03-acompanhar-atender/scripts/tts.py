@@ -22,6 +22,7 @@ LINES = {
   'l15': ('Combinou de ligar na sexta? Agende um follow-up, e o sistema te lembra no dia.', WARM),
   'l16': ('A Agenda junta os contatos prioritários do dia, separados em urgentes, atenção e em dia. Comece pelos vermelhos.', HOT),
   'l17': ('Rotina vencedora: Foco do dia, Recuperação de quem sumiu, aceitar rápido e agendar o retorno. Antes de ir, confira o checklist e faça cada item no seu portal.', HOT),
+  'l19': ('E isso tem pesquisa. Um estudo do MIT mostrou que quem responde o cliente em até cinco minutos tem vinte e uma vezes mais chance de avançar na venda do que quem demora trinta minutos. Cada minuto conta.', WARM),
   'l18': ('No próximo vídeo: os seus clientes e os seus resultados. Até lá!', HOT),
 }
 only = sys.argv[1:] or list(LINES)

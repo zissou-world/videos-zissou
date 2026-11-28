@@ -1,6 +1,6 @@
 # Zissou World Academy · Portal do Vendedor — EP. 03 · Acompanhar e atender
 
-**Duração:** 3m49s · 1920×1080 · 30 fps · legendas em `ep03-acompanhar-atender.srt`
+**Duração:** 4m01s · 1920×1080 · 30 fps · legendas em `ep03-acompanhar-atender.srt`
 **Objetivo:** transformar orçamento parado em venda e atender bem pelo WhatsApp. Cobre Foco do dia, Modo Foco, aba WhatsApp, Recuperação, conversas e fila, quadro de negociação, follow-ups e agenda.
 **Fonte:** PDF "Vídeo 3 de 5 — Acompanhar e atender" (16 cenas, 4 capítulos e um checklist). Telas da loja de demonstração, com clientes fictícios.
 
@@ -11,6 +11,7 @@
 
 **Cuidados:**
 - Nas telas que vieram vazias no PDF, desenhei os elementos que a locução descreve: conversas, fila, chat, contexto do cliente, Pós-Venda, linhas da aba WhatsApp, janela de 5% ou 10% e novo follow-up. Usei os nomes fictícios da loja de demonstração (Beatriz Camargo, Rafael Toledo, Carolina Prado e outros), sem telefone, CPF ou valor real.
+- O dado da pesquisa é o do estudo original (5 contra 30 minutos, chance de qualificar o lead). Não usei a versão "3 minutos", que não aparece no estudo.
 - A locução foi escrita sem a contração "pra", com as palavras em inglês na grafia original e num ritmo mais calmo. O ritmo foi conferido por sílabas por segundo.
 
 ## Capítulos (para a descrição do vídeo)
@@ -19,9 +20,9 @@
 0:31 Capítulo 01 · Foco do dia
 1:11 Capítulo 02 · WhatsApp e Recuperação
 2:06 Capítulo 03 · Conversas e fila
-2:58 Capítulo 04 · Quadro, follow-ups e agenda
-3:25 Rotina e checklist
-3:38 Próximo episódio
+3:11 Capítulo 04 · Quadro, follow-ups e agenda
+3:38 Rotina e checklist
+3:50 Próximo episódio
 ```
 
 | # | Cena | Visual | Locução |
@@ -37,6 +38,7 @@
 | 8 | **5% ou 10% e aprovação** | Janela de condição especial: 5% ou 10%, aviso de desconto já existente, regra da alçada, aprovação com justificativa, envio em fila. | "Escolha cinco ou dez por cento. Se o orçamento já tem desconto, o sistema avisa antes. O desconto total nunca passa da alçada do líder ou da coordenação. Passou? Precisa de aprovação, com justificativa. Os envios saem em fila: cem a cada dez minutos." |
 | 9 | **Recuperação de Perdidos** | Indicadores e motivos da perda. | "No menu Recuperação ficam os orçamentos e as visitas perdidos dos últimos noventa dias, com o motivo. O cliente que disse não no mês passado pode ser a venda deste mês." |
 | 10 | **Cap. 03 · Conversas** | Chegam conversas de WhatsApp, Instagram e Messenger. | "Agora, as conversas. WhatsApp, Instagram e Messenger chegam todos aqui, em tempo real. Velocidade de resposta é venda." |
+| 10b | **Cada minuto conta (pesquisa)** | Infográfico: até 5 min contra 30 min, com "21×" e "mais chance de avançar com o cliente na venda". Fonte na tela: Lead Response Management Study, MIT e InsideSales (2007), sobre a chance de qualificar o lead. | "E isso tem pesquisa. Um estudo do MIT mostrou que quem responde o cliente em até cinco minutos tem vinte e uma vezes mais chance de avançar na venda do que quem demora trinta minutos. Cada minuto conta." |
 | 11 | **A fila da loja** | Fila de Vendas da loja com "Aceitar", aviso "Cliente novo na fila" e contador de 20 min até a fila geral. | "O robô faz a triagem. Quem quer comprar entra na fila de Vendas da loja. Todos os vendedores da loja recebem o aviso, e o primeiro que aceitar leva. Se ninguém aceitar em vinte minutos, com a loja aberta, o cliente entra na fila geral." |
 | 12 | **Aceitar e responder** | Toque em Aceitar, conversa aberta e resposta, aviso "Um colega aceitou antes", contexto do cliente e o aviso da janela de 24h. | "Toque em Aceitar, e a conversa é sua. Responda logo. Se um colega aceitou antes, aparece o aviso, e a conversa some da sua fila. Do lado, você vê o cliente, o último orçamento e o que ele já comprou. Fora da janela de vinte e quatro horas, use um modelo aprovado." |
 | 13 | **Pós-venda** | Conversa com a etiqueta Pós-Venda e o aviso "Encaminhado ao time de Pós-Venda". | "Se o cliente tem dúvida de entrega, nota fiscal, troca ou garantia, o robô encaminha ao time de Pós-Venda, com o histórico completo. Você não precisa resolver sozinho." |
