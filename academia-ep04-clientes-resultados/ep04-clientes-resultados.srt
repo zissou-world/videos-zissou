@@ -23,149 +23,387 @@ E no final do vídeo, você vai saber
 ler os seus números como um gerente.
 
 6
-00:00:35,226 --> 00:00:39,054
-No Atendimento VIP ficam clientes de
-alto valor e com intenção real de
+00:00:35,226 --> 00:00:36,221
+No Atendimento VIP,
 
 7
-00:00:39,104 --> 00:00:39,414
-compra.
+00:00:36,271 --> 00:00:40,795
+a inteligência artificial seleciona
+todos os dias clientes de alto valor e
 
 8
-00:00:39,464 --> 00:00:43,742
-Pegue um, entre em contato rápido,
-e registre o resultado e o motivo.
+00:00:40,845 --> 00:00:42,792
+com intenção real de compra.
 
 9
-00:00:44,592 --> 00:00:46,283
-Na Minha Carteira estão os seus clientes,
+00:00:42,842 --> 00:00:46,484
+Em Disponíveis, toque em Pegar
+lead, e ele vai para Meus leads:
 
 10
-00:00:46,333 --> 00:00:49,616
-por oportunidade: aniversário,
-hora de trocar o colchão,
+00:00:46,534 --> 00:00:47,854
+agora é seu.
 
 11
-00:00:49,666 --> 00:00:51,578
-quem comprou colchão e
-não levou travesseiro,
+00:00:47,904 --> 00:00:51,105
+Entre em contato rápido; quanto
+mais rápido você responde,
 
 12
-00:00:51,628 --> 00:00:52,506
-e quem sumiu.
+00:00:51,155 --> 00:00:52,173
+maior a conversão.
 
 13
-00:00:52,556 --> 00:00:56,359
-Escolha um filtro, mande a
-mensagem, e registre o contato.
+00:00:52,223 --> 00:00:53,799
+Depois, registre o resultado.
 
 14
-00:01:00,409 --> 00:01:04,144
-Em Minha Evolução, você vê
-conversão, receita e ticket médio,
+00:00:53,849 --> 00:00:54,820
+Não deu certo?
 
 15
-00:01:04,194 --> 00:01:06,361
-e compara com os meses anteriores.
+00:00:54,870 --> 00:00:56,040
+Marque o motivo.
 
 16
-00:01:06,411 --> 00:01:10,458
-Troque o período: três
-meses, seis meses ou um ano.
+00:00:56,090 --> 00:00:58,418
+Os atendidos ficam em Concluídos.
 
 17
-00:01:11,308 --> 00:01:12,907
-Os gráficos mostram a tendência.
+00:00:59,268 --> 00:01:01,006
+A Minha Carteira reúne os seus clientes,
 
 18
-00:01:12,957 --> 00:01:14,021
-Conversão caindo?
+00:01:01,056 --> 00:01:03,281
+priorizados por oportunidade de recompra.
 
 19
-00:01:14,071 --> 00:01:15,171
-Reveja o follow-up.
+00:01:03,331 --> 00:01:05,336
+No topo, você vê quantos clientes tem,
 
 20
-00:01:15,221 --> 00:01:16,285
-Tíquete caindo?
+00:01:05,386 --> 00:01:07,206
+quantos estão prontos para um contato,
 
 21
-00:01:16,335 --> 00:01:18,338
-Ofereça o ritual completo.
+00:01:07,256 --> 00:01:10,896
+e quanto a carteira já gerou de
+vendas nos últimos trinta dias.
 
 22
-00:01:19,188 --> 00:01:21,367
-Aqui ficam os produtos
-que você mais vende,
+00:01:11,746 --> 00:01:14,355
+Na lateral ficam os
+segmentos: aniversário,
 
 23
-00:01:21,417 --> 00:01:23,060
-e onde você pode crescer.
+00:01:14,405 --> 00:01:17,234
+hora de trocar o colchão,
+um ano de colchão,
 
 24
-00:01:27,110 --> 00:01:30,601
-Abra o Zirank: lá está o
-ranking, com as premiações.
+00:01:17,284 --> 00:01:20,334
+quem comprou colchão e não
+levou travesseiro ou lençol,
 
 25
-00:01:30,651 --> 00:01:34,618
+00:01:20,384 --> 00:01:24,339
+o VIP silencioso, quem sumiu, e
+os clientes perto da sua loja.
+
+26
+00:01:24,389 --> 00:01:28,064
+Escolha um segmento, e a lista
+mostra só esses clientes.
+
+27
+00:01:28,914 --> 00:01:30,745
+Em Fale com estes cinco hoje,
+
+28
+00:01:30,795 --> 00:01:34,054
+o sistema já separa os cinco contatos
+mais importantes do seu dia.
+
+29
+00:01:34,104 --> 00:01:36,434
+E os filtros mostram
+quem está sem contato,
+
+30
+00:01:36,484 --> 00:01:39,034
+quem você já contatou,
+quem é hora de retomar,
+
+31
+00:01:39,084 --> 00:01:40,588
+e quem foi adiado.
+
+32
+00:01:41,438 --> 00:01:42,607
+Toque no cliente.
+
+33
+00:01:42,657 --> 00:01:46,055
+Do lado aparecem o motivo do
+contato, o desconto sugerido,
+
+34
+00:01:46,105 --> 00:01:49,538
+o que aconteceu no último contato
+e o histórico de compras.
+
+35
+00:01:49,588 --> 00:01:51,732
+A mensagem já vem pronta pelo segmento,
+
+36
+00:01:51,782 --> 00:01:53,811
+e você pode editar antes de enviar.
+
+37
+00:01:53,861 --> 00:01:57,617
+Depois do contato, toque em
+Registrar novo desfecho.
+
+38
+00:02:01,667 --> 00:02:04,589
+Em Minha Evolução, você
+vê a sua conversão,
+
+39
+00:02:04,639 --> 00:02:07,039
+a sua receita e o seu ticket médio,
+
+40
+00:02:07,089 --> 00:02:11,217
+e a setinha mostra se subiu ou
+caiu em relação ao mês anterior.
+
+41
+00:02:11,315 --> 00:02:13,215
+Logo abaixo, o seu melhor mês,
+
+42
+00:02:13,265 --> 00:02:16,884
+o seu melhor dia e as premiações
+dos últimos seis meses.
+
+43
+00:02:16,934 --> 00:02:20,147
+Troque o período: três meses, seis meses,
+
+44
+00:02:20,197 --> 00:02:22,118
+um ano ou dois anos.
+
+45
+00:02:22,968 --> 00:02:26,111
+Em Premiações conquistadas, mês
+a mês, você vê o que ganhou.
+
+46
+00:02:26,161 --> 00:02:29,766
+E nos meses sem premiação,
+quanto da meta você atingiu.
+
+47
+00:02:30,616 --> 00:02:32,633
+Os gráficos mostram a tendência.
+
+48
+00:02:32,683 --> 00:02:35,523
+A taxa de conversão mostra
+quantas visitas você atendeu,
+
+49
+00:02:35,573 --> 00:02:37,091
+e quantas viraram venda.
+
+50
+00:02:37,141 --> 00:02:40,214
+A receita por mês conta só os
+pedidos atribuídos a você,
+
+51
+00:02:40,264 --> 00:02:44,486
+online e na loja, com as trocas
+descontadas e as canceladas fora.
+
+52
+00:02:44,536 --> 00:02:45,682
+Conversão caindo?
+
+53
+00:02:45,732 --> 00:02:46,657
+Reveja o follow-up.
+
+54
+00:02:46,707 --> 00:02:47,772
+Tíquete caindo?
+
+55
+00:02:47,822 --> 00:02:49,721
+Ofereça o ritual completo.
+
+56
+00:02:50,571 --> 00:02:53,168
+Na Auditoria, você
+confere, pedido a pedido,
+
+57
+00:02:53,218 --> 00:02:57,115
+tudo o que está sendo computado na sua
+comissão nos últimos noventa dias.
+
+58
+00:02:57,165 --> 00:03:00,341
+É o lugar certo para tirar
+qualquer dúvida sobre comissão.
+
+59
+00:03:01,191 --> 00:03:04,926
+No Top cinco produtos do mês estão
+os itens que você mais vendeu.
+
+60
+00:03:04,976 --> 00:03:09,419
+O alerta laranja avisa quando o estoque
+está abaixo da média de vendas da
+
+61
+00:03:09,469 --> 00:03:10,290
+última semana.
+
+62
+00:03:10,340 --> 00:03:15,419
+E em O que você mais atende, você vê
+em que categoria ainda pode crescer.
+
+63
+00:03:19,469 --> 00:03:21,741
+Abra o Zirank: lá está o ranking.
+
+64
+00:03:21,791 --> 00:03:25,665
+No topo ficam as premiações do mês,
+a sua posição e quanto está em jogo;
+
+65
+00:03:25,715 --> 00:03:28,579
+em Ranking e regras,
+você vê como funciona.
+
+66
+00:03:28,629 --> 00:03:31,145
+Abaixo, o ranking dos
+vendedores, com visitas,
+
+67
+00:03:31,195 --> 00:03:32,979
+vendas, conversão e score.
+
+68
+00:03:33,029 --> 00:03:36,903
 A posição vem só das vendas
 pagas, descontados os reembolsos.
 
-26
-00:01:34,668 --> 00:01:37,252
-Veja quanto falta e suba no ranking.
+69
+00:03:36,953 --> 00:03:39,456
+Veja quanto falta, e suba no ranking.
 
-27
-00:01:38,102 --> 00:01:41,905
-Em Feedback ficam as orientações e
-os reconhecimentos da sua liderança.
+70
+00:03:40,306 --> 00:03:43,530
+Em Feedback fica a linha do
+tempo com as orientações,
 
-28
-00:01:42,061 --> 00:01:45,272
+71
+00:03:43,580 --> 00:03:47,580
+os reconhecimentos e os pontos de
+melhoria que a sua liderança enviou.
+
+72
+00:03:47,678 --> 00:03:50,819
 Leia, e use cada um deles na sua evolução.
 
-29
-00:01:46,122 --> 00:01:48,684
+73
+00:03:51,669 --> 00:03:54,185
 Quando a coordenação
 vier fazer a auditoria,
 
-30
-00:01:48,734 --> 00:01:52,260
+74
+00:03:54,235 --> 00:03:58,399
 abra o QR Check-in da
 Auditoria e mostre esta tela.
 
-31
-00:01:52,310 --> 00:01:54,778
-O código muda a cada poucos segundos.
+75
+00:03:58,449 --> 00:04:00,930
+O coordenador escaneia o QR com o celular,
 
-32
-00:01:57,228 --> 00:02:00,220
+76
+00:04:00,980 --> 00:04:03,171
+e isso valida a presença na loja.
+
+77
+00:04:03,221 --> 00:04:05,435
+O código muda a cada poucos segundos,
+
+78
+00:04:05,485 --> 00:04:09,473
+e a auditoria é liberada
+automaticamente depois do check-in.
+
+79
+00:04:10,323 --> 00:04:11,399
+Ficou alguma dúvida?
+
+80
+00:04:11,449 --> 00:04:14,069
+As mais comuns: venda cancelada não conta,
+
+81
+00:04:14,119 --> 00:04:15,915
+e troca é descontada.
+
+82
+00:04:15,965 --> 00:04:18,156
+A sua comissão, você confere na Auditoria,
+
+83
+00:04:18,206 --> 00:04:19,178
+pedido a pedido.
+
+84
+00:04:19,228 --> 00:04:22,647
+E o ranking usa só venda
+paga, sem os reembolsos.
+
+85
+00:04:25,097 --> 00:04:28,089
 Todo dia: um VIP e cinco
 contatos da carteira.
 
-33
-00:02:00,270 --> 00:02:01,834
+86
+00:04:28,139 --> 00:04:29,703
 Uma vez por dia, os seus números.
 
-34
-00:02:01,884 --> 00:02:03,494
+87
+00:04:29,753 --> 00:04:31,363
 Uma vez por semana, o ranking.
 
-35
-00:02:03,544 --> 00:02:07,927
+88
+00:04:31,413 --> 00:04:35,796
 Antes de ir, confira o checklist
 e faça cada item no seu portal.
 
-36
-00:02:10,177 --> 00:02:12,252
+89
+00:04:38,046 --> 00:04:40,121
 Parabéns: você concluiu
 a trilha do vendedor!
 
-37
-00:02:12,302 --> 00:02:14,341
+90
+00:04:40,171 --> 00:04:42,210
 Se você é líder, o vídeo cinco é o seu.
 
-38
-00:02:14,391 --> 00:02:15,582
+91
+00:04:42,260 --> 00:04:43,451
 Bora vender!

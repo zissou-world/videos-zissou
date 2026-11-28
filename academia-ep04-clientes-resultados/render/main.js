@@ -600,7 +600,7 @@ function chrome(c, t, a) {
   if (a <= 0) return; c.save(); c.globalAlpha = a;
   if (IMG.icon) { c.drawImage(IMG.iconC, TX, 74, 34, 34 * IMG.icon.height / IMG.icon.width); }
   txt(c, 'ZISSOU WORLD ACADEMY', TX + 48, 98, 18, C.ink, { ls: 5 }); const tw1 = tw(c, 'ZISSOU WORLD ACADEMY', 18, 700, 5); txt(c, '·  EP. 04 · CLIENTES E RESULTADOS', TX + 48 + tw1 + 18, 98, 18, C.slate, { ls: 4 });
-  const starts = [...TCH(), SC[10].voStart - .8];
+  const starts = [...TCH(), SC[16].voStart - .8];
   for (let i = 0; i < 3; i++) { const x = 1390 + i * 150, k = clamp((t - starts[i]) / (starts[i + 1] - starts[i])); rr(c, x, 88, 136, 6, 3); c.fillStyle = C.grayL; c.fill(); if (k > 0) { rr(c, x, 88, 136 * k, 6, 3); c.fillStyle = C.coral; c.fill(); }
     txt(c, CHAPS[i][0], x, 78, 14, k > 0 && k < 1 ? C.coral : C.slate, { ls: 2 }); }
   c.restore();
@@ -638,7 +638,7 @@ function vipScreen(cc, t) {
   [[150, 214, '3'], [585, 214, 'R$ 48.600'], [1030, 214, 'R$ 16.200']].forEach(([x, y, v]) => { cover(cc, x, y, 220, 30, '#fff'); txt(cc, v, x + 5, y + 24, 22, '#141B26'); });
   cover(cc, 96, 330, 1312, 300, SW.vip);
   const rows = [['TR', 'Thiago Rangel', 'LTV R$ 21.400 · intenção: colchão king'], ['LM', 'Luiza Menezes', 'LTV R$ 15.400 · intenção: travesseiros'], ['HS', 'Henrique Salles', 'LTV R$ 11.800 · intenção: kit cama']];
-  rows.forEach(([ini, n, d], i) => { const k = pr(t, SC[2].voStart + .4 + i * .25, .4); if (k <= 0) return; const y = 338 + i * 92, mine = i === 0 && t > Wd(2, 'pegue') + .2; cc.save(); cc.globalAlpha *= clamp(k * 2);
+  rows.forEach(([ini, n, d], i) => { const k = pr(t, SC[2].voStart + .4 + i * .25, .4); if (k <= 0) return; const y = 338 + i * 92, mine = i === 0 && t > Wd(2, 'pegar') + .2; cc.save(); cc.globalAlpha *= clamp(k * 2);
     rr(cc, 96, y, 1312, 80, 14); cc.fillStyle = mine ? '#FFF8EC' : '#fff'; cc.fill(); cc.lineWidth = 1.5; cc.strokeStyle = mine ? '#F2B45A' : '#E6E8EB'; cc.stroke(); avatar(cc, 140, y + 40, 22, ini, '#FFF1D6');
     txt(cc, n, 180, y + 36, 18, '#141B26'); txt(cc, d, 180, y + 60, 14, '#6B7280', { w: 600 }); rr(cc, 1040, y + 24, 120, 32, 16); cc.fillStyle = '#FFF1D6'; cc.fill(); txt(cc, '🔥 Lead quente', 1100, y + 45, 13, '#B8650B', { al: 'center' });
     rr(cc, 1180, y + 20, 200, 40, 20); cc.fillStyle = mine ? '#1F8A57' : '#141B26'; cc.fill(); txt(cc, mine ? '✓ No seu nome' : 'Pegar lead', 1280, y + 46, 15, '#fff', { al: 'center' }); cc.restore(); });
@@ -669,25 +669,36 @@ function qrScreen(cc, t) {
 function feedbackScreen(cc, t) {
   cover(cc, 94, 104, 1320, 300, SW.fb);
   const items = [['RECONHECIMENTO', 'Parabéns pelo follow-up dos orçamentos desta semana!', 'Coordenação · Itaim Bibi · hoje', '#E7F6EE', '#1F8A57', 'reconhecimentos'], ['ORIENTAÇÃO', 'Ofereça o ritual completo nas vendas de colchão.', 'Liderança · ontem', '#FFF6E3', '#8A5A00', 'orientacoes']];
-  items.forEach(([tg, msg, by, bg, col, w], i) => { const k = pr(t, Wd(8, w) - .3, .45); if (k <= 0) return; const y = 110 + i * 130; cc.save(); cc.globalAlpha *= clamp(k * 2);
+  items.forEach(([tg, msg, by, bg, col, w], i) => { const k = pr(t, Wd(13, w) - .3, .45); if (k <= 0) return; const y = 110 + i * 130; cc.save(); cc.globalAlpha *= clamp(k * 2);
     rr(cc, 96, y, 1312, 112, 16); cc.fillStyle = '#fff'; cc.fill(); cc.lineWidth = 1.5; cc.strokeStyle = '#E6E8EB'; cc.stroke(); rr(cc, 120, y + 22, tw(cc, tg, 12, 700) + 24, 26, 13); cc.fillStyle = bg; cc.fill(); txt(cc, tg, 132, y + 40, 12, col, { ls: 1 });
     txt(cc, msg, 120, y + 78, 20, '#141B26'); txt(cc, by, 1384, y + 40, 13, '#9AA1AB', { al: 'right', w: 600 }); cc.restore(); });
 }
+function faqInfo(c, t) {
+  const S = SC[15], X = 820, Y = 190, Wb = 1020;
+  const p = ap(t, S.voStart - .3, .6), ko = eio(pr(t, SC[16].voStart - .9, .4)); if (p.a <= 0 || ko >= 1) return;
+  c.save(); c.globalAlpha = p.a * (1 - ko); card(c, X, Y, Wb, 700, { r: 32 });
+  txt(c, 'DÚVIDAS FREQUENTES', X + 50, Y + 70, 20, C.coral, { ls: 5 });
+  const qa = [['Venda cancelada conta?', 'Não. Canceladas ficam fora, e trocas são descontadas.', 'cancelada'], ['Onde confiro a minha comissão?', 'Na Auditoria, pedido a pedido (últimos 90 dias).', 'comissao'], ['O ranking usa venda não paga?', 'Não. Só vendas pagas, sem os reembolsos.', 'ranking']];
+  qa.forEach(([q, r, w], i) => { const k = ap(t, Wd(15, w) - .4, .55); if (k.a <= 0) return; const y = Y + 110 + i * 190 + k.dy; c.save(); c.globalAlpha *= k.a;
+    rr(c, X + 40, y, Wb - 80, 160, 22); c.fillStyle = i === 1 ? C.coralL : '#F6F7F9'; c.fill(); txt(c, q, X + 76, y + 62, 30, C.ink, { mw: Wb - 160 }); txt(c, r, X + 76, y + 110, 24, C.slate, { w: 600, mw: Wb - 160 });
+    check(c, X + Wb - 90, y + 50, 40, pr(t, Wd(15, w) + .2, .5), '#3BA776'); c.restore(); });
+  c.restore();
+}
 function summary(c, t) {
-  const S = SC[10], t0 = S.voStart - .4, t1 = Wd(10, 'antes') - .4; if (t < t0 - .1 || t > t1 + .6) return;
+  const S = SC[16], t0 = S.voStart - .4, t1 = Wd(16, 'antes') - .4; if (t < t0 - .1 || t > t1 + .6) return;
   const ko = eio(pr(t, t1, .5)); c.save(); c.globalAlpha = 1 - ko;
   kicker(c, 'A SUA ROTINA', 960, 300, t, t0, { size: 24, al: 'center' });
   const st = [['TODO DIA', '1 VIP + 5 contatos', 'da carteira', 'vip'], ['1× POR DIA', 'Os seus números', 'conversão, receita, ticket', 'numeros'], ['1× POR SEMANA', 'O ranking', 'Zirank: só venda paga', 'semana']];
-  st.forEach(([k1, a, b, w], i) => { const q = ap(t, Wd(10, w) - .25, .5); if (q.a <= 0) return; const x = 290 + i * 460, y = 390 + q.dy;
+  st.forEach(([k1, a, b, w], i) => { const q = ap(t, Wd(16, w) - .25, .5); if (q.a <= 0) return; const x = 290 + i * 460, y = 390 + q.dy;
     c.save(); c.globalAlpha *= q.a; card(c, x, y, 420, 320, { r: 28 }); txt(c, k1, x + 34, y + 70, 20, C.coral, { ls: 4 }); txt(c, a, x + 34, y + 150, 38, C.ink, { mw: 360 }); txt(c, b, x + 34, y + 196, 22, C.slate, { w: 600, mw: 360 }); c.fillStyle = C.coral; c.fillRect(x + 34, y + 236, 60, 5); c.restore(); });
   c.restore();
 }
 function checklist(c, t) {
-  const t0 = Wd(10, 'antes') - .2, t1 = SC[11].voStart - .6; if (t < t0 - .1 || t > t1 + .6) return;
+  const t0 = Wd(16, 'antes') - .2, t1 = SC[17].voStart - .6; if (t < t0 - .1 || t > t1 + .6) return;
   const p = ap(t, t0, .6), ko = eio(pr(t, t1, .5)); c.save(); c.globalAlpha = p.a * (1 - ko);
-  card(c, 400, 200, 1120, 680, { r: 36 }); txt(c, 'CHECKLIST · FAÇA AGORA NO SEU PORTAL', 460, 275, 20, C.coral, { ls: 5 });
-  const items = ['Peguei um VIP', 'Fiz contatos da carteira', 'Sei ler conversão e ticket', 'Sei ler a tendência nos gráficos', 'Sei minha posição no Zirank'];
-  items.forEach((s, i) => { const tt = t0 + .6 + i * .6, y = 330 + i * 100; const k = pr(t, tt, .4);
+  card(c, 400, 170, 1120, 760, { r: 36 }); txt(c, 'CHECKLIST · FAÇA AGORA NO SEU PORTAL', 460, 245, 20, C.coral, { ls: 5 });
+  const items = ['Peguei um VIP e registrei o resultado', 'Fiz os 5 contatos do dia na carteira', 'Registrei o desfecho de cada contato', 'Sei ler conversão, receita e ticket', 'Conferi a Auditoria da minha comissão', 'Sei minha posição no Zirank'];
+  items.forEach((s, i) => { const tt = t0 + .6 + i * .55, y = 300 + i * 100; const k = pr(t, tt, .4);
     rr(c, 460, y, 1000, 78, 18); c.fillStyle = k > 0 ? '#F4FBF7' : '#F6F7F9'; c.fill(); checkbox(c, 488, y + 20, 38, pr(t, tt + .2, .4)); txt(c, s, 550, y + 50, 28, C.ink, { a: .4 + .6 * clamp(k * 2), mw: 880 }); });
   c.restore();
 }
@@ -729,15 +740,15 @@ function endCard(c, t, te) {   // graduation card: end of the seller track
   confetti(c, t, te + 1.9);
 }
 // ---------- main composition ----------
-const TCH = () => { const S = SC; return [S[2].voStart - 3.4, S[4].voStart - 3.4, S[7].voStart - 3.4]; };
+const TCH = () => { const S = SC; return [S[2].voStart - 3.4, S[7].voStart - 3.4, S[12].voStart - 3.4]; };
 async function composite(c, t) {
   const S = SC, D_ = CUES.duration, tCh = TCH();
-  const tB0 = 5.9, tTab0 = S[0].voStart - .35, tStage0 = S[1].voStart - .45, tClose = S[11].voStart - .5;
+  const tB0 = 5.9, tTab0 = S[0].voStart - .35, tStage0 = S[1].voStart - .45, tClose = S[17].voStart - .5;
   const inOpen = t < 6.6, inBroll = t >= tB0 && t < tTab0 + .3, inTab = t >= tTab0 && t < tStage0 + .45, inClose = t >= tClose;
   drawBG(c, t); upd3D(t);
   const showStage = t >= tStage0 && t < tClose + .8;
   if (showStage) {
-    chrome(c, t, eo(pr(t, tStage0, .6)) * (1 - eio(pr(t, S[10].voStart - .8, .5))));
+    chrome(c, t, eo(pr(t, tStage0, .6)) * (1 - eio(pr(t, S[16].voStart - .8, .5))));
     // 1 · intro
     if (t < tCh[0] + .5) {
       head(c, t, 'EPISÓDIO 04 · RESULTADOS', 'A base', 'também vende.', S[1].voStart - .3, S[1].voEnd + .8);
@@ -749,82 +760,146 @@ async function composite(c, t) {
     // 2 · atendimento VIP
     if (t > tCh[0] + 2.4 && t < S[3].voStart) {
       head(c, t, 'CAPÍTULO 01', 'Atendimento', 'VIP.', S[2].voStart - .3, S[2].voEnd + .4);
-      bullet(c, t, 'Alto valor e intenção real', 'de compra', 600, Wd(2, 'valor') - .2, S[2].voEnd + .4, { n: '1' });
-      bullet(c, t, 'Pegue um e chame rápido', null, 690, Wd(2, 'pegue') - .2, S[2].voEnd + .4, { n: '2' });
-      bullet(c, t, 'Registre resultado e motivo', null, 770, Wd(2, 'registre') - .2, S[2].voEnd + .4, { n: '3' });
+      bullet(c, t, 'A IA escolhe todo dia', 'alto valor e intenção real', 580, Wd(2, 'inteligencia') - .2, S[2].voEnd + .4, { n: '1' });
+      bullet(c, t, 'Pegar lead › Meus leads', 'agora o cliente é seu', 670, Wd(2, 'pegar') - .2, S[2].voEnd + .4, { n: '2' });
+      bullet(c, t, 'Registre o resultado', 'não deu certo? marque o motivo', 760, Wd(2, 'registre') - .2, S[2].voEnd + .4, { n: '3' });
       tag(c, t, 'Leads quentes', Wd(2, 'intencao') - .2, S[2].voEnd + .4, { y: 880, bg: C.coral });
-      const map = tabletShot(c, IMG.vip, t, [[S[2].voStart - .6, 720, 421, 1], [S[2].voStart + .4, 740, 400, 1.25]], { draw: withScreen(cc => vipScreen(cc, t)) });
-      const [px, py] = map(1280, 378); ring(c, px, py, 56, t, Wd(2, 'pegue') - .1);
-      const cp = cursorAt(t, [[Wd(2, 'pegue') - .6, px - 200, py + 140], [Wd(2, 'pegue'), px, py], [S[2].voEnd, px, py]]); if (cp) cursor(c, cp[0], cp[1], pr(t, Wd(2, 'pegue') + .05, .4));
-      const a = map(99, 283), b = map(430, 314); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(2, 'registre') - .2);
+      const map = tabletShot(c, IMG.vip, t, [[S[2].voStart - .6, 720, 421, 1], [S[2].voStart + .4, 740, 300, 1.15], [Wd(2, 'pegar') - .4, 1050, 420, 1.45], [Wd(2, 'concluidos') - .6, 400, 300, 1.4]], { draw: withScreen(cc => vipScreen(cc, t)) });
+      const [px, py] = map(1280, 378); if (t < Wd(2, 'concluidos') - .6) ring(c, px, py, 56, t, Wd(2, 'pegar') - .1);
+      const cp = cursorAt(t, [[Wd(2, 'pegar') - .6, px - 200, py + 140], [Wd(2, 'pegar'), px, py], [Wd(2, 'contato') - .2, px, py]]); if (cp && t < Wd(2, 'contato')) cursor(c, cp[0], cp[1], pr(t, Wd(2, 'pegar') + .05, .4));
+      [['disponiveis', 99, 222], ['meus', 231, 326], ['concluidos', 335, 430]].forEach(([w, x0, x1]) => { const a = map(x0, 283), b = map(x1, 314); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(2, w) - .15, Wd(2, w) + 1.2); });
+      let a = map(94, 189), b = map(1411, 260); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(2, 'valor') - .2, Wd(2, 'disponiveis') - .4);
     }
-    // 3 · minha carteira
-    if (t > S[3].voStart - .8 && t < tCh[1]) {
+    // 3 · minha carteira: visão geral
+    if (t > S[3].voStart - .8 && t < S[4].voStart) {
       head(c, t, 'CAPÍTULO 01', 'Minha', 'Carteira.', S[3].voStart - .3, S[3].voEnd + .4);
-      [['Aniversário', 'aniversario'], ['Hora de trocar o colchão', 'trocar'], ['Colchão sem travesseiro', 'travesseiro'], ['Quem sumiu', 'sumiu']].forEach(([s, w], i) => bullet(c, t, s, null, 590 + i * 62, Wd(3, w) - .2, S[3].voEnd + .4, { n: String(i + 1) }));
-      tag(c, t, 'Escolha o motivo do contato', Wd(3, 'filtro') - .3, S[3].voEnd + .4, { y: 880, bg: C.coral });
-      const map = tabletShot(c, IMG.carteira, t, [[S[3].voStart - .6, 720, 421, 1], [S[3].voStart + .3, 330, 420, 1.55], [Wd(3, 'sumiu') + .2, 330, 420, 1.55], [Wd(3, 'mensagem') - .3, 1150, 400, 1.6]]);
-      [['aniversario', 295], ['trocar', 331], ['travesseiro', 403], ['sumiu', 511]].forEach(([w, y], i, arr) => { const a = map(76, y), b = map(301, y + 27); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(3, w) - .15, i < arr.length - 1 ? Wd(3, arr[i + 1][0]) - .15 : Wd(3, 'mensagem') - .5); });
-      const [mx, my] = map(1220, 384); ring(c, mx, my, 60, t, Wd(3, 'mensagem') - .1);
-      const a = map(1020, 414), b = map(1420, 450); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(3, 'registre') - .15);
+      bullet(c, t, 'Priorizada por recompra', null, 600, Wd(3, 'priorizados') - .2, S[3].voEnd + .4, { icon: 'spark' });
+      bullet(c, t, 'Clientes e prontos', 'para um contato', 680, Wd(3, 'prontos') - .3, S[3].voEnd + .4, { n: '1' });
+      bullet(c, t, 'Quanto a carteira gerou', 'nos últimos 30 dias', 780, Wd(3, 'gerou') - .3, S[3].voEnd + .4, { n: '2' });
+      tag(c, t, 'A base também vende', Wd(3, 'recompra') - .2, S[3].voEnd + .4, { y: 880 });
+      const map = tabletShot(c, IMG.carteira, t, [[S[3].voStart - .6, 720, 421, 1], [S[3].voStart + .5, 720, 120, 1.3], [Wd(3, 'gerou') - .4, 950, 125, 1.6]]);
+      [['clientes', 64, 216], ['prontos', 216, 369], ['gerou', 828, 981]].forEach(([w, x0, x1]) => { const a = map(x0, 82), b = map(x1, 165); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(3, w) - .15); });
     }
-    // 5 · minha evolução
-    if (t > tCh[1] + 2.4 && t < S[5].voStart) {
-      head(c, t, 'CAPÍTULO 02', 'Minha', 'Evolução.', S[4].voStart - .3, S[4].voEnd + .4);
-      [['Conversão', 'conversao'], ['Receita', 'receita'], ['Ticket médio', 'tiquete']].forEach(([s, w], i) => bullet(c, t, s, null, 600 + i * 70, Wd(4, w) - .2, S[4].voEnd + .4, { n: String(i + 1) }));
-      tag(c, t, 'Conversão, receita, ticket', Wd(4, 'conversao') - .2, S[4].voEnd + .4, { y: 880 });
-      const kp = [['tres', 923], ['seis', 966], ['ano', 1007]];
-      const map = tabletShot(c, IMG.evolucao, t, [[S[4].voStart - .6, 720, 421, 1], [S[4].voStart + .3, 752, 200, 1.4], [Wd(4, 'periodo') - .4, 1000, 120, 1.9]], { draw: withScreen(cc => { const on = kp.filter(([w]) => t > Wd(4, w) - .1).pop(); if (on) { rr(cc, on[1] - 20, 68, 40, 28, 14); cc.fillStyle = '#141B26'; cc.fill(); txt(cc, on[0] === 'tres' ? '3m' : on[0] === 'seis' ? '6m' : '1a', on[1], 87, 14, '#fff', { al: 'center' }); } }) });
-      [['conversao', 264], ['receita', 594], ['tiquete', 923]].forEach(([w, x]) => { const a = map(x, 129), b = map(x + 317, 235); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(4, w) - .15, Wd(4, 'periodo') - .5); });
-      const a = map(898, 63), b = map(1068, 100); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(4, 'periodo') - .2);
+    // 4 · segmentos
+    if (t > S[4].voStart - .8 && t < S[5].voStart) {
+      head(c, t, 'CAPÍTULO 01', 'Segmentos', 'da carteira.', S[4].voStart - .3, S[4].voEnd + .4);
+      [['Aniversário', 'aniversario'], ['Trocar / 1 ano de colchão', 'trocar'], ['Cross: travesseiro, lençol', 'travesseiro'], ['VIP silencioso e sumidos', 'silencioso'], ['Perto da sua loja', 'perto']].forEach(([s2, w], i) => bullet(c, t, s2, null, 570 + i * 60, Wd(4, w) - .2, S[4].voEnd + .4, { n: String(i + 1) }));
+      tag(c, t, 'Escolha o motivo do contato', Wd(4, 'escolha') - .3, S[4].voEnd + .4, { y: 880, bg: C.coral });
+      const map = tabletShot(c, IMG.carteira, t, [[S[4].voStart - .6, 720, 421, 1], [S[4].voStart + .3, 260, 400, 1.7]]);
+      [['aniversario', 295, 322], ['trocar', 331, 394], ['travesseiro', 403, 466], ['silencioso', 475, 538], ['perto', 241, 268]].forEach(([w, y0, y1]) => { const a = map(76, y0), b = map(301, y1); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(4, w) - .15, Wd(4, w) + 1.0); });
+      const a = map(326, 329), b = map(987, 609); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(4, 'lista') - .2);
     }
-    // 6 · gráficos
+    // 5 · fale com estes 5 hoje + filtros
     if (t > S[5].voStart - .8 && t < S[6].voStart) {
-      head(c, t, 'CAPÍTULO 02', 'Leia a', 'tendência.', S[5].voStart - .3, S[5].voEnd + .4);
-      bullet(c, t, 'Conversão caindo?', 'reveja o follow-up', 600, Wd(5, 'conversao') - .2, S[5].voEnd + .4, { icon: 'clock' });
-      bullet(c, t, 'Ticket caindo?', 'ofereça o ritual completo', 700, Wd(5, 'tiquete') - .2, S[5].voEnd + .4, { icon: 'spark' });
-      tag(c, t, 'Leia a tendência', Wd(5, 'tendencia') - .3, S[5].voEnd + .4, { y: 880, bg: C.coral });
-      const map = tabletShot(c, IMG.graficos, t, [[S[5].voStart - .6, 720, 421, 1], [Wd(5, 'conversao') - .4, 750, 470, 1.35], [Wd(5, 'tiquete') - .4, 750, 740, 1.35]]);
-      let a = map(262, 335), b = map(1241, 612); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(5, 'conversao') - .15, Wd(5, 'tiquete') - .4);
-      a = map(262, 633); b = map(1241, 842); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(5, 'tiquete') - .15);
+      head(c, t, 'CAPÍTULO 01', 'Os 5', 'de hoje.', S[5].voStart - .3, S[5].voEnd + .4);
+      bullet(c, t, 'Fale com estes 5 hoje', 'os contatos mais importantes', 600, Wd(5, 'fale') - .2, S[5].voEnd + .4, { icon: 'spark' });
+      bullet(c, t, 'Filtros de status', 'sem contato, contatados, retomar, adiados', 700, Wd(5, 'filtros') - .2, S[5].voEnd + .4, { icon: 'doc' });
+      tag(c, t, 'Fale com estes 5 hoje', Wd(5, 'cinco') - .3, S[5].voEnd + .4, { y: 880, bg: C.coral });
+      const map = tabletShot(c, IMG.carteira, t, [[S[5].voStart - .6, 650, 450, 1.45], [Wd(5, 'filtros') - .4, 620, 250, 1.75]]);
+      let a = map(326, 305), b = map(987, 609); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(5, 'fale') - .15, Wd(5, 'filtros') - .4);
+      [['sem', 423, 564, 223, 248], ['contatou', 571, 744, 223, 248], ['retomar', 751, 913, 223, 248], ['adiado', 327, 439, 256, 280]].forEach(([w, x0, x1, y0, y1]) => { const a2 = map(x0, y0), b2 = map(x1, y1); boxHi(c, a2[0], a2[1], b2[0], b2[1], t, Wd(5, w) - .15, Wd(5, w) + 1.0); });
     }
-    // 7 · top produtos
-    if (t > S[6].voStart - .8 && t < tCh[2]) {
-      head(c, t, 'CAPÍTULO 02', 'Os seus', 'produtos.', S[6].voStart - .3, S[6].voEnd + .4);
-      bullet(c, t, 'O que você mais vende', null, 600, Wd(6, 'vende') - .3, S[6].voEnd + .4, { n: '1' });
-      bullet(c, t, 'Onde você pode crescer', null, 680, Wd(6, 'crescer') - .4, S[6].voEnd + .4, { n: '2' });
-      tag(c, t, 'Seus produtos', Wd(6, 'produtos') - .2, S[6].voEnd + .4, { y: 880 });
-      const map = tabletShot(c, IMG.topprodutos, t, [[S[6].voStart - .6, 750, 470, 1.25]]);
-      let a = map(262, 349), b = map(1241, 602); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(6, 'vende') - .2, Wd(6, 'crescer') - .3);
-      a = map(262, 623); b = map(1241, 790); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(6, 'crescer') - .2);
+    // 6 · painel do cliente
+    if (t > S[6].voStart - .8 && t < tCh[1]) {
+      head(c, t, 'CAPÍTULO 01', 'O painel', 'do cliente.', S[6].voStart - .3, S[6].voEnd + .4);
+      bullet(c, t, 'Motivo e desconto sugerido', null, 580, Wd(6, 'motivo') - .2, S[6].voEnd + .4, { n: '1' });
+      bullet(c, t, 'Último contato e histórico', null, 650, Wd(6, 'ultimo') - .2, S[6].voEnd + .4, { n: '2' });
+      bullet(c, t, 'Mensagem pronta', 'pode editar antes de enviar', 720, Wd(6, 'mensagem') - .2, S[6].voEnd + .4, { n: '3' });
+      bullet(c, t, 'Registrar novo desfecho', null, 820, Wd(6, 'registrar') - .2, S[6].voEnd + .4, { n: '4' });
+      tag(c, t, 'Registre o desfecho', Wd(6, 'registrar') - .2, S[6].voEnd + .4, { y: 900, bg: C.coral });
+      const map = tabletShot(c, IMG.carteira, t, [[S[6].voStart - .6, 660, 655, 1.5], [Wd(6, 'motivo') - .4, 1200, 300, 1.55], [Wd(6, 'historico') - .5, 1200, 650, 1.55], [Wd(6, 'mensagem') - .5, 1200, 420, 1.55]]);
+      const [rx, ry] = map(650, 655); if (t < Wd(6, 'motivo')) { ring(c, rx, ry, 50, t, S[6].voStart + .2); const cp = cursorAt(t, [[S[6].voStart, rx + 200, ry + 120], [S[6].voStart + .5, rx, ry], [Wd(6, 'motivo'), rx, ry]]); if (cp) cursor(c, cp[0], cp[1], pr(t, S[6].voStart + .55, .4)); }
+      [['motivo', 1000, 170, 1440, 270], ['ultimo', 1020, 295, 1420, 350], ['historico', 1020, 660, 1420, 780], ['mensagem', 1020, 362, 1420, 490], ['registrar', 1020, 414, 1420, 450]].forEach(([w, x0, y0, x1, y1], i, arr) => { const a = map(x0, y0), b = map(x1, y1); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(6, w) - .15, i < arr.length - 1 ? Wd(6, arr[i + 1][0]) - .2 : 1e9); });
     }
-    // 8 · zirank
-    if (t > tCh[2] + 2.4 && t < S[8].voStart) {
-      head(c, t, 'CAPÍTULO 03', 'Zirank.', null, S[7].voStart - .3, S[7].voEnd + .4);
-      bullet(c, t, 'Ranking e premiações', null, 520, Wd(7, 'ranking') - .2, S[7].voEnd + .4, { n: '1' });
-      bullet(c, t, 'Só vendas pagas', 'descontados os reembolsos', 600, Wd(7, 'pagas') - .3, S[7].voEnd + .4, { n: '2' });
-      bullet(c, t, 'Veja quanto falta', 'e suba no ranking', 700, Wd(7, 'falta') - .2, S[7].voEnd + .4, { n: '3' });
-      tag(c, t, 'Zirank: só venda paga', Wd(7, 'pagas') - .2, S[7].voEnd + .4, { y: 880, bg: C.coral });
-      const map = tabletShot(c, IMG.zirank, t, [[S[7].voStart - .6, 720, 421, 1], [S[7].voStart + .4, 750, 160, 1.2], [Wd(7, 'posicao') - .4, 750, 400, 1.3]], { draw: withScreen(cc => { cover(cc, 144, 34, 190, 22, SW.zr); txt(cc, 'PREMIAÇÃO DO MÊS', 147, 50, 13, '#E4796F', { ls: 2 }); }) });
-      let a = map(96, 7), b = map(1408, 297); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(7, 'premiacoes') - .2, Wd(7, 'posicao') - .4);
-      a = map(121, 371); b = map(1383, 428); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(7, 'posicao') - .15);
+    // 7 · minha evolução
+    if (t > tCh[1] + 2.4 && t < S[8].voStart) {
+      head(c, t, 'CAPÍTULO 02', 'Minha', 'Evolução.', S[7].voStart - .3, S[7].voEnd + .4);
+      [['Conversão, receita, ticket', 'conversao'], ['Setinha vs. mês anterior', 'setinha'], ['Melhor mês, melhor dia', 'melhor'], ['3m · 6m · 1a · 2a', 'periodo']].forEach(([s2, w], i) => bullet(c, t, s2, null, 580 + i * 70, Wd(7, w) - .2, S[7].voEnd + .4, { n: String(i + 1) }));
+      tag(c, t, 'Conversão, receita, ticket', Wd(7, 'conversao') - .2, S[7].voEnd + .4, { y: 880 });
+      const kp = [['tres', 923, '3m'], ['seis', 966, '6m'], ['ano', 1007, '1a'], ['dois', 1045, '2a']];
+      const map = tabletShot(c, IMG.evolucao, t, [[S[7].voStart - .6, 720, 421, 1], [S[7].voStart + .3, 752, 180, 1.4], [Wd(7, 'melhor') - .4, 752, 300, 1.4], [Wd(7, 'periodo') - .4, 1000, 120, 1.9]], { draw: withScreen(cc => { const on = kp.filter(([w]) => t > Wd(7, w) - .1).pop(); if (on) { cover(cc, 902, 66, 160, 32, '#F3F4F6'); kp.forEach(([w, x, l]) => { if (w === on[0]) { rr(cc, x - 20, 68, 40, 28, 14); cc.fillStyle = '#141B26'; cc.fill(); } txt(cc, l, x, 87, 14, w === on[0] ? '#fff' : '#141B26', { al: 'center' }); }); } }) });
+      [['conversao', 264, 129, 581, 235], ['setinha', 594, 129, 1240, 235], ['melhor', 264, 255, 1240, 360]].forEach(([w, x0, y0, x1, y1]) => { const a = map(x0, y0), b = map(x1, y1); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(7, w) - .15, Wd(7, w) + 2.2); });
+      const a = map(898, 63), b = map(1068, 100); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(7, 'periodo') - .2);
     }
-    // 9 · feedback
+    // 8 · premiações conquistadas
     if (t > S[8].voStart - .8 && t < S[9].voStart) {
-      head(c, t, 'CAPÍTULO 03', 'Feedback', 'da liderança.', S[8].voStart - .3, S[8].voEnd + .4);
-      bullet(c, t, 'Orientações', null, 600, Wd(8, 'orientacoes') - .2, S[8].voEnd + .4, { icon: 'doc' });
-      bullet(c, t, 'Reconhecimentos', null, 680, Wd(8, 'reconhecimentos') - .2, S[8].voEnd + .4, { icon: 'spark' });
-      tag(c, t, 'Feedback da liderança', Wd(8, 'leia') - .3, S[8].voEnd + .4, { y: 880 });
-      tabletShot(c, IMG.feedback, t, [[S[8].voStart - .6, 720, 421, 1], [S[8].voStart + .3, 740, 260, 1.12]], { draw: withScreen(cc => feedbackScreen(cc, t)) });
+      head(c, t, 'CAPÍTULO 02', 'Premiações', 'conquistadas.', S[8].voStart - .3, S[8].voEnd + .4, { size: 64 });
+      bullet(c, t, 'Mês a mês, o que ganhou', null, 600, Wd(8, 'ganhou') - .3, S[8].voEnd + .4, { icon: 'spark' });
+      bullet(c, t, 'Sem premiação?', 'veja quanto da meta atingiu', 690, Wd(8, 'meta') - .5, S[8].voEnd + .4, { icon: 'doc' });
+      tag(c, t, 'Acompanhe a sua meta', Wd(8, 'meta') - .3, S[8].voEnd + .4, { y: 880 });
+      const map = tabletShot(c, IMG.evolucao, t, [[S[8].voStart - .6, 752, 560, 1.3]]);
+      let a = map(281, 580), b = map(748, 664); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(8, 'ganhou') - .2, Wd(8, 'meta') - .4);
+      a = map(281, 454); b = map(1223, 521); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(8, 'meta') - .2);
     }
-    // 10 · qr check-in
-    if (t > S[9].voStart - .8 && t < S[10].voStart - .2) {
-      head(c, t, 'CAPÍTULO 03', 'Check-in', 'da auditoria.', S[9].voStart - .3, S[9].voEnd + .4);
-      bullet(c, t, 'Coordenação chegou?', 'abra o QR Check-in', 600, Wd(9, 'auditoria') - .2, S[9].voEnd + .4, { n: '1' });
-      bullet(c, t, 'Mostre a tela', 'o código muda sozinho', 700, Wd(9, 'mostre') - .2, S[9].voEnd + .4, { n: '2' });
-      tag(c, t, 'Check-in da auditoria', Wd(9, 'abra') - .2, S[9].voEnd + .4, { y: 880 });
-      const map = tabletShot(c, IMG.qrcheckin, t, [[S[9].voStart - .6, 720, 421, 1], [Wd(9, 'codigo') - .5, 520, 480, 1.4]], { draw: withScreen(cc => qrScreen(cc, t)) });
-      const a = map(312, 236), b = map(704, 625); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(9, 'codigo') - .2);
+    // 9 · gráficos
+    if (t > S[9].voStart - .8 && t < S[10].voStart) {
+      head(c, t, 'CAPÍTULO 02', 'Leia a', 'tendência.', S[9].voStart - .3, S[9].voEnd + .4);
+      bullet(c, t, 'Taxa de conversão', 'visitas atendidas e vendas', 580, Wd(9, 'taxa') - .2, S[9].voEnd + .4, { n: '1' });
+      bullet(c, t, 'Receita por mês', 'só pedidos seus, sem canceladas', 670, Wd(9, 'receita') - .2, S[9].voEnd + .4, { n: '2' });
+      bullet(c, t, 'Caiu? Follow-up', 'e ritual completo', 770, Wd(9, 'caindo') - .3, S[9].voEnd + .4, { icon: 'spark' });
+      tag(c, t, 'Leia a tendência', Wd(9, 'tendencia') - .3, S[9].voEnd + .4, { y: 880, bg: C.coral });
+      const map = tabletShot(c, IMG.graficos, t, [[S[9].voStart - .6, 720, 421, 1], [Wd(9, 'taxa') - .4, 750, 470, 1.35], [Wd(9, 'receita') - .4, 750, 740, 1.35], [Wd(9, 'caindo') - .4, 750, 600, 1.15]]);
+      let a = map(262, 335), b = map(1241, 612); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(9, 'taxa') - .15, Wd(9, 'receita') - .4);
+      a = map(262, 633); b = map(1241, 842); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(9, 'receita') - .15, Wd(9, 'caindo') - .4);
+    }
+    // 10 · auditoria
+    if (t > S[10].voStart - .8 && t < S[11].voStart) {
+      head(c, t, 'CAPÍTULO 02', 'Auditoria', 'da comissão.', S[10].voStart - .3, S[10].voEnd + .4);
+      bullet(c, t, 'Pedido a pedido', 'o que entra na sua comissão', 600, Wd(10, 'pedido') - .2, S[10].voEnd + .4, { icon: 'doc' });
+      bullet(c, t, 'Últimos 90 dias', null, 700, Wd(10, 'noventa') - .3, S[10].voEnd + .4, { icon: 'clock' });
+      tag(c, t, 'Dúvida de comissão? Auditoria', Wd(10, 'duvida') - .4, S[10].voEnd + .4, { y: 880, bg: C.coral });
+      const map = tabletShot(c, IMG.topprodutos, t, [[S[10].voStart - .6, 750, 240, 1.35]]);
+      const a = map(262, 149), b = map(1241, 328); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(10, 'auditoria') - .1);
+    }
+    // 11 · top produtos
+    if (t > S[11].voStart - .8 && t < tCh[2]) {
+      head(c, t, 'CAPÍTULO 02', 'Os seus', 'produtos.', S[11].voStart - .3, S[11].voEnd + .4);
+      bullet(c, t, 'Top 5 do mês', null, 590, Wd(11, 'top') - .2, S[11].voEnd + .4, { n: '1' });
+      bullet(c, t, 'Alerta laranja', 'estoque abaixo da média da semana', 670, Wd(11, 'alerta') - .2, S[11].voEnd + .4, { n: '2' });
+      bullet(c, t, 'O que você mais atende', 'onde ainda pode crescer', 770, Wd(11, 'atende') - .3, S[11].voEnd + .4, { n: '3' });
+      tag(c, t, 'Seus produtos', Wd(11, 'produtos') - .2, S[11].voEnd + .4, { y: 880 });
+      const map = tabletShot(c, IMG.topprodutos, t, [[S[11].voStart - .6, 750, 470, 1.25], [Wd(11, 'alerta') - .3, 750, 480, 1.45], [Wd(11, 'atende') - .4, 750, 700, 1.35]]);
+      let a = map(262, 349), b = map(1241, 602); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(11, 'top') - .2, Wd(11, 'atende') - .3);
+      a = map(262, 623); b = map(1241, 790); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(11, 'atende') - .2);
+    }
+    // 12 · zirank
+    if (t > tCh[2] + 2.4 && t < S[13].voStart) {
+      head(c, t, 'CAPÍTULO 03', 'Zirank.', null, S[12].voStart - .3, S[12].voEnd + .4);
+      bullet(c, t, 'Premiações e sua posição', 'em Ranking e regras: como funciona', 520, Wd(12, 'topo') - .2, S[12].voEnd + .4, { n: '1' });
+      bullet(c, t, 'Ranking dos vendedores', 'visitas, vendas, conversão, score', 620, Wd(12, 'vendedores') - .3, S[12].voEnd + .4, { n: '2' });
+      bullet(c, t, 'Só vendas pagas', 'descontados os reembolsos', 720, Wd(12, 'pagas') - .3, S[12].voEnd + .4, { n: '3' });
+      tag(c, t, 'Zirank: só venda paga', Wd(12, 'pagas') - .2, S[12].voEnd + .4, { y: 880, bg: C.coral });
+      const map = tabletShot(c, IMG.zirank, t, [[S[12].voStart - .6, 720, 421, 1], [Wd(12, 'topo') - .4, 750, 160, 1.25], [Wd(12, 'regras') - .3, 1150, 230, 1.7], [Wd(12, 'vendedores') - .5, 750, 500, 1.25]], { draw: withScreen(cc => { cover(cc, 144, 34, 190, 22, SW.zr); txt(cc, 'PREMIAÇÃO DO MÊS', 147, 50, 13, '#E4796F', { ls: 2 }); }) });
+      let a = map(96, 7), b = map(1408, 297); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(12, 'topo') - .15, Wd(12, 'regras') - .3);
+      const [gx, gy] = map(1300, 253); ring(c, gx, gy, 56, t, Wd(12, 'regras') - .2);
+      a = map(96, 320); b = map(1408, 696); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(12, 'vendedores') - .15, Wd(12, 'posicao') - .3);
+      a = map(121, 371); b = map(1383, 428); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(12, 'posicao') - .15);
+    }
+    // 13 · feedback
+    if (t > S[13].voStart - .8 && t < S[14].voStart) {
+      head(c, t, 'CAPÍTULO 03', 'Feedback', 'da liderança.', S[13].voStart - .3, S[13].voEnd + .4);
+      bullet(c, t, 'Orientações', null, 590, Wd(13, 'orientacoes') - .2, S[13].voEnd + .4, { icon: 'doc' });
+      bullet(c, t, 'Reconhecimentos', null, 660, Wd(13, 'reconhecimentos') - .2, S[13].voEnd + .4, { icon: 'spark' });
+      bullet(c, t, 'Pontos de melhoria', null, 730, Wd(13, 'melhoria') - .2, S[13].voEnd + .4, { icon: 'clock' });
+      tag(c, t, 'Feedback da liderança', Wd(13, 'leia') - .3, S[13].voEnd + .4, { y: 880 });
+      tabletShot(c, IMG.feedback, t, [[S[13].voStart - .6, 720, 421, 1], [S[13].voStart + .3, 740, 260, 1.12]], { draw: withScreen(cc => feedbackScreen(cc, t)) });
+    }
+    // 14 · qr check-in
+    if (t > S[14].voStart - .8 && t < S[15].voStart) {
+      head(c, t, 'CAPÍTULO 03', 'Check-in', 'da auditoria.', S[14].voStart - .3, S[14].voEnd + .4);
+      bullet(c, t, 'Abra o QR Check-in', 'e mostre a tela', 580, Wd(14, 'abra') - .2, S[14].voEnd + .4, { n: '1' });
+      bullet(c, t, 'Coordenador escaneia', 'valida a presença na loja', 680, Wd(14, 'escaneia') - .3, S[14].voEnd + .4, { n: '2' });
+      bullet(c, t, 'Auditoria liberada', 'automaticamente', 780, Wd(14, 'liberada') - .4, S[14].voEnd + .4, { n: '3' });
+      tag(c, t, 'Check-in da auditoria', Wd(14, 'abra') - .2, S[14].voEnd + .4, { y: 880 });
+      const map = tabletShot(c, IMG.qrcheckin, t, [[S[14].voStart - .6, 720, 421, 1], [Wd(14, 'escaneia') - .4, 1020, 330, 1.45], [Wd(14, 'codigo') - .5, 520, 480, 1.4]], { draw: withScreen(cc => qrScreen(cc, t)) });
+      let a = map(805, 181), b = map(1237, 500); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(14, 'escaneia') - .15, Wd(14, 'codigo') - .4);
+      a = map(312, 236); b = map(704, 625); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(14, 'codigo') - .2);
+    }
+    // 15 · dúvidas rápidas
+    if (t > S[15].voStart - .8 && t < S[16].voStart - .2) {
+      head(c, t, 'CAPÍTULO 03', 'Dúvidas', 'rápidas.', S[15].voStart - .3, S[15].voEnd + .4);
+      tag(c, t, 'Tire as suas dúvidas', Wd(15, 'duvida') - .2, S[15].voEnd + .4, { y: 880, bg: C.coral });
+      faqInfo(c, t);
     }
     summary(c, t); checklist(c, t);
   }
@@ -869,10 +944,11 @@ window.ready = (async () => {
   addIcon(whiteIcon(shape.pts), 960, 470, 1.5, CUES.duration - 5.4, CUES.duration + 2, { anim: 'spin', z: 3, ry: -.3 });
   const chapIcons = [mTarget(), mTrend(), mTrophy()];
   chapIcons.forEach((m, i) => addIcon(m, 1480, 560, [1.25, 1.3, 1.4][i], tCh[i] + .25, tCh[i] + 2.6, { anim: i === 2 ? 'spin' : 'swing', z: 3, ry: -.4 }));
-  const CS = [2, 4, 7], HX = 830, HY = 850, nxt = i => CS.includes(i + 1) ? tCh[CS.indexOf(i + 1)] - .7 : S[i + 1].voStart - .9;
+  const CS = [2, 7, 12], HX = 830, HY = 850, nxt = i => CS.includes(i + 1) ? tCh[CS.indexOf(i + 1)] - .7 : S[i + 1].voStart - .9;
   const tin = i => CS.includes(i) ? tCh[CS.indexOf(i)] + 2.7 : S[i].voStart - .5;
-  const HERO = [[1, mBubbles, .88, 'beat'], [2, mTarget, 1.0, 'beat'], [3, mPerson, 1.05, 'beat'], [4, mCard, .95, 'beat'], [5, mTrend, 1.0, 'beat'], [6, mPillow, .95, 'beat'], [7, mTrophy, 1.1, 'spin'], [8, mQuotes, 1.05, 'beat'], [9, mShield, 1.05, 'beat']];
-  for (const [i, mk, sc, anim] of HERO) { const p = (HPOS[i] || [HX, HY]); addIcon(mk(), p[0], p[1], sc, i === 1 ? tin(1) + .4 : tin(i), i === 9 ? S[10].voStart - 1.0 : nxt(i), { anim, z: 2.4, ry: .45, hero: true, r: p[2] || 1 }); }
+  const HERO = [[1, mBubbles, .88, 'beat'], [2, mTarget, 1.0, 'beat'], [3, mPerson, 1.05, 'beat'], [4, mFunnel, 1.0, 'beat'], [5, mCalendar, 1.05, 'beat'], [6, mQuote, .95, 'beat'], [7, mCard, .95, 'beat'], [8, mTrophy, 1.05, 'spin'],
+    [9, mTrend, 1.0, 'beat'], [10, mShield, 1.05, 'beat'], [11, mPillow, .95, 'beat'], [12, mTarget, 1.0, 'beat'], [13, mQuotes, 1.05, 'beat'], [14, mShield, 1.05, 'beat'], [15, mBubbles, .88, 'beat']];
+  for (const [i, mk, sc, anim] of HERO) { const p = (HPOS[i] || [HX, HY]); addIcon(mk(), p[0], p[1], sc, i === 1 ? tin(1) + .4 : tin(i), i === 15 ? S[16].voStart - 1.0 : nxt(i), { anim, z: 2.4, ry: .45, hero: true, r: p[2] || 1 }); }
   renderer.compile(scene, camera);
   return true;
 })();
