@@ -22,6 +22,7 @@ POPS = [(0, 'produtos', 'pop'), (0, 'total', 'pop'), (0, 'cartao', 'pop'), (0, '
         (15, 'filtros', 'click'), (16, 'visita', 'tick'), (16, 'orcamento', 'tick'), (16, 'produtos', 'tick'), (16, 'condicoes', 'tick'), (16, 'envie', 'tick')]
 SFX += [(k, Wd(si, w) - .05, -21 if k in ('tick', 'type') else (-16 if k == 'click' else -18)) for si, w, k in POPS]
 SFX += [('swell', SC[17]['voStart'] - 1.2, -19), ('reveal', cues['duration'] - 5.4, -17)]
+SFX = [(k, t + PRE, g) for k, t, g in SFX] + ([('swell', .4, -17), ('whoosh', 3.3, -13), ('whoosh', 4.5, -15)] if PRE else [])
 DUR = cues['duration'] + PRE
 inp, fc, mixv = ['-i', 'audio/music_a.mp3'], [], []
 idx = 1
