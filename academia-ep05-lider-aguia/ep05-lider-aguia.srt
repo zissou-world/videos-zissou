@@ -1,0 +1,395 @@
+1
+00:00:14,240 --> 00:00:16,942
+Líder bom não descobre o
+problema no fim do mês.
+
+2
+00:00:16,992 --> 00:00:19,413
+Descobre hoje de manhã, aqui.
+
+3
+00:00:20,663 --> 00:00:23,608
+Este vídeo é para líderes
+de loja e Líderes Águia.
+
+4
+00:00:23,658 --> 00:00:26,105
+Você vai ver a loja inteira em uma tela,
+
+5
+00:00:26,155 --> 00:00:28,576
+e agir antes que a venda escape.
+
+6
+00:00:32,626 --> 00:00:34,120
+Comece pelo Painel do Líder.
+
+7
+00:00:34,170 --> 00:00:37,185
+No topo ficam os números da
+loja: vendas de hoje e do mês,
+
+8
+00:00:37,235 --> 00:00:41,005
+somando online e loja, a
+meta do mês, o ticket médio,
+
+9
+00:00:41,055 --> 00:00:43,745
+as visitas de hoje e
+os orçamentos abertos.
+
+10
+00:00:43,795 --> 00:00:46,392
+E o olhinho esconde os valores; assim,
+
+11
+00:00:46,442 --> 00:00:49,269
+você mostra a tela sem expor os números.
+
+12
+00:00:50,119 --> 00:00:52,205
+Logo abaixo, os Contatos do dia.
+
+13
+00:00:52,255 --> 00:00:54,481
+A meta é de vinte contatos por vendedor,
+
+14
+00:00:54,531 --> 00:00:57,128
+por dia, contados pelo
+envio na plataforma.
+
+15
+00:00:57,178 --> 00:01:00,820
+Aqui você vê quem já bateu hoje, e
+quantos dias cada um bateu no mês.
+
+16
+00:01:00,870 --> 00:01:03,444
+Em Mês passado, você
+compara com o mês anterior.
+
+17
+00:01:03,494 --> 00:01:05,416
+É a sua ferramenta de cobrança.
+
+18
+00:01:06,266 --> 00:01:10,129
+A meta da loja mostra o realizado,
+a projeção no ritmo atual,
+
+19
+00:01:10,179 --> 00:01:12,787
+e quanto falta por dia para bater a meta.
+
+20
+00:01:12,837 --> 00:01:15,492
+Logo abaixo, as visitas
+na loja, as conversões,
+
+21
+00:01:15,542 --> 00:01:19,101
+o ticket médio, os leads
+ativos e os orçamentos.
+
+22
+00:01:19,951 --> 00:01:23,407
+Em Atenção do líder aparecem os
+pontos que pedem ação agora:
+
+23
+00:01:23,457 --> 00:01:26,356
+orçamento grande sem
+retorno, cliente esperando,
+
+24
+00:01:26,406 --> 00:01:30,199
+vendedor sem nenhuma visita no
+mês, ou sem meta cadastrada.
+
+25
+00:01:30,249 --> 00:01:33,111
+Resolva um por um, de cima para baixo.
+
+26
+00:01:33,961 --> 00:01:38,033
+Mais abaixo, o funil da loja no mês,
+e a performance de cada vendedor:
+
+27
+00:01:38,083 --> 00:01:40,854
+visitas, conversão, ticket e pipeline.
+
+28
+00:01:40,904 --> 00:01:44,824
+Ordene por receita, visitas,
+conversão ou porcentagem da meta,
+
+29
+00:01:44,874 --> 00:01:47,121
+e veja quem precisa da sua ajuda.
+
+30
+00:01:51,171 --> 00:01:53,302
+Agora, as abas do painel.
+
+31
+00:01:53,400 --> 00:01:56,427
+Em Equipe, você vê o desempenho
+de cada vendedor no período:
+
+32
+00:01:56,477 --> 00:01:58,749
+vendas, visitas, conversão e ticket.
+
+33
+00:01:58,799 --> 00:02:03,170
+Escolha as datas, e exporte em
+PDF para a reunião com o time.
+
+34
+00:02:04,020 --> 00:02:06,710
+Em Orçamentos ficam todos
+os orçamentos da loja:
+
+35
+00:02:06,760 --> 00:02:10,112
+os em aberto, os que vencem
+hoje, os convertidos no mês,
+
+36
+00:02:10,162 --> 00:02:11,712
+e o valor em aberto.
+
+37
+00:02:11,810 --> 00:02:14,059
+Busque por cliente, número ou vendedor,
+
+38
+00:02:14,109 --> 00:02:17,391
+filtre os de maior valor,
+e cobre o retorno.
+
+39
+00:02:17,441 --> 00:02:18,111
+Como líder,
+
+40
+00:02:18,161 --> 00:02:22,140
+você também pode transferir um orçamento
+em aberto para outro vendedor da
+
+41
+00:02:22,190 --> 00:02:23,217
+sua loja.
+
+42
+00:02:24,067 --> 00:02:28,057
+Pipeline e Visitas mostram em que
+etapa estão os clientes do time,
+
+43
+00:02:28,107 --> 00:02:29,752
+e as visitas registradas.
+
+44
+00:02:29,802 --> 00:02:30,693
+E no Resumo,
+
+45
+00:02:30,743 --> 00:02:35,741
+as Top oportunidades destacam os
+maiores orçamentos abertos da loja.
+
+46
+00:02:36,591 --> 00:02:40,198
+Em Aprovações chegam os descontos
+acima da alçada do vendedor.
+
+47
+00:02:40,248 --> 00:02:42,334
+Você aprova até vinte e cinco por cento.
+
+48
+00:02:42,384 --> 00:02:44,889
+Acima disso, quem aprova é a coordenação,
+
+49
+00:02:44,939 --> 00:02:46,363
+até trinta e um por cento.
+
+50
+00:02:46,413 --> 00:02:48,406
+Só o superadmin não tem limite.
+
+51
+00:02:48,456 --> 00:02:51,191
+Responda rápido: o cliente está esperando.
+
+52
+00:02:52,041 --> 00:02:54,336
+Em Escala, você organiza
+os dias de trabalho,
+
+53
+00:02:54,386 --> 00:02:57,539
+de folga e de férias do time, só por dias.
+
+54
+00:02:58,389 --> 00:02:59,488
+Em Etiquetas,
+
+55
+00:02:59,538 --> 00:03:03,366
+você gera os QR codes de todos
+os produtos ativos de uma vez.
+
+56
+00:03:03,416 --> 00:03:07,174
+Escolha o tamanho, e imprima
+direto em folhas A4.
+
+57
+00:03:07,224 --> 00:03:10,899
+O tablet lê a etiqueta, e já
+coloca o item no carrinho.
+
+58
+00:03:14,949 --> 00:03:16,722
+Agora, a Central Águia.
+
+59
+00:03:16,772 --> 00:03:20,007
+O Águia não substitui o
+vendedor, nem o líder da loja:
+
+60
+00:03:20,057 --> 00:03:22,713
+ele entra como reforço em
+oportunidades em risco,
+
+61
+00:03:22,763 --> 00:03:26,855
+de qualquer loja, e devolve a
+negociação com o resultado registrado.
+
+62
+00:03:27,705 --> 00:03:30,534
+Em cima, você vê quantas
+oportunidades estão disponíveis,
+
+63
+00:03:30,584 --> 00:03:33,924
+quanto dinheiro está em risco,
+quantas você está apoiando agora,
+
+64
+00:03:33,974 --> 00:03:35,943
+e quanto foi recuperado hoje.
+
+65
+00:03:36,793 --> 00:03:39,611
+Cada card mostra o valor,
+o produto, o cliente,
+
+66
+00:03:39,661 --> 00:03:42,142
+o vendedor e o líder da loja.
+
+67
+00:03:42,192 --> 00:03:44,754
+Mostra também quando vence,
+e a última interação.
+
+68
+00:03:44,804 --> 00:03:47,471
+Em Por que apareceu aqui,
+você entende o motivo:
+
+69
+00:03:47,521 --> 00:03:50,385
+sem resposta há dias,
+orçamento de alto valor,
+
+70
+00:03:50,435 --> 00:03:52,288
+ou cliente que já visitou a loja.
+
+71
+00:03:52,338 --> 00:03:54,726
+E você filtra por loja, e por prioridade:
+
+72
+00:03:54,776 --> 00:03:57,244
+Crítica, Alta e Atenção.
+
+73
+00:03:58,094 --> 00:04:00,981
+Toque em Ver últimas mensagens
+para entender a conversa,
+
+74
+00:04:01,031 --> 00:04:04,162
+e em Entrar como Águia
+para assumir o apoio.
+
+75
+00:04:04,212 --> 00:04:07,088
+O card também mostra o
+bônus Águia estimado.
+
+76
+00:04:07,138 --> 00:04:10,233
+E lembre: o vendedor
+continua dono da venda.
+
+77
+00:04:11,083 --> 00:04:13,309
+O Modo Caça mostra uma
+oportunidade por vez,
+
+78
+00:04:13,359 --> 00:04:14,412
+com foco total.
+
+79
+00:04:14,462 --> 00:04:17,616
+Em Desempenho, você vê os seus
+resultados e o seu bônus.
+
+80
+00:04:17,666 --> 00:04:20,714
+E em Configurações ficam
+as regras do Águia.
+
+81
+00:04:23,164 --> 00:04:27,027
+A rotina do líder: de manhã, os
+contatos do dia e a atenção do líder.
+
+82
+00:04:27,077 --> 00:04:28,594
+Durante o dia, as aprovações.
+
+83
+00:04:28,644 --> 00:04:31,264
+E sempre que possível, a Central Águia.
+
+84
+00:04:31,314 --> 00:04:35,581
+Antes de ir, confira o checklist
+e faça cada item no seu painel.
+
+85
+00:04:37,831 --> 00:04:39,917
+Com isso, você completou
+a trilha do Portal,
+
+86
+00:04:39,967 --> 00:04:42,146
+do começo do dia até a Central Águia.
+
+87
+00:04:42,196 --> 00:04:43,561
+Boas vendas!
