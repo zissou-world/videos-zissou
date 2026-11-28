@@ -16,11 +16,12 @@ LINES = {
   'l9': ('Lá embaixo está o total, com o valor no cartão e no Pix. Você ajusta as condições ali mesmo, e o cliente vê exatamente esses valores no link.', WARM),
   'l10': ('Atenção à regra: o desconto nunca passa da sua alçada. Se o cliente pedir mais, o orçamento precisa da aprovação do líder ou da coordenação, e você acompanha a resposta ali mesmo. Sem atalho.', CALM),
   'l11': ('Use Observações para o que o cliente precisa ler: o combinado de entrega, um detalhe do produto. Esse texto aparece no PDF e no link.', WARM),
-  'l12': ('Tudo certo? Toque em Salvar e enviar. O cliente recebe o link oficial do orçamento da Ziçu, e paga direto por ali. Ainda está negociando? Salve como rascunho, e termine depois.', HOT),
+  'l12': ('Tudo certo? Toque em Salvar e enviar. O cliente recebe o link oficial do orçamento da Ziçu, e paga direto por ali: pagando pelo seu link, a venda é sua. Ainda está negociando? Salve como rascunho, e termine depois.', HOT),
   'l13': ('Cliente entrou na loja? Comece registrando a visita. Toque no botão mais, em Registrar nova visita presencial, e preencha: nome, telefone, o que ele procura e como foi a visita. É essa visita que gera os seus follow-ups, e não deixa nenhum cliente cair no esquecimento.', WARM),
   'l14': ('Em Compras na Loja, você acompanha as visitas e as vendas da loja. Use os filtros para ver o seu resultado e o do time.', CALM),
   'l15': ('Resumindo: na loja, registre a visita. Se o cliente pedir, ou se o atendimento for online, monte o orçamento: adicione os produtos, confira as condições e envie. Antes de ir, confira o checklist e faça cada item no seu portal.', HOT),
   'l17': ('Fechou na hora? Ótimo: a venda segue, e não precisa de orçamento. Se o cliente quiser pensar, ou pedir uma proposta, aí sim, você monta o orçamento. E no atendimento online, você nem registra visita: vai direto para o orçamento.', WARM),
+  'l18': ('Sempre que puder, feche a venda na loja. O orçamento é o último recurso, e evita perder o cliente: ele pensa e fecha de onde estiver, pelo link. Mas atenção: o orçamento não garante que o cliente é seu. A venda conta onde o pagamento é feito. Se ele pagar em outra loja, a venda é daquela loja. Se pagar pelo seu link, a venda é sua.', WARM),
   'l16': ('No próximo vídeo, vamos acompanhar esses orçamentos até virar venda. Até lá!', HOT),
 }
 only = sys.argv[1:] or list(LINES)

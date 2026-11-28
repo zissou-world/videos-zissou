@@ -91,246 +91,283 @@ você nem registra visita:
 vai direto para o orçamento.
 
 22
-00:01:10,904 --> 00:01:12,096
-Na hora de montar o orçamento,
+00:01:07,704 --> 00:01:10,069
+Sempre que puder, feche a venda na loja.
 
 23
-00:01:12,146 --> 00:01:14,950
+00:01:10,119 --> 00:01:13,262
+O orçamento é o último recurso,
+e evita perder o cliente:
+
+24
+00:01:13,312 --> 00:01:16,002
+ele pensa e fecha de
+onde estiver, pelo link.
+
+25
+00:01:16,052 --> 00:01:19,206
+Mas atenção: o orçamento não
+garante que o cliente é seu.
+
+26
+00:01:19,256 --> 00:01:21,493
+A venda conta onde o pagamento é feito.
+
+27
+00:01:21,543 --> 00:01:24,012
+Se ele pagar em outra loja,
+a venda é daquela loja.
+
+28
+00:01:24,062 --> 00:01:26,669
+Se pagar pelo seu link, a venda é sua.
+
+29
+00:01:30,719 --> 00:01:31,911
+Na hora de montar o orçamento,
+
+30
+00:01:31,961 --> 00:01:34,765
 toque no botão mais e
 escolha Novo Orçamento.
 
-24
-00:01:15,026 --> 00:01:17,808
+31
+00:01:34,841 --> 00:01:37,623
 Atendimento online, pelo
 WhatsApp ou por lead?
 
-25
-00:01:17,858 --> 00:01:20,885
+32
+00:01:37,673 --> 00:01:40,700
 Não precisa registrar visita:
 vá direto para o orçamento,
 
-26
-00:01:20,935 --> 00:01:23,474
+33
+00:01:40,750 --> 00:01:43,289
 pelo botão mais, ou dentro
 da conversa do WhatsApp,
 
-27
-00:01:23,524 --> 00:01:24,761
+34
+00:01:43,339 --> 00:01:44,576
 sem sair dela.
 
-28
-00:01:25,611 --> 00:01:27,477
+35
+00:01:45,426 --> 00:01:47,292
 Agora, escolha o cliente.
 
-29
-00:01:27,527 --> 00:01:29,996
+36
+00:01:47,342 --> 00:01:49,811
 Se ele já foi registrado
 nos últimos noventa dias,
 
-30
-00:01:30,046 --> 00:01:33,479
+37
+00:01:49,861 --> 00:01:53,294
 aparece aqui em leads
 recentes: é só tocar no nome.
 
-31
-00:01:33,529 --> 00:01:36,869
+38
+00:01:53,344 --> 00:01:56,684
 Se não, busque por nome,
 telefone ou e-mail,
 
-32
-00:01:36,919 --> 00:01:39,468
+39
+00:01:56,734 --> 00:01:59,283
 ou toque em Cadastrar novo cliente.
 
-33
-00:01:43,518 --> 00:01:45,105
+40
+00:02:03,333 --> 00:02:04,920
 Agora, os produtos.
 
-34
-00:01:45,155 --> 00:01:48,855
+41
+00:02:04,970 --> 00:02:08,670
 Digite o nome ou o código do produto,
 e toque no item e no tamanho.
 
-35
-00:01:48,905 --> 00:01:51,282
+42
+00:02:08,720 --> 00:02:11,097
 Repita para cada um: colchão, travesseiro,
 
-36
-00:01:51,332 --> 00:01:52,721
+43
+00:02:11,147 --> 00:02:12,536
 lençol, protetor.
 
-37
-00:01:52,771 --> 00:01:56,353
+44
+00:02:12,586 --> 00:02:16,168
 Não esqueça o ritual completo:
 é ele que aumenta o ticket.
 
-38
-00:01:57,203 --> 00:01:59,324
+45
+00:02:17,018 --> 00:02:19,139
 Foi uma indicação de
 arquiteto ou arquiteta?
 
-39
-00:01:59,374 --> 00:02:02,886
+46
+00:02:19,189 --> 00:02:22,701
 Toque em Adicionar arquiteto,
 e registre quem indicou.
 
-40
-00:02:06,936 --> 00:02:09,812
+47
+00:02:26,751 --> 00:02:29,627
 O Desconto de urgência cria um
 cupom que vale por poucas horas,
 
-41
-00:02:09,862 --> 00:02:11,600
+48
+00:02:29,677 --> 00:02:31,415
 quando o cliente abre o link.
 
-42
-00:02:11,650 --> 00:02:15,499
+49
+00:02:31,465 --> 00:02:35,314
 Use quando o cliente está decidido,
 e você quer que ele feche hoje.
 
-43
-00:02:16,349 --> 00:02:19,167
+50
+00:02:36,164 --> 00:02:38,982
 Em Condições comerciais,
 você marca por onde atendeu:
 
-44
-00:02:19,217 --> 00:02:22,499
+51
+00:02:39,032 --> 00:02:42,314
 cliente na loja, WhatsApp,
 telefone ou outro.
 
-45
-00:02:22,549 --> 00:02:25,668
+52
+00:02:42,364 --> 00:02:45,483
 Isso só identifica o canal; a
 visita é registrada à parte,
 
-46
-00:02:25,718 --> 00:02:26,969
+53
+00:02:45,533 --> 00:02:46,784
 como você viu no começo.
 
-47
-00:02:27,019 --> 00:02:30,382
+54
+00:02:46,834 --> 00:02:50,197
 Depois, confira o frete, o
 prazo de entrega e a validade,
 
-48
-00:02:30,432 --> 00:02:31,671
+55
+00:02:50,247 --> 00:02:51,486
 que é de sete dias.
 
-49
-00:02:31,721 --> 00:02:34,200
+56
+00:02:51,536 --> 00:02:54,015
 Se for entrega futura, marque aqui.
 
-50
-00:02:35,050 --> 00:02:38,495
+57
+00:02:54,865 --> 00:02:58,310
 Lá embaixo está o total, com
 o valor no cartão e no Pix.
 
-51
-00:02:38,545 --> 00:02:40,445
+58
+00:02:58,360 --> 00:03:00,260
 Você ajusta as condições ali mesmo,
 
-52
-00:02:40,495 --> 00:02:43,241
+59
+00:03:00,310 --> 00:03:03,056
 e o cliente vê exatamente
 esses valores no link.
 
-53
-00:02:44,091 --> 00:02:47,129
+60
+00:03:03,906 --> 00:03:06,944
 Atenção à regra: o desconto
 nunca passa da sua alçada.
 
-54
-00:02:47,179 --> 00:02:48,511
+61
+00:03:06,994 --> 00:03:08,326
 Se o cliente pedir mais,
 
-55
-00:02:48,561 --> 00:02:51,947
+62
+00:03:08,376 --> 00:03:11,762
 o orçamento precisa da aprovação
 do líder ou da coordenação,
 
-56
-00:02:51,997 --> 00:02:54,281
+63
+00:03:11,812 --> 00:03:14,096
 e você acompanha a resposta ali mesmo.
 
-57
-00:02:54,331 --> 00:02:55,487
+64
+00:03:14,146 --> 00:03:15,302
 Sem atalho.
 
-58
-00:02:56,337 --> 00:02:59,039
+65
+00:03:16,152 --> 00:03:18,854
 Use Observações para o que
 o cliente precisa ler:
 
-59
-00:02:59,089 --> 00:03:01,581
+66
+00:03:18,904 --> 00:03:21,396
 o combinado de entrega,
 um detalhe do produto.
 
-60
-00:03:01,631 --> 00:03:04,157
+67
+00:03:21,446 --> 00:03:23,972
 Esse texto aparece no PDF e no link.
 
-61
-00:03:08,207 --> 00:03:08,958
+68
+00:03:28,022 --> 00:03:28,924
 Tudo certo?
 
-62
-00:03:09,008 --> 00:03:10,583
+69
+00:03:28,974 --> 00:03:30,631
 Toque em Salvar e enviar.
 
-63
-00:03:10,633 --> 00:03:13,741
+70
+00:03:30,681 --> 00:03:33,452
 O cliente recebe o link oficial
 do orçamento da Zissou,
 
-64
-00:03:13,791 --> 00:03:15,227
-e paga direto por ali.
+71
+00:03:33,502 --> 00:03:35,936
+e paga direto por ali:
+pagando pelo seu link,
 
-65
-00:03:15,277 --> 00:03:16,481
+72
+00:03:35,986 --> 00:03:36,935
+a venda é sua.
+
+73
+00:03:36,985 --> 00:03:38,166
 Ainda está negociando?
 
-66
-00:03:16,531 --> 00:03:18,999
+74
+00:03:38,216 --> 00:03:40,625
 Salve como rascunho, e termine depois.
 
-67
-00:03:19,849 --> 00:03:23,665
+75
+00:03:41,475 --> 00:03:45,291
 Em Compras na Loja, você acompanha
 as visitas e as vendas da loja.
 
-68
-00:03:23,715 --> 00:03:26,972
+76
+00:03:45,341 --> 00:03:48,598
 Use os filtros para ver o
 seu resultado e o do time.
 
-69
-00:03:29,422 --> 00:03:32,542
+77
+00:03:51,048 --> 00:03:54,168
 Resumindo: na loja, registre a visita.
 
-70
-00:03:32,592 --> 00:03:35,305
+78
+00:03:54,218 --> 00:03:56,931
 Se o cliente pedir, ou se
 o atendimento for online,
 
-71
-00:03:35,355 --> 00:03:38,021
+79
+00:03:56,981 --> 00:03:59,647
 monte o orçamento: adicione os produtos,
 
-72
-00:03:38,071 --> 00:03:40,053
+80
+00:03:59,697 --> 00:04:01,679
 confira as condições e envie.
 
-73
-00:03:40,103 --> 00:03:44,161
+81
+00:04:01,729 --> 00:04:05,787
 Antes de ir, confira o checklist
 e faça cada item no seu portal.
 
-74
-00:03:46,411 --> 00:03:49,925
+82
+00:04:08,037 --> 00:04:11,551
 No próximo vídeo, vamos acompanhar
 esses orçamentos até virar venda.
 
-75
-00:03:49,975 --> 00:03:50,887
+83
+00:04:11,601 --> 00:04:12,513
 Até lá!

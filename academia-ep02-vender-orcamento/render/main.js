@@ -487,7 +487,7 @@ const sp = (px, py, z = 0) => V(toU(px - W / 2), -toU(py - H / 2), z);
 const ICONS = [];
 function addIcon(model, x, y, scale, tIn, tOut, o = {}) { const grp = new THREE.Group(); grp.add(model); scene.add(grp); ICONS.push({ model, grp, x, y, scale, tIn, tOut, o }); }
 let ZICON;
-const HPOS = { 2: [985, 880], 3: [1690, 330], 4: [985, 880], 9: [965, 880], 11: [1010, 905] };   // per-scene override [x, y, r]
+const HPOS = { 2: [985, 880], 3: [1690, 330], 4: [1720, 365], 5: [985, 880], 10: [965, 880], 12: [1010, 905] };   // per-scene override [x, y, r]
 function whiteIcon(pts) {   // premium hero logo: thick pearl-ceramic body, glossy coat, coral edge light from the rims
   const s = new THREE.Shape(pts.map(p => new THREE.Vector2(p[0], p[1])));
   const z = new THREE.Group();
@@ -599,7 +599,7 @@ function chrome(c, t, a) {
   if (a <= 0) return; c.save(); c.globalAlpha = a;
   if (IMG.icon) { c.drawImage(IMG.iconC, TX, 74, 34, 34 * IMG.icon.height / IMG.icon.width); }
   txt(c, 'ZISSOU WORLD ACADEMY', TX + 48, 98, 18, C.ink, { ls: 5 }); const tw1 = tw(c, 'ZISSOU WORLD ACADEMY', 18, 700, 5); txt(c, '·  EP. 02 · VENDER', TX + 48 + tw1 + 18, 98, 18, C.slate, { ls: 4 });
-  const starts = [...TCH(), SC[14].voStart - .8];
+  const starts = [...TCH(), SC[16].voStart - .8];
   for (let i = 0; i < 5; i++) { const x = 1150 + i * 128, k = clamp((t - starts[i]) / (starts[i + 1] - starts[i])); rr(c, x, 88, 114, 6, 3); c.fillStyle = C.grayL; c.fill(); if (k > 0) { rr(c, x, 88, 114 * k, 6, 3); c.fillStyle = C.coral; c.fill(); }
     txt(c, CHAPS[i][0], x, 78, 14, k > 0 && k < 1 ? C.coral : C.slate, { ls: 2 }); }
   c.restore();
@@ -660,30 +660,30 @@ function linkCard(c, t, t0, t1) {   // what the client receives
   c.restore();
 }
 function alcadaInfo(c, t) {   // scene 9: the approval rule (no screenshot in the script)
-  const S = SC[11], X = 820, Y = 230, Wb = 900;
-  const p = ap(t, S.voStart - .3, .6), ko = eio(pr(t, SC[12].voStart - .9, .4)); if (p.a <= 0 || ko >= 1) return;
+  const S = SC[12], X = 820, Y = 230, Wb = 900;
+  const p = ap(t, S.voStart - .3, .6), ko = eio(pr(t, SC[13].voStart - .9, .4)); if (p.a <= 0 || ko >= 1) return;
   c.save(); c.globalAlpha = p.a * (1 - ko); card(c, X, Y, Wb + 120, 620, { r: 32 });
   txt(c, 'DESCONTO PEDIDO PELO CLIENTE', X + 60, Y + 76, 20, C.coral, { ls: 5 });
   const bx = X + 60, by = Y + 150, bw = Wb, lim = .46;
-  const k1 = eo(pr(t, Wd(11, 'alcada') - .3, .9)), k2 = eo(pr(t, Wd(11, 'pedir') - .2, 1.0));
+  const k1 = eo(pr(t, Wd(12, 'alcada') - .3, .9)), k2 = eo(pr(t, Wd(12, 'pedir') - .2, 1.0));
   rr(c, bx, by, bw, 64, 32); c.fillStyle = C.grayL; c.fill();
   if (k1 > 0) { rr(c, bx, by, bw * lim * k1, 64, 32); c.fillStyle = '#3BA776'; c.fill(); }
   if (k2 > 0) { rr(c, bx + bw * lim - 30, by, 30 + bw * (.82 - lim) * k2, 64, [0, 32, 32, 0]); c.fillStyle = C.coral; c.fill(); }
   if (k1 > 0) { c.fillStyle = C.ink; c.fillRect(bx + bw * lim - 2, by - 18, 4, 100); txt(c, 'SUA ALÇADA', bx + bw * lim, by - 30, 18, C.ink, { al: 'center', ls: 4, a: k1 }); txt(c, 'Dentro da alçada', bx + 24, by + 42, 22, '#fff', { a: clamp(k1 * 2) }); }
   if (k2 > .3) txt(c, 'Acima da alçada', bx + bw * lim + 24, by + 42, 22, '#fff', { a: clamp((k2 - .3) * 3) });
   const nodes = [['Você', 'pede a aprovação'], ['Líder ou coordenação', 'analisa o desconto'], ['Resposta', 'aparece no orçamento']];
-  nodes.forEach(([a, b], i) => { const tt = Wd(11, 'aprovacao') - .3 + i * .55 + (i === 2 ? Wd(11, 'acompanha') - Wd(11, 'aprovacao') - 1.1 : 0); const q = ap(t, tt, .5); if (q.a <= 0) return;
+  nodes.forEach(([a, b], i) => { const tt = Wd(12, 'aprovacao') - .3 + i * .55 + (i === 2 ? Wd(12, 'acompanha') - Wd(12, 'aprovacao') - 1.1 : 0); const q = ap(t, tt, .5); if (q.a <= 0) return;
     const nx = X + 60 + i * 320, ny = Y + 290 + q.dy; c.save(); c.globalAlpha *= q.a; rr(c, nx, ny, 280, 150, 24); c.fillStyle = i === 1 ? C.coralL : '#F6F7F9'; c.fill();
     txt(c, a, nx + 26, ny + 62, 26, C.ink, { mw: 230 }); txt(c, b, nx + 26, ny + 100, 20, C.slate, { w: 600, mw: 230 });
     if (i === 2) check(c, nx + 240, ny + 34, 36, pr(t, tt + .3, .5), '#3BA776');
     if (i < 2) { c.strokeStyle = C.coral; c.lineWidth = 4; c.beginPath(); c.moveTo(nx + 288, ny + 75); c.lineTo(nx + 312, ny + 75); c.stroke(); c.beginPath(); c.moveTo(nx + 304, ny + 66); c.lineTo(nx + 313, ny + 75); c.lineTo(nx + 304, ny + 84); c.stroke(); }
     c.restore(); });
-  const ks = pr(t, Wd(11, 'atalho') - .3, .5); if (ks > 0) pill(c, 'SEM ATALHO', X + 60, Y + 500, 26, C.ink, '#fff', ks, { ls: 4 });
+  const ks = pr(t, Wd(12, 'atalho') - .3, .5); if (ks > 0) pill(c, 'SEM ATALHO', X + 60, Y + 500, 26, C.ink, '#fff', ks, { ls: 4 });
   c.restore();
 }
 function decisionInfo(c, t) {   // after the visit: closed now (no quote) or wants to think (quote)
   const S = SC[3], X = 820, Y = 230, Wb = 1020;
-  const p = ap(t, S.voStart - .3, .6), ko = eio(pr(t, SC[4].voStart - 4.2, .4)); if (p.a <= 0 || ko >= 1) return;
+  const p = ap(t, S.voStart - .3, .6), ko = eio(pr(t, SC[4].voStart - .9, .4)); if (p.a <= 0 || ko >= 1) return;
   c.save(); c.globalAlpha = p.a * (1 - ko); card(c, X, Y, Wb, 600, { r: 32 });
   rr(c, X + 330, Y + 50, 360, 90, 45); c.fillStyle = '#F4FBF7'; c.fill(); check(c, X + 385, Y + 95, 40, pr(t, S.voStart, .5), '#3BA776'); txt(c, 'Visita registrada', X + 420, Y + 105, 28, C.ink);
   const br = (i, w, t1, t2, col, bg, ic) => { const q = ap(t, Wd(3, w) - .3, .55); if (q.a <= 0) return; const bx = X + 40 + i * 490, by = Y + 260 + q.dy;
@@ -696,22 +696,42 @@ function decisionInfo(c, t) {   // after the visit: closed now (no quote) or wan
     txt(c, 'Online (WhatsApp ou lead): sem visita, direto ao orçamento', X + 110, Y + 561 + qo.dy * .5, 22, '#fff', { mw: Wb - 170 }); c.restore(); }
   c.restore();
 }
+function closeInfo(c, t) {
+  const S = SC[4], X = 820, Y = 200, Wb = 1020;
+  const p = ap(t, S.voStart - .3, .6), ko = eio(pr(t, SC[5].voStart - 4.2, .4)); if (p.a <= 0 || ko >= 1) return;
+  c.save(); c.globalAlpha = p.a * (1 - ko); card(c, X, Y, Wb, 690, { r: 32 });
+  const row = (w, n, t1, t2, y) => { const q = ap(t, Wd(4, w) - .3, .55); if (q.a <= 0) return; c.save(); c.globalAlpha *= q.a; c.translate(0, q.dy * .6);
+    c.beginPath(); c.arc(X + 80, Y + y, 30, 0, Math.PI * 2); c.fillStyle = C.coralL; c.fill(); txt(c, n, X + 80, Y + y + 11, 30, C.coral, { al: 'center' });
+    txt(c, t1, X + 135, Y + y - 2, 32, C.ink, { mw: 820 }); txt(c, t2, X + 135, Y + y + 36, 23, C.slate, { w: 600, mw: 820 }); c.restore(); };
+  row('puder', '1', 'Sempre que puder, feche na loja', 'é a venda garantida, com o cliente na sua frente', 90);
+  row('recurso', '2', 'Orçamento é o último recurso', 'o cliente pensa e fecha de onde estiver, pelo link', 200);
+  const kh = ap(t, Wd(4, 'garante') - .3, .55); if (kh.a > 0) { c.save(); c.globalAlpha *= kh.a; txt(c, 'A VENDA CONTA ONDE O CLIENTE PAGA', X + 50, Y + 335, 20, C.coral, { ls: 5 }); c.restore(); }
+  const box = (w, i, t1, t2, ok) => { const q = ap(t, Wd(4, w) - .3, .55); if (q.a <= 0) return; const bx = X + 50 + i * 470, by = Y + 370 + q.dy;
+    c.save(); c.globalAlpha *= q.a; rr(c, bx, by, 450, 270, 26); c.fillStyle = ok ? '#F4FBF7' : '#F6F7F9'; c.fill();
+    if (ok) check(c, bx + 395, by + 52, 52, pr(t, Wd(4, w) + .1, .5), '#3BA776');
+    else { c.save(); c.translate(bx + 395, by + 52); c.beginPath(); c.arc(0, 0, 26, 0, Math.PI * 2); c.fillStyle = '#C9CDD3'; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(-9, -9); c.lineTo(9, 9); c.moveTo(9, -9); c.lineTo(-9, 9); c.stroke(); c.restore(); }
+    txt(c, t1, bx + 34, by + 70, 30, C.ink, { mw: 330 }); txt(c, t2, bx + 34, by + 115, 24, ok ? '#1F8A57' : C.slate, { w: 600, mw: 390 });
+    pill(c, ok ? 'Conta para você' : 'Não conta para você', bx + 34, by + 170, 22, ok ? '#3BA776' : C.slate, '#fff', pr(t, Wd(4, w) + .2, .5)); c.restore(); };
+  box('outra', 0, 'Pagou em outra loja', 'a venda é daquela loja', false);
+  box('sua', 1, 'Pagou pelo seu link', 'a venda é sua', true);
+  c.restore();
+}
 function summary(c, t) {
-  const S = SC[15], t0 = S.voStart - .4, t1 = Wd(15, 'antes') - .4; if (t < t0 - .1 || t > t1 + .6) return;
+  const S = SC[16], t0 = S.voStart - .4, t1 = Wd(16, 'antes') - .4; if (t < t0 - .1 || t > t1 + .6) return;
   const ko = eio(pr(t, t1, .5)); c.save(); c.globalAlpha = 1 - ko;
   kicker(c, 'RESUMINDO', 960, 300, t, t0, { size: 24, al: 'center' });
   const st = [['01', 'Visita', 'visita'], ['02', 'Orçamento', 'orcamento'], ['03', 'Produtos', 'produtos'], ['04', 'Condições', 'condicoes'], ['05', 'Enviar', 'envie']];
-  st.forEach(([n, s, w], i) => { const q = ap(t, Wd(15, w) - .25, .5); if (q.a <= 0) return; const x = 190 + i * 312, y = 400 + q.dy;
+  st.forEach(([n, s, w], i) => { const q = ap(t, Wd(16, w) - .25, .5); if (q.a <= 0) return; const x = 190 + i * 312, y = 400 + q.dy;
     c.save(); c.globalAlpha *= q.a; card(c, x, y, 272, 300, { r: 28 }); txt(c, n, x + 30, y + 110, 72, C.coral, { ls: -2 }); txt(c, s, x + 30, y + 220, 32, C.ink, { mw: 220 }); c.fillStyle = C.coral; c.fillRect(x + 30, y + 245, 60, 5); c.restore(); });
   c.restore();
 }
 function checklist(c, t) {
-  const t0 = Wd(15, 'antes') - .2, t1 = SC[16].voStart - .6; if (t < t0 - .1 || t > t1 + .6) return;
+  const t0 = Wd(16, 'antes') - .2, t1 = SC[17].voStart - .6; if (t < t0 - .1 || t > t1 + .6) return;
   const p = ap(t, t0, .6), ko = eio(pr(t, t1, .5)); c.save(); c.globalAlpha = p.a * (1 - ko);
   card(c, 400, 170, 1120, 760, { r: 36 }); txt(c, 'CHECKLIST · FAÇA AGORA NO SEU PORTAL', 460, 245, 20, C.coral, { ls: 5 });
-  const items = ['Registrei a visita do cliente na loja', 'Sei que, se fechou na hora, não preciso de orçamento', 'Sei que no online (WhatsApp ou lead) vou direto ao orçamento', 'Criei um orçamento pelo botão + (ou no WhatsApp)', 'Adicionei produtos e conferi cartão e PIX', 'Sei que desconto acima da alçada vai para aprovação'];
-  items.forEach((s, i) => { const tt = t0 + .6 + i * .6, y = 300 + i * 100; const k = pr(t, tt, .4);
-    rr(c, 460, y, 1000, 78, 18); c.fillStyle = k > 0 ? '#F4FBF7' : '#F6F7F9'; c.fill(); checkbox(c, 488, y + 20, 38, pr(t, tt + .2, .4)); txt(c, s, 550, y + 50, 28, C.ink, { a: .4 + .6 * clamp(k * 2), mw: 880 }); });
+  const items = ['Registrei a visita do cliente na loja', 'Tento fechar na loja: orçamento é o último recurso', 'Sei que no online (WhatsApp ou lead) vou direto ao orçamento', 'Criei um orçamento pelo botão + (ou no WhatsApp)', 'Adicionei produtos e conferi cartão e PIX', 'Sei que desconto acima da alçada vai para aprovação', 'Sei que a venda conta onde o cliente paga (meu link = minha venda)'];
+  items.forEach((s, i) => { const tt = t0 + .6 + i * .55, y = 285 + i * 88; const k = pr(t, tt, .4);
+    rr(c, 460, y, 1000, 72, 18); c.fillStyle = k > 0 ? '#F4FBF7' : '#F6F7F9'; c.fill(); checkbox(c, 488, y + 17, 38, pr(t, tt + .2, .4)); txt(c, s, 550, y + 47, 27, C.ink, { a: .4 + .6 * clamp(k * 2), mw: 880 }); });
   c.restore();
 }
 // ---------- opening: Zissou World Academy ----------
@@ -733,15 +753,15 @@ function openingText(c, t) {
   return eio(pr(t, 5.7, .8));
 }
 // ---------- main composition ----------
-const TCH = () => { const S = SC; return [S[2].voStart - 3.4, S[4].voStart - 3.4, S[6].voStart - 3.4, S[8].voStart - 3.4, S[13].voStart - 3.4]; };
+const TCH = () => { const S = SC; return [S[2].voStart - 3.4, S[5].voStart - 3.4, S[7].voStart - 3.4, S[9].voStart - 3.4, S[14].voStart - 3.4]; };
 async function composite(c, t) {
   const S = SC, D_ = CUES.duration, tCh = TCH();
-  const tB0 = 5.9, tTab0 = S[0].voStart - .35, tStage0 = S[1].voStart - .45, tClose = S[16].voStart - .5;
+  const tB0 = 5.9, tTab0 = S[0].voStart - .35, tStage0 = S[1].voStart - .45, tClose = S[17].voStart - .5;
   const inOpen = t < 6.6, inBroll = t >= tB0 && t < tTab0 + .3, inTab = t >= tTab0 && t < tStage0 + .45, inClose = t >= tClose;
   drawBG(c, t); upd3D(t);
   const showStage = t >= tStage0 && !inClose;
   if (showStage) {
-    chrome(c, t, eo(pr(t, tStage0, .6)) * (1 - eio(pr(t, S[15].voStart - .8, .5))));
+    chrome(c, t, eo(pr(t, tStage0, .6)) * (1 - eio(pr(t, S[16].voStart - .8, .5))));
     // 1 · intro: the quote screen
     if (t < tCh[0] + .5) {
       head(c, t, 'EPISÓDIO 02 · VENDER', 'Do atendimento', 'ao orçamento.', S[1].voStart - .3, S[1].voEnd + .8);
@@ -751,122 +771,122 @@ async function composite(c, t) {
       tabletShot(c, IMG.orc, t, [[tStage0, 720, 450, 1], [S[1].voEnd, 720, 450, 1.06]]);
     }
     // 2 · botão + › novo orçamento
-    if (t > S[4].voStart - .8 && t < S[5].voStart) {
-      head(c, t, 'CAPÍTULO 02', 'Botão +', 'Novo Orçamento.', S[4].voStart - .3, S[4].voEnd + .3);
-      bullet(c, t, 'Toque no botão +', null, 600, Wd(4, 'toque') - .2, S[4].voEnd + .3, { n: '1' });
-      bullet(c, t, 'Escolha Novo Orçamento', null, 680, Wd(4, 'novo') - .2, S[4].voEnd + .3, { n: '2' });
-      bullet(c, t, 'Online: sem registrar visita', 'pelo + ou direto no WhatsApp', 760, Wd(4, 'online') - .2, S[4].voEnd + .3, { icon: 'chat' });
-      tag(c, t, '+  ›  Novo Orçamento', Wd(4, 'novo') - .2, Wd(4, 'online') - .4, { y: 880 });
-      tag(c, t, 'Online? Direto para o orçamento', Wd(4, 'online') - .2, S[4].voEnd + .3, { y: 880, bg: C.coral });
-      const map = tabletShot(c, IMG.mais, t, [[S[4].voStart - .6, 720, 421, 1], [Wd(4, 'toque') - .1, 1230, 690, 1.75]]);
-      const [px, py] = map(1400, 802); ring(c, px, py, 44, t, Wd(4, 'mais') - .2);
-      const a = map(1240, 629), b = map(1422, 667); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(4, 'novo') - .15);
-      const [nx, ny] = map(1330, 648); const cp = cursorAt(t, [[Wd(4, 'toque') + .2, px + 120, py + 120], [Wd(4, 'mais'), px, py], [Wd(4, 'novo') - .2, nx, ny], [S[4].voEnd, nx, ny]]); if (cp) cursor(c, cp[0], cp[1], pr(t, Wd(4, 'mais'), .5) + pr(t, Wd(4, 'novo'), .5) * 0);
+    if (t > S[5].voStart - .8 && t < S[6].voStart) {
+      head(c, t, 'CAPÍTULO 02', 'Botão +', 'Novo Orçamento.', S[5].voStart - .3, S[5].voEnd + .3);
+      bullet(c, t, 'Toque no botão +', null, 600, Wd(5, 'toque') - .2, S[5].voEnd + .3, { n: '1' });
+      bullet(c, t, 'Escolha Novo Orçamento', null, 680, Wd(5, 'novo') - .2, S[5].voEnd + .3, { n: '2' });
+      bullet(c, t, 'Online: sem registrar visita', 'pelo + ou direto no WhatsApp', 760, Wd(5, 'online') - .2, S[5].voEnd + .3, { icon: 'chat' });
+      tag(c, t, '+  ›  Novo Orçamento', Wd(5, 'novo') - .2, Wd(5, 'online') - .4, { y: 880 });
+      tag(c, t, 'Online? Direto para o orçamento', Wd(5, 'online') - .2, S[5].voEnd + .3, { y: 880, bg: C.coral });
+      const map = tabletShot(c, IMG.mais, t, [[S[5].voStart - .6, 720, 421, 1], [Wd(5, 'toque') - .1, 1230, 690, 1.75]]);
+      const [px, py] = map(1400, 802); ring(c, px, py, 44, t, Wd(5, 'mais') - .2);
+      const a = map(1240, 629), b = map(1422, 667); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(5, 'novo') - .15);
+      const [nx, ny] = map(1330, 648); const cp = cursorAt(t, [[Wd(5, 'toque') + .2, px + 120, py + 120], [Wd(5, 'mais'), px, py], [Wd(5, 'novo') - .2, nx, ny], [S[5].voEnd, nx, ny]]); if (cp) cursor(c, cp[0], cp[1], pr(t, Wd(5, 'mais'), .5) + pr(t, Wd(5, 'novo'), .5) * 0);
     }
     // 3 · escolher o cliente
-    if (t > S[5].voStart - .8 && t < tCh[2]) {
-      head(c, t, 'CAPÍTULO 02', 'Escolha', 'o cliente.', S[5].voStart - .3, S[5].voEnd + .4);
-      bullet(c, t, 'Lead recente (90 dias)', 'é só tocar no nome', 600, Wd(5, 'leads') - .2, S[5].voEnd + .4, { n: '1' });
-      bullet(c, t, 'Busque o cliente', 'nome, telefone ou e-mail', 690, Wd(5, 'busque') - .2, S[5].voEnd + .4, { n: '2' });
-      bullet(c, t, 'Ou cadastre um novo', null, 780, Wd(5, 'cadastrar') - .2, S[5].voEnd + .4, { n: '3' });
-      tag(c, t, 'Lead recente ou cliente novo', Wd(5, 'primeiro') + .3, S[5].voEnd + .4, { y: 880 });
-      const map = tabletShot(c, IMG.cliente, t, [[S[5].voStart - .6, 720, 450, 1], [S[5].voStart + .5, 720, 520, 1.3], [Wd(5, 'busque') - .4, 720, 200, 1.75], [Wd(5, 'cadastrar') - .3, 720, 215, 1.75]]);
-      const [mx, my] = map(512, 328); ring(c, mx, my, 40, t, Wd(5, 'leads'));
-      let a = map(481, 298), b = map(959, 360); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(5, 'tocar') - .2, Wd(5, 'busque') - .4);
-      a = map(488, 150); b = map(952, 197); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(5, 'busque') - .1, Wd(5, 'cadastrar') - .3);
-      a = map(489, 206); b = map(951, 249); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(5, 'cadastrar') - .1);
-      const cp = cursorAt(t, [[Wd(5, 'tocar') - .6, mx + 260, my + 140], [Wd(5, 'tocar'), mx + 90, my + 4], [Wd(5, 'busque') - .4, mx + 90, my + 4]]); if (cp && t < Wd(5, 'busque') - .4) cursor(c, cp[0], cp[1], pr(t, Wd(5, 'nome'), .5));
+    if (t > S[6].voStart - .8 && t < tCh[2]) {
+      head(c, t, 'CAPÍTULO 02', 'Escolha', 'o cliente.', S[6].voStart - .3, S[6].voEnd + .4);
+      bullet(c, t, 'Lead recente (90 dias)', 'é só tocar no nome', 600, Wd(6, 'leads') - .2, S[6].voEnd + .4, { n: '1' });
+      bullet(c, t, 'Busque o cliente', 'nome, telefone ou e-mail', 690, Wd(6, 'busque') - .2, S[6].voEnd + .4, { n: '2' });
+      bullet(c, t, 'Ou cadastre um novo', null, 780, Wd(6, 'cadastrar') - .2, S[6].voEnd + .4, { n: '3' });
+      tag(c, t, 'Lead recente ou cliente novo', Wd(6, 'primeiro') + .3, S[6].voEnd + .4, { y: 880 });
+      const map = tabletShot(c, IMG.cliente, t, [[S[6].voStart - .6, 720, 450, 1], [S[6].voStart + .5, 720, 520, 1.3], [Wd(6, 'busque') - .4, 720, 200, 1.75], [Wd(6, 'cadastrar') - .3, 720, 215, 1.75]]);
+      const [mx, my] = map(512, 328); ring(c, mx, my, 40, t, Wd(6, 'leads'));
+      let a = map(481, 298), b = map(959, 360); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(6, 'tocar') - .2, Wd(6, 'busque') - .4);
+      a = map(488, 150); b = map(952, 197); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(6, 'busque') - .1, Wd(6, 'cadastrar') - .3);
+      a = map(489, 206); b = map(951, 249); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(6, 'cadastrar') - .1);
+      const cp = cursorAt(t, [[Wd(6, 'tocar') - .6, mx + 260, my + 140], [Wd(6, 'tocar'), mx + 90, my + 4], [Wd(6, 'busque') - .4, mx + 90, my + 4]]); if (cp && t < Wd(6, 'busque') - .4) cursor(c, cp[0], cp[1], pr(t, Wd(6, 'nome'), .5));
     }
     // 4 · produtos
-    if (t > tCh[2] + 2.4 && t < S[7].voStart) {
-      head(c, t, 'CAPÍTULO 03', 'Agora,', 'os produtos.', S[6].voStart - .3, S[6].voEnd + .4);
-      [['Colchão', 'colchao'], ['Travesseiro', 'travesseiro'], ['Lençol', 'lencol'], ['Protetor', 'protetor']].forEach(([s, w], i) => bullet(c, t, s, null, 590 + i * 62, Wd(6, w) - .2, S[6].voEnd + .4, { n: String(i + 1) }));
-      tag(c, t, 'Busque por nome ou SKU', Wd(6, 'digite') - .2, Wd(6, 'ritual') - .4, { y: 880 });
-      tag(c, t, 'Ritual completo = ticket maior', Wd(6, 'ritual') - .2, S[6].voEnd + .4, { y: 880, bg: C.coral });
-      const tT0 = Wd(6, 'digite') + .1, tT1 = Wd(6, 'toque') - .25, tAdd = Wd(6, 'repita') - .35;
+    if (t > tCh[2] + 2.4 && t < S[8].voStart) {
+      head(c, t, 'CAPÍTULO 03', 'Agora,', 'os produtos.', S[7].voStart - .3, S[7].voEnd + .4);
+      [['Colchão', 'colchao'], ['Travesseiro', 'travesseiro'], ['Lençol', 'lencol'], ['Protetor', 'protetor']].forEach(([s, w], i) => bullet(c, t, s, null, 590 + i * 62, Wd(7, w) - .2, S[7].voEnd + .4, { n: String(i + 1) }));
+      tag(c, t, 'Busque por nome ou SKU', Wd(7, 'digite') - .2, Wd(7, 'ritual') - .4, { y: 880 });
+      tag(c, t, 'Ritual completo = ticket maior', Wd(7, 'ritual') - .2, S[7].voEnd + .4, { y: 880, bg: C.coral });
+      const tT0 = Wd(7, 'digite') + .1, tT1 = Wd(7, 'toque') - .25, tAdd = Wd(7, 'repita') - .35;
       const img = t < tT1 ? IMG.orc : t < tAdd ? IMG.produto : IMG.orc;
-      const map = tabletShot(c, img, t, [[S[6].voStart - .6, 720, 450, 1], [S[6].voStart + .2, 640, 290, 1.55], [tAdd, 640, 300, 1.5], [Wd(6, 'ritual') - .4, 700, 420, 1.12]],
+      const map = tabletShot(c, img, t, [[S[7].voStart - .6, 720, 450, 1], [S[7].voStart + .2, 640, 290, 1.55], [tAdd, 640, 300, 1.5], [Wd(7, 'ritual') - .4, 700, 420, 1.12]],
         { draw: withScreen(cc => { if (t < tT1) typed(cc, 'Coral', pr(t, tT0, .9), 322, 247, 17, [316, 228, 600, 28]); if (t >= tAdd) fillQuote(cc, pr(t, tAdd, .4)); }) });
-      const [rx, ry] = map(414, 300); if (t > tT1 && t < tAdd) ring(c, rx, ry, 46, t, Wd(6, 'toque'));
-      const cp = cursorAt(t, [[tT1, rx + 200, ry + 120], [Wd(6, 'item'), rx + 30, ry + 6], [tAdd, rx + 30, ry + 6]]); if (cp && t < tAdd) cursor(c, cp[0], cp[1], pr(t, Wd(6, 'item') + .05, .5));
+      const [rx, ry] = map(414, 300); if (t > tT1 && t < tAdd) ring(c, rx, ry, 46, t, Wd(7, 'toque'));
+      const cp = cursorAt(t, [[tT1, rx + 200, ry + 120], [Wd(7, 'item'), rx + 30, ry + 6], [tAdd, rx + 30, ry + 6]]); if (cp && t < tAdd) cursor(c, cp[0], cp[1], pr(t, Wd(7, 'item') + .05, .5));
     }
     // 5 · arquiteto(a)
-    if (t > S[7].voStart - .8 && t < tCh[3]) {
-      head(c, t, 'CAPÍTULO 03', 'Indicação de', 'arquiteto(a).', S[7].voStart - .3, S[7].voEnd + .4);
-      bullet(c, t, 'Adicionar arquiteto(a)', 'registre quem indicou', 600, Wd(7, 'adicionar') - .2, S[7].voEnd + .4, { icon: 'spark' });
-      tag(c, t, 'Indicação registrada', Wd(7, 'registre') - .2, S[7].voEnd + .4, { y: 880 });
-      const kReg = pr(t, Wd(7, 'registre') + .2, .4);
-      const map = tabletShot(c, IMG.orc, t, [[S[7].voStart - .6, 640, 300, 1.25], [S[7].voStart + .2, 640, 170, 1.85]], { draw: withScreen(cc => { fillQuote(cc); if (kReg > 0) { cc.save(); cc.globalAlpha = clamp(kReg * 2); rr(cc, 286, 136, 705, 32, 8); cc.fillStyle = '#FBE9E6'; cc.fill(); txt(cc, '✓  Arquiteto(a) registrado(a) na indicação', 638, 158, 15, '#C2574C', { al: 'center', w: 600 }); cc.restore(); } }) });
-      const [ax, ay] = map(566, 151); ring(c, ax, ay, 38, t, Wd(7, 'adicionar') - .1);
-      const cp = cursorAt(t, [[Wd(7, 'adicionar') - .5, ax + 200, ay + 120], [Wd(7, 'adicionar') + .2, ax + 6, ay + 4], [S[7].voEnd, ax + 6, ay + 4]]); if (cp) cursor(c, cp[0], cp[1], pr(t, Wd(7, 'registre'), .5));
+    if (t > S[8].voStart - .8 && t < tCh[3]) {
+      head(c, t, 'CAPÍTULO 03', 'Indicação de', 'arquiteto(a).', S[8].voStart - .3, S[8].voEnd + .4);
+      bullet(c, t, 'Adicionar arquiteto(a)', 'registre quem indicou', 600, Wd(8, 'adicionar') - .2, S[8].voEnd + .4, { icon: 'spark' });
+      tag(c, t, 'Indicação registrada', Wd(8, 'registre') - .2, S[8].voEnd + .4, { y: 880 });
+      const kReg = pr(t, Wd(8, 'registre') + .2, .4);
+      const map = tabletShot(c, IMG.orc, t, [[S[8].voStart - .6, 640, 300, 1.25], [S[8].voStart + .2, 640, 170, 1.85]], { draw: withScreen(cc => { fillQuote(cc); if (kReg > 0) { cc.save(); cc.globalAlpha = clamp(kReg * 2); rr(cc, 286, 136, 705, 32, 8); cc.fillStyle = '#FBE9E6'; cc.fill(); txt(cc, '✓  Arquiteto(a) registrado(a) na indicação', 638, 158, 15, '#C2574C', { al: 'center', w: 600 }); cc.restore(); } }) });
+      const [ax, ay] = map(566, 151); ring(c, ax, ay, 38, t, Wd(8, 'adicionar') - .1);
+      const cp = cursorAt(t, [[Wd(8, 'adicionar') - .5, ax + 200, ay + 120], [Wd(8, 'adicionar') + .2, ax + 6, ay + 4], [S[8].voEnd, ax + 6, ay + 4]]); if (cp) cursor(c, cp[0], cp[1], pr(t, Wd(8, 'registre'), .5));
     }
     // 6 · desconto de urgência
-    if (t > tCh[3] + 2.4 && t < S[9].voStart) {
-      head(c, t, 'CAPÍTULO 04', 'Desconto', 'de urgência.', S[8].voStart - .3, S[8].voEnd + .4);
-      bullet(c, t, 'Cupom único', 'vale por poucas horas', 600, Wd(8, 'cupom') - .2, S[8].voEnd + .4, { icon: 'clock' });
-      bullet(c, t, 'Cliente decidido', 'para fechar hoje', 690, Wd(8, 'decidido') - .3, S[8].voEnd + .4, { icon: 'spark' });
-      tag(c, t, 'Urgência para fechar hoje', Wd(8, 'use') - .2, S[8].voEnd + .4, { y: 880, bg: C.coral });
-      const kOn = pr(t, Wd(8, 'decidido') - .1, .5);
-      const map = tabletShot(c, IMG.orc, t, [[S[8].voStart - .6, 1215, 260, 1.25], [S[8].voStart + .2, 1215, 195, 1.8]], { draw: withScreen(cc => { fillQuote(cc); toggleOn(cc, kOn); }) });
-      const a = map(1017, 136), b = map(1415, 242); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(8, 'desconto') - .1);
-      const [tx, ty] = map(1373, 169); const cp = cursorAt(t, [[Wd(8, 'use') - .4, tx - 160, ty + 140], [Wd(8, 'decidido') - .2, tx, ty], [S[8].voEnd, tx, ty]]); if (cp) cursor(c, cp[0], cp[1], pr(t, Wd(8, 'decidido') - .1, .5));
+    if (t > tCh[3] + 2.4 && t < S[10].voStart) {
+      head(c, t, 'CAPÍTULO 04', 'Desconto', 'de urgência.', S[9].voStart - .3, S[9].voEnd + .4);
+      bullet(c, t, 'Cupom único', 'vale por poucas horas', 600, Wd(9, 'cupom') - .2, S[9].voEnd + .4, { icon: 'clock' });
+      bullet(c, t, 'Cliente decidido', 'para fechar hoje', 690, Wd(9, 'decidido') - .3, S[9].voEnd + .4, { icon: 'spark' });
+      tag(c, t, 'Urgência para fechar hoje', Wd(9, 'use') - .2, S[9].voEnd + .4, { y: 880, bg: C.coral });
+      const kOn = pr(t, Wd(9, 'decidido') - .1, .5);
+      const map = tabletShot(c, IMG.orc, t, [[S[9].voStart - .6, 1215, 260, 1.25], [S[9].voStart + .2, 1215, 195, 1.8]], { draw: withScreen(cc => { fillQuote(cc); toggleOn(cc, kOn); }) });
+      const a = map(1017, 136), b = map(1415, 242); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(9, 'desconto') - .1);
+      const [tx, ty] = map(1373, 169); const cp = cursorAt(t, [[Wd(9, 'use') - .4, tx - 160, ty + 140], [Wd(9, 'decidido') - .2, tx, ty], [S[9].voEnd, tx, ty]]); if (cp) cursor(c, cp[0], cp[1], pr(t, Wd(9, 'decidido') - .1, .5));
     }
     // 7 · condições comerciais
-    if (t > S[9].voStart - .8 && t < S[10].voStart) {
-      head(c, t, 'CAPÍTULO 04', 'Condições', 'comerciais.', S[9].voStart - .3, S[9].voEnd + .4);
-      bullet(c, t, 'Canal de atendimento', 'identifica, não registra visita', 590, Wd(9, 'cliente') - .2, S[9].voEnd + .4, { n: '1' });
-      bullet(c, t, 'Frete, prazo e validade', 'validade padrão: 7 dias', 680, Wd(9, 'frete') - .2, S[9].voEnd + .4, { n: '2' });
-      bullet(c, t, 'Entrega futura?', 'marque a caixa', 770, Wd(9, 'futura') - .4, S[9].voEnd + .4, { n: '3' });
-      tag(c, t, 'Canal, frete, prazo e validade', Wd(9, 'condicoes') - .2, S[9].voEnd + .4, { y: 880 });
-      const kCk = pr(t, Wd(9, 'futura') + .3, .4);
-      const map = tabletShot(c, IMG.condicoes, t, [[S[9].voStart - .6, 1215, 330, 1.25], [S[9].voStart + .4, 1215, 290, 1.7], [Wd(9, 'frete') - .4, 1215, 420, 1.7], [Wd(9, 'futura') - .7, 1215, 470, 1.7]],
+    if (t > S[10].voStart - .8 && t < S[11].voStart) {
+      head(c, t, 'CAPÍTULO 04', 'Condições', 'comerciais.', S[10].voStart - .3, S[10].voEnd + .4);
+      bullet(c, t, 'Canal de atendimento', 'identifica, não registra visita', 590, Wd(10, 'cliente') - .2, S[10].voEnd + .4, { n: '1' });
+      bullet(c, t, 'Frete, prazo e validade', 'validade padrão: 7 dias', 680, Wd(10, 'frete') - .2, S[10].voEnd + .4, { n: '2' });
+      bullet(c, t, 'Entrega futura?', 'marque a caixa', 770, Wd(10, 'futura') - .4, S[10].voEnd + .4, { n: '3' });
+      tag(c, t, 'Canal, frete, prazo e validade', Wd(10, 'condicoes') - .2, S[10].voEnd + .4, { y: 880 });
+      const kCk = pr(t, Wd(10, 'futura') + .3, .4);
+      const map = tabletShot(c, IMG.condicoes, t, [[S[10].voStart - .6, 1215, 330, 1.25], [S[10].voStart + .4, 1215, 290, 1.7], [Wd(10, 'frete') - .4, 1215, 420, 1.7], [Wd(10, 'futura') - .7, 1215, 470, 1.7]],
         { draw: withScreen(cc => { fillQuote(cc, 1, -104); if (kCk > 0) { rr(cc, 1050, 490, 16, 16, 4); cc.fillStyle = C.navy; cc.fill(); cc.strokeStyle = '#fff'; cc.lineWidth = 2.5; cc.beginPath(); cc.moveTo(1053, 498); cc.lineTo(1057, 502); cc.lineTo(1063, 494); cc.stroke(); } }) });
-      const [lx, ly] = map(1078, 280); ring(c, lx, ly, 46, t, Wd(9, 'cliente') - .1);
-      let a = map(1035, 308), b = map(1397, 352); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(9, 'isso') - .2, Wd(9, 'frete') - .5);
-      [['frete', 1092], ['prazo', 1215], ['validade', 1339]].forEach(([w, x]) => { const [fx, fy] = map(x, 415); ring(c, fx, fy, 50, t, Wd(9, w) - .1); });
-      a = map(1037, 476); b = map(1395, 521); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(9, 'futura') - .4);
+      const [lx, ly] = map(1078, 280); ring(c, lx, ly, 46, t, Wd(10, 'cliente') - .1);
+      let a = map(1035, 308), b = map(1397, 352); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(10, 'isso') - .2, Wd(10, 'frete') - .5);
+      [['frete', 1092], ['prazo', 1215], ['validade', 1339]].forEach(([w, x]) => { const [fx, fy] = map(x, 415); ring(c, fx, fy, 50, t, Wd(10, w) - .1); });
+      a = map(1037, 476); b = map(1395, 521); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(10, 'futura') - .4);
     }
     // 8 · cartão e pix
-    if (t > S[10].voStart - .8 && t < S[11].voStart) {
-      head(c, t, 'CAPÍTULO 04', 'Cartão', 'e PIX.', S[10].voStart - .3, S[10].voEnd + .4);
-      bullet(c, t, 'Total do orçamento', null, 600, Wd(10, 'total') - .2, S[10].voEnd + .4, { n: '1' });
-      bullet(c, t, 'Cartão e PIX', 'lado a lado', 680, Wd(10, 'cartao') - .2, S[10].voEnd + .4, { n: '2' });
-      bullet(c, t, 'O cliente vê', 'os mesmos valores no link', 770, Wd(10, 'link') - .4, S[10].voEnd + .4, { n: '3' });
-      tag(c, t, 'Cartão e PIX lado a lado', Wd(10, 'cartao') - .2, S[10].voEnd + .4, { y: 880 });
-      const map = tabletShot(c, IMG.orc, t, [[S[10].voStart - .6, 760, 700, 1.15], [S[10].voStart + .3, 700, 835, 1.6]], { draw: withScreen(cc => fillQuote(cc)) });
-      [['total', 270, 800, 445, 862], ['cartao', 462, 782, 757, 887], ['pix', 767, 782, 1062, 887]].forEach(([w, x0, y0, x1, y1]) => { const a = map(x0, y0), b = map(x1, y1); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(10, w) - .15); });
+    if (t > S[11].voStart - .8 && t < S[12].voStart) {
+      head(c, t, 'CAPÍTULO 04', 'Cartão', 'e PIX.', S[11].voStart - .3, S[11].voEnd + .4);
+      bullet(c, t, 'Total do orçamento', null, 600, Wd(11, 'total') - .2, S[11].voEnd + .4, { n: '1' });
+      bullet(c, t, 'Cartão e PIX', 'lado a lado', 680, Wd(11, 'cartao') - .2, S[11].voEnd + .4, { n: '2' });
+      bullet(c, t, 'O cliente vê', 'os mesmos valores no link', 770, Wd(11, 'link') - .4, S[11].voEnd + .4, { n: '3' });
+      tag(c, t, 'Cartão e PIX lado a lado', Wd(11, 'cartao') - .2, S[11].voEnd + .4, { y: 880 });
+      const map = tabletShot(c, IMG.orc, t, [[S[11].voStart - .6, 760, 700, 1.15], [S[11].voStart + .3, 700, 835, 1.6]], { draw: withScreen(cc => fillQuote(cc)) });
+      [['total', 270, 800, 445, 862], ['cartao', 462, 782, 757, 887], ['pix', 767, 782, 1062, 887]].forEach(([w, x0, y0, x1, y1]) => { const a = map(x0, y0), b = map(x1, y1); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(11, w) - .15); });
     }
     // 9 · regra da alçada
-    if (t > S[11].voStart - .8 && t < S[12].voStart) {
-      head(c, t, 'CAPÍTULO 04', 'Regra', 'da alçada.', S[11].voStart - .3, S[11].voEnd + .4);
-      bullet(c, t, 'Nunca passe da sua alçada', null, 600, Wd(11, 'alcada') - .2, S[11].voEnd + .4, { icon: 'shield' });
-      bullet(c, t, 'Acompanhe a resposta', 'no próprio orçamento', 680, Wd(11, 'acompanha') - .3, S[11].voEnd + .4, { icon: 'clock' });
-      tag(c, t, 'Acima da alçada vai para aprovação', Wd(11, 'pedir') - .2, S[11].voEnd + .4, { y: 880, bg: C.coral });
+    if (t > S[12].voStart - .8 && t < S[13].voStart) {
+      head(c, t, 'CAPÍTULO 04', 'Regra', 'da alçada.', S[12].voStart - .3, S[12].voEnd + .4);
+      bullet(c, t, 'Nunca passe da sua alçada', null, 600, Wd(12, 'alcada') - .2, S[12].voEnd + .4, { icon: 'shield' });
+      bullet(c, t, 'Acompanhe a resposta', 'no próprio orçamento', 680, Wd(12, 'acompanha') - .3, S[12].voEnd + .4, { icon: 'clock' });
+      tag(c, t, 'Acima da alçada vai para aprovação', Wd(12, 'pedir') - .2, S[12].voEnd + .4, { y: 880, bg: C.coral });
       alcadaInfo(c, t);
     }
     // 10 · observações
-    if (t > S[12].voStart - .8 && t < tCh[4]) {
-      head(c, t, 'CAPÍTULO 04', 'Observações', 'para o cliente.', S[12].voStart - .3, S[12].voEnd + .4);
-      bullet(c, t, 'Combinado de entrega', null, 600, Wd(12, 'combinado') - .2, S[12].voEnd + .4, { n: '1' });
-      bullet(c, t, 'Detalhe do produto', null, 680, Wd(12, 'detalhe') - .2, S[12].voEnd + .4, { n: '2' });
-      bullet(c, t, 'Aparece no PDF e no link', null, 760, Wd(12, 'pdf') - .3, S[12].voEnd + .4, { icon: 'doc' });
-      tag(c, t, 'Aparece para o cliente', Wd(12, 'pdf') - .2, S[12].voEnd + .4, { y: 880 });
-      const map = tabletShot(c, IMG.condicoes, t, [[S[12].voStart - .6, 1215, 560, 1.3], [S[12].voStart + .2, 1215, 660, 1.8]],
-        { draw: withScreen(cc => fillQuote(cc, 1, -104) || typed(cc, 'Entrega no sábado, de manhã.', pr(t, Wd(12, 'combinado') - .2, 2.0), 1050, 660, 15, [1040, 637, 352, 66])) });
-      const a = map(1017, 565), b = map(1415, 732); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(12, 'observacoes') - .1);
+    if (t > S[13].voStart - .8 && t < tCh[4]) {
+      head(c, t, 'CAPÍTULO 04', 'Observações', 'para o cliente.', S[13].voStart - .3, S[13].voEnd + .4);
+      bullet(c, t, 'Combinado de entrega', null, 600, Wd(13, 'combinado') - .2, S[13].voEnd + .4, { n: '1' });
+      bullet(c, t, 'Detalhe do produto', null, 680, Wd(13, 'detalhe') - .2, S[13].voEnd + .4, { n: '2' });
+      bullet(c, t, 'Aparece no PDF e no link', null, 760, Wd(13, 'pdf') - .3, S[13].voEnd + .4, { icon: 'doc' });
+      tag(c, t, 'Aparece para o cliente', Wd(13, 'pdf') - .2, S[13].voEnd + .4, { y: 880 });
+      const map = tabletShot(c, IMG.condicoes, t, [[S[13].voStart - .6, 1215, 560, 1.3], [S[13].voStart + .2, 1215, 660, 1.8]],
+        { draw: withScreen(cc => fillQuote(cc, 1, -104) || typed(cc, 'Entrega no sábado, de manhã.', pr(t, Wd(13, 'combinado') - .2, 2.0), 1050, 660, 15, [1040, 637, 352, 66])) });
+      const a = map(1017, 565), b = map(1415, 732); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(13, 'observacoes') - .1);
     }
     // 11 · salvar e enviar
-    if (t > tCh[4] + 2.4 && t < S[14].voStart) {
-      head(c, t, 'CAPÍTULO 05', 'Salvar', 'e enviar.', S[13].voStart - .3, S[13].voEnd + .4);
-      bullet(c, t, 'Salvar e enviar', 'o cliente recebe o link oficial', 600, Wd(13, 'salvar') - .2, S[13].voEnd + .4, { n: '1' });
-      bullet(c, t, 'Paga direto pelo link', null, 690, Wd(13, 'paga') - .3, S[13].voEnd + .4, { n: '2' });
-      bullet(c, t, 'Ainda negociando?', 'salve como rascunho', 770, Wd(13, 'negociando') - .3, S[13].voEnd + .4, { icon: 'clock' });
-      tag(c, t, 'Salvar e enviar', Wd(13, 'salvar') - .2, S[13].voEnd + .4, { y: 880 });
-      const map = tabletShot(c, IMG.orc, t, [[S[13].voStart - .6, 1100, 760, 1.2], [S[13].voStart + .2, 1300, 830, 1.9], [Wd(13, 'link') - .5, 1050, 600, 1.0], [Wd(13, 'rascunho') - .7, 1240, 830, 1.85]], { draw: withScreen(cc => fillQuote(cc)) });
-      const [sx2, sy2] = map(1337, 834); ring(c, sx2, sy2, 60, t, Wd(13, 'salvar') - .1);
-      const cp = cursorAt(t, [[Wd(13, 'salvar') - .5, sx2 - 220, sy2 - 120], [Wd(13, 'salvar') + .2, sx2, sy2], [Wd(13, 'link') - .5, sx2, sy2]]); if (cp && t < Wd(13, 'link') - .5) cursor(c, cp[0], cp[1], pr(t, Wd(13, 'enviar'), .5));
-      const [rx, ry] = map(1169, 834); if (t > Wd(13, 'negociando')) ring(c, rx, ry, 66, t, Wd(13, 'rascunho') - .1);
-      linkCard(c, t, Wd(13, 'link') - .3, Wd(13, 'negociando') - .3);
+    if (t > tCh[4] + 2.4 && t < S[15].voStart) {
+      head(c, t, 'CAPÍTULO 05', 'Salvar', 'e enviar.', S[14].voStart - .3, S[14].voEnd + .4);
+      bullet(c, t, 'Salvar e enviar', 'o cliente recebe o link oficial', 600, Wd(14, 'salvar') - .2, S[14].voEnd + .4, { n: '1' });
+      bullet(c, t, 'Paga direto pelo link', null, 690, Wd(14, 'paga') - .3, S[14].voEnd + .4, { n: '2' });
+      bullet(c, t, 'Ainda negociando?', 'salve como rascunho', 770, Wd(14, 'negociando') - .3, S[14].voEnd + .4, { icon: 'clock' });
+      tag(c, t, 'Salvar e enviar', Wd(14, 'salvar') - .2, S[14].voEnd + .4, { y: 880 });
+      const map = tabletShot(c, IMG.orc, t, [[S[14].voStart - .6, 1100, 760, 1.2], [S[14].voStart + .2, 1300, 830, 1.9], [Wd(14, 'link') - .5, 1050, 600, 1.0], [Wd(14, 'rascunho') - .7, 1240, 830, 1.85]], { draw: withScreen(cc => fillQuote(cc)) });
+      const [sx2, sy2] = map(1337, 834); ring(c, sx2, sy2, 60, t, Wd(14, 'salvar') - .1);
+      const cp = cursorAt(t, [[Wd(14, 'salvar') - .5, sx2 - 220, sy2 - 120], [Wd(14, 'salvar') + .2, sx2, sy2], [Wd(14, 'link') - .5, sx2, sy2]]); if (cp && t < Wd(14, 'link') - .5) cursor(c, cp[0], cp[1], pr(t, Wd(14, 'enviar'), .5));
+      const [rx, ry] = map(1169, 834); if (t > Wd(14, 'negociando')) ring(c, rx, ry, 66, t, Wd(14, 'rascunho') - .1);
+      linkCard(c, t, Wd(14, 'link') - .3, Wd(14, 'negociando') - .3);
     }
     // 2 · registrar a visita (first step in the store)
     if (t > tCh[0] + 2.4 && t < S[3].voStart) {
@@ -889,21 +909,27 @@ async function composite(c, t) {
         const [gx, gy] = map(817, 745); ring(c, gx, gy, 60, t, Wd(2, 'gera') - .1);
       }
     }
+    // 4 · feche na loja: the quote is the last resort; the sale counts where the client pays
+    if (t > S[4].voStart - .8 && t < tCh[1]) {
+      head(c, t, 'CAPÍTULO 01', 'Feche', 'na loja.', S[4].voStart - .3, S[4].voEnd + .4);
+      tag(c, t, 'Orçamento não garante a venda', Wd(4, 'garante') - .3, S[4].voEnd + .4, { y: 880, bg: C.coral });
+      closeInfo(c, t);
+    }
     // 3 · precisa de orçamento? (decision)
-    if (t > S[3].voStart - .8 && t < tCh[1]) {
+    if (t > S[3].voStart - .8 && t < S[4].voStart) {
       head(c, t, 'CAPÍTULO 01', 'Precisa de', 'orçamento?', S[3].voStart - .3, S[3].voEnd + .4);
       tag(c, t, 'Orçamento quando o cliente pedir', Wd(3, 'pensar') - .2, S[3].voEnd + .4, { y: 880, bg: C.coral });
       decisionInfo(c, t);
     }
     // 13 · compras na loja
-    if (t > S[14].voStart - .8 && t < S[15].voStart - .2) {
-      head(c, t, 'CAPÍTULO 05', 'Compras', 'na Loja.', S[14].voStart - .3, S[14].voEnd + .4);
-      bullet(c, t, 'Visitas e vendas da loja', null, 600, Wd(14, 'visitas') - .2, S[14].voEnd + .4, { n: '1' });
-      bullet(c, t, 'Filtros: você ou o time', null, 680, Wd(14, 'filtros') - .2, S[14].voEnd + .4, { n: '2' });
-      tag(c, t, 'Compras na Loja', Wd(14, 'compras') - .2, S[14].voEnd + .4, { y: 880 });
-      const map = tabletShot(c, IMG.compras, t, [[S[14].voStart - .6, 720, 421, 1], [Wd(14, 'visitas') - .3, 720, 260, 1.15], [Wd(14, 'filtros') - .4, 1120, 128, 1.75]]);
-      let a = map(96, 169), b = map(1408, 271); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(14, 'visitas') - .1, Wd(14, 'filtros') - .4);
-      a = map(950, 111); b = map(1408, 142); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(14, 'filtros') - .1);
+    if (t > S[15].voStart - .8 && t < S[16].voStart - .2) {
+      head(c, t, 'CAPÍTULO 05', 'Compras', 'na Loja.', S[15].voStart - .3, S[15].voEnd + .4);
+      bullet(c, t, 'Visitas e vendas da loja', null, 600, Wd(15, 'visitas') - .2, S[15].voEnd + .4, { n: '1' });
+      bullet(c, t, 'Filtros: você ou o time', null, 680, Wd(15, 'filtros') - .2, S[15].voEnd + .4, { n: '2' });
+      tag(c, t, 'Compras na Loja', Wd(15, 'compras') - .2, S[15].voEnd + .4, { y: 880 });
+      const map = tabletShot(c, IMG.compras, t, [[S[15].voStart - .6, 720, 421, 1], [Wd(15, 'visitas') - .3, 720, 260, 1.15], [Wd(15, 'filtros') - .4, 1120, 128, 1.75]]);
+      let a = map(96, 169), b = map(1408, 271); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(15, 'visitas') - .1, Wd(15, 'filtros') - .4);
+      a = map(950, 111); b = map(1408, 142); boxHi(c, a[0], a[1], b[0], b[1], t, Wd(15, 'filtros') - .1);
     }
     summary(c, t); checklist(c, t);
   }
@@ -954,11 +980,11 @@ window.ready = (async () => {
   addIcon(whiteIcon(shape.pts), 960, 470, 1.5, CUES.duration - 5.4, CUES.duration + 2, { anim: 'spin', z: 3, ry: -.3 });
   const chapIcons = [mStore(), mQuote(), mPillow(), mTag(), mPlane()];
   chapIcons.forEach((m, i) => addIcon(m, 1480, 560, [1.1, 1.25, 1.3, 1.3, 1.35][i], tCh[i] + .25, tCh[i] + 2.6, { anim: i === 1 ? 'spin' : 'swing', z: 3, ry: -.4 }));
-  const HX = 830, HY = 850, nxt = i => [2, 4, 6, 8, 13].includes(i + 1) ? tCh[[2, 4, 6, 8, 13].indexOf(i + 1)] - .7 : S[i + 1].voStart - .9;
-  const tin = i => [2, 4, 6, 8, 13].includes(i) ? tCh[[2, 4, 6, 8, 13].indexOf(i)] + 2.7 : S[i].voStart - .5;
-  const HERO = [[1, mBubbles, .88, 'beat'], [2, mStore, .78, 'beat'], [3, mQuote, .95, 'spin'], [4, mPlus, 1.05, 'spin'], [5, mPerson, 1.05, 'beat'], [6, mPillow, .95, 'beat'], [7, mHouse, 1.05, 'beat'],
-    [8, mBolt, 1.05, 'beat'], [9, mTruck, .85, 'beat'], [10, mCard, .95, 'beat'], [11, mShield, 1.05, 'beat'], [12, mQuotes, 1.05, 'beat'], [13, mPlane, 1.0, 'beat'], [14, mFunnel, 1.0, 'beat']];
-  for (const [i, mk, sc, anim] of HERO) { const p = (HPOS[i] || [HX, HY]); addIcon(mk(), p[0], p[1], sc, i === 1 ? tin(1) + .4 : tin(i), i === 14 ? S[15].voStart - 1.0 : nxt(i), { anim, z: 2.4, ry: .45, hero: true, r: p[2] || 1 }); }
+  const HX = 830, HY = 850, nxt = i => [2, 5, 7, 9, 14].includes(i + 1) ? tCh[[2, 5, 7, 9, 14].indexOf(i + 1)] - .7 : S[i + 1].voStart - .9;
+  const tin = i => [2, 5, 7, 9, 14].includes(i) ? tCh[[2, 5, 7, 9, 14].indexOf(i)] + 2.7 : S[i].voStart - .5;
+  const HERO = [[1, mBubbles, .88, 'beat'], [2, mStore, .78, 'beat'], [3, mQuote, .95, 'spin'], [4, mTrophy, 1.05, 'spin'], [5, mPlus, 1.05, 'spin'], [6, mPerson, 1.05, 'beat'], [7, mPillow, .95, 'beat'], [8, mHouse, 1.05, 'beat'],
+    [9, mBolt, 1.05, 'beat'], [10, mTruck, .85, 'beat'], [11, mCard, .95, 'beat'], [12, mShield, 1.05, 'beat'], [13, mQuotes, 1.05, 'beat'], [14, mPlane, 1.0, 'beat'], [15, mFunnel, 1.0, 'beat']];
+  for (const [i, mk, sc, anim] of HERO) { const p = (HPOS[i] || [HX, HY]); addIcon(mk(), p[0], p[1], sc, i === 1 ? tin(1) + .4 : tin(i), i === 15 ? S[16].voStart - 1.0 : nxt(i), { anim, z: 2.4, ry: .45, hero: true, r: p[2] || 1 }); }
   renderer.compile(scene, camera);
   return true;
 })();
