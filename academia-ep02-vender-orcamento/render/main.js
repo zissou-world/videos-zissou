@@ -373,6 +373,7 @@ function mPlus() {
   g.add(mesh(new THREE.TorusGeometry(1.15, .1, 20, 72), M.coral));
   g.add(mesh(new RoundedBoxGeometry(1.1, .28, .2, 3, .1), M.white, 0, 0, .27));
   g.add(mesh(new RoundedBoxGeometry(.28, 1.1, .2, 3, .1), M.white, 0, 0, .27));
+  g.add(mesh(new RoundedBoxGeometry(1.1, .28, .2, 3, .1), M.white, 0, 0, -.27)); g.add(mesh(new RoundedBoxGeometry(.28, 1.1, .2, 3, .1), M.white, 0, 0, -.27));
   return sh(g);
 }
 function mPerson() {
