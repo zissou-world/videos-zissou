@@ -1,7 +1,7 @@
 # Zissou World Academy · Portal do Vendedor — EP. 02 · Vender: orçamento e visita
 
-**Duração:** 3m19s · 1920×1080 · 30 fps · legendas em `ep02-vender-orcamento.srt`
-**Objetivo:** criar um orçamento completo, do cliente às condições de pagamento, enviar o link e registrar a visita.
+**Duração:** 3m57s · 1920×1080 · 30 fps · legendas em `ep02-vender-orcamento.srt`
+**Objetivo:** seguir o fluxo real de atendimento. Na loja, primeiro registrar a visita e só montar o orçamento se o cliente pedir; se ele fechar na hora, não precisa de orçamento. No atendimento online (WhatsApp ou lead), sem visita: direto ao orçamento. Depois, condições, envio do link e acompanhamento.
 **Fonte:** PDF "Vídeo 2 de 5 — Vender: orçamento e visita" (14 cenas, 5 capítulos e um checklist). As telas são as do PDF, em resolução original, e usam a loja de demonstração com clientes fictícios.
 
 **Estética:** a mesma do EP01.
@@ -14,40 +14,41 @@
 **Cuidados:**
 - O orçamento preenchido (Travesseiro Zissou Cloud por R$ 590,00, R$ 548,70 no PIX) usa o produto e o preço que aparecem na tela do PDF. O valor no PIX é o desconto de 7% que a própria tela mostra. São valores de exemplo.
 - O nome "Cliente (exemplo)" na visita é fictício, e nenhum telefone foi digitado.
-- O PDF não tem tela da regra da alçada, então ela é explicada com um infográfico, não com uma tela do sistema.
+- A ordem segue o fluxo da loja definido pelo Marcio (visita antes do orçamento; online sem visita), e não a ordem do PDF. O PDF também não tem tela da regra da alçada, então ela é explicada com um infográfico, não com uma tela do sistema.
 - As pessoas das cenas reais foram geradas por IA e não são funcionários.
 
 ## Capítulos (para a descrição do vídeo)
 ```
 0:00 Abertura
-0:30 Capítulo 01 · Abrir o orçamento
-0:54 Capítulo 02 · Produtos
-1:17 Capítulo 03 · Condições e alçada
-2:17 Capítulo 04 · Enviar
-2:32 Capítulo 05 · Registrar a visita
-2:57 Resumo e checklist
-3:08 Próximo episódio
+0:33 Capítulo 01 · Registrar a visita
+1:07 Capítulo 02 · Abrir o orçamento
+1:40 Capítulo 03 · Produtos
+2:03 Capítulo 04 · Condições e alçada
+3:04 Capítulo 05 · Enviar e acompanhar
+3:29 Resumo e checklist
+3:45 Próximo episódio
 ```
 
 | # | Cena | Visual | Locução |
 |---|---|---|---|
-| 0 | **Vinheta** | Tomada cinematográfica (Higgsfield) que termina no ícone 3D. Depois o selo "ZISSOU WORLD ACADEMY · Episódio 02 · Vender". | Trilha e efeitos. |
-| 1 | **Gancho** | Vendedor e cliente de costas, olhando o tablet. Depois o tablet real com o orçamento preenchido, com o selo "Pronto em menos de 2 minutos" e os destaques "Produtos", "Total", "No cartão", "No PIX" e "Link para pagar". | "Imagine o cliente do seu lado. Em menos de dois minutos, ele já tem tudo: os produtos, o total no cartão e no Pix, e o link de pagamento." |
-| 2 | **Abertura** | Tela do orçamento, com o texto "Seu orçamento em minutos". | "Toda venda começa aqui. Vamos montar um orçamento juntos, passo a passo, do jeito que você faz na loja." |
-| 3 | **Cap. 01 · Botão +** | Zoom no botão + e em "Novo Orçamento". | "Toque no botão mais e escolha Novo Orçamento. Você também pode começar direto de uma conversa do WhatsApp, sem sair dela." |
-| 4 | **Escolher o cliente** | Leads recentes (toque em Marina), busca e "Cadastrar novo cliente". | "Primeiro, o cliente. Se ele já passou pela loja nos últimos noventa dias, aparece aqui em Leads recentes…" |
-| 5 | **Cap. 02 · Produtos** | O vendedor digita "Coral", toca no resultado e o produto entra no orçamento. Ritual completo: colchão, travesseiro, lençol e protetor. | "Agora, os produtos. Digite o nome ou o código do produto…" |
-| 6 | **Arquiteto(a)** | "Adicionar arquiteto(a)" é tocado e a indicação fica registrada. | "Foi uma indicação de arquiteto ou arquiteta?…" |
-| 7 | **Cap. 03 · Desconto de urgência** | O botão do Desconto de urgência é ligado. | "O Desconto de urgência cria um cupom que vale por poucas horas…" |
-| 8 | **Condições comerciais** | Canal (cliente na loja), aviso "não registra visita", frete, prazo, validade e entrega futura. | "Em Condições comerciais, você marca por onde atendeu…" |
-| 9 | **Cartão e PIX** | Destaque no total, no cartão e no PIX. | "Lá embaixo está o total, com o valor no cartão e no PIX…" |
-| 10 | **Regra da alçada** | Infográfico: barra "Dentro / Acima da alçada", depois "Você → Líder ou coordenação → Resposta no orçamento" e o selo "SEM ATALHO". | "Atenção à regra: o desconto nunca passa da sua alçada…" |
-| 11 | **Observações** | O texto "Entrega no sábado, de manhã." é digitado no campo. | "Use Observações para o que o cliente precisa ler…" |
-| 12 | **Cap. 04 · Salvar e enviar** | Toque em "Salvar e enviar". Aparece o cartão do link do cliente (orcamento.zissou.com.br, PIX, cartão, botão "Pagar agora") e depois "Salvar rascunho". | "Tudo certo? Toque em Salvar e enviar…" |
-| 13 | **Cap. 05 · Registrar a visita** | Botão + → "Registrar Nova Visita Presencial" → formulário: nome, telefone, tipo da visita e "Registrar visita". | "Cliente entrou, conversou e não fechou? Registre a visita…" |
-| 14 | **Compras na Loja** | Indicadores da loja e filtros (Minhas/Loja, período e tipo). | "Em Compras na Loja, você vê as visitas e as vendas da loja…" |
-| 15 | **Resumo e checklist** | 5 passos (Cliente, Produtos, Condições, Enviar, Registrar a visita). Depois o checklist do PDF, com um item marcado de cada vez. | "Resumindo: cliente, produtos, condições, enviar e registrar a visita. Antes de ir, confira o checklist e faça cada item no seu portal." |
-| 16 | **Próximo episódio** | Cena real: o vendedor se despede da cliente. Cartão "Próximo episódio · 03 · Acompanhar e atender" e assinatura da Academy. | "No próximo vídeo, vamos acompanhar esses orçamentos até virar venda. Até lá!" |
+| 0 | **Vinheta** | Tomada cinematográfica da série (Higgsfield) que termina no ícone 3D, e o selo "Episódio 02 · Vender". | Trilha e efeitos. |
+| 1 | **Gancho** | Vendedor e cliente de costas olhando o tablet. Depois o tablet real com o orçamento preenchido, com o selo "Pronto em menos de 2 minutos" e os destaques Produtos, Total, No cartão, No PIX e Link para pagar. | "Imagine o cliente do seu lado. Em menos de dois minutos, ele já tem tudo: os produtos, o total no cartão e no Pix, e o link de pagamento." |
+| 2 | **O fluxo do atendimento** | "Do atendimento ao orçamento": na loja, visita e orçamento se o cliente pedir; online, direto ao orçamento. | "Toda venda começa no atendimento. Na loja, primeiro a visita, e depois o orçamento, se o cliente pedir. No atendimento online, pelo WhatsApp ou por lead, você vai direto ao orçamento." |
+| 3 | **Cap. 01 · Registrar a visita** | Botão + → "Registrar Nova Visita Presencial" → formulário: nome ("Cliente (exemplo)"), telefone, tipo da visita e "Registrar visita". | "Cliente entrou na loja? Comece registrando a visita. Toque no botão mais, em Registrar nova visita presencial, e preencha: nome, telefone, o que ele procura e como foi a visita. É essa visita que gera os seus follow-ups, e não deixa nenhum cliente cair no esquecimento." |
+| 4 | **Precisa de orçamento?** | Quadro de decisão: Visita registrada → "Fechou na hora: sem orçamento" ou "Quer pensar ou pediu proposta: monte o orçamento". Faixa: "Online (WhatsApp ou lead): sem visita, direto ao orçamento". | "Fechou na hora? Ótimo: a venda segue, e não precisa de orçamento. Se o cliente quiser pensar, ou pedir uma proposta, aí sim, você monta o orçamento. E no atendimento online, você nem registra visita: vai direto para o orçamento." |
+| 5 | **Cap. 02 · Botão +** | Zoom no botão + e em "Novo Orçamento". Selo "Online? Direto para o orçamento". | "Na hora de montar o orçamento, toque no botão mais e escolha Novo Orçamento. Atendimento online, pelo WhatsApp ou por lead? Não precisa registrar visita: vá direto para o orçamento, pelo botão mais, ou dentro da conversa do WhatsApp, sem sair dela." |
+| 6 | **Escolher o cliente** | Leads recentes, busca e "Cadastrar novo cliente". | "Agora, escolha o cliente. Se ele já foi registrado nos últimos noventa dias, aparece aqui em leads recentes…" |
+| 7 | **Cap. 03 · Produtos** | O vendedor digita "Coral" e o produto entra no orçamento. Ritual completo: colchão, travesseiro, lençol e protetor. | "Agora, os produtos. Digite o nome ou o código do produto…" |
+| 8 | **Arquiteto(a)** | "Adicionar arquiteto(a)" é tocado e a indicação fica registrada. | "Foi uma indicação de arquiteto ou arquiteta?…" |
+| 9 | **Cap. 04 · Desconto de urgência** | O botão do Desconto de urgência é ligado. | "O Desconto de urgência cria um cupom que vale por poucas horas…" |
+| 10 | **Condições comerciais** | Canal, frete, prazo, validade e entrega futura. | "…Isso só identifica o canal; a visita é registrada à parte, como você viu no começo…" |
+| 11 | **Cartão e Pix** | Destaque no total, no cartão e no Pix. | "Lá embaixo está o total, com o valor no cartão e no Pix…" |
+| 12 | **Regra da alçada** | Infográfico: dentro / acima da alçada → Você → Líder ou coordenação → Resposta. "SEM ATALHO". | "Atenção à regra: o desconto nunca passa da sua alçada…" |
+| 13 | **Observações** | O texto "Entrega no sábado, de manhã." é digitado no campo. | "Use Observações para o que o cliente precisa ler…" |
+| 14 | **Cap. 05 · Salvar e enviar** | "Salvar e enviar", cartão do link do cliente e "Salvar rascunho". | "Tudo certo? Toque em Salvar e enviar…" |
+| 15 | **Compras na Loja** | Indicadores e filtros. | "Em Compras na Loja, você acompanha as visitas e as vendas da loja…" |
+| 16 | **Resumo e checklist** | 5 passos (Visita, Orçamento, Produtos, Condições, Enviar) e o checklist com um item marcado de cada vez. | "Resumindo: na loja, registre a visita. Se o cliente pedir, ou se o atendimento for online, monte o orçamento: adicione os produtos, confira as condições e envie…" |
+| 17 | **Próximo episódio** | Cena real: o vendedor se despede da cliente. Depois "Próximo episódio · 03 · Acompanhar e atender" e "Até o próximo episódio!". | "No próximo vídeo, vamos acompanhar esses orçamentos até virar venda. Até lá!" |
 
 ## Locução e som
 - Voz clonada do Marcio (ElevenLabs), em ritmo um pouco mais calmo (velocidade 1,0). Palavras em inglês e siglas na grafia original (WhatsApp, Pix, leads, PDF, follow-ups), que a voz pronuncia como se fala no Brasil; só "Ziçu" segue grafado. As frases foram escritas para evitar a contração "pra". Cada fala foi conferida com transcrição automática, assim como a mixagem final.
