@@ -203,196 +203,196 @@ as Top oportunidades destacam os
 maiores orçamentos abertos da loja.
 
 46
-00:02:36,498 --> 00:02:40,105
+00:02:36,498 --> 00:02:40,488
 Em Aprovações chegam os descontos
 acima da alçada do vendedor.
 
 47
-00:02:40,155 --> 00:02:42,241
+00:02:40,538 --> 00:02:42,741
 Você aprova até vinte e cinco por cento.
 
 48
-00:02:42,291 --> 00:02:44,796
+00:02:42,791 --> 00:02:45,411
 Acima disso, quem aprova é a coordenação,
 
 49
-00:02:44,846 --> 00:02:46,270
+00:02:45,461 --> 00:02:47,094
 até trinta e um por cento.
 
 50
-00:02:46,320 --> 00:02:48,313
-Só o superadmin não tem limite.
+00:02:47,144 --> 00:02:48,673
+Só a diretoria não tem limite.
 
 51
-00:02:48,363 --> 00:02:51,098
+00:02:48,723 --> 00:02:51,237
 Responda rápido: o cliente está esperando.
 
 52
-00:02:51,948 --> 00:02:54,243
+00:02:52,087 --> 00:02:54,382
 Em Escala, você organiza
 os dias de trabalho,
 
 53
-00:02:54,293 --> 00:02:57,446
+00:02:54,432 --> 00:02:57,585
 de folga e de férias do time, só por dias.
 
 54
-00:02:58,296 --> 00:02:59,395
+00:02:58,435 --> 00:02:59,534
 Em Etiquetas,
 
 55
-00:02:59,445 --> 00:03:03,273
+00:02:59,584 --> 00:03:03,412
 você gera os QR codes de todos
 os produtos ativos de uma vez.
 
 56
-00:03:03,323 --> 00:03:07,081
+00:03:03,462 --> 00:03:07,220
 Escolha o tamanho, e imprima
 direto em folhas A4.
 
 57
-00:03:07,131 --> 00:03:10,806
+00:03:07,270 --> 00:03:10,945
 O tablet lê a etiqueta, e já
 coloca o item no carrinho.
 
 58
-00:03:14,856 --> 00:03:16,629
+00:03:14,995 --> 00:03:16,768
 Agora, a Central Águia.
 
 59
-00:03:16,679 --> 00:03:19,914
+00:03:16,818 --> 00:03:20,053
 O Águia não substitui o
 vendedor, nem o líder da loja:
 
 60
-00:03:19,964 --> 00:03:22,620
+00:03:20,103 --> 00:03:22,759
 ele entra como reforço em
 oportunidades em risco,
 
 61
-00:03:22,670 --> 00:03:26,762
+00:03:22,809 --> 00:03:26,901
 de qualquer loja, e devolve a
 negociação com o resultado registrado.
 
 62
-00:03:27,612 --> 00:03:30,441
+00:03:27,751 --> 00:03:30,580
 Em cima, você vê quantas
 oportunidades estão disponíveis,
 
 63
-00:03:30,491 --> 00:03:33,831
+00:03:30,630 --> 00:03:33,970
 quanto dinheiro está em risco,
 quantas você está apoiando agora,
 
 64
-00:03:33,881 --> 00:03:35,850
+00:03:34,020 --> 00:03:35,989
 e quanto foi recuperado hoje.
 
 65
-00:03:36,700 --> 00:03:39,518
+00:03:36,839 --> 00:03:39,657
 Cada card mostra o valor,
 o produto, o cliente,
 
 66
-00:03:39,568 --> 00:03:42,049
+00:03:39,707 --> 00:03:42,188
 o vendedor e o líder da loja.
 
 67
-00:03:42,099 --> 00:03:44,661
+00:03:42,238 --> 00:03:44,800
 Mostra também quando vence,
 e a última interação.
 
 68
-00:03:44,711 --> 00:03:47,378
+00:03:44,850 --> 00:03:47,517
 Em Por que apareceu aqui,
 você entende o motivo:
 
 69
-00:03:47,428 --> 00:03:50,292
+00:03:47,567 --> 00:03:50,431
 sem resposta há dias,
 orçamento de alto valor,
 
 70
-00:03:50,342 --> 00:03:52,195
+00:03:50,481 --> 00:03:52,334
 ou cliente que já visitou a loja.
 
 71
-00:03:52,245 --> 00:03:54,633
+00:03:52,384 --> 00:03:54,772
 E você filtra por loja, e por prioridade:
 
 72
-00:03:54,683 --> 00:03:57,151
+00:03:54,822 --> 00:03:57,290
 Crítica, Alta e Atenção.
 
 73
-00:03:58,001 --> 00:04:00,888
+00:03:58,140 --> 00:04:01,027
 Toque em Ver últimas mensagens
 para entender a conversa,
 
 74
-00:04:00,938 --> 00:04:04,069
+00:04:01,077 --> 00:04:04,208
 e em Entrar como Águia
 para assumir o apoio.
 
 75
-00:04:04,119 --> 00:04:06,995
+00:04:04,258 --> 00:04:07,134
 O card também mostra o
 bônus Águia estimado.
 
 76
-00:04:07,045 --> 00:04:10,140
+00:04:07,184 --> 00:04:10,279
 E lembre: o vendedor
 continua dono da venda.
 
 77
-00:04:10,990 --> 00:04:13,216
+00:04:11,129 --> 00:04:13,355
 O Modo Caça mostra uma
 oportunidade por vez,
 
 78
-00:04:13,266 --> 00:04:14,319
+00:04:13,405 --> 00:04:14,458
 com foco total.
 
 79
-00:04:14,369 --> 00:04:17,523
+00:04:14,508 --> 00:04:17,662
 Em Desempenho, você vê os seus
 resultados e o seu bônus.
 
 80
-00:04:17,573 --> 00:04:20,621
+00:04:17,712 --> 00:04:20,760
 E em Configurações ficam
 as regras do Águia.
 
 81
-00:04:23,071 --> 00:04:25,204
+00:04:23,210 --> 00:04:25,343
 A rotina do líder: ao abrir a loja,
 
 82
-00:04:25,254 --> 00:04:27,561
+00:04:25,393 --> 00:04:27,700
 os contatos do dia e a atenção do líder.
 
 83
-00:04:27,611 --> 00:04:29,348
+00:04:27,750 --> 00:04:29,487
 Durante o dia, as aprovações.
 
 84
-00:04:29,398 --> 00:04:31,659
+00:04:29,537 --> 00:04:31,798
 E sempre que possível, a Central Águia.
 
 85
-00:04:31,709 --> 00:04:35,906
+00:04:31,848 --> 00:04:36,045
 Antes de ir, confira o checklist
 e faça cada item no seu painel.
 
 86
-00:04:38,156 --> 00:04:40,242
+00:04:38,295 --> 00:04:40,381
 Com isso, você completou
 a trilha do Portal,
 
 87
-00:04:40,292 --> 00:04:42,471
+00:04:40,431 --> 00:04:42,610
 do começo do dia até a Central Águia.
 
 88
-00:04:42,521 --> 00:04:43,886
+00:04:42,660 --> 00:04:44,025
 Boas vendas!

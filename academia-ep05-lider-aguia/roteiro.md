@@ -15,7 +15,7 @@
 - As telas do PDF vêm da loja de demonstração e várias estão vazias ("Sem meta configurada", "Nenhum vendedor ativo"). Por cima delas foram desenhados valores **fictícios**: vendas, meta, contatos do dia, a tabela da Equipe, o funil, o menu "Transferir para" e as mensagens do card.
 - Os nomes são os da loja de demonstração. Nenhum telefone, CPF ou valor real aparece.
 - O PDF não tem telas de Aprovações e de Escala. Por isso as duas aparecem como infográfico, e não como tela do sistema.
-- A alçada usada é a do PDF: líder até 25%, coordenação até 31%, superadmin sem limite.
+- A alçada usada é a do PDF: líder até 25%, coordenação até 31%, diretoria sem limite.
 - As pessoas das cenas reais foram geradas por IA e não são funcionários.
 
 ## Capítulos (para a descrição do vídeo)
@@ -41,7 +41,7 @@
 | 8 | **Cap. 02 · Equipe** | Tabela por vendedor, as datas e "Exportar PDF". | Desempenho no período e PDF para a reunião. |
 | 9 | **Orçamentos** | Em aberto, vencendo, convertidos e valor, a busca e "Transferir para". | Filtre os de maior valor e cobre. O líder pode transferir um orçamento em aberto. |
 | 10 | **Pipeline e Visitas** | As abas Pipeline e Visitas e as Top oportunidades. | Em que etapa estão os clientes do time. |
-| 11 | **Aprovações** | Infográfico da alçada: vendedor → líder (25%) → coordenação (31%) → superadmin. | Responda rápido: o cliente está esperando. |
+| 11 | **Aprovações** | Infográfico da alçada: vendedor → líder (25%) → coordenação (31%) → diretoria. | Responda rápido: o cliente está esperando. |
 | 12 | **Escala** | Infográfico da semana: trabalho, folga e férias. | Organize o time só por dias. |
 | 13 | **Etiquetas** | Tamanhos (70, 40, 24 ou 15 por folha A4), "Imprimir" e as folhas com QR. | O tablet lê a etiqueta e o item entra no carrinho. |
 | 14 | **Cap. 03 · Central Águia** | "Onde a Zissou mais precisa de você agora". | O Águia não substitui o vendedor nem o líder: entra como reforço e devolve com o resultado registrado. |

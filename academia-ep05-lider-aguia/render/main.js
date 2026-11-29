@@ -761,7 +761,7 @@ function approvalInfo(c, t) {
   const p = ap(t, S.voStart - .3, .6), ko = eio(pr(t, S.voEnd + .5, .4)); if (p.a <= 0 || ko >= 1) return;
   c.save(); c.globalAlpha = p.a * (1 - ko); card(c, X, Y, Wb, 730, { r: 32 });
   txt(c, 'QUEM APROVA O DESCONTO', X + 50, Y + 70, 20, C.coral, { ls: 5 });
-  const rows = [['Vendedor', 'dentro da alçada dele', .26, '#E3E9F3', C.slate, 'alcada'], ['Líder da loja', 'até 25%', .55, C.coral, '#fff', 'vinte'], ['Coordenação', 'até 31%', .7, '#F6C9A0', C.ink, 'coordenacao'], ['Superadmin', 'sem limite', 1, C.ink, '#fff', 'superadmin']];
+  const rows = [['Vendedor', 'dentro da alçada dele', .26, '#E3E9F3', C.slate, 'alcada'], ['Líder da loja', 'até 25%', .55, C.coral, '#fff', 'vinte'], ['Coordenação', 'até 31%', .7, '#F6C9A0', C.ink, 'coordenacao'], ['Diretoria', 'sem limite', 1, C.ink, '#fff', 'diretoria']];
   rows.forEach(([who, lim, f, bg, fg, w], i) => { const q = ap(t, Wd(10, w) - .3, .5); if (q.a <= 0) return; const y = Y + 120 + i * 120 + q.dy;
     c.save(); c.globalAlpha *= q.a; txt(c, who, X + 50, y + 34, 30, C.ink); txt(c, lim, X + 50, y + 72, 24, C.slate, { w: 600 });
     const bx = X + 360, bw = (Wb - 410) * f * eo(pr(t, Wd(10, w) - .1, .7)); rr(c, bx, y + 14, Wb - 410, 54, 27); c.fillStyle = '#F3F4F6'; c.fill(); rr(c, bx, y + 14, Math.max(54, bw), 54, 27); c.fillStyle = bg; c.fill();
@@ -919,7 +919,7 @@ async function composite(c, t) {
       head(c, t, 'CAPÍTULO 02', 'Aprovações.', null, S[10].voStart - .3, S[10].voEnd + .4);
       bullet(c, t, 'Descontos acima da alçada', 'do vendedor chegam para você', 560, E(10, 'descontos') - .2, S[10].voEnd + .4, { icon: 'doc' });
       bullet(c, t, 'Você aprova até 25%', 'coordenação: até 31%', 670, E(10, 'vinte') - .3, S[10].voEnd + .4, { icon: 'shield' });
-      bullet(c, t, 'Superadmin: sem limite', null, 780, E(10, 'superadmin') - .3, S[10].voEnd + .4, { icon: 'spark' });
+      bullet(c, t, 'Diretoria: sem limite', null, 780, E(10, 'diretoria') - .3, S[10].voEnd + .4, { icon: 'spark' });
       tag(c, t, 'Líder até 25%', E(10, 'vinte') - .2, S[10].voEnd + .4, { y: 900, bg: C.coral });
       approvalInfo(c, t);
     }
