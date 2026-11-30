@@ -3,10 +3,13 @@ import json, base64, os, sys, urllib.request
 VOICE = 'cJSKs33JAhtkV2YLS9Cd'
 WARM = dict(stability=.55, similarity_boost=.72, style=.28, speed=1.0, use_speaker_boost=True)
 HOT = dict(stability=.48, similarity_boost=.72, style=.38, speed=1.02, use_speaker_boost=True)
+BUILD = dict(stability=.42, similarity_boost=.72, style=.45, speed=1.08, use_speaker_boost=True)
+PEAK = dict(stability=.30, similarity_boost=.72, style=.65, speed=1.0, use_speaker_boost=True)
 LINES = {
   'v1': ('Time, olha o que a gente construiu juntos.', WARM),
   'v2': ('Cada conversa, cada atendimento, cada pessoa que fez acontecer...', WARM),
-  'v3': ('Mil pedidos em novembro!', HOT),
+  'v3a': ('Batemos a marca histórica de...', BUILD),
+  'v3': ('MIL pedidos em novembro!!!', dict(stability=.25, similarity_boost=.7, style=.8, speed=1.0, use_speaker_boost=True)),   # take escolhido: mais energia
   'v4': ('Essa conquista tem a dedicação de todas as áreas. E tem um pedaço de cada um de vocês.', WARM),
   'v5': ('Que orgulho desse time! Pode tocar a buzina... porque essa conquista é nossa!', HOT),
 }

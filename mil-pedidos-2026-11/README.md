@@ -17,8 +17,8 @@ Para quadros soltos: `node scripts/stills.mjs out/stills 45,278,700`.
 | Tempo | Tela | Locução |
 |---|---|---|
 | 0–4 s | Ícone 3D girando; "UM TIME." e "UMA CONQUISTA INCRÍVEL." | "Time, olha o que a gente construiu juntos." |
-| 4–8 s | "BATEMOS A INCRÍVEL MARCA DE…" e os chips Cada conversa / Cada atendimento / Cada pessoa | "Cada conversa, cada atendimento, cada pessoa que fez acontecer…" |
-| 8–13 s | O contador acelera até 1.000, que ganha volume 3D na batida, com a onda azul; "PEDIDOS EM NOVEMBRO!" | "Mil pedidos em novembro!" |
+| 4–7,6 s | "Cada conversa, / cada atendimento, / cada pessoa que fez acontecer…" | "Cada conversa, cada atendimento, cada pessoa que fez acontecer…" |
+| 7,7–13 s | "BATEMOS A MARCA HISTÓRICA DE…" surge palavra a palavra, com virada de caixa, enquanto o contador acelera. Às 9,55 s o "1.000" vira 3D na batida, com tremor de câmera, onda de choque, explosão de partículas, raios de luz, brilhos, onda azul e aplausos. Depois, "PEDIDOS EM NOVEMBRO!" | "Batemos a marca histórica de… MIL pedidos em novembro!!!" (take com mais energia) |
 | 13–19 s | Cortes rápidos de fotos do time, intercalados com TEM DEDICAÇÃO. / TEM PARCERIA. / TEM VOCÊ. | "Essa conquista tem a dedicação de todas as áreas. E tem um pedaço de cada um de vocês." |
 | 19–25 s | Mosaico do time ao fundo, ícone 3D e "ESSA CONQUISTA É NOSSA.", depois "PODE TOCAR A BUZINA, TIME!", a buzina, anéis e confete | "Que orgulho desse time! Pode tocar a buzina… porque essa conquista é nossa!" |
 

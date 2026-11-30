@@ -1,14 +1,15 @@
 """Mixa locução, trilha e efeitos no tempo do timeline.json; normaliza para -14 LUFS. Uso: python3 scripts/mix.py"""
 import json, subprocess
 T = json.load(open('timeline.json')); DUR = T['duration']; HIT = T['hit']
-SFX = [('whoosh', 1.0, -20), ('whoosh', 2.3, -22), ('swell', HIT - 1.9, -15), ('impact', HIT - .02, -9), ('reveal', HIT + .05, -18),
+SFX = [('whoosh', 1.0, -20), ('whoosh', 2.3, -22), ('swell', HIT - 1.9, -18), ('drumroll', HIT - 1.78, -15), ('impact', HIT - .02, -6), ('reveal', HIT + .05, -16), ('cheer', HIT + .15, -12),
        ('pop', 13.55, -17), ('pop', 15.45, -17), ('pop', 17.25, -16), ('whoosh', 19.1, -19), ('reveal', 21.75, -17)]
 SFX += [('tick', HIT - 1.2 + 1.1 * (1 - (1 - k / 7) ** 1.6), -24) for k in range(7)]   # counter ticks, speeding up
 inp, fc, idx = ['-i', 'audio/music.mp3'], [], 1
 vo = []
 for k, at in T['vo'].items():
     inp += ['-i', f'audio/vo/{k}.mp3']
-    fc.append(f"[{idx}:a]aresample=44100,aformat=channel_layouts=stereo,adelay={int(at * 1000)}|{int(at * 1000)}[v{idx}]"); vo.append(f'[v{idx}]'); idx += 1
+    g = 2.5 if k == 'v3' else 0
+    fc.append(f"[{idx}:a]aresample=44100,aformat=channel_layouts=stereo,volume={g}dB,adelay={int(at * 1000)}|{int(at * 1000)}[v{idx}]"); vo.append(f'[v{idx}]'); idx += 1
 fc.append(''.join(vo) + f"amix=inputs={len(vo)}:normalize=0,highpass=f=75,equalizer=f=3200:t=q:w=1.2:g=2,acompressor=threshold=-20dB:ratio=3:attack=8:release=120:makeup=3dB,asplit=2[vo][vsc]")
 sx = []
 for j, (k, t, g) in enumerate(SFX):

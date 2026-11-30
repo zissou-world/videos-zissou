@@ -3,8 +3,8 @@ import json, os, sys, urllib.request
 G = ['premium corporate celebration', 'modern cinematic pop', 'instrumental', '120 bpm', 'polished, uplifting']
 N = ['vocals', 'choir', 'singing', 'lyrics', 'guitar solo', 'dubstep', 'cheesy', 'distortion', 'aggressive']
 S = [('Opening', ['soft airy piano and warm pads', 'gentle shimmer', 'proud, emotional'], ['drums'], 4200),
-     ('Build', ['rising crescendo', 'building drums and riser', 'anticipation'], ['calm'], 5000),
-     ('The hit', ['massive cinematic drum hit at the very start', 'euphoric celebratory groove'], ['soft intro'], 4000),
+     ('Build', ['rising crescendo', 'building drums and riser', 'big anticipation, tension'], ['calm'], 5350),
+     ('The hit', ['massive cinematic drum hit at the very start', 'euphoric celebratory groove, stadium energy'], ['soft intro'], 3650),
      ('The team', ['driving uplifting pop beat', 'claps, warm and energetic'], ['calm'], 6100),
      ('Finale', ['triumphant anthem peak', 'final big hit then clean stop'], ['fade out slowly'], 5700)]
 plan = {'positive_global_styles': G, 'negative_global_styles': N,

@@ -23,6 +23,7 @@ const eo5 = x => 1 - Math.pow(1 - clamp(x), 5);
 const eio = x => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
 const backO = x => { x = clamp(x); const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
 const W_ = (w, n = 1) => { let k = 0; for (const x of WORDS) if (x.w === w && ++k === n) return x.t; throw new Error('word ' + w); };
+const Wl = (line, w, n = 1) => { let k = 0; for (const x of WORDS) if (x.line === line && x.w === w && ++k === n) return x.t; throw new Error('word ' + line + ' ' + w); };
 const U = 2 * 10 * Math.tan(15 * Math.PI / 180) / 1080;           // world units per pixel (camera z=10, fov 30)
 const wx = px => (px - 960) * U, wy = py => (540 - py) * U;
 
@@ -80,7 +81,7 @@ function Scene3D({ t, shape, digits }) {
         <mesh geometry={icon} material={MAT.coral} position={[wx(st.x), wy(st.y), 0]} rotation={[st.rx, st.ry, Math.sin(t * .8) * .03]} scale={st.w * U / iconW} />
       )}
       {numOn && digits && (() => {
-        const sz = (.86 + .14 * backO(pr(t, HIT, .45))) + .04 * Math.exp(-Math.pow((t - HIT - .08) * 6, 2)) + .015 * Math.max(0, Math.sin((t - HIT) * Math.PI * 4)) * (t < 12.6 ? 1 : 0);
+        const sz = (.86 + .14 * backO(pr(t, HIT, .45))) + .12 * Math.exp(-Math.pow((t - HIT - .1) * 6, 2)) + .015 * Math.max(0, Math.sin((t - HIT) * Math.PI * 4)) * (t < 12.6 ? 1 : 0);
         const ry = (1 - eo(pr(t, HIT, 1.2))) * .45 * Math.cos((t - HIT) * 3) - .14 + Math.sin(t * 1.1) * .06;
         return (
           <group position={[0, wy(digits.cy) + koN * 1.2, 0]} rotation={[.06 + Math.sin(t * .9) * .03, ry, 0]} scale={[digits.s * sz, digits.s * sz, digits.s * Math.max(.02, backO(kN)) * (1 - koN * .5)]}>
@@ -136,7 +137,7 @@ export const MilPedidos = () => {
   // ---- scene B/C: BATEMOS A INCRÍVEL MARCA DE… → counter ----
   const kUp = eio(pr(t, 7.45, .7));                       // headline moves up to make room for the number
   const headOut = eio(pr(t, 12.75, .35));
-  const count = t < HIT ? Math.round(1000 * Math.pow(pr(t, 7.95, HIT - 7.95), 2.6)) : 1000;
+  const count = t < HIT ? Math.round(1000 * Math.pow(pr(t, 7.95, HIT - 7.95), 2.4)) : 1000;
   const fmt = n => n >= 1000 ? '1.000' : String(n);
   // ---- scene D: quick cuts ----
   const tD = W_('dedicacao') - .15, tP = W_('e') - .05, tV = W_('voces') - .1;
@@ -156,6 +157,7 @@ export const MilPedidos = () => {
 
   return (
     <AbsoluteFill style={{ background: C.bg, overflow: 'hidden' }}>
+      <AbsoluteFill style={{ transform: (() => { const k = t - HIT; if (k < 0 || k > .6) return 'none'; const a = 16 * Math.exp(-k * 7); return `translate(${Math.sin(k * 90) * a}px, ${Math.cos(k * 73) * a * .7}px) scale(${1 + .02 * Math.exp(-k * 6)})`; })() }}>
       <Audio src={staticFile('mix.wav')} />
       {/* soft light background */}
       <AbsoluteFill style={{ background: `radial-gradient(1200px 800px at 20% 10%, ${C.coralL} 0%, rgba(251,233,230,0) 60%), radial-gradient(1100px 900px at 90% 100%, ${C.slateL} 0%, rgba(227,233,243,0) 60%)` }} />
@@ -185,25 +187,34 @@ export const MilPedidos = () => {
         <Rise t={t} t0={W_('construiu') - .25} t1={4.0} style={{ position: 'absolute', top: 742, width: '100%', textAlign: 'center', ...font(96, 700, { color: C.coral }) }}>UMA CONQUISTA INCRÍVEL.</Rise>
       </>}
 
-      {/* B headline (moves up in C) */}
-      {t > 4.0 && t < 13.2 && (() => {
-        const sc = 1 - .55 * kUp, y = 380 - 215 * kUp, op = 1 - headOut;
-        const L1 = [['BATEMOS', 4.25], ['A', 4.45], ['INCRÍVEL', 4.6]], L2 = [['MARCA', 5.0], ['DE…', 5.25]];
-        const wd = ([w, ts], i) => { const k = eo5(pr(t, ts, .55)); return <span key={i} style={{ display: 'inline-block', margin: '0 17px', opacity: clamp(k * 1.3), transform: `translateY(${(1 - k) * 50}px)`, filter: `blur(${(1 - k) * 10}px)`, color: w === 'INCRÍVEL' ? C.coral : undefined }}>{w}</span>; };
-        return <div style={{ position: 'absolute', top: y, width: '100%', textAlign: 'center', transform: `scale(${sc})`, transformOrigin: '50% 0', opacity: op, whiteSpace: 'nowrap', ...font(124, 700, { color: kUp > .5 ? C.slate : C.navy }) }}>
-          <div>{L1.map(wd)}</div><div>{L2.map(wd)}</div>
+      {/* B: cada conversa / cada atendimento / cada pessoa */}
+      {t > 4.1 && t < 7.9 && [['Cada conversa,', Wl('v2', 'cada'), C.navy], ['cada atendimento,', Wl('v2', 'cada', 2), C.coral], ['cada pessoa que fez acontecer…', Wl('v2', 'cada', 3), C.slate]].map(([s2, ts, col], i) => (
+        <Rise key={i} t={t} t0={ts - .12} t1={7.45 + i * .06} d={.5} style={{ position: 'absolute', top: 330 + i * 150, width: '100%', textAlign: 'center', ...font(i === 2 ? 92 : 110, 700, { color: col }) }}>{s2}</Rise>))}
+      {/* C: historic headline, word by word with the voice */}
+      {t > 7.6 && t < 13.2 && (() => {
+        const ws = [['BATEMOS', 'batemos'], ['A', 'a'], ['MARCA', 'marca'], ['HISTÓRICA', 'historica'], ['DE…', 'de']];
+        const bump = 1 + .08 * Math.exp(-Math.pow((t - HIT - .05) * 7, 2));
+        return <div style={{ position: 'absolute', top: 118, width: '100%', textAlign: 'center', whiteSpace: 'nowrap', opacity: 1 - headOut, transform: `scale(${bump})`, ...font(78, 700, { color: C.navy }) }}>
+          {ws.map(([w, k], i) => { const q = backO(pr(t, Wl('v3a', k) - .06, .35)); if (q <= 0) return null;
+            return <span key={i} style={{ display: 'inline-block', margin: '0 14px', transform: `translateY(${(1 - q) * 40}px) scale(${.7 + .3 * q})`, opacity: clamp(q * 2), color: w === 'HISTÓRICA' ? C.coral : undefined }}>{w}</span>; })}
         </div>; })()}
-      {/* B chips: cada conversa / atendimento / pessoa */}
-      {t > 4.2 && t < 7.9 && [['Cada conversa', 'conversa'], ['Cada atendimento', 'atendimento'], ['Cada pessoa', 'pessoa']].map(([s, w], i) => {
-        const k = eo5(pr(t, W_(w) - .15, .5)), ko = eio(pr(t, 7.35, .4)); if (k <= 0) return null;
-        return <div key={i} style={{ position: 'absolute', top: 740 + (1 - k) * 30, left: 960 + (i - 1) * 470 - 230, width: 460, textAlign: 'center', whiteSpace: 'nowrap', opacity: clamp(k * 1.3) * (1 - ko) }}>
-          <span style={{ display: 'inline-block', padding: '18px 34px', borderRadius: 60, background: i === 1 ? C.coralL : C.slateL, ...font(38, 600, { color: i === 1 ? C.coralD : C.slate, letterSpacing: 0 }) }}>{s}</span></div>; })}
-
+      {/* C: light rays behind the number */}
+      {t > HIT - .05 && t < 13.2 && (() => { const k = eo(pr(t, HIT - .05, .5)) * (1 - headOut);
+        return <div style={{ position: 'absolute', left: 960 - 1100, top: 505 - 1100, width: 2200, height: 2200, borderRadius: '50%', opacity: .55 * k, transform: `rotate(${(t - HIT) * 10}deg) scale(${.6 + .4 * k})`,
+          background: `repeating-conic-gradient(from 0deg, rgba(228,121,111,.22) 0deg 6deg, rgba(228,121,111,0) 6deg 18deg)`, WebkitMaskImage: 'radial-gradient(closest-side, rgba(0,0,0,1) 15%, rgba(0,0,0,0) 100%)' }} />; })()}
       {/* C: counter (2D) – hands over to the 3D number on the beat */}
       {t > 7.85 && t < HIT + .25 && (() => { const k = eo(pr(t, 7.85, .3)), ko = pr(t, HIT - .04, .1);
         return <div style={{ position: 'absolute', top: 505 - 200, width: '100%', textAlign: 'center', height: 400, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: k * (1 - ko), transform: `scale(${.9 + .1 * k + .1 * Math.pow(pr(t, 7.95, HIT - 7.95), 3)})`, ...font(400, 700, { color: C.navy, letterSpacing: -12, lineHeight: 1 }) }}>{fmt(count)}</div>; })()}
       {/* flash on the hit */}
       {t > HIT - .05 && t < HIT + .5 && <AbsoluteFill style={{ background: 'radial-gradient(circle at 50% 50%, rgba(255,255,255,.9), rgba(255,255,255,0) 55%)', opacity: 1 - pr(t, HIT, .45) }} />}
+      {/* hit: shockwaves + particle burst + sparkles */}
+      {t > HIT && t < HIT + 1.4 && [0, .12, .26].map((d, i) => { const k = pr(t, HIT + d, 1.0); if (k <= 0 || k >= 1) return null; const r = 120 + 900 * eo(k);
+        return <div key={'r' + i} style={{ position: 'absolute', left: 960 - r, top: 505 - r * .62, width: r * 2, height: r * 1.24, borderRadius: '50%', border: `${10 * (1 - k)}px solid ${[C.coral, C.slate, C.coral][i]}`, opacity: (1 - k) * .9 }} />; })}
+      {t > HIT && t < HIT + 2.2 && Array.from({ length: 80 }, (_, i) => { const k = t - HIT, a = (i * 137.5) * Math.PI / 180, sp = 700 + (i * 71 % 700), cols = [C.coral, C.slate, C.navy, '#F2B45A', C.coralD];
+        const x = 960 + Math.cos(a) * sp * (1 - Math.exp(-k * 3.2)) * .9, y = 505 - Math.sin(a) * sp * (1 - Math.exp(-k * 3.2)) * .6 + 260 * k * k;
+        return <div key={'p' + i} style={{ position: 'absolute', left: x, top: y, width: i % 3 ? 18 : 10, height: i % 3 ? 8 : 10, borderRadius: i % 3 ? 2 : 5, background: cols[i % 5], opacity: clamp(1.6 - k * .8), transform: `rotate(${k * 400 + i * 33}deg)` }} />; })}
+      {t > HIT + .2 && t < 12.9 && [[560, 300, 0], [1390, 330, .4], [1320, 640, .8], [600, 650, 1.2], [960, 260, 1.6]].map(([x, y, d], i) => { const k = ((t - HIT - .2 - d) % 1.6 + 1.6) % 1.6 / 1.6, s2 = Math.sin(k * Math.PI);
+        return <svg key={'s' + i} width={80} height={80} style={{ position: 'absolute', left: x - 40, top: y - 40, opacity: s2 * (1 - headOut), transform: `scale(${.4 + .8 * s2}) rotate(${k * 90}deg)` }}><path d="M40 0 C43 30 50 37 80 40 C50 43 43 50 40 80 C37 50 30 43 0 40 C30 37 37 30 40 0 Z" fill={i % 2 ? C.slate : '#F2B45A'} /></svg>; })}
       <Rise t={t} t0={W_('pedidos') - .1} t1={12.75} style={{ position: 'absolute', top: 760, width: '100%', textAlign: 'center', ...font(92, 700, { color: C.coral }) }}>PEDIDOS EM NOVEMBRO!</Rise>
 
       {/* 3D layer */}
@@ -242,6 +253,7 @@ export const MilPedidos = () => {
           return <div key={i} style={{ position: 'absolute', left: 520 - r, top: 520 - r, width: r * 2, height: r * 2, borderRadius: '50%', border: `${6 * (1 - k)}px solid ${i === 1 ? C.slate : C.coral}`, opacity: 1 - k }} />; })}
         <Confetti t={t} t0={HORN + .02} />
       </>}
+      </AbsoluteFill>
       {/* fade in / out */}
       <AbsoluteFill style={{ background: '#0E131C', opacity: Math.max(1 - eo(pr(t, 0, .5)), eio(pr(t, T.duration - .35, .35)) * .0), pointerEvents: 'none' }} />
     </AbsoluteFill>
