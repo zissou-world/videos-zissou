@@ -25,8 +25,26 @@ sx = []
 for j, (k, t, g) in enumerate(SFX):
     inp += ['-i', f'audio/sfx/{k}.mp3']
     fc.append(f"[{idx}:a]aresample=44100,aformat=channel_layouts=stereo,volume={g}dB,adelay={int(t * 1000)}|{int(t * 1000)}[s{j}]"); sx.append(f'[s{j}]'); idx += 1
-fc.append("[0:a]aresample=44100,aformat=channel_layouts=stereo,volume=-7dB[mus0]")
-fc.append("[mus0][vsc]sidechaincompress=threshold=0.035:ratio=3.5:attack=40:release=500[mus]")
+# per-line ducking: under each line the score drops just enough to sit ~16 dB below the voice; it comes back up in the pauses
+import numpy as np
+def pcm(args):
+    raw = subprocess.run(['ffmpeg', '-v', 'error', *args, '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], capture_output=True).stdout
+    return np.frombuffer(raw, np.int16).astype(float) / 32768
+MUS_DB, MARGIN = -7, 16
+mus = pcm(['-i', 'audio/music.mp3']) * 10 ** (MUS_DB / 20)
+rms = lambda a: 20 * np.log10(np.sqrt(np.mean(a ** 2)) + 1e-9)
+segs = []
+for k, at in T['vo'].items():
+    a = json.load(open(f'audio/vo/{k}.json')); e = a['character_end_times_seconds'][-1]; x = pcm(['-i', f'audio/vo/{k}.mp3'])
+    t0, t1 = at + PRE, at + PRE + e; m = mus[int(t0 * 16000):int(t1 * 16000)]
+    duck_db = min(-4.0, (rms(x) - MARGIN) - rms(m))          # always at least -4 dB under the voice
+    segs.append((t0, t1, 1 - 10 ** (duck_db / 20)))
+expr = '0'
+for t0, t1, d in segs:
+    w = f"{d:.3f}*clip((t-{t0 - .35:.2f})/0.35,0,1)*clip(({t1 + .6:.2f}-t)/0.6,0,1)"
+    expr = f"max({expr},{w})"
+fc.append(f"[0:a]aresample=44100,aformat=channel_layouts=stereo,volume={MUS_DB}dB,volume='1-{expr}':eval=frame[mus0]")
+fc.append("[mus0][vsc]sidechaincompress=threshold=0.05:ratio=2:attack=40:release=500[mus]")
 fc.append('[mus][vo]' + ''.join(sx) + f"amix=inputs={2 + len(sx)}:normalize=0:duration=longest,apad,atrim=0:{DUR},afade=t=in:d=0.4,afade=t=out:st={DUR - 1.4}:d=1.4[out]")
 subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', *inp, '-filter_complex', ';'.join(fc), '-map', '[out]', '-ar', '48000', 'audio/mix_raw.wav'], check=True)
 m = subprocess.run(['ffmpeg', '-hide_banner', '-i', 'audio/mix_raw.wav', '-af', 'loudnorm=I=-14:TP=-1.0:LRA=11:print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr
