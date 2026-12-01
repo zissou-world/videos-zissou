@@ -13,8 +13,12 @@ SFX = [('whoosh', 4.0, -22), ('whoosh', 16.4, -20), ('whoosh', 27.0, -19), ('rev
        ('swell', R - 2.0, -16), ('drumroll', R - 1.75, -19), ('impact', R - .02, -8), ('reveal', R + .05, -17), ('pop', T['vo']['n9'] - .1, -18),
        ('pop', wl('n10', 'mil') - .15, -20), ('pop', wl('n10', 'trinta') - .15, -20), ('pop', wl('n10', 'dezenove') - .15, -20), ('pop', wl('n10', 'seiscentos') - .15, -19),
        ('whoosh', 61.6, -21), ('whoosh', 67.4, -21), ('reveal', wl('n13', 'campeao') - .1, -19), ('whoosh', 82.0, -22), ('whoosh', T['vo']['n14b'] - .6, -22), ('reveal', wl('n14c', 'impressionante') - .3, -21), ('reveal', T['vo']['n15'] - .2, -20),
-       ('whoosh', 112.3, -21), ('pop', wl('n17', 'acoes') - .2, -20), ('pop', wl('n17', 'cashback') - .2, -20), ('pop', wl('n18', 'premiacoes') - .2, -20), ('pop', wl('n18', 'incentivos') - .2, -20),
-       ('whoosh', 137.4, -21), ('impact', 140.25, -12), ('reveal', 140.3, -18)]
+       ('whoosh', T['podium'] - .3, -20), ('pop', wl('p1', 'dez') - .2, -18),
+       ('reveal', wl('p2', 'silvia') - .3, -17), ('pop', wl('p2', 'loja') + .25, -19), ('reveal', wl('p3', 'luzia') - .3, -17), ('pop', wl('p3', 'loja') + .25, -19),
+       ('reveal', wl('p4', 'margarida') - .3, -17), ('pop', wl('p4', 'loja') + .25, -19), ('swell', wl('p5', 'lucas') - 2.0, -17), ('impact', wl('p5', 'lucas') - .3, -9),
+       ('cheer', wl('p5', 'lucas') - .1, -15), ('pop', wl('p5', 'loja') + .25, -18), ('reveal', T['vo']['p6'] - .2, -17),
+       ('whoosh', 138.7, -21), ('pop', wl('n17', 'acoes') - .2, -20), ('pop', wl('n17', 'cashback') - .2, -20), ('pop', wl('n18', 'premiacoes') - .2, -20), ('pop', wl('n18', 'incentivos') - .2, -20),
+       ('whoosh', 163.8, -21), ('impact', 166.65, -12), ('reveal', 166.7, -18)]
 SFX = [(k, t + PRE, g) for k, t, g in SFX] + [('swell', .1, -17), ('whoosh', .9, -15), ('impact', 2.33, -11), ('reveal', 2.4, -16), ('whoosh', 3.75, -14)]
 inp, fc, idx, vo = ['-i', 'audio/music.mp3'], [], 1, []
 for k, at in T['vo'].items():
@@ -30,7 +34,7 @@ import numpy as np
 def pcm(args):
     raw = subprocess.run(['ffmpeg', '-v', 'error', *args, '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], capture_output=True).stdout
     return np.frombuffer(raw, np.int16).astype(float) / 32768
-MUS_DB, MARGIN = -7, 16
+MUS_DB, MARGIN = -11, 18
 mus = pcm(['-i', 'audio/music.mp3']) * 10 ** (MUS_DB / 20)
 rms = lambda a: 20 * np.log10(np.sqrt(np.mean(a ** 2)) + 1e-9)
 segs = []

@@ -2,7 +2,7 @@
 import json, os, sys, urllib.request
 G = ['emotional cinematic film score', 'piano and strings with modern cinematic drums', 'instrumental', 'premium brand film, sleek and minimalist', '80 bpm feel']
 N = ['vocals', 'choir', 'singing', 'lyrics', 'guitar solo', 'dubstep', 'cheesy', 'distortion', 'aggressive', 'EDM']
-B = [0, 4.5] + [b + 4.5 for b in [9.6, 16.8, 27.4, 40.4, 43.9, 62.0, 82.4, 101.4, 112.6, 137.9, 148.4]]
+B = [0, 4.5] + [b + 4.5 for b in [9.6, 16.8, 27.4, 40.4, 43.9, 62.0, 82.4, 101.4, 111.6, 130.9, 139.0, 164.3, 174.8]]
 S = [('Opening', ['dark cinematic ambient rise, shimmering riser, deep soft boom at 2.3 seconds, then a breath of silence'], ['drums']),
      ('Intro', ['solo felt piano, intimate, sparse, emotional'], ['drums']),
      ('Morning', ['piano with soft warm strings entering, hopeful'], ['drums']),
@@ -13,6 +13,8 @@ S = [('Opening', ['dark cinematic ambient rise, shimmering riser, deep soft boom
      ('Proud journey', ['uplifting steady cinematic groove, warm, proud, piano ostinato'], ['chaos']),
      ('Gratitude', ['drop to soft piano and gentle strings, intimate, grateful, tender'], ['drums']),
      ('Pride', ['heartfelt emotional swell of strings and piano, proud, moving, goosebumps'], ['drums']),
+     ('Podium', ['suspenseful countdown, steady building drums, a soft hit on each reveal, anticipation'], ['sad']),
+     ('Champion', ['triumphant celebration, big hit at the start, joyful and proud'], ['calm']),
      ('December', ['building again, hopeful and inspiring, rising drums and strings'], ['sad']),
      ('Finale', ['triumphant final crescendo, big final hit and clean ending'], ['fade out slowly'])]
 ms = [round((B[i + 1] - B[i]) * 1000) for i in range(len(S))]

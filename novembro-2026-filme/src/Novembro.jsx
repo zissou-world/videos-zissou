@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AbsoluteFill, Audio, OffthreadVideo, Sequence, staticFile, useCurrentFrame, useVideoConfig, delayRender, continueRender } from 'remotion';
+import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, staticFile, useCurrentFrame, useVideoConfig, delayRender, continueRender } from 'remotion';
 import { ThreeCanvas } from '@remotion/three';
 import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -75,7 +75,7 @@ function iconState(t) {
     return { x: 960, y: 470 - 40 * (1 - k), w: (40 + 520 * backO(pr(ti, .35, 2.1))) * (1 + push * 5), ry: (1 - eo(pr(ti, .35, 2.6))) * Math.PI * 3 + Math.sin(ti * 1.1) * .25, rx: .15 + (1 - k) * .5 + Math.sin(ti * .8) * .05, op: 1 - pr(ti, 4.0, .4) };
   }
   // opening sting (dark) 0.3–2.0 small, final 121.4–128 big
-  if (t > 140.25) { const a = 140.30, k = backO(pr(t, a, 1.3)), bump = 1 + .06 * Math.sin((t - a) * 2.2);
+  if (t > 166.65) { const a = 166.7, k = backO(pr(t, a, 1.3)), bump = 1 + .06 * Math.sin((t - a) * 2.2);
     return { x: 960, y: 430, w: 560 * k * (.98 + .02 * bump), ry: (1 - eo(pr(t, a, 1.8))) * Math.PI * 2 + Math.sin(t * .9) * .3, rx: .12 + Math.sin(t * .7) * .05 }; }
   return null;
 }
@@ -134,6 +134,74 @@ const Rays = ({ t, t0, cx, cy, k0 = 1, col = '228,121,111' }) => { const k = eo(
   return <div style={{ position: 'absolute', left: cx - 1100, top: cy - 1100, width: 2200, height: 2200, borderRadius: '50%', opacity: .5 * k, transform: `rotate(${(t - t0) * 9}deg) scale(${.6 + .4 * k})`,
     background: `repeating-conic-gradient(from 0deg, rgba(${col},.22) 0deg 6deg, rgba(${col},0) 6deg 18deg)`, WebkitMaskImage: 'radial-gradient(closest-side, rgba(0,0,0,1) 15%, rgba(0,0,0,0) 100%)' }} />; };
 
+
+// ---------- Black Zissou 2026 winners ----------
+const WIN = [
+  { pl: '4º', name: 'Silvia Mendes', store: 'Gabriel', fat: 'R$ 295,5 mil', prize: 'R$ 1.000', img: 'silvia', line: 'p2', key: 'silvia', ini: 'SM' },
+  { pl: '3º', name: 'Luzia Soares', store: 'Melo Alves', fat: 'R$ 301,5 mil', prize: 'R$ 2.000', img: null, line: 'p3', key: 'luzia', ini: 'LS' },
+  { pl: '2º', name: 'Margarida Rodrigues', store: 'Normandia', fat: 'R$ 354,6 mil', prize: 'R$ 3.000', img: 'margarida', line: 'p4', key: 'margarida', ini: 'MR' },
+  { pl: '1º', name: 'Lucas Gonçalves', store: 'Itaim', fat: 'R$ 438,9 mil', prize: 'R$ 4.000', img: 'lucas', line: 'p5', key: 'lucas', ini: 'LG' },
+];
+const GOLD = '#F2B45A';
+const Face = ({ w, size, ring = C.coral, glow = 0 }) => (
+  <div style={{ width: size, height: size, borderRadius: '50%', overflow: 'hidden', border: `${Math.max(4, size * .03)}px solid ${ring}`, boxShadow: `0 0 ${60 * glow}px rgba(242,180,90,${.6 * glow}), 0 20px 50px rgba(0,0,0,.35)`, background: `linear-gradient(135deg, ${C.coral}, ${C.navy})`, display: 'flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }}>
+    {w.img ? <Img src={staticFile(`fotos/${w.img}_sq.jpg`)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <span style={font(size * .36, 700, { color: '#fff', letterSpacing: 2 })}>{w.ini}</span>}
+  </div>);
+const Crown = ({ size = 120, k = 1 }) => (
+  <svg width={size} height={size * .7} viewBox="0 0 120 84" style={{ opacity: k, transform: `translateY(${(1 - k) * -30}px) scale(${.6 + .4 * k})` }}>
+    <path d="M8 74 L14 22 L40 46 L60 10 L80 46 L106 22 L112 74 Z" fill={GOLD} stroke="#FFE2A8" strokeWidth="3" strokeLinejoin="round" />
+    {[[14, 22], [60, 10], [106, 22]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="7" fill="#FFE2A8" />)}
+  </svg>);
+function Podium({ t }) {
+  const P0 = T.podium, tEnd = T.vo.n16 - .6, vP2 = T.vo.p2, vP6 = T.vo.p6;
+  const nextStart = i => (i < 3 ? T.vo[WIN[i + 1].line] : vP6) - .35;
+  return <>
+    {/* spotlights */}
+    {[-1, 1].map(s2 => <div key={s2} style={{ position: 'absolute', left: 960 + s2 * 420 - 500, top: -300, width: 1000, height: 1700, transform: `rotate(${s2 * -14 + Math.sin(t * .6 + s2) * 3}deg)`, transformOrigin: '50% 0', background: 'linear-gradient(180deg, rgba(255,230,200,.16), rgba(255,230,200,0) 70%)', clipPath: 'polygon(42% 0, 58% 0, 100% 100%, 0 100%)', opacity: eo(pr(t, P0, 1)) }} />)}
+    {/* intro: R$ 10 mil em prêmios */}
+    <Rise t={t} t0={T.vo.p1 - .1} t1={vP2 - .45} style={{ position: 'absolute', top: 250, width: '100%', textAlign: 'center', ...font(32, 600, { color: GOLD, letterSpacing: 14 }) }}>BLACK ZISSOU 2026</Rise>
+    <Rise t={t} t0={Wl('p1', 'dez') - .2} t1={vP2 - .45} style={{ position: 'absolute', top: 310, width: '100%', textAlign: 'center', ...font(200, 700, { color: '#fff', letterSpacing: -6 }) }}>R$ 10 mil</Rise>
+    <Rise t={t} t0={Wl('p1', 'premios') - .2} t1={vP2 - .45} style={{ position: 'absolute', top: 540, width: '100%', textAlign: 'center', ...font(56, 700, { color: C.coral }) }}>em prêmios</Rise>
+    {t < vP2 && [['1º', 'R$ 4 mil'], ['2º', 'R$ 3 mil'], ['3º', 'R$ 2 mil'], ['4º', 'R$ 1 mil']].map(([a, b], i) => { const q = backO(pr(t, Wl('p1', 'quatro') - .3 + i * .15, .45)); if (q <= 0) return null;
+      return <div key={a} style={{ position: 'absolute', left: 960 - 2 * 250 + i * 250 + 10, top: 690, width: 230, padding: '22px 0', textAlign: 'center', borderRadius: 30, background: i === 0 ? GOLD : 'rgba(255,255,255,.08)', border: '1px solid rgba(255,255,255,.15)', transform: `scale(${q})`, opacity: 1 - pr(t, vP2 - .45, .4) }}>
+        <div style={font(44, 700, { color: i === 0 ? C.ink : '#fff' })}>{a}</div><div style={{ marginTop: 6, ...font(30, 600, { color: i === 0 ? C.ink : 'rgba(255,255,255,.8)', letterSpacing: 0 }) }}>{b}</div></div>; })}
+    {/* countdown reveals */}
+    {WIN.map((w, i) => { const a = T.vo[w.line] - .15, b = nextStart(i); if (t < a - .1 || t > b + .6) return null; const champ = i === 3, tn = Wl(w.line, w.key) - .3;
+      const kOut = eio(pr(t, b, .5)), kPl = eo5(pr(t, a, .6)), kFace = backO(pr(t, tn, .6));
+      return <AbsoluteFill key={w.key} style={{ opacity: 1 - kOut }}>
+        {champ && <Rays t={t} t0={tn} cx={960} cy={380} k0={1} col="242,180,90" />}
+        {champ && <Burst t={t} t0={tn + .15} cy={380} n={110} />}
+        <div style={{ position: 'absolute', top: 150, width: '100%', textAlign: 'center', opacity: kPl, transform: `translateY(${(1 - kPl) * 30}px)`, ...font(champ ? 40 : 34, 700, { color: champ ? GOLD : C.coral, letterSpacing: 14 }) }}>{w.pl} LUGAR{champ ? ' · CAMPEÃO' : ''}</div>
+        {champ && <div style={{ position: 'absolute', left: 960 - 75, top: 170 }}><Crown size={150} k={eo(pr(t, tn + .3, .6))} /></div>}
+        {kFace > 0 && <div style={{ position: 'absolute', left: 960 - (champ ? 210 : 180), top: champ ? 240 : 230, transform: `scale(${kFace})` }}><Face w={w} size={champ ? 420 : 360} ring={champ ? GOLD : C.coral} glow={champ ? 1 : 0} /></div>}
+        <Rise t={t} t0={tn + .05} d={.5} style={{ position: 'absolute', top: champ ? 690 : 630, width: '100%', textAlign: 'center', ...font(champ ? 100 : 86, 700, { color: '#fff' }) }}>{w.name}</Rise>
+        <Rise t={t} t0={Wl(w.line, 'loja') - .2} d={.5} style={{ position: 'absolute', top: champ ? 812 : 740, width: '100%', textAlign: 'center', ...font(36, 600, { color: 'rgba(255,255,255,.82)', letterSpacing: 0 }) }}>Loja {w.store} <span style={{ color: C.coral }}>·</span> {w.fat} em vendas</Rise>
+        {(() => { const q = backO(pr(t, Wl(w.line, 'loja') + .25, .5)); if (q <= 0) return null; return <div style={{ position: 'absolute', top: champ ? 880 : 810, width: '100%', textAlign: 'center', transform: `scale(${q})` }}>
+          <span style={{ display: 'inline-block', padding: '14px 34px', borderRadius: 50, background: champ ? GOLD : C.coral, ...font(34, 700, { color: champ ? C.ink : '#fff', letterSpacing: 2 }) }}>PRÊMIO {w.prize}</span></div>; })()}
+      </AbsoluteFill>; })}
+    {/* revealed winners stay as small chips at the top */}
+    {t < vP6 && WIN.slice(0, 3).map((w, i) => { const tIn = nextStart(i) + .2; const q = eo(pr(t, tIn, .5)) * (1 - pr(t, vP6 - .4, .3)); if (q <= 0) return null;
+      return <div key={'c' + i} style={{ position: 'absolute', top: 40, left: 120 + i * 260, display: 'flex', alignItems: 'center', gap: 14, opacity: q * (t > T.vo.p5 - .2 ? .35 : .9) }}>
+        <Face w={w} size={70} /><div><div style={font(22, 700, { color: C.coral, letterSpacing: 2 })}>{w.pl}</div><div style={font(24, 600, { color: '#fff', letterSpacing: 0 })}>{w.name.split(' ')[0]}</div></div></div>; })}
+    {/* final podium */}
+    {t > vP6 - .3 && <>
+      <Rise t={t} t0={vP6 - .2} t1={tEnd} style={{ position: 'absolute', top: 70, width: '100%', textAlign: 'center', ...font(92, 700, { color: '#fff' }) }}>Parabéns, <span style={{ color: GOLD }}>campeões!</span></Rise>
+      {[3, 2, 1, 0].map((wi, col) => { const w = WIN[wi], champ = wi === 3, h = [300, 240, 190, 150][col], x = 300 + col * 440, q = backO(pr(t, vP6 + col * .18, .6)), ko = eio(pr(t, tEnd, .5)); if (q <= 0) return null;
+        const top = 1080 - h - 40;
+        return <div key={'pd' + col} style={{ opacity: clamp(q * 2) * (1 - ko) }}>
+          <div style={{ position: 'absolute', left: x - 190, top, width: 380, height: h + 60, borderRadius: '28px 28px 0 0', background: champ ? `linear-gradient(180deg, ${GOLD}, #C98A2E)` : col === 1 ? C.slate : col === 2 ? '#3E5370' : '#344459', transform: `scaleY(${q})`, transformOrigin: '50% 100%' }}>
+            <div style={{ marginTop: 26, textAlign: 'center', ...font(80, 700, { color: champ ? C.ink : '#fff' }) }}>{w.pl}</div>
+            <div style={{ textAlign: 'center', ...font(30, 700, { color: champ ? C.ink : 'rgba(255,255,255,.9)', letterSpacing: 1 }) }}>{w.prize}</div></div>
+          <div style={{ position: 'absolute', left: x - (champ ? 120 : 100), top: top - (champ ? 330 : 290), transform: `scale(${q})` }}><Face w={w} size={champ ? 240 : 200} ring={champ ? GOLD : C.coral} glow={champ ? .7 : 0} /></div>
+          {champ && <div style={{ position: 'absolute', left: x - 50, top: top - 400 }}><Crown size={100} k={q} /></div>}
+          <div style={{ position: 'absolute', left: x - 200, width: 400, top: top - 80, textAlign: 'center', ...font(34, 700, { color: '#fff', letterSpacing: 0 }) }}>{w.name}</div>
+          <div style={{ position: 'absolute', left: x - 200, width: 400, top: top - 38, textAlign: 'center', ...font(24, 600, { color: 'rgba(255,255,255,.7)', letterSpacing: 0 }) }}>Loja {w.store}</div>
+        </div>; })}
+      <Burst t={t} t0={vP6 + .3} cy={300} n={70} />
+    </>}
+  </>;
+}
+
 export const Novembro = () => {
   const frame = useCurrentFrame(); const { fps } = useVideoConfig(); const ta = frame / fps, t = ta - INTRO;
   const [assets, setAssets] = useState(null);
@@ -151,7 +219,8 @@ export const Novembro = () => {
 
   // scene windows
   const eA = env(t, -.4, 4.6, .4, .5), eB = env(t, 4.3, 16.9, .6, .4), eC = env(t, 16.7, 27.6, .6, .5), eD = env(t, 27.3, 40.6, .4, .5), eE = env(t, 40.3, 62.1, .6, .5);
-  const eF = env(t, 61.9, 68.0, .5, .5), eG = env(t, 67.7, 82.6, .5, .5), eH = env(t, 82.4, 112.8, .5, .5), eI = env(t, 112.6, 138.1, .6, .5), eJ = env(t, 137.8, T.duration, .4, .01);
+  const eF = env(t, 61.9, 68.0, .5, .5), eG = env(t, 67.7, 82.6, .5, .5), eH = env(t, 82.4, 112.8, .5, .5), eI = env(t, 139.0, 164.5, .6, .5), eJ = env(t, 164.2, T.duration, .4, .01);
+  const eP = env(t, T.podium, T.vo.n16 - .4, .6, .5);
   const lightBg = Math.max(eC, env(t, 40.3, 82.6, .6, .5), eI);   // E→F→G share one continuous light stage (no dark dip between them)
   const shake = (() => { const k = t - REV; if (k < 0 || k > .6) return 'none'; const a = 16 * Math.exp(-k * 7); return `translate(${Math.sin(k * 90) * a}px, ${Math.cos(k * 73) * a * .7}px)`; })();
 
@@ -315,14 +384,17 @@ export const Novembro = () => {
         <Letterbox k={eo(pr(t, 82.4, .6)) * (1 - pr(t, 88.2, .5))} />
       </AbsoluteFill>}
 
+      {/* P · Black Zissou 2026 winners */}
+      {eP > 0 && <AbsoluteFill style={{ opacity: eP, background: `radial-gradient(1200px 800px at 50% 35%, #2B2230 0%, ${C.dark} 75%)` }}><Podium t={t} /></AbsoluteFill>}
+
       {/* I · 2026 + December */}
       {eI > 0 && <AbsoluteFill style={{ opacity: eI }}>
-        {t < 120.2 && <>
-          <Rise t={t} t0={V('n16') - .1} t1={119.8} style={{ position: 'absolute', top: 230, width: '100%', textAlign: 'center', ...font(30, 600, { color: C.coral, letterSpacing: 12 }) }}>2026 · O MAIOR ANO DA NOSSA HISTÓRIA</Rise>
-          <Rise t={t} t0={Wl('n16', 'quase') - .2} t1={119.8} style={{ position: 'absolute', top: 300, width: '100%', textAlign: 'center', ...font(170, 700, { color: C.navy, letterSpacing: -6 }) }}><span style={{ fontSize: 80, color: C.slate, letterSpacing: 0 }}>quase </span>R$ 30 milhões</Rise>
-          <Rise t={t} t0={Wl('n16', 'falta') - .3} t1={119.8} style={{ position: 'absolute', top: 600, width: '100%', textAlign: 'center', ...font(64, 700, { color: C.coral }) }}>E ainda falta dezembro.</Rise>
+        {t < 146.6 && <>
+          <Rise t={t} t0={V('n16') - .1} t1={146.2} style={{ position: 'absolute', top: 230, width: '100%', textAlign: 'center', ...font(30, 600, { color: C.coral, letterSpacing: 12 }) }}>2026 · O MAIOR ANO DA NOSSA HISTÓRIA</Rise>
+          <Rise t={t} t0={Wl('n16', 'quase') - .2} t1={146.2} style={{ position: 'absolute', top: 300, width: '100%', textAlign: 'center', ...font(170, 700, { color: C.navy, letterSpacing: -6 }) }}><span style={{ fontSize: 80, color: C.slate, letterSpacing: 0 }}>quase </span>R$ 30 milhões</Rise>
+          <Rise t={t} t0={Wl('n16', 'falta') - .3} t1={146.2} style={{ position: 'absolute', top: 600, width: '100%', textAlign: 'center', ...font(64, 700, { color: C.coral }) }}>E ainda falta dezembro.</Rise>
         </>}
-        {t > 119.8 && <>
+        {t > 146.2 && <>
           <Rise t={t} t0={V('n17') - .1} style={{ position: 'absolute', left: 180, top: 140, ...font(30, 600, { color: C.coral, letterSpacing: 12 }) }}>DEZEMBRO</Rise>
           <Rise t={t} t0={V('n17') + .1} style={{ position: 'absolute', left: 170, top: 190, ...font(100, 700, { color: C.navy }) }}>Vai ser <span style={{ color: C.coral }}>incrível.</span></Rise>
           {[['Ações especiais', 'pensadas nos nossos clientes', Wl('n17', 'acoes'), C.navy], ['Cashback de novembro', 'sua ferramenta de negociação na loja', Wl('n17', 'cashback'), C.coral],
@@ -335,14 +407,14 @@ export const Novembro = () => {
 
       {/* J · finale */}
       {eJ > 0 && <AbsoluteFill style={{ opacity: eJ }}>
-        <Clip src="broll/h6_noite.mp4" from={137.8} dur={4.6} rate={1} z0={1.08} z1={1.02} />
+        <Clip src="broll/h6_noite.mp4" from={164.2} dur={4.6} rate={1} z0={1.08} z1={1.02} />
         <AbsoluteFill style={{ background: 'rgba(14,19,28,.35)' }} />
         <Caption t={t} t0={V('n19') - .1} t1={Wl('n19', 'agora') - .55} a="Novembro foi histórico." y={700} size={80} />
-        <Letterbox k={eo(pr(t, 137.8, .6)) * (1 - pr(t, Wl('n19', 'agora') - .3, .5))} />
+        <Letterbox k={eo(pr(t, 164.2, .6)) * (1 - pr(t, Wl('n19', 'agora') - .3, .5))} />
         {t > Wl('n19', 'agora') - .35 && <AbsoluteFill style={{ opacity: eo(pr(t, Wl('n19', 'agora') - .35, .5)), background: `radial-gradient(1000px 700px at 50% 45%, ${C.dark2} 0%, ${C.dark} 75%)` }}>
           <div style={{ position: 'absolute', left: 960 - 520, top: 430 - 520, width: 1040, height: 1040, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(228,121,111,.32), rgba(228,121,111,0))' }} />
           <Rise t={t} t0={Wl('n19', 'agora') + .05} style={{ position: 'absolute', top: 720, width: '100%', textAlign: 'center', ...font(84, 700, { color: '#fff' }) }}>Agora, vamos fazer <span style={{ color: C.coral }}>dezembro</span><br />ainda maior.</Rise>
-          <Rise t={t} t0={144.8} style={{ position: 'absolute', top: 960, width: '100%', textAlign: 'center', ...font(26, 600, { color: 'rgba(255,255,255,.6)', letterSpacing: 16 }) }}>ZISSOU · NOVEMBRO 2026</Rise>
+          <Rise t={t} t0={171.2} style={{ position: 'absolute', top: 960, width: '100%', textAlign: 'center', ...font(26, 600, { color: 'rgba(255,255,255,.6)', letterSpacing: 16 }) }}>ZISSOU · NOVEMBRO 2026</Rise>
         </AbsoluteFill>}
       </AbsoluteFill>}
       </AbsoluteFill>
