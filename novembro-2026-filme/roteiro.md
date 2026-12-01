@@ -51,5 +51,5 @@
 - As pessoas das cenas de loja foram geradas por IA e não são funcionários reais. Por isso, o trecho do time usa mãos e textos, sem rostos.
 - A loja segue as fotos de referência, com a fachada no shopping. A chegada do casal e a cena final foram refeitas com a foto da fachada.
 - As áreas agradecidas seguem a lista do vídeo "Grande dia", com o Supply incluído a pedido do Marcio.
-- Fotos dos vencedores: as da reunião de outubro (Lucas, Margarida e Silvia). A Luzia aparece com o monograma "LS" até chegar a foto dela.
+- Fotos dos vencedores: as da reunião de outubro (Lucas, Margarida e Silvia). A foto da Luzia veio em baixa resolução (120×127 px) e foi ampliada com upscale de IA no Higgsfield (bytedance, 2K), sem alterar o rosto. O original está em `fotos-originais/`.
 - A trilha fica a cerca de 18 dB abaixo da voz em cada fala.

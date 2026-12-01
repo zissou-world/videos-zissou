@@ -138,7 +138,7 @@ const Rays = ({ t, t0, cx, cy, k0 = 1, col = '228,121,111' }) => { const k = eo(
 // ---------- Black Zissou 2026 winners ----------
 const WIN = [
   { pl: '4º', name: 'Silvia Mendes', store: 'Gabriel', fat: 'R$ 295,5 mil', prize: 'R$ 1.000', img: 'silvia', line: 'p2', key: 'silvia', ini: 'SM' },
-  { pl: '3º', name: 'Luzia Soares', store: 'Melo Alves', fat: 'R$ 301,5 mil', prize: 'R$ 2.000', img: null, line: 'p3', key: 'luzia', ini: 'LS' },
+  { pl: '3º', name: 'Luzia Soares', store: 'Melo Alves', fat: 'R$ 301,5 mil', prize: 'R$ 2.000', img: 'luzia', line: 'p3', key: 'luzia', ini: 'LS' },
   { pl: '2º', name: 'Margarida Rodrigues', store: 'Normandia', fat: 'R$ 354,6 mil', prize: 'R$ 3.000', img: 'margarida', line: 'p4', key: 'margarida', ini: 'MR' },
   { pl: '1º', name: 'Lucas Gonçalves', store: 'Itaim', fat: 'R$ 438,9 mil', prize: 'R$ 4.000', img: 'lucas', line: 'p5', key: 'lucas', ini: 'LG' },
 ];
