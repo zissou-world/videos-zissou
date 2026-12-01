@@ -1,6 +1,6 @@
 """Mixa narração, trilha e efeitos no tempo do timeline.json; normaliza para -14 LUFS. Uso: python3 scripts/mix.py"""
 import json, subprocess
-T = json.load(open('timeline.json')); DUR = T['duration']; R = T['reveal']
+T = json.load(open('timeline.json')); PRE = T['intro']; DUR = T['duration'] + PRE; R = T['reveal']
 W = json.load(open('src/words.json'))
 def wl(line, w, n=1):
     k = 0
@@ -12,13 +12,14 @@ def wl(line, w, n=1):
 SFX = [('whoosh', 4.0, -22), ('whoosh', 16.4, -20), ('whoosh', 27.0, -19), ('reveal', wl('n5', 'mais') - .3, -20), ('whoosh', 32.8, -21), ('reveal', wl('n6', 'setenta') - .25, -18),
        ('swell', R - 2.0, -16), ('drumroll', R - 1.75, -19), ('impact', R - .02, -8), ('reveal', R + .05, -17), ('pop', T['vo']['n9'] - .1, -18),
        ('pop', wl('n10', 'mil') - .15, -20), ('pop', wl('n10', 'trinta') - .15, -20), ('pop', wl('n10', 'dezenove') - .15, -20), ('pop', wl('n10', 'seiscentos') - .15, -19),
-       ('whoosh', 61.6, -21), ('whoosh', 67.4, -21), ('reveal', wl('n13', 'campeao') - .1, -19), ('whoosh', 82.0, -22), ('reveal', T['vo']['n15'] - .2, -20),
-       ('whoosh', 93.1, -21), ('pop', wl('n17', 'acoes') - .2, -20), ('pop', wl('n17', 'cashback') - .2, -20), ('pop', wl('n18', 'premiacoes') - .2, -20), ('pop', wl('n18', 'incentivos') - .2, -20),
-       ('whoosh', 117.0, -21), ('impact', 119.85, -12), ('reveal', 119.9, -18)]
+       ('whoosh', 61.6, -21), ('whoosh', 67.4, -21), ('reveal', wl('n13', 'campeao') - .1, -19), ('whoosh', 82.0, -22), ('whoosh', T['vo']['n14b'] - .6, -22), ('reveal', wl('n14c', 'impressionante') - .3, -21), ('reveal', T['vo']['n15'] - .2, -20),
+       ('whoosh', 112.3, -21), ('pop', wl('n17', 'acoes') - .2, -20), ('pop', wl('n17', 'cashback') - .2, -20), ('pop', wl('n18', 'premiacoes') - .2, -20), ('pop', wl('n18', 'incentivos') - .2, -20),
+       ('whoosh', 137.4, -21), ('impact', 140.25, -12), ('reveal', 140.3, -18)]
+SFX = [(k, t + PRE, g) for k, t, g in SFX] + [('swell', .1, -17), ('whoosh', .9, -15), ('impact', 2.33, -11), ('reveal', 2.4, -16), ('whoosh', 3.75, -14)]
 inp, fc, idx, vo = ['-i', 'audio/music.mp3'], [], 1, []
 for k, at in T['vo'].items():
     inp += ['-i', f'audio/vo/{k}.mp3']
-    fc.append(f"[{idx}:a]aresample=44100,aformat=channel_layouts=stereo,adelay={int(at * 1000)}|{int(at * 1000)}[v{idx}]"); vo.append(f'[v{idx}]'); idx += 1
+    fc.append(f"[{idx}:a]aresample=44100,aformat=channel_layouts=stereo,adelay={int((at + PRE) * 1000)}|{int((at + PRE) * 1000)}[v{idx}]"); vo.append(f'[v{idx}]'); idx += 1
 fc.append(''.join(vo) + f"amix=inputs={len(vo)}:normalize=0,highpass=f=75,equalizer=f=3200:t=q:w=1.2:g=2,acompressor=threshold=-20dB:ratio=3:attack=8:release=120:makeup=3dB,aecho=0.8:0.5:60:0.06,asplit=2[vo][vsc]")
 sx = []
 for j, (k, t, g) in enumerate(SFX):

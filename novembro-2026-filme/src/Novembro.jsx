@@ -13,7 +13,7 @@ import DAILY from './daily.json';
 
 // ---------- Zissou palette ----------
 const C = { coral: '#E4796F', coralD: '#C9584E', coralL: '#FBE9E6', slate: '#5A7196', slateL: '#E3E9F3', navy: '#293C4D', ink: '#141B26', bg: '#F7F5F2', dark: '#0E131C', dark2: '#1B2638' };
-const REV = T.reveal;
+const REV = T.reveal, INTRO = T.intro;
 
 // ---------- helpers ----------
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -46,7 +46,7 @@ const ClipInner = ({ src, rate, z0, z1, dur, pan }) => {
   </AbsoluteFill>;
 };
 const Clip = ({ src, from, dur, rate = 1, z0 = 1.03, z1 = 1.1, pan = 0 }) => (
-  <Sequence from={Math.round(from * 30)} durationInFrames={Math.round(dur * 30)} layout="none"><ClipInner src={src} rate={rate} z0={z0} z1={z1} dur={dur} pan={pan} /></Sequence>
+  <Sequence from={Math.round((from + INTRO) * 30)} durationInFrames={Math.round(dur * 30)} layout="none"><ClipInner src={src} rate={rate} z0={z0} z1={z1} dur={dur} pan={pan} /></Sequence>
 );
 const Letterbox = ({ k }) => k <= 0 ? null : <>
   <div style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 138 * k, background: '#05070B' }} />
@@ -70,8 +70,12 @@ function iconGeo(pts) {
   const g = new THREE.ExtrudeGeometry(s, { depth: .5, bevelEnabled: true, bevelThickness: .14, bevelSize: .12, bevelSegments: 10, curveSegments: 24 }); g.center(); return g;
 }
 function iconState(t) {
+  if (t < .3) {   // cinematic opening: the icon flies in from the depth, settles, then pushes into camera
+    const ti = t + INTRO, k = eo(pr(ti, .35, 2.1)), push = eio(pr(ti, 3.7, .8));
+    return { x: 960, y: 470 - 40 * (1 - k), w: (40 + 520 * backO(pr(ti, .35, 2.1))) * (1 + push * 5), ry: (1 - eo(pr(ti, .35, 2.6))) * Math.PI * 3 + Math.sin(ti * 1.1) * .25, rx: .15 + (1 - k) * .5 + Math.sin(ti * .8) * .05, op: 1 - pr(ti, 4.0, .4) };
+  }
   // opening sting (dark) 0.3–2.0 small, final 121.4–128 big
-  if (t > 119.85) { const a = 119.9, k = backO(pr(t, a, 1.3)), bump = 1 + .06 * Math.sin((t - a) * 2.2);
+  if (t > 140.25) { const a = 140.30, k = backO(pr(t, a, 1.3)), bump = 1 + .06 * Math.sin((t - a) * 2.2);
     return { x: 960, y: 430, w: 560 * k * (.98 + .02 * bump), ry: (1 - eo(pr(t, a, 1.8))) * Math.PI * 2 + Math.sin(t * .9) * .3, rx: .12 + Math.sin(t * .7) * .05 }; }
   return null;
 }
@@ -86,7 +90,7 @@ function Scene3D({ t, shape, num }) {
     <directionalLight position={[3, 5, 8]} intensity={1.6} />
     <directionalLight position={[-7, 4, -6]} intensity={2.2} color="#FFB9AC" />
     <directionalLight position={[8, -3, -5]} intensity={1.2} color="#BFD0F0" />
-    {st && st.w > 1 && <mesh geometry={icon} material={MAT.coral} position={[wx(st.x), wy(st.y), 0]} rotation={[st.rx, st.ry, Math.sin(t * .8) * .03]} scale={st.w * U / iconW} />}
+    {st && st.w > 1 && (st.op ?? 1) > .02 && <mesh geometry={icon} material={MAT.coral} position={[wx(st.x), wy(st.y), 0]} rotation={[st.rx, st.ry, Math.sin(t * .8) * .03]} scale={st.w * U / iconW} />}
     {numOn && (() => {
       const sz = (.84 + .16 * backO(pr(t, REV, .5))) + .1 * Math.exp(-Math.pow((t - REV - .1) * 6, 2));
       const ry = (1 - eo(pr(t, REV, 1.5))) * .5 * Math.cos((t - REV) * 3) - .12 + Math.sin(t * 1.0) * .05;
@@ -131,7 +135,7 @@ const Rays = ({ t, t0, cx, cy, k0 = 1, col = '228,121,111' }) => { const k = eo(
     background: `repeating-conic-gradient(from 0deg, rgba(${col},.22) 0deg 6deg, rgba(${col},0) 6deg 18deg)`, WebkitMaskImage: 'radial-gradient(closest-side, rgba(0,0,0,1) 15%, rgba(0,0,0,0) 100%)' }} />; };
 
 export const Novembro = () => {
-  const frame = useCurrentFrame(); const { fps } = useVideoConfig(); const t = frame / fps;
+  const frame = useCurrentFrame(); const { fps } = useVideoConfig(); const ta = frame / fps, t = ta - INTRO;
   const [assets, setAssets] = useState(null);
   const [handle] = useState(() => delayRender('fonts and 3D assets'));
   useEffect(() => { (async () => {
@@ -146,8 +150,8 @@ export const Novembro = () => {
   if (!assets) return null;
 
   // scene windows
-  const eA = env(t, 0, 4.6, .5, .5), eB = env(t, 4.3, 16.9, .6, .4), eC = env(t, 16.7, 27.6, .6, .5), eD = env(t, 27.3, 40.6, .4, .5), eE = env(t, 40.3, 62.1, .6, .5);
-  const eF = env(t, 61.9, 68.0, .5, .5), eG = env(t, 67.7, 82.6, .5, .5), eH = env(t, 82.4, 93.6, .5, .5), eI = env(t, 93.4, 117.7, .6, .5), eJ = env(t, 117.4, 128.0, .4, .01);
+  const eA = env(t, -.4, 4.6, .4, .5), eB = env(t, 4.3, 16.9, .6, .4), eC = env(t, 16.7, 27.6, .6, .5), eD = env(t, 27.3, 40.6, .4, .5), eE = env(t, 40.3, 62.1, .6, .5);
+  const eF = env(t, 61.9, 68.0, .5, .5), eG = env(t, 67.7, 82.6, .5, .5), eH = env(t, 82.4, 112.8, .5, .5), eI = env(t, 112.6, 138.1, .6, .5), eJ = env(t, 137.8, T.duration, .4, .01);
   const lightBg = Math.max(eC, eE, eF, eG, eI);
   const shake = (() => { const k = t - REV; if (k < 0 || k > .6) return 'none'; const a = 16 * Math.exp(-k * 7); return `translate(${Math.sin(k * 90) * a}px, ${Math.cos(k * 73) * a * .7}px)`; })();
 
@@ -159,10 +163,20 @@ export const Novembro = () => {
         <AbsoluteFill style={{ background: `radial-gradient(1200px 800px at 15% 5%, ${C.coralL} 0%, rgba(251,233,230,0) 60%), radial-gradient(1100px 900px at 95% 100%, ${C.slateL} 0%, rgba(227,233,243,0) 60%)` }} />
       </AbsoluteFill>
 
+      {/* 0 · cinematic opening with the 3D icon */}
+      {ta < INTRO + .2 && <AbsoluteFill style={{ background: `radial-gradient(1100px 700px at 50% 48%, ${C.dark2} 0%, ${C.dark} 72%)`, opacity: 1 - pr(ta, INTRO - .5, .6) }}>
+        <div style={{ position: 'absolute', left: 960 - 700, top: 470 - 700, width: 1400, height: 1400, borderRadius: '50%', opacity: eo(pr(ta, 1.6, 1.2)) * (1 - pr(ta, 3.8, .6)), background: 'radial-gradient(closest-side, rgba(228,121,111,.30), rgba(228,121,111,0))' }} />
+        {[0, 1, 2].map(i => { const x = -900 + ((ta - .2 - i * .55) * 1500); return <div key={i} style={{ position: 'absolute', left: x, top: -200, width: 260, height: 1500, transform: 'rotate(18deg)', background: 'linear-gradient(90deg, rgba(255,220,200,0), rgba(255,220,200,.07), rgba(255,220,200,0))' }} />; })}
+        {Array.from({ length: 40 }, (_, i) => { const a = i * 2.39996, r0 = 120 + (i * 53) % 700, r = r0 + ta * (20 + i % 7 * 6), x = 960 + Math.cos(a) * r * 1.5, y = 470 + Math.sin(a) * r * .8, s2 = 2 + (i % 4);
+          return <div key={i} style={{ position: 'absolute', left: x, top: y, width: s2, height: s2, borderRadius: '50%', background: i % 3 ? 'rgba(255,200,185,.55)' : 'rgba(255,255,255,.5)', opacity: clamp(ta - .3) * (1 - pr(ta, 3.9, .5)) }} />; })}
+        {/* horizontal anamorphic flare when the icon lands */}
+        {(() => { const k = pr(ta, 2.35, 1.1); if (k <= 0 || k >= 1) return null; return <div style={{ position: 'absolute', left: 960 - 1100 * eo(k), top: 468, width: 2200 * eo(k), height: 4, borderRadius: 2, background: 'linear-gradient(90deg, rgba(228,121,111,0), rgba(255,230,220,.95), rgba(228,121,111,0))', opacity: 1 - k, boxShadow: '0 0 30px rgba(255,200,180,.8)' }} />; })()}
+        <Rise t={ta} t0={2.75} t1={3.75} style={{ position: 'absolute', top: 780, width: '100%', textAlign: 'center', ...font(34, 600, { color: 'rgba(255,255,255,.78)', letterSpacing: 18 }) }}>NOVEMBRO · 2026</Rise>
+        {(() => { const k = eo(pr(ta, 3.0, .8)) * (1 - pr(ta, 3.75, .4)); return <div style={{ position: 'absolute', left: 960 - 160 * k, top: 840, width: 320 * k, height: 3, background: C.coral, borderRadius: 2 }} />; })()}
+      </AbsoluteFill>}
       <AbsoluteFill style={{ transform: shake }}>
       {/* A · cold open */}
       {eA > 0 && <AbsoluteFill style={{ opacity: eA, background: `radial-gradient(900px 600px at 50% 55%, ${C.dark2} 0%, ${C.dark} 70%)` }}>
-        <Rise t={t} t0={.5} t1={2.0} style={{ position: 'absolute', top: 470, width: '100%', textAlign: 'center', ...font(34, 600, { color: 'rgba(255,255,255,.7)', letterSpacing: 18 }) }}>NOVEMBRO · 2026</Rise>
         <Rise t={t} t0={V('n1') - .1} t1={4.3} style={{ position: 'absolute', top: 470, width: '100%', textAlign: 'center', ...font(86, 700, { color: '#fff' }) }}>Todo recorde começa<br /><span style={{ color: C.coral }}>do mesmo jeito.</span></Rise>
       </AbsoluteFill>}
 
@@ -269,22 +283,45 @@ export const Novembro = () => {
         <AbsoluteFill style={{ background: 'rgba(14,19,28,.35)' }} />
         <Caption t={t} t0={Wl('n14', 'tras') - .3} t1={88.6} a="Por trás de cada pedido," b="tem uma pessoa." y={680} size={72} />
         {t > 88.2 && <AbsoluteFill style={{ opacity: eo(pr(t, 88.2, .5)), background: C.dark }}>
-          <Rise t={t} t0={Wl('n14', 'time') - .15} t1={90.9} style={{ position: 'absolute', top: 400, width: '100%', textAlign: 'center', ...font(110, 700, { color: 'rgba(255,255,255,.85)' }) }}>Tem um time.</Rise>
-          <Rise t={t} t0={Wl('n14', 'voce') - .1} t1={90.9} style={{ position: 'absolute', top: 540, width: '100%', textAlign: 'center', ...font(150, 700, { color: C.coral }) }}>Tem você.</Rise>
-          <Rise t={t} t0={V('n15') - .1} d={1.0} style={{ position: 'absolute', top: 440, width: '100%', textAlign: 'center', ...font(170, 700, { color: '#fff' }) }}>Obrigado.</Rise>
-          {t > V('n15') && <div style={{ position: 'absolute', left: 960 - 260 * eo(pr(t, V('n15') + .3, 1)), top: 650, width: 520 * eo(pr(t, V('n15') + .3, 1)), height: 6, background: C.coral, borderRadius: 3 }} />}
+          <Rise t={t} t0={Wl('n14', 'time') - .15} t1={V('n14b') - .5} style={{ position: 'absolute', top: 400, width: '100%', textAlign: 'center', ...font(110, 700, { color: 'rgba(255,255,255,.85)' }) }}>Tem um time.</Rise>
+          <Rise t={t} t0={Wl('n14', 'voce') - .1} t1={V('n14b') - .5} style={{ position: 'absolute', top: 540, width: '100%', textAlign: 'center', ...font(150, 700, { color: C.coral }) }}>Tem você.</Rise>
+          {/* every area: montage + area names */}
+          {t > V('n14b') - .5 && t < V('n14c') && (() => { const a0 = V('n14b') - .5, kA = eo(pr(t, a0, .6)) * (1 - eio(pr(t, V('n14c') - .6, .55)));
+            const areas = [['LOJAS', 'loja'], ['ONLINE', 'online'], ['MARKETING', 'marketing'], ['LOGÍSTICA', 'logistica'], ['FINANCEIRO', 'financeiro'], ['LIDERANÇA', 'lidera']];
+            const tCada = Wl('n14b', 'cada');
+            return <AbsoluteFill style={{ opacity: kA }}>
+              <Clip src="broll/h2_travesseiros.mp4" from={a0} dur={3.3} rate={.95} z0={1.08} z1={1.14} />
+              <Clip src="broll/h3_chegada.mp4" from={a0 + 3.3} dur={3.3} rate={1} z0={1.05} z1={1.12} />
+              <Clip src="broll/h4_black.mp4" from={a0 + 6.6} dur={4.4} rate={.9} z0={1.06} z1={1.14} />
+              <AbsoluteFill style={{ background: 'rgba(14,19,28,.62)' }} />
+              <Rise t={t} t0={a0 + .2} t1={tCada - .35} style={{ position: 'absolute', top: 360, width: '100%', textAlign: 'center', ...font(28, 600, { color: C.coral, letterSpacing: 14 }) }}>OBRIGADO A CADA ÁREA</Rise>
+              {areas.map(([n, w], i) => { const t0 = Wl('n14b', w) - .15, t1 = i < areas.length - 1 ? Wl('n14b', areas[i + 1][1]) - .2 : tCada - .35;
+                return <Rise key={n} t={t} t0={t0} t1={t1} d={.4} dy={50} style={{ position: 'absolute', top: 430, width: '100%', textAlign: 'center', ...font(170, 700, { color: '#fff', letterSpacing: 6 }) }}>{n}</Rise>; })}
+              <Rise t={t} t0={tCada - .2} style={{ position: 'absolute', top: 400, width: '100%', textAlign: 'center', ...font(120, 700, { color: '#fff' }) }}>Cada área.<br /><span style={{ color: C.coral }}>Cada pessoa.</span></Rise>
+              <Letterbox k={1} />
+            </AbsoluteFill>; })()}
+          {/* pride */}
+          {t > V('n14c') - .4 && t < V('n15') + .2 && <>
+            <div style={{ position: 'absolute', left: 960 - 800, top: 520 - 800, width: 1600, height: 1600, borderRadius: '50%', opacity: .6 + .2 * Math.sin(t * 1.5), background: 'radial-gradient(closest-side, rgba(228,121,111,.22), rgba(228,121,111,0))' }} />
+            {Array.from({ length: 26 }, (_, i) => { const x = (i * 211) % 1920, sp = 18 + (i * 7) % 22, y = 1080 - ((t - V('n14c')) * sp * 3 + i * 97) % 1200, r = 6 + (i * 5) % 14;
+              return <div key={i} style={{ position: 'absolute', left: x, top: y, width: r, height: r, borderRadius: '50%', background: i % 3 ? 'rgba(228,121,111,.35)' : 'rgba(255,255,255,.25)', filter: 'blur(2px)' }} />; })}
+          </>}
+          <Rise t={t} t0={V('n14c') - .1} t1={Wl('n14c', 'muito') - .45} d={.9} style={{ position: 'absolute', top: 400, width: '100%', textAlign: 'center', ...font(96, 700, { color: '#fff' }) }}>É impressionante<br /><span style={{ color: C.coral }}>o que esse time vem entregando.</span></Rise>
+          <Rise t={t} t0={Wl('n14c', 'muito') - .3} t1={V('n15') - .4} d={.9} style={{ position: 'absolute', top: 400, width: '100%', textAlign: 'center', ...font(96, 700, { color: '#fff' }) }}>Muito orgulho do que<br /><span style={{ color: C.coral }}>estamos construindo juntos.</span></Rise>
+          <Rise t={t} t0={V('n15') - .1} d={1.0} style={{ position: 'absolute', top: 400, width: '100%', textAlign: 'center', ...font(170, 700, { color: '#fff' }) }}>Obrigado, time.</Rise>
+          <Rise t={t} t0={Wl('n15', 'coracao') - .2} d={.8} style={{ position: 'absolute', top: 640, width: '100%', textAlign: 'center', ...font(64, 700, { color: C.coral }) }}>De coração.</Rise>
         </AbsoluteFill>}
         <Letterbox k={eo(pr(t, 82.4, .6)) * (1 - pr(t, 88.2, .5))} />
       </AbsoluteFill>}
 
       {/* I · 2026 + December */}
       {eI > 0 && <AbsoluteFill style={{ opacity: eI }}>
-        {t < 99.8 && <>
-          <Rise t={t} t0={V('n16') - .1} t1={99.4} style={{ position: 'absolute', top: 230, width: '100%', textAlign: 'center', ...font(30, 600, { color: C.coral, letterSpacing: 12 }) }}>2026 · O MAIOR ANO DA NOSSA HISTÓRIA</Rise>
-          <Rise t={t} t0={Wl('n16', 'maior') - .2} t1={99.4} style={{ position: 'absolute', top: 300, width: '100%', textAlign: 'center', ...font(200, 700, { color: C.navy, letterSpacing: -6 }) }}>R$ 27,4 mi</Rise>
-          <Rise t={t} t0={Wl('n16', 'falta') - .3} t1={99.4} style={{ position: 'absolute', top: 600, width: '100%', textAlign: 'center', ...font(64, 700, { color: C.coral }) }}>E ainda falta dezembro.</Rise>
+        {t < 120.2 && <>
+          <Rise t={t} t0={V('n16') - .1} t1={119.8} style={{ position: 'absolute', top: 230, width: '100%', textAlign: 'center', ...font(30, 600, { color: C.coral, letterSpacing: 12 }) }}>2026 · O MAIOR ANO DA NOSSA HISTÓRIA</Rise>
+          <Rise t={t} t0={Wl('n16', 'quase') - .2} t1={119.8} style={{ position: 'absolute', top: 300, width: '100%', textAlign: 'center', ...font(170, 700, { color: C.navy, letterSpacing: -6 }) }}><span style={{ fontSize: 80, color: C.slate, letterSpacing: 0 }}>quase </span>R$ 30 milhões</Rise>
+          <Rise t={t} t0={Wl('n16', 'falta') - .3} t1={119.8} style={{ position: 'absolute', top: 600, width: '100%', textAlign: 'center', ...font(64, 700, { color: C.coral }) }}>E ainda falta dezembro.</Rise>
         </>}
-        {t > 99.4 && <>
+        {t > 119.8 && <>
           <Rise t={t} t0={V('n17') - .1} style={{ position: 'absolute', left: 180, top: 140, ...font(30, 600, { color: C.coral, letterSpacing: 12 }) }}>DEZEMBRO</Rise>
           <Rise t={t} t0={V('n17') + .1} style={{ position: 'absolute', left: 170, top: 190, ...font(100, 700, { color: C.navy }) }}>Vai ser <span style={{ color: C.coral }}>incrível.</span></Rise>
           {[['Ações especiais', 'pensadas nos nossos clientes', Wl('n17', 'acoes'), C.navy], ['Cashback de novembro', 'sua ferramenta de negociação na loja', Wl('n17', 'cashback'), C.coral],
@@ -297,14 +334,14 @@ export const Novembro = () => {
 
       {/* J · finale */}
       {eJ > 0 && <AbsoluteFill style={{ opacity: eJ }}>
-        <Clip src="broll/h6_noite.mp4" from={117.4} dur={4.6} rate={1} z0={1.08} z1={1.02} />
+        <Clip src="broll/h6_noite.mp4" from={137.8} dur={4.6} rate={1} z0={1.08} z1={1.02} />
         <AbsoluteFill style={{ background: 'rgba(14,19,28,.35)' }} />
         <Caption t={t} t0={V('n19') - .1} t1={Wl('n19', 'agora') - .55} a="Novembro foi histórico." y={700} size={80} />
-        <Letterbox k={eo(pr(t, 117.4, .6)) * (1 - pr(t, Wl('n19', 'agora') - .3, .5))} />
+        <Letterbox k={eo(pr(t, 137.8, .6)) * (1 - pr(t, Wl('n19', 'agora') - .3, .5))} />
         {t > Wl('n19', 'agora') - .35 && <AbsoluteFill style={{ opacity: eo(pr(t, Wl('n19', 'agora') - .35, .5)), background: `radial-gradient(1000px 700px at 50% 45%, ${C.dark2} 0%, ${C.dark} 75%)` }}>
           <div style={{ position: 'absolute', left: 960 - 520, top: 430 - 520, width: 1040, height: 1040, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(228,121,111,.32), rgba(228,121,111,0))' }} />
           <Rise t={t} t0={Wl('n19', 'agora') + .05} style={{ position: 'absolute', top: 720, width: '100%', textAlign: 'center', ...font(84, 700, { color: '#fff' }) }}>Agora, vamos fazer <span style={{ color: C.coral }}>dezembro</span><br />ainda maior.</Rise>
-          <Rise t={t} t0={124.4} style={{ position: 'absolute', top: 960, width: '100%', textAlign: 'center', ...font(26, 600, { color: 'rgba(255,255,255,.6)', letterSpacing: 16 }) }}>ZISSOU · NOVEMBRO 2026</Rise>
+          <Rise t={t} t0={144.8} style={{ position: 'absolute', top: 960, width: '100%', textAlign: 'center', ...font(26, 600, { color: 'rgba(255,255,255,.6)', letterSpacing: 16 }) }}>ZISSOU · NOVEMBRO 2026</Rise>
         </AbsoluteFill>}
       </AbsoluteFill>}
       </AbsoluteFill>
@@ -319,7 +356,7 @@ export const Novembro = () => {
       {t > REV - .05 && t < REV + .5 && <AbsoluteFill style={{ background: 'radial-gradient(circle at 50% 45%, rgba(255,255,255,.95), rgba(255,255,255,0) 60%)', opacity: 1 - pr(t, REV, .45) }} />}
       {/* film grain-ish vignette + fades */}
       <AbsoluteFill style={{ background: 'radial-gradient(ellipse at center, rgba(0,0,0,0) 60%, rgba(0,0,0,.18) 100%)', pointerEvents: 'none' }} />
-      <AbsoluteFill style={{ background: '#000', opacity: Math.max(1 - eo(pr(t, 0, .8)), eio(pr(t, T.duration - 1.2, 1.2))), pointerEvents: 'none' }} />
+      <AbsoluteFill style={{ background: '#000', opacity: Math.max(1 - eo(pr(ta, 0, .9)), eio(pr(t, T.duration - 1.2, 1.2))), pointerEvents: 'none' }} />
     </AbsoluteFill>
   );
 };
