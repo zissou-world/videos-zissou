@@ -20,7 +20,7 @@ LINES = {
   'n12': ('Foram quase oitocentos travesseiros, e trezentos e quarenta e seis colchões. Cada um, uma noite melhor na casa de alguém.', WARM),
   'n13': ('O Blue Gê Três foi o campeão: um vírgula seis milhão de reais. Junto com o Coral Firme, quase três milhões.', RISE),
   'n14': ('Mas nenhum número conta a parte mais importante. Por trás de cada pedido, tem uma pessoa. Tem um time. Tem você.', SOFT),
-  'n14b': ('Tem quem atende na loja, quem responde no online, quem cuida do marketing, da logística, do financeiro... e quem lidera. Cada área, cada pessoa, fez novembro acontecer.', WARM),
+  'n14b': ('Tem o time de vendas, nas lojas e no online. Tem a tecnologia, o marketing, os produtos, o Supply, o financeiro e o pós-venda. Cada área, cada pessoa, fez novembro acontecer.', WARM),
   'n14c': ('É impressionante o que esse time vem entregando. E é muito orgulho do que a gente está construindo, juntos.', SOFT),
   'n15': ('Obrigado, time. De coração.', SOFT),
   'n16': ('Dois mil e vinte e seis já é o maior ano da nossa história: quase trinta milhões de reais. E ainda falta dezembro.', WARM),

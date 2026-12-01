@@ -152,7 +152,7 @@ export const Novembro = () => {
   // scene windows
   const eA = env(t, -.4, 4.6, .4, .5), eB = env(t, 4.3, 16.9, .6, .4), eC = env(t, 16.7, 27.6, .6, .5), eD = env(t, 27.3, 40.6, .4, .5), eE = env(t, 40.3, 62.1, .6, .5);
   const eF = env(t, 61.9, 68.0, .5, .5), eG = env(t, 67.7, 82.6, .5, .5), eH = env(t, 82.4, 112.8, .5, .5), eI = env(t, 112.6, 138.1, .6, .5), eJ = env(t, 137.8, T.duration, .4, .01);
-  const lightBg = Math.max(eC, eE, eF, eG, eI);
+  const lightBg = Math.max(eC, env(t, 40.3, 82.6, .6, .5), eI);   // E→F→G share one continuous light stage (no dark dip between them)
   const shake = (() => { const k = t - REV; if (k < 0 || k > .6) return 'none'; const a = 16 * Math.exp(-k * 7); return `translate(${Math.sin(k * 90) * a}px, ${Math.cos(k * 73) * a * .7}px)`; })();
 
   return (
@@ -249,16 +249,16 @@ export const Novembro = () => {
       {eF > 0 && <AbsoluteFill style={{ opacity: eF }}>
         <Rise t={t} t0={V('n11') - .1} style={{ position: 'absolute', left: 180, top: 250, ...font(40, 600, { color: C.slate, letterSpacing: 0 }) }}>Do Acre ao Rio Grande do Sul</Rise>
         <Rise t={t} t0={Wl('n11', 'vinte') - .2} style={{ position: 'absolute', left: 170, top: 320, ...font(250, 700, { color: C.navy, letterSpacing: -10 }) }}>22</Rise>
-        <Rise t={t} t0={Wl('n11', 'estados') - .1} style={{ position: 'absolute', left: 180, top: 600, ...font(64, 700, { color: C.coral }) }}>estados + Distrito Federal</Rise>
+        <Rise t={t} t0={Wl('n11', 'estados') - .1} style={{ position: 'absolute', left: 180, top: 590, ...font(64, 700, { color: C.coral }) }}>estados<br /><span style={{ color: C.navy }}>+ Distrito Federal</span></Rise>
         {UF.map((u, i) => { const q = backO(pr(t, V('n11') + .3 + i * .12, .4)); if (q <= 0) return null; const col = i % 6, row = Math.floor(i / 6);
-          return <div key={u} style={{ position: 'absolute', left: 1000 + col * 130, top: 260 + row * 130, width: 110, height: 110, borderRadius: 30, transform: `scale(${q})`, background: i === 0 ? C.coral : i < 4 ? C.navy : '#fff', boxShadow: '0 14px 40px rgba(20,27,38,.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', ...font(38, 700, { color: i < 4 ? '#fff' : C.navy, letterSpacing: 1 }) }}>{u}</div>; })}
+          return <div key={u} style={{ position: 'absolute', left: 1110 + col * 122, top: 270 + row * 122, width: 104, height: 104, borderRadius: 30, transform: `scale(${q})`, background: i === 0 ? C.coral : i < 4 ? C.navy : '#fff', boxShadow: '0 14px 40px rgba(20,27,38,.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', ...font(38, 700, { color: i < 4 ? '#fff' : C.navy, letterSpacing: 1 }) }}>{u}</div>; })}
       </AbsoluteFill>}
 
       {/* G · what Brazil took home */}
       {eG > 0 && <AbsoluteFill style={{ opacity: eG }}>
         {t < 75.6 && <>
           <Rise t={t} t0={68.0} t1={75.3} style={{ position: 'absolute', left: 180, top: 200, ...font(30, 600, { color: C.coral, letterSpacing: 10 }) }}>QUASE</Rise>
-          <Rise t={t} t0={68.0} t1={75.3} style={{ position: 'absolute', left: 170, top: 240, ...font(240, 700, { color: C.navy, letterSpacing: -10 }) }}>{Math.round(800 * eo(pr(t, Wl('n12', 'quase'), 1.4)))}</Rise>
+          <Rise t={t} t0={Wl('n12', 'quase') - .15} t1={75.3} style={{ position: 'absolute', left: 170, top: 240, ...font(240, 700, { color: C.navy, letterSpacing: -10 }) }}>{Math.round(800 * eo(pr(t, Wl('n12', 'quase'), 1.4)))}</Rise>
           <Rise t={t} t0={Wl('n12', 'travesseiros') - .1} t1={75.3} style={{ position: 'absolute', left: 180, top: 500, ...font(60, 700, { color: C.slate }) }}>travesseiros</Rise>
           <Rise t={t} t0={Wl('n12', 'trezentos') - .2} t1={75.3} style={{ position: 'absolute', left: 1010, top: 240, ...font(240, 700, { color: C.coral, letterSpacing: -10 }) }}>{Math.round(346 * eo(pr(t, Wl('n12', 'trezentos') - .2, 1.3)))}</Rise>
           <Rise t={t} t0={Wl('n12', 'colchoes') - .1} t1={75.3} style={{ position: 'absolute', left: 1020, top: 500, ...font(60, 700, { color: C.slate }) }}>colchões</Rise>
@@ -287,7 +287,7 @@ export const Novembro = () => {
           <Rise t={t} t0={Wl('n14', 'voce') - .1} t1={V('n14b') - .5} style={{ position: 'absolute', top: 540, width: '100%', textAlign: 'center', ...font(150, 700, { color: C.coral }) }}>Tem você.</Rise>
           {/* every area: montage + area names */}
           {t > V('n14b') - .5 && t < V('n14c') && (() => { const a0 = V('n14b') - .5, kA = eo(pr(t, a0, .6)) * (1 - eio(pr(t, V('n14c') - .6, .55)));
-            const areas = [['LOJAS', 'loja'], ['ONLINE', 'online'], ['MARKETING', 'marketing'], ['LOGÍSTICA', 'logistica'], ['FINANCEIRO', 'financeiro'], ['LIDERANÇA', 'lidera']];
+            const areas = [['VENDAS', 'vendas'], ['TECNOLOGIA', 'tecnologia'], ['MARKETING', 'marketing'], ['PRODUTOS', 'produtos'], ['SUPPLY', 'supply'], ['FINANCEIRO', 'financeiro'], ['PÓS-VENDA', 'posvenda']];
             const tCada = Wl('n14b', 'cada');
             return <AbsoluteFill style={{ opacity: kA }}>
               <Clip src="broll/h2_travesseiros.mp4" from={a0} dur={3.3} rate={.95} z0={1.08} z1={1.14} />
@@ -295,9 +295,10 @@ export const Novembro = () => {
               <Clip src="broll/h4_black.mp4" from={a0 + 6.6} dur={4.4} rate={.9} z0={1.06} z1={1.14} />
               <AbsoluteFill style={{ background: 'rgba(14,19,28,.62)' }} />
               <Rise t={t} t0={a0 + .2} t1={tCada - .35} style={{ position: 'absolute', top: 360, width: '100%', textAlign: 'center', ...font(28, 600, { color: C.coral, letterSpacing: 14 }) }}>OBRIGADO A CADA ÁREA</Rise>
-              {areas.map(([n, w], i) => { const t0 = Wl('n14b', w) - .15, t1 = i < areas.length - 1 ? Wl('n14b', areas[i + 1][1]) - .2 : tCada - .35;
+              {areas.map(([n, w], i) => { const t0 = Wl('n14b', w) - .12, t1 = i < areas.length - 1 ? Wl('n14b', areas[i + 1][1]) - .6 : tCada - .65;
                 return <Rise key={n} t={t} t0={t0} t1={t1} d={.4} dy={50} style={{ position: 'absolute', top: 430, width: '100%', textAlign: 'center', ...font(170, 700, { color: '#fff', letterSpacing: 6 }) }}>{n}</Rise>; })}
-              <Rise t={t} t0={tCada - .2} style={{ position: 'absolute', top: 400, width: '100%', textAlign: 'center', ...font(120, 700, { color: '#fff' }) }}>Cada área.<br /><span style={{ color: C.coral }}>Cada pessoa.</span></Rise>
+              <Rise t={t} t0={Wl('n14b', 'lojas') - .1} t1={Wl('n14b', 'tecnologia') - .6} style={{ position: 'absolute', top: 640, width: '100%', textAlign: 'center', ...font(40, 600, { color: C.coral, letterSpacing: 10 }) }}>LOJAS · ONLINE</Rise>
+              <Rise t={t} t0={tCada - .12} style={{ position: 'absolute', top: 400, width: '100%', textAlign: 'center', ...font(120, 700, { color: '#fff' }) }}>Cada área.<br /><span style={{ color: C.coral }}>Cada pessoa.</span></Rise>
               <Letterbox k={1} />
             </AbsoluteFill>; })()}
           {/* pride */}
