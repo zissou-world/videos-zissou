@@ -227,65 +227,117 @@ Obrigado, time.
 De coração.
 
 58
-00:01:57,900 --> 00:02:00,311
-Dois mil e vinte e seis já é o maior ano
+00:01:56,900 --> 00:01:59,033
+E na nossa Black deste ano, com dez mil
 
 59
-00:02:00,361 --> 00:02:00,996
-da nossa história:
+00:01:59,083 --> 00:02:01,192
+reais em prêmios em jogo, quatro nomes
 
 60
-00:02:01,046 --> 00:02:02,598
-quase trinta milhões de reais.
+00:02:01,242 --> 00:02:02,633
+chegaram ao pódio.
 
 61
-00:02:02,648 --> 00:02:04,237
-E ainda falta dezembro.
+00:02:03,100 --> 00:02:05,372
+Em quarto lugar, Silvia Mendes, da loja
 
 62
-00:02:04,500 --> 00:02:05,924
-E dezembro vai ser incrível.
+00:02:05,422 --> 00:02:06,326
+Gabriel.
 
 63
-00:02:05,974 --> 00:02:08,014
-Teremos ações especiais, pensadas nos
+00:02:06,800 --> 00:02:09,176
+Em terceiro, Luzia Soares, da loja Melo
 
 64
-00:02:08,064 --> 00:02:08,931
-nossos clientes.
+00:02:09,226 --> 00:02:10,072
+Alves.
 
 65
-00:02:08,981 --> 00:02:10,801
-E o cashback de novembro vai ser a sua
+00:02:10,500 --> 00:02:12,726
+Em segundo, Margarida Rodrigues, da loja
 
 66
-00:02:10,851 --> 00:02:12,763
-ferramenta de negociação na loja:
+00:02:12,776 --> 00:02:13,819
+Normandia.
 
 67
-00:02:12,813 --> 00:02:15,899
-com ele, você fecha ainda mais negócios.
+00:02:14,500 --> 00:02:15,599
+E em primeiro lugar…
 
 68
-00:02:16,500 --> 00:02:18,191
-E o time vai ter várias premiações e
+00:02:15,649 --> 00:02:18,190
+Lucas Gonçalves, da loja Itaim!
 
 69
-00:02:18,241 --> 00:02:19,004
-incentivos.
+00:02:18,900 --> 00:02:20,023
+Parabéns, campeões!
 
 70
-00:02:19,054 --> 00:02:20,513
-Quem performa, cresce.
+00:02:20,073 --> 00:02:22,497
+Vocês mostraram do que esse time é capaz.
 
 71
-00:02:20,563 --> 00:02:22,280
-E é valorizado por isso.
+00:02:24,300 --> 00:02:26,711
+Dois mil e vinte e seis já é o maior ano
 
 72
-00:02:23,700 --> 00:02:24,997
-Novembro foi histórico.
+00:02:26,761 --> 00:02:27,396
+da nossa história:
 
 73
-00:02:25,047 --> 00:02:27,762
+00:02:27,446 --> 00:02:28,998
+quase trinta milhões de reais.
+
+74
+00:02:29,048 --> 00:02:30,637
+E ainda falta dezembro.
+
+75
+00:02:30,900 --> 00:02:32,324
+E dezembro vai ser incrível.
+
+76
+00:02:32,374 --> 00:02:34,414
+Teremos ações especiais, pensadas nos
+
+77
+00:02:34,464 --> 00:02:35,331
+nossos clientes.
+
+78
+00:02:35,381 --> 00:02:37,201
+E o cashback de novembro vai ser a sua
+
+79
+00:02:37,251 --> 00:02:39,163
+ferramenta de negociação na loja:
+
+80
+00:02:39,213 --> 00:02:42,299
+com ele, você fecha ainda mais negócios.
+
+81
+00:02:42,900 --> 00:02:44,591
+E o time vai ter várias premiações e
+
+82
+00:02:44,641 --> 00:02:45,404
+incentivos.
+
+83
+00:02:45,454 --> 00:02:46,913
+Quem performa, cresce.
+
+84
+00:02:46,963 --> 00:02:48,680
+E é valorizado por isso.
+
+85
+00:02:50,100 --> 00:02:51,397
+Novembro foi histórico.
+
+86
+00:02:51,447 --> 00:02:54,162
 Agora, vamos fazer dezembro ainda maior.
