@@ -1,0 +1,65 @@
+# Reunião mensal Zissou · Dezembro 2026 · filme
+
+**Formato:** cerca de 5 min · 16:9 · 1920×1080 · 30 fps.
+**Linguagem:** filme de cinema no estilo Apple / Stripe:
+- tipografia grande e centralizada, nas cores Zissou (coral, ardósia e azul-noite);
+- palco claro para os números e momentos escuros e cinematográficos para a emoção;
+- tarjas de cinema nas cenas filmadas;
+- ícone Zissou em 3D, "5,5" em 3D e calendário 3D do dia 1.
+
+**Transições de cinema:**
+- mergulho no ícone da abertura (com flash branco);
+- cartões de capítulo numerados 01 a 05, que saem com zoom e desfoque;
+- chicote (whip pan com desfoque de movimento) nos cortes de energia;
+- light leaks quentes nos cortes emocionais;
+- cortes no ritmo da fala nas palavras rápidas;
+- tela dividida entre linha de frente e bastidores;
+- tremor de câmera e flash nos grandes momentos.
+
+**Regras:** todo texto fica centralizado, na horizontal e na vertical, e nenhum ícone fica sobre texto.
+
+## Arco
+| Capítulo | Clima | Conteúdo |
+|---|---|---|
+| Abertura | Escuro, piano e riser | Ícone 3D entra girando, com flare. "Novembro entrou para a história. / Dezembro é o nosso próximo capítulo." |
+| 01 · Um novembro inesquecível | Super emocional, piano | Meses que ficam, pessoas antes de resultados (rostos do time), "Que acreditou. Que se dedicou…" |
+| 02 · Fizemos história | Explosão e orgulho | BATEMOS UM RECORDE!, o melhor mês da história, R$ 5,5 mi em 3D, 1.045 pedidos, rumo aos R$ 30 mi (B2C), B2B + marketplaces R$ 290 mil+ e +27%, "por trás de cada número, pessoas", palavras rápidas (Planejamento… Logística), linha de frente e bastidores, "Que orgulho" com os rostos |
+| 03 · Uma Zissou cada vez maior | Caloroso | Nova loja no BH Shopping, novos talentos, promoções internas e ferramentas, processos e tecnologia; "Quando a Zissou cresce, todos nós crescemos juntos" com o ícone 3D |
+| 04 · Dezembro chegou! | Muito animado | DEZEMBRO CHEGOU!, Presentear / Renovar / Realizar sonhos / Noites melhores. 5 ações: Amigo Travesseiro (15% e 25%), Ano novo, cama nova (crédito, doação do colchão antigo, parcelamento longo), Kits presenteáveis, Cashback e Premiações (semanais + mensal especial). Meta batida no dia 1. **Aniversariantes de dezembro e tempo de casa.** |
+| 05 · O melhor ainda está por vir | Emocional → hino | Último mês de 2026 (11 meses escritos, 1 para fechar), orgulho, "não existe grande empresa sem grandes pessoas", LIMITE → REFERÊNCIA, 2026 → 2027, "Muito obrigado" com os rostos, VAMOS JUNTOS FAZER HISTÓRIA (com a buzina Zissou) |
+| Encerramento | Escuro e solene | "Novembro foi histórico. / Dezembro será especial. / 2027 será extraordinário. / O melhor da nossa história ainda está por vir." e o ícone 3D com o logo |
+
+A narração completa está em `roteiro.json` (53 falas, cada uma com o seu estilo de voz).
+
+## Imagens
+**Higgsfield (Seedance 2.5, 1080p):**
+- inauguração da loja no shopping;
+- logística ao amanhecer;
+- bastidores, só com as mãos;
+- travesseiros com laço;
+- caixa do kit;
+- troféu;
+- loja de Natal.
+
+**Com os produtos reais como referência:**
+- **Cama Lumo:** quarto de Ano Novo e loja de Natal.
+- **Cama e sofá:** sala de Natal.
+- **Caixa azul-marinho do kit presenteável:** produto em destaque e casal abrindo o presente.
+
+**Fotos reais:**
+- a cama Lumo, em "Noites melhores" e no fim do "Ano novo, cama nova";
+- os rostos do time, da reunião de outubro.
+
+## Som
+- **Trilha original em duas partes (ElevenLabs Music):**
+  - Parte A: piano emocional → riser → explosão do recorde → gratidão → orgulho → crescimento.
+  - Parte B: tensão → dezembro animado → vitória → festa dos aniversariantes → reflexão no piano → hino → respiro → final.
+- A trilha abaixa sob cada fala, com a voz cerca de 18 dB acima.
+- 98 efeitos sincronizados (whooshes, impactos, pops, aplausos), mais a buzina Zissou no final.
+- Loudness final de −14 LUFS.
+
+## Cuidados
+- As pessoas das cenas geradas por IA não são funcionários: o casal é de clientes, e as cenas do time usam só mãos.
+- Os aniversariantes aparecem com dia, nome e loja ou área, sem a idade.
+- Simone (tempo de casa) aparece sem área, porque a área estava "a confirmar".
+- Números oficiais da gestão: R$ 5,5 mi, 1.045 pedidos, B2B + marketplaces acima de R$ 290 mil (+27%) e "cada vez mais perto de R$ 30 mi no ano, só no B2C".
