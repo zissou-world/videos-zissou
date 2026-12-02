@@ -1,0 +1,20 @@
+{
+  "ep": 1,
+  "titulo": "Começamos do jeito certo.",
+  "exibicao": "2 de dezembro, pela manhã",
+  "lines": {
+    "s1": ["Bom dia, bom dia, bom dia, time!", "PEAK"],
+    "s2": ["Ontem, começamos dezembro reunindo todo o nosso time de vendas para celebrar um novembro histórico.", "WARM"],
+    "s3": ["Cinco vírgula cinco milhões de reais em faturamento, mil e quarenta e cinco pedidos, e recordes quebrados.", "RISE"],
+    "s4": ["Compartilhamos nossas ações para dezembro, e fiz um pedido especial: que vocês continuassem com essa mesma energia, essa mesma vontade de fazer acontecer.", "WARM"],
+    "s5": ["E vocês, mais uma vez, representaram!", "PEAK"],
+    "s6": ["Já no primeiro dia de dezembro, superamos a nossa meta diária.", "RISE"],
+    "s7": ["Que orgulho do que estamos construindo juntos!", "PEAK"],
+    "s8": ["Um time guerreiro, unido, que acredita, que sonha grande, e que tem uma vontade incrível de vencer.", "RISE"],
+    "s9": ["E o que mais me motiva é saber que não estamos construindo apenas uma empresa maior. Estamos construindo oportunidades, histórias, e um futuro melhor para todos nós.", "SOFT"],
+    "s10": ["Quando a Ziçu cresce, todos nós crescemos juntos.", "WARM"],
+    "s11": ["Ontem foi apenas o primeiro capítulo de dezembro. Hoje, temos uma nova oportunidade de fazer acontecer.", "WARM"],
+    "s12": ["Conto com vocês, com essa energia, e com essa vontade que fazem desse time tão especial.", "WARM"],
+    "s13": ["Bora vender, time!", "PEAK"]
+  }
+}
