@@ -144,10 +144,6 @@
    "Cashback: mais oportunidades de surpreender nossos clientes, e de fortalecer a relação com quem já escolheu a Ziçu.",
    "RISE"
   ],
-  "r37": [
-   "E premiações comerciais: premiações semanais, e uma premiação mensal especial, para manter toda essa energia!",
-   "PEAK"
-  ],
   "r38": [
    "E sabe o que é mais incrível?",
    "RISE"
@@ -210,6 +206,12 @@
   ],
   "r50": [
    "Vamos juntos fazer história, mais uma vez!",
+   "PEAK"
+  ]
+ },
+ "removidas": {
+  "r37": [
+   "E premiações comerciais: premiações semanais, e uma premiação mensal especial, para manter toda essa energia!",
    "PEAK"
   ]
  }

@@ -153,10 +153,10 @@ const S = {
   O: [0, 7.8], A1: [10.75, 20.0], A2: [19.9, 23.75], A3: [23.65, 30.3], A4: [30.2, 36.7], A5: [36.6, 39.0],
   B1: [42.12, 43.88], B2: [43.82, 49.36], B3: [49.3, 58.32], B4: [58.26, 64.12], B5: [64.06, 77.05], B6: [77.0, 82.55], B7: [82.5, 88.55], B8: [88.5, 94.4], B9: [94.35, 99.2], B10: [99.15, 105.9], B11: [105.85, 111.5],
   D1: [114.4, 120.47], D2: [120.41, 128.5], D3: [128.45, 134.2], D4: [134.15, 140.9],
-  E1: [143.85, 145.84], E2: [145.8, 147.3], E3: [147.25, 156.45], E4: [156.4, 159.22], E5: [159.16, 167.92], E6: [167.86, 179.97], E7: [179.91, 188.12], E8: [188.06, 195.22], E9: [195.16, 202.72], E10: [202.66, V.r39a - .25], E11: [V.r39a - .3, V.r39c - .25], E12: [V.r39c - .3, CH[5] + .1],
+  E1: [143.85, 145.84], E2: [145.8, 147.3], E3: [147.25, 156.45], E4: [156.4, 159.22], E5: [159.16, 167.92], E6: [167.86, 179.97], E7: [179.91, 188.12], E8: [188.06, V.r38 - .08], E10: [V.r38 - .14, V.r39a - .25], E11: [V.r39a - .3, V.r39c - .25], E12: [V.r39c - .3, CH[5] + .1],
   F1: [212.3 + SH, 216.45 + SH], F2: [216.4 + SH, 221.7 + SH], F3: [221.65 + SH, 230.6 + SH], F4: [230.55 + SH, 237.7 + SH], F5: [237.65 + SH, 248.15 + SH], F6: [248.1 + SH, 253.35 + SH], F7: [253.3 + SH, 262.8 + SH], F8: [262.75 + SH, 265.64 + SH], F9: [265.6 + SH, 268.75 + SH], G: [268.6 + SH, F.duration],
 };
-const WHIPS = [49.33, 58.29, 64.09, 120.44, 159.19, 167.89, 179.94, 188.09, 195.19, 202.69];
+const WHIPS = [49.33, 58.29, 64.09, 120.44, 159.19, 167.89, 179.94, 188.09, V.r38 - .11];
 const FAST = new Set(['B1', 'B2', 'B3', 'B4', 'B5', 'D2', 'E2', 'E3', 'E5', 'E6', 'E7', 'E8', 'E9', 'E10', 'E11', 'F9']);
 const HITS = [V.r08, W('r12', 'duas'), W('r16', 'conquista'), V.r29, W('r39', 'superando'), V.r50];
 const BDAY = [['03/12', 'José Lucas Gonçalves', 'Itaim'], ['08/12', 'Kevin Shiguihara', 'Villa Lobos'], ['11/12', 'Fabiana Coltro', 'Campinas'], ['11/12', 'Guilherme Oliveira', 'Marketing'],
@@ -450,7 +450,7 @@ export const Reuniao = () => {
         <Label t={t} t0={V.r32 - .1} top={330}>AÇÕES DE DEZEMBRO</Label>
         <Rise t={t} t0={V.r32}><Center top={390} style={font(110, 700, { color: C.navy })}>Olha quanta coisa especial</Center></Rise>
         <Rise t={t} t0={W('r32', 'a') - .2}><Center top={525} style={font(110, 700, { color: C.coral })}>a gente preparou!</Center></Rise>
-        <div style={{ position: 'absolute', top: 700, left: 960 - 5 * 34 + 8 }}>{[0, 1, 2, 3, 4].map(i => <span key={i} style={{ display: 'inline-block', width: 20, height: 20, margin: '0 7px', borderRadius: 10, background: [C.coral, C.slate, C.navy, C.gold, C.coral][i], transform: `scale(${backO(pr(t, W('r32', 'preparou') - .3 + i * .08, .4))})` }} />)}</div>
+        <div style={{ position: 'absolute', top: 700, left: 960 - 4 * 34 / 2 }}>{[0, 1, 2, 3].map(i => <span key={i} style={{ display: 'inline-block', width: 20, height: 20, margin: '0 7px', borderRadius: 10, background: [C.coral, C.slate, C.navy, C.gold, C.coral][i], transform: `scale(${backO(pr(t, W('r32', 'preparou') - .3 + i * .08, .4))})` }} />)}</div>
       </>)}
 
       {/* E5 · Amigo Travesseiro */}
@@ -501,18 +501,6 @@ export const Reuniao = () => {
         <Rise t={t} t0={V.r36}><Center top={300} style={big(150)}>Cashback</Center></Rise>
         <Rise t={t} t0={W('r36', 'surpreender') - .3}><Center top={520} style={big(64)}>Mais chances de surpreender nossos clientes</Center></Rise>
         <Rise t={t} t0={W('r36', 'fortalecer') - .3}><Center top={620} style={big(64, C.blush)}>e de fortalecer a relação com quem já é Zissou.</Center></Rise>
-        <Letterbox />
-      </>)}
-
-      {/* E9 · Premiações */}
-      {L('E9', <>
-        <Clip src="broll/trofeu.mp4" from={195.16} dur={7.6} z0={1.0} z1={1.08} />
-        <Grade a={.25} /><AbsoluteFill style={{ background: 'linear-gradient(180deg, rgba(14,19,28,.85) 0%, rgba(14,19,28,.55) 28%, rgba(14,19,28,0) 45%)' }} />
-        <Label t={t} t0={V.r37 - .1} top={150} color={C.blush}>AÇÃO 05</Label>
-        <Rise t={t} t0={W('r37', 'premiacoes') - .2}><Center top={195} style={big(104)}>Premiações comerciais</Center></Rise>
-        <Pill k={pr(t, W('r37', 'semanais') - .2, .45)} size={40} style={{ position: 'absolute', top: 760, left: 960 - 760, width: 700, textAlign: 'center' }}>SEMANAIS</Pill>
-        <Pill k={pr(t, W('r37', 'mensal') - .2, .45)} size={40} bg="#fff" fg={C.coralD} style={{ position: 'absolute', top: 760, left: 960 + 20, width: 760, textAlign: 'center' }}>+ MENSAL ESPECIAL</Pill>
-        <Burst t={t} t0={W('r37', 'energia')} cy={480} n={90} />
         <Letterbox />
       </>)}
 

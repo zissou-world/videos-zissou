@@ -1,6 +1,9 @@
 """Trilha original em duas partes (ElevenLabs Music), seções no tempo do filme.
 Uso: python3 scripts/music.py A|B [seed]  -> audio/music_A.mp3 / audio/music_B.mp3"""
 import json, os, sys, urllib.request
+_F = json.load(open('src/film.json')); _V = _F['vo']; _CH = {c['n']: c['t'] for c in _F['chapters']}
+# fronteiras da parte B seguem a linha do tempo atual do filme
+TB = [_CH[4], _V['r29'], _V['r38'] - 1.3, _V['r39'], _V['r39a'] - .3, _CH[5], _V['r44'], _V['r47'], _V['r49'] - .5, _V['r50'], _F['duration']]
 N = ['vocals', 'choir', 'singing', 'lyrics', 'guitar solo', 'dubstep', 'cheesy', 'distortion', 'aggressive', 'EDM', 'jingle bells cliche']
 PARTS = {
  'A': (['emotional cinematic film score', 'felt piano, warm strings, modern cinematic drums', 'instrumental', 'premium brand film, sleek and minimalist'],
@@ -14,7 +17,7 @@ PARTS = {
    ('Pride', ['heartfelt emotional swell of strings and piano, proud, moving, goosebumps, building'], ['drums']),
    ('Growth', ['warm uplifting cinematic groove, optimistic, piano ostinato and light drums, building gently, ends on a suspended chord'], ['chaos'])]),
  'B': (['energetic cinematic pop orchestral score', 'driving drums, bright strings, piano, subtle festive sparkle', 'instrumental', 'premium brand film, sleek and minimalist'],
-  [140.78, 145.88, 201.5, 204.64, 209.8, 231.3, 259.85, 270.3, 284.45, 287.75, 303.24],
+  TB,
   [('Tension', ['ticking pulse and rising tension riser building to a huge hit'], ['calm']),
    ('December', ['huge celebratory hit at the very start, then upbeat joyful driving groove, 124 bpm, bright strings, claps, festive sparkle, confident energy'], ['sad', 'slow']),
    ('Build', ['quick drum roll build to a hit'], ['calm']),
