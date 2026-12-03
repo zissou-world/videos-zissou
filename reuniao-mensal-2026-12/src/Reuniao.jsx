@@ -29,6 +29,16 @@ const env = (t, a, b, fi = .4, fo = .4) => (t < a - .01 || t > b + .01) ? 0 : ei
 const pad = n => String(n).padStart(2, '0');
 const thou = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 const shadow = { textShadow: '0 6px 34px rgba(0,0,0,.5)' };
+const GB = s => s.replace('broll/', 'broll_g/'); // todas as cenas com a mesma cor de cinema (scripts/grade.sh)
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, k) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * k)).join(',')})`; };
+// palavra-chave que acende no exato momento em que é falada
+const K = ({ t, at, base = '#ffffff', to = C.coral, children }) => { const k = eo(pr(t, at - .06, .2)), pop = Math.exp(-Math.pow((t - at - .1) * 5.5, 2));
+  return <span style={{ display: 'inline-block', color: mix(base, to, k), transform: `translateY(${-9 * pop}px) scale(${1 + .04 * pop})`, textShadow: `0 0 ${34 * pop}px rgba(228,121,111,${.75 * pop}), 0 6px 34px rgba(0,0,0,.35)` }}>{children}</span>; };
+// câmera viva nas telas gráficas: aproximação lenta com leve giro em perspectiva (o centro nunca sai do lugar)
+const camT = (t, a, b, dir = 1) => { const p = pr(t, a, b - a); return `perspective(2400px) rotateY(${(.5 - p) * 2.6 * dir}deg) rotateX(${(p - .5) * 1.2}deg) scale(${1.0 + .05 * eio(p)})`; };
+const Orbs = ({ t }) => <>{Array.from({ length: 9 }, (_, i) => { const r = 140 + (i * 67) % 180, x = (i * 389) % 1920 + Math.sin(t * .13 + i) * 90, y = (i * 211) % 1080 + Math.cos(t * .11 + i * 2) * 60;
+  return <div key={i} style={{ position: 'absolute', left: x - r, top: y - r, width: r * 2, height: r * 2, borderRadius: '50%', filter: 'blur(40px)', background: i % 3 ? 'rgba(228,121,111,.065)' : 'rgba(90,113,150,.07)' }} />; })}</>;
 const PEOPLE = ['lucas', 'margarida', 'luzia', 'silvia', 'alex', 'bernardo', 'camila', 'cecilia', 'daiani', 'tatiane', 'yasmin'];
 
 // ---------- building blocks ----------
@@ -42,12 +52,12 @@ const Center = ({ top, children, style }) => <div style={{ position: 'absolute',
 const Punch = ({ t, t0, t1, top, children, style }) => { const k = eo5(pr(t, t0, .28)), ko = t1 ? eio(pr(t, t1, .15)) : 0; if (k <= 0 || ko >= 1) return null;
   return <Center top={top} style={{ opacity: k * (1 - ko), transform: `scale(${1.22 - .22 * k + .035 * pr(t, t0, 1.6)})`, ...style }}>{children}</Center>; };
 const ClipInner = ({ src, rate, dur, blur = 0, z0 = 1.04, z1 = 1.13, x0 = 0, x1 = 0 }) => { const f = useCurrentFrame(), k = f / (dur * 30);
-  return <AbsoluteFill style={{ overflow: 'hidden' }}><OffthreadVideo src={staticFile(src)} playbackRate={rate} muted style={{ width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${z0 + (z1 - z0) * k}) translateX(${x0 + (x1 - x0) * k}px)`, filter: blur ? `blur(${blur}px)` : 'none' }} /></AbsoluteFill>; };
+  return <AbsoluteFill style={{ overflow: 'hidden' }}><OffthreadVideo src={staticFile(GB(src))} playbackRate={rate} muted style={{ width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${z0 + (z1 - z0) * k}) translateX(${x0 + (x1 - x0) * k}px)`, filter: blur ? `blur(${blur}px)` : 'none' }} /></AbsoluteFill>; };
 // b-roll: from/dur in seconds; start = seconds into the source clip; rate auto-fits a 5 s source unless given
 const Clip = ({ src, from, dur, rate, start = 0, srcDur = 5.0, ...p }) => { const r = rate ?? Math.min(1, (srcDur - start - .05) / dur);
   return <Sequence from={Math.round(from * 30)} durationInFrames={Math.max(1, Math.round(dur * 30))} layout="none"><ClipInnerStart src={src} rate={r} dur={dur} start={start} {...p} /></Sequence>; };
 const ClipInnerStart = ({ start, ...p }) => { const f = useCurrentFrame(), k = f / (p.dur * 30);
-  return <AbsoluteFill style={{ overflow: 'hidden' }}><OffthreadVideo src={staticFile(p.src)} startFrom={Math.round(start * 30)} playbackRate={p.rate} muted style={{ width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${(p.z0 ?? 1.04) + ((p.z1 ?? 1.13) - (p.z0 ?? 1.04)) * k}) translateX(${(p.x0 ?? 0) + ((p.x1 ?? 0) - (p.x0 ?? 0)) * k}px)`, filter: p.blur ? `blur(${p.blur}px)` : 'none' }} /></AbsoluteFill>; };
+  return <AbsoluteFill style={{ overflow: 'hidden' }}><OffthreadVideo src={staticFile(GB(p.src))} startFrom={Math.round(start * 30)} playbackRate={p.rate} muted style={{ width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${(p.z0 ?? 1.04) + ((p.z1 ?? 1.13) - (p.z0 ?? 1.04)) * k}) translateX(${(p.x0 ?? 0) + ((p.x1 ?? 0) - (p.x0 ?? 0)) * k}px)`, filter: p.blur ? `blur(${p.blur}px)` : 'none' }} /></AbsoluteFill>; };
 const Still = ({ src, t, a, b, z0 = 1.02, z1 = 1.14, x0 = 0, x1 = 0, y0 = 0, y1 = 0, blur = 0, fit = 'cover' }) => { if (t < a - .05 || t > b + .05) return null; const k = pr(t, a, b - a);
   return <AbsoluteFill style={{ overflow: 'hidden' }}><Img src={staticFile(src)} style={{ width: '100%', height: '100%', objectFit: fit, transform: `scale(${z0 + (z1 - z0) * k}) translate(${x0 + (x1 - x0) * k}px, ${y0 + (y1 - y0) * k}px)`, filter: blur ? `blur(${blur}px)` : 'none' }} /></AbsoluteFill>; };
 const Grade = ({ a = .5 }) => <AbsoluteFill style={{ background: `radial-gradient(1300px 820px at 50% 50%, rgba(14,19,28,${a * .7}) 0%, rgba(14,19,28,${a}) 72%)` }} />;
@@ -143,6 +153,9 @@ function states(t) {
     st.num = { x: 1010, y: 390, h: 290 * (.86 + .14 * backO(k)) * (1 + .1 * Math.exp(-Math.pow((t - a - .1) * 6, 2))) * (1 - ko * .3), zk: Math.max(.02, backO(k)), ry: (1 - eo(pr(t, a, 1.4))) * .5 * Math.cos((t - a) * 3) - .12 + Math.sin(t) * .05, op: 1 - ko }; } }
   { const a = V.r39 - .25, b = V.r39a - .2; if (t > a && t < b) { const k = backO(pr(t, a, .8)), ko = eio(pr(t, b - .45, .4));
     st.cal = { x: 960, y: 285, w: 230 * k * (1 - ko), ry: -.3 + .25 * Math.sin(t * .9) + (1 - eo(pr(t, a, 1.2))) * 2, rx: .08 }; } }
+  // corte casado: o ícone entra girando e vira o "5,5"
+  { const c = W('r10', 'cinco'), a = c - .62; if (t > a && t < c + .16) { const kin = backO(pr(t, a, .4)), kout = eio(pr(t, c - .12, .26));
+    st.icon = { x: 1010, y: 390, w: 320 * kin * (1 - kout), ry: (t - a) * 15, rx: .1 }; } }
   return st;
 }
 function Scene3D({ t, models }) {
@@ -155,21 +168,24 @@ function Scene3D({ t, models }) {
 }
 
 // scene windows [in, out]; whip cuts listed separately
+const [HOLD1, HOLD2] = F.holds; // tela preta e silêncio logo antes de "Batemos um recorde!" e de "Dezembro chegou!"
 const S = {
   O: [0, 7.8], A1: [10.75, 20.0], A2: [19.9, 23.75], A3: [23.65, 30.3], A4: [30.2, 36.7], A5: [36.6, 39.0],
-  B1: [42.12, 43.88], B2: [43.82, 49.36], B3: [49.3, 58.32], B4: [58.26, 64.12], B5: [64.06, 77.05], B6: [77.0, 82.55], B7: [82.5, 88.55], B8: [88.5, 94.4], B9: [94.35, 99.2], B10: [99.15, 105.9], B11: [105.85, 111.5],
+  B1: [HOLD1, 43.88], B2: [43.82, 49.36], B3: [49.3, 58.32], B4: [58.26, 64.12], B5: [64.06, 77.05], B6: [77.0, 82.55], B7: [82.5, 88.55], B8: [88.5, 94.4], B9: [94.35, 99.2], B10: [99.15, 105.9], B11: [105.85, 111.5],
   D1: [114.4, 120.47], D2: [120.41, 128.5], D3: [128.45, 134.2], D4: [134.15, 140.9],
-  E1: [143.85, 145.84], E2: [145.8, 147.3], E3: [147.25, 156.45], E4: [156.4, 159.22], E5: [159.16, 167.92], E6: [167.86, 179.97], E7: [179.91, 188.12], E8: [188.06, V.r38 - .08], E10: [V.r38 - .14, V.r39a - .25], E11: [V.r39a - .3, V.r39c - .25], E12: [V.r39c - .3, CH[5] + .1],
+  E1: [143.85, HOLD2], E2: [HOLD2, 147.3], E3: [147.25, 156.45], E4: [156.4, 159.22], E5: [159.16, 167.92], E6: [167.86, 179.97], E7: [179.91, 188.12], E8: [188.06, V.r38 - .08], E10: [V.r38 - .14, V.r39a - .25], E11: [V.r39a - .3, V.r39c - .25], E12: [V.r39c - .3, CH[5] + .1],
   F1: [212.3 + SH, 216.45 + SH], F2: [216.4 + SH, 221.7 + SH], F3: [221.65 + SH, 230.6 + SH], F4: [230.55 + SH, 237.7 + SH], F5: [237.65 + SH, 248.15 + SH], F6: [248.1 + SH, 253.35 + SH], F7: [253.3 + SH, 262.8 + SH], F8: [262.75 + SH, 265.64 + SH], F9: [265.6 + SH, 268.75 + SH], G: [268.6 + SH, F.duration],
 };
 const WHIPS = [49.33, 58.29, 64.09, 120.44, 159.19, 167.89, 179.94, 188.09, V.r38 - .11];
+// telas gráficas com câmera em movimento (1 / -1 = sentido do giro)
+const CAM = { A2: 1, B2: -1, B3: 1, B4: -1, B5: 1, B10: -1, D2: 1, D4: -1, E1: 1, E4: -1, E10: 1, E11: -1, E12: 1, F1: -1, F5: 1, F6: -1, F7: 1, F8: -1, G: 1 };
 const FAST = new Set(['B1', 'B2', 'B3', 'B4', 'B5', 'D2', 'E2', 'E3', 'E5', 'E6', 'E7', 'E8', 'E9', 'E10', 'E11', 'F9']);
 const HITS = [V.r08, W('r12', 'duas'), W('r16', 'conquista'), V.r29, W('r39', 'superando'), V.r50];
 const BDAY = [['03/12', 'José Lucas Gonçalves', 'Itaim'], ['08/12', 'Kevin Shiguihara', 'Villa Lobos'], ['11/12', 'Fabiana Coltro', 'Campinas'], ['11/12', 'Guilherme Oliveira', 'Marketing'],
   ['13/12', 'Estela Vereta', 'Melo Alves'], ['14/12', 'Rosa Furlan', 'Campinas'], ['16/12', 'Thalles Costa', 'Barra Shopping'], ['31/12', 'Lilian dos Santos', 'BH Shopping']];
 const CASA = [['4 anos', 'Lívia Cambraia Giraldes', 'Produto'], ['1 ano', 'Simone Maria Alves Marsicano', ''], ['3 anos', 'Beatriz Roque da Silva', 'Pós-venda']];
 
-export const Reuniao = () => {
+const Main = () => {
   const frame = useCurrentFrame(); const { fps } = useVideoConfig(); const t = frame / fps;
   const [models, setModels] = useState(null); const [DAILY, setDaily] = useState(null);
   const [handle] = useState(() => delayRender('fonts and 3D'));
@@ -183,17 +199,17 @@ export const Reuniao = () => {
   })(); }, [handle]);
   if (!models || !DAILY) return null;
   const D = F.duration, END = F.end;
-  const e = Object.fromEntries(Object.entries(S).map(([k, [a, b]]) => [k, env(t, a, b, FAST.has(k) ? .1 : .4, FAST.has(k) ? .1 : .4)]));
+  const e = Object.fromEntries(Object.entries(S).map(([k, [a, b]]) => [k, k === 'E1' ? (t < b ? env(t, a, b + 1, .4, .1) : 0) : env(t, a, b, FAST.has(k) ? .1 : .4, FAST.has(k) ? .1 : .4)]));
   const lightBg = Math.max(e.B2, e.B3, e.B4, e.B5, e.D2, e.D4, e.E4, e.E10, e.E11, e.E12);
   const shake = (() => { for (const t0 of HITS) { const k = t - t0; if (k >= 0 && k < .6) { const a = 14 * Math.exp(-k * 7); return `translate(${Math.sin(k * 90) * a}px, ${Math.cos(k * 73) * a * .7}px)`; } } return ''; })();
   const whip = (() => { for (const t0 of WHIPS) { const k = (t - t0) / .2; if (k > -1 && k < 1) { const x = k < 0 ? -260 * Math.pow(k + 1, 2) : 260 * Math.pow(1 - k, 2); return { x, b: 34 * (1 - Math.abs(k)), s: 1 - Math.abs(k) }; } } return null; })();
-  const L = (k, children) => e[k] > 0 ? <AbsoluteFill style={{ opacity: e[k] }}>{children}</AbsoluteFill> : null;
+  const cam = k => CAM[k] ? camT(t, S[k][0], S[k][1], CAM[k]) : undefined;
+  const L = (k, children) => e[k] > 0 ? <AbsoluteFill style={{ opacity: e[k], transform: cam(k) }}>{children}</AbsoluteFill> : null;
   const big = (s, col = '#fff', extra = {}) => font(s, 700, { color: col, ...shadow, ...extra });
 
   return (
     <AbsoluteFill style={{ background: C.dark, overflow: 'hidden' }}>
-      <Audio src={staticFile('mix.wav')} />
-      <AbsoluteFill style={{ opacity: lightBg, background: C.bg }}><AbsoluteFill style={{ background: `radial-gradient(1300px 900px at 50% 0%, ${C.coralL} 0%, rgba(251,233,230,0) 60%), radial-gradient(1200px 800px at 50% 110%, ${C.slateL} 0%, rgba(227,233,243,0) 60%)` }} /></AbsoluteFill>
+      <AbsoluteFill style={{ opacity: lightBg, background: C.bg }}><AbsoluteFill style={{ background: `radial-gradient(1300px 900px at 50% 0%, ${C.coralL} 0%, rgba(251,233,230,0) 60%), radial-gradient(1200px 800px at 50% 110%, ${C.slateL} 0%, rgba(227,233,243,0) 60%)` }} />{lightBg > 0 && <Orbs t={t} />}</AbsoluteFill>
       <AbsoluteFill style={{ transform: `${shake} ${whip ? `translateX(${whip.x}px)` : ''}`, filter: whip ? `blur(${whip.b}px)` : 'none' }}>
 
       {/* O · abertura: o ícone 3D entra */}
@@ -214,7 +230,7 @@ export const Reuniao = () => {
         <Clip src="broll/sp_amanhecer.mp4" from={10.75} dur={6.7} />
         <Clip src="broll/h1_amanhecer.mp4" from={17.45} dur={2.6} start={1.5} />
         <Grade a={.5} />
-        <Rise t={t} t0={V.r01 - .1} t1={V.r02 - .35}><Center top={470} style={big(96)}>Existem meses que passam.</Center></Rise>
+        <Rise t={t} t0={V.r01 - .1} t1={V.r02 - .35}><Center top={470} style={big(96)}>Existem meses que <K t={t} at={W('r01', 'passam')}>passam.</K></Center></Rise>
         <Rise t={t} t0={V.r02 - .1} t1={V.r03 - .35}><Center top={410} style={big(88)}>E existem meses que ficam</Center></Rise>
         <Rise t={t} t0={W('r02', 'marcados') - .2} t1={V.r03 - .35}><Center top={520} style={big(88, C.blush)}>marcados para sempre.</Center></Rise>
         <Rise t={t} t0={V.r03 - .05}><Center top={470} style={big(100)}><span style={{ color: C.blush }}>Novembro</span> foi um desses meses.</Center></Rise>
@@ -225,7 +241,7 @@ export const Reuniao = () => {
       {L('A2', <Dark><Glow r={520} a={.18} />
         <FaceRing t={t} t0={V.r04 + .2} />
         <Rise t={t} t0={V.r04 + .05}><Center top={430} style={font(66, 700, { color: 'rgba(255,255,255,.85)' })}>Antes de falar de resultados,</Center></Rise>
-        <Rise t={t} t0={W('r04', 'quero') - .2}><Center top={530} style={font(96, 700, { color: C.blush })}>quero falar de pessoas.</Center></Rise>
+        <Rise t={t} t0={W('r04', 'quero') - .2}><Center top={530} style={font(96, 700, { color: C.blush })}>quero falar de <K t={t} at={W('r04', 'pessoas')} base={C.blush}>pessoas.</K></Center></Rise>
       </Dark>)}
 
       {/* A3 · de cada pessoa que… */}
@@ -242,7 +258,7 @@ export const Reuniao = () => {
       {L('A4', <>
         <Clip src="broll/h2_travesseiros.mp4" from={30.2} dur={6.6} />
         <Grade a={.52} />
-        <Rise t={t} t0={W('r06', 'independentemente') - .2} t1={W('r06', 'ajudou') - .35}><Center top={460} style={big(88)}>Independentemente da sua área,</Center></Rise>
+        <Rise t={t} t0={W('r06', 'independentemente') - .2} t1={W('r06', 'ajudou') - .35}><Center top={460} style={big(88)}>Independentemente da sua <K t={t} at={W('r06', 'area')}>área</K>,</Center></Rise>
         <Rise t={t} t0={W('r06', 'ajudou') - .2}><Center top={400} style={big(84)}>ajudou a fazer de novembro</Center></Rise>
         <Rise t={t} t0={W('r06', 'um') - .2}><Center top={510} style={big(100, C.blush)}>um mês tão especial.</Center></Rise>
         <Letterbox />
@@ -317,7 +333,7 @@ export const Reuniao = () => {
       {L('B6', <>
         <Clip src="broll/posvenda.mp4" from={77.0} dur={5.6} blur={3} />
         <Grade a={.6} />
-        <Rise t={t} t0={W('r17', 'por') - .2} t1={W('r17', 'pessoas') - .35}><Center top={420} style={big(84)}>Por trás de cada número,</Center></Rise>
+        <Rise t={t} t0={W('r17', 'por') - .2} t1={W('r17', 'pessoas') - .35}><Center top={420} style={big(84)}>Por trás de cada <K t={t} at={W('r17', 'numero')}>número</K>,</Center></Rise>
         <Rise t={t} t0={W('r17', 'existe') - .2} t1={W('r17', 'pessoas') - .35}><Center top={530} style={big(62, 'rgba(255,255,255,.85)')}>existe algo muito mais importante:</Center></Rise>
         <Punch t={t} t0={W('r17', 'pessoas') - .1} top={410} style={big(200, C.blush)}>pessoas.</Punch>
         <Letterbox />
@@ -355,16 +371,16 @@ export const Reuniao = () => {
         <Grade a={.62} />
         <Rise t={t} t0={V.r20} t1={W('r20', 'eu') - .3} d={.9}><Center top={410} style={big(84)}>Poucas vezes,</Center></Rise>
         <Rise t={t} t0={W('r20', 'na') - .1} t1={W('r20', 'eu') - .3} d={.9}><Center top={520} style={big(70, 'rgba(255,255,255,.85)')}>na minha vida profissional,</Center></Rise>
-        <Rise t={t} t0={W('r20', 'eu') - .15} d={.9}><Center top={410} style={big(84)}>eu vivi uma entrega coletiva</Center></Rise>
+        <Rise t={t} t0={W('r20', 'eu') - .15} d={.9}><Center top={410} style={big(84)}>eu vivi uma entrega <K t={t} at={W('r20', 'coletiva')}>coletiva</K></Center></Rise>
         <Rise t={t} t0={W('r20', 'como') - .2} d={.9}><Center top={520} style={big(110, C.blush)}>como essa.</Center></Rise>
         <Letterbox />
       </>)}
 
       {/* B10 · que orgulho (rostos do time) */}
       {L('B10', <Dark><Glow y={420} r={650} a={.2} />
-        <Rise t={t} t0={V.r21 - .05}><Center top={230} style={font(72, 700, { color: '#fff' })}>Que orgulho da nossa empresa.</Center></Rise>
-        <Rise t={t} t0={W('r21', 'que', 2) - .15}><Center top={340} style={font(72, 700, { color: '#fff' })}>Que orgulho das nossas pessoas.</Center></Rise>
-        <Rise t={t} t0={W('r21', 'que', 3) - .15}><Center top={450} style={font(72, 700, { color: C.blush })}>Que orgulho do que construímos juntos.</Center></Rise>
+        <Rise t={t} t0={V.r21 - .05}><Center top={230} style={font(72, 700, { color: '#fff' })}>Que orgulho da nossa <K t={t} at={W('r21', 'empresa')}>empresa.</K></Center></Rise>
+        <Rise t={t} t0={W('r21', 'que', 2) - .15}><Center top={340} style={font(72, 700, { color: '#fff' })}>Que orgulho das nossas <K t={t} at={W('r21', 'pessoas')}>pessoas.</K></Center></Rise>
+        <Rise t={t} t0={W('r21', 'que', 3) - .15}><Center top={450} style={font(72, 700, { color: C.blush })}>Que orgulho do que construímos <K t={t} at={W('r21', 'juntos')} base={C.blush}>juntos.</K></Center></Rise>
         <FaceRow t={t} t0={V.r21 + .3} y={720} s={128} />
       </Dark>)}
 
@@ -372,7 +388,7 @@ export const Reuniao = () => {
       {L('B11', <>
         <Clip src="broll/h3_chegada.mp4" from={105.85} dur={5.7} rate={.85} blur={2} />
         <Grade a={.55} />
-        <Rise t={t} t0={V.r22 - .05}><Center top={390} style={big(70)}>Novembro foi o melhor mês da nossa história.</Center></Rise>
+        <Rise t={t} t0={V.r22 - .05}><Center top={390} style={big(70)}>Novembro foi o <K t={t} at={W('r22', 'melhor')}>melhor mês</K> da nossa história.</Center></Rise>
         <Rise t={t} t0={W('r22', 'cada') - .2}><Center top={500} style={big(80, C.blush)}>E cada um de vocês ajudou</Center></Rise>
         <Rise t={t} t0={W('r22', 'escrever') - .2}><Center top={600} style={big(80, C.blush)}>a escrever essa história.</Center></Rise>
         <Letterbox />
@@ -445,7 +461,7 @@ export const Reuniao = () => {
         {t > W('r31', 'noites') - .12 && <Grade a={.55} />}
         {t < V.r31 - .1 && <Grade a={.5} />}
         <Rise t={t} t0={V.r30} t1={V.r31 - .3}><Center top={400} style={big(88)}>O último mês do ano,</Center></Rise>
-        <Rise t={t} t0={W('r30', 'com') - .2} t1={V.r31 - .3}><Center top={510} style={big(100, C.blush)}>com energia de primeiro!</Center></Rise>
+        <Rise t={t} t0={W('r30', 'com') - .2} t1={V.r31 - .3}><Center top={510} style={big(100, C.blush)}>com energia de <K t={t} at={W('r30', 'primeiro')} base={C.blush}>primeiro!</K></Center></Rise>
         <Punch t={t} t0={W('r31', 'noites') - .12} top={400} style={big(130, C.blush, { letterSpacing: 4 })}>NOITES MELHORES</Punch>
         <Rise t={t} t0={W('r31', 'para') - .2}><Center top={560} style={big(64)}>para ainda mais pessoas.</Center></Rise>
         <Letterbox />
@@ -468,7 +484,7 @@ export const Reuniao = () => {
         {[['15%', 'em 1 travesseiro', 'quinze', -1], ['25%', 'a partir de 2', 'vinte', 1]].map(([n, s, w, side]) => { const k = eo5(pr(t, W('r33', w) - .2, .6));
           return k > 0 && <div key={w} style={{ position: 'absolute', left: 960 + side * 290 - 250, top: 420 + (1 - k) * 40, width: 500, height: 280, borderRadius: 36, background: 'rgba(14,19,28,.55)', border: '2px solid rgba(255,255,255,.18)', opacity: k, textAlign: 'center', boxSizing: 'border-box', paddingTop: 34 }}>
             <div style={font(150, 700, { color: side > 0 ? C.coral : '#fff' })}>{n}</div><div style={{ marginTop: 14, ...font(38, 600, { color: 'rgba(255,255,255,.9)' }) }}>OFF {s}</div></div>; })}
-        <Rise t={t} t0={W('r33', 'mais') - .2}><Center top={760} style={big(54, C.blush)}>Mais gente na lista, mais sonhos realizados!</Center></Rise>
+        <Rise t={t} t0={W('r33', 'mais') - .2}><Center top={760} style={big(54, C.blush)}>Mais gente na lista, mais <K t={t} at={W('r33', 'sonhos')} base={C.blush}>sonhos</K> realizados!</Center></Rise>
         <Letterbox />
       </>)}
 
@@ -505,8 +521,8 @@ export const Reuniao = () => {
         <Grade a={.55} />
         <Label t={t} t0={V.r36 - .1} top={250} color={C.blush}>AÇÃO 04</Label>
         <Rise t={t} t0={V.r36}><Center top={300} style={big(150)}>Cashback</Center></Rise>
-        <Rise t={t} t0={W('r36', 'surpreender') - .3}><Center top={520} style={big(64)}>Mais chances de surpreender nossos clientes</Center></Rise>
-        <Rise t={t} t0={W('r36', 'fortalecer') - .3}><Center top={620} style={big(64, C.blush)}>e de fortalecer a relação com quem já é Zissou.</Center></Rise>
+        <Rise t={t} t0={W('r36', 'surpreender') - .3}><Center top={520} style={big(64)}>Mais chances de <K t={t} at={W('r36', 'surpreender')}>surpreender</K> nossos clientes</Center></Rise>
+        <Rise t={t} t0={W('r36', 'fortalecer') - .3}><Center top={620} style={big(64, C.blush)}>e de <K t={t} at={W('r36', 'fortalecer')} base={C.blush}>fortalecer</K> a relação com quem já é Zissou.</Center></Rise>
         <Letterbox />
       </>)}
 
@@ -555,20 +571,24 @@ export const Reuniao = () => {
       <ChapterCard t={t} n={5} title="O melhor ainda está por vir" />
 
       {/* F1 · último mês de 2026 */}
-      {L('F1', <Dark><Glow y={430} r={600} a={.18} />
+      {L('F1', <>
+        <Clip src="broll/natal_loja.mp4" from={S.F1[0]} dur={S.F1[1] - S.F1[0]} srcDur={6} blur={6} />
+        <Grade a={.74} />
+        <AbsoluteFill style={{ ...shadow, transform: `scale(${1 + 26 * Math.pow(eio(pr(t, S.F1[1] - .8, .8)), 2)})`, transformOrigin: '1202px 653px' }}>
         <Label t={t} t0={V.r40 - .1} top={220}>O ÚLTIMO MÊS DE</Label>
         <Rise t={t} t0={V.r40 + .1} d={1}><Center top={270} style={font(280, 700, { color: 'transparent', WebkitTextStroke: '3px rgba(255,255,255,.85)', letterSpacing: 6 })}>2026</Center></Rise>
         <div style={{ position: 'absolute', top: 640, left: 960 - (12 * 26 + 11 * 18) / 2 }}>{Array.from({ length: 12 }, (_, i) => { const k = eo(pr(t, W('r40', 'ultimo') + i * .08, .35)), last = i === 11, pulse = last ? .5 + .5 * Math.sin(t * 5) : 0;
           return <span key={i} style={{ display: 'inline-block', width: 26, height: 26, marginRight: i < 11 ? 18 : 0, borderRadius: 13, opacity: k, background: last ? C.gold : C.coral, boxShadow: last ? `0 0 ${18 + 18 * pulse}px rgba(242,180,90,.85)` : '0 0 14px rgba(228,121,111,.6)', transform: `scale(${last ? 1 + .25 * pulse : 1})` }} />; })}</div>
         <Rise t={t} t0={W('r40', 'dois') - .2}><Center top={730} style={font(46, 600, { color: 'rgba(255,255,255,.75)', letterSpacing: 4 })}>11 MESES ESCRITOS · 1 PARA FECHAR COM CHAVE DE OURO</Center></Rise>
-      </Dark>)}
+        </AbsoluteFill>
+      </>)}
 
       {/* F2 · tenha orgulho */}
       {L('F2', <>
         <Clip src="broll/sp_amanhecer.mp4" from={216.4 + SH} dur={5.4} blur={2} />
         <Grade a={.55} />
         <Rise t={t} t0={W('r41', 'quero') - .2}><Center top={400} style={big(80)}>Quero que cada um de vocês</Center></Rise>
-        <Rise t={t} t0={W('r41', 'orgulho') - .3}><Center top={510} style={big(84, C.blush)}>tenha orgulho do que estamos construindo.</Center></Rise>
+        <Rise t={t} t0={W('r41', 'orgulho') - .3}><Center top={510} style={big(84, C.blush)}>tenha <K t={t} at={W('r41', 'orgulho')} base={C.blush}>orgulho</K> do que estamos construindo.</Center></Rise>
         <Letterbox />
       </>)}
 
@@ -576,7 +596,7 @@ export const Reuniao = () => {
       {L('F3', <>
         <Clip src="broll/maos_time.mp4" from={221.65 + SH} dur={9.0} />
         <Grade a={.55} />
-        {[['Vontade de fazer acontecer.', 'vontade', 330, '#fff'], ['Se ajudar. Superar desafios.', 'ajudar', 450, '#fff'], ['Comemorar juntos.', 'comemorar', 570, C.blush]].map(([s, w, y, col]) =>
+        {[[<>Vontade de fazer <K t={t} at={W('r42', 'acontecer')}>acontecer.</K></>, 'vontade', 330, '#fff'], [<>Se ajudar. Superar <K t={t} at={W('r42', 'desafios')}>desafios.</K></>, 'ajudar', 450, '#fff'], ['Comemorar juntos.', 'comemorar', 570, C.blush]].map(([s, w, y, col]) =>
           <Rise key={w} t={t} t0={W('r42', w) - .3} d={.9}><Center top={y} style={big(w === 'comemorar' ? 104 : 86, col)}>{s}</Center></Rise>)}
         <Letterbox />
       </>)}
@@ -593,37 +613,44 @@ export const Reuniao = () => {
       </>)}
 
       {/* F5 · não existe… */}
-      {L('F5', <Dark><Glow r={640} a={.2 + .1 * pr(t, 237.65 + SH, 10)} /><Dust t={t} a={.7} />
-        <AbsoluteFill style={{ transform: `scale(${1 + .05 * pr(t, 237.65 + SH, 10.5)})` }}>
+      {L('F5', <>
+        <Clip src="broll/bastidores.mp4" from={S.F5[0]} dur={V.r45 - .12 - S.F5[0]} blur={3} />
+        <Clip src="broll/logistica.mp4" from={V.r45 - .12} dur={V.r46 - V.r45} start={.5} blur={3} />
+        <Clip src="broll/inauguracao.mp4" from={V.r46 - .12} dur={S.F5[1] - V.r46 + .12} blur={3} />
+        <Grade a={.66} /><Dust t={t} a={.5} />
+        <AbsoluteFill style={{ ...shadow }}>
         {[['r44', 'Não existe grande empresa', 'sem grandes pessoas.', V.r45], ['r45', 'Não existe crescimento', 'sem colaboração.', V.r46], ['r46', 'Nenhuma conquista individual é maior', 'do que o que conquistamos juntos.', V.r47]].map(([k, l1, l2, nx]) => <div key={k}>
-          <Rise t={t} t0={V[k] - .05} t1={nx - .35}><Center top={400} style={font(k === 'r46' ? 76 : 92, 700, { color: '#fff' })}>{l1}</Center></Rise>
+          <Rise t={t} t0={V[k] - .05} t1={nx - .35}><Center top={400} style={font(k === 'r46' ? 76 : 92, 700, { color: '#fff' })}>{{ r44: <>Não existe <K t={t} at={W('r44', 'grande')}>grande</K> empresa</>, r45: <>Não existe <K t={t} at={W('r45', 'crescimento')}>crescimento</K></>, r46: <>Nenhuma conquista <K t={t} at={W('r46', 'individual')}>individual</K> é maior</> }[k]}</Center></Rise>
           <Rise t={t} t0={W(k, k === 'r46' ? 'maior' : 'sem') - .2} t1={nx - .35}><Center top={520} style={font(k === 'r46' ? 82 : 104, 700, { color: C.coral })}>{l2}</Center></Rise></div>)}
-        </AbsoluteFill></Dark>)}
+        </AbsoluteFill></>)}
 
       {/* F6 · limite → referência */}
-      {L('F6', <Dark><Glow r={600} a={.22} />
+      {L('F6', <><Clip src="broll/h4_black.mp4" from={S.F6[0]} dur={S.F6[1] - S.F6[0]} blur={4} /><Grade a={.72} /><AbsoluteFill style={shadow}>
         <Rise t={t} t0={V.r47 - .05}><Center top={280} style={font(62, 700, { color: 'rgba(255,255,255,.88)' })}>O recorde de novembro não é o nosso</Center></Rise>
         {(() => { const a = W('r47', 'limite') - .15, b = W('r47', 'nova') - .15, k = eo5(pr(t, a, .4)), strike = eo(pr(t, a + .55, .35)), ko = eio(pr(t, b, .3));
           return <>{k > 0 && ko < 1 && <Center top={400} style={{ opacity: k * (1 - ko), transform: `scale(${1 - ko * .3})`, ...font(190, 700, { color: '#fff', letterSpacing: 8 }) }}>
             <span style={{ position: 'relative' }}>LIMITE<span style={{ position: 'absolute', left: -20, top: '52%', height: 14, width: `calc(${strike * 100}% + 40px)`, background: C.coral, borderRadius: 7, boxShadow: '0 0 30px rgba(228,121,111,.7)' }} /></span></Center>}
             <Punch t={t} t0={b + .1} top={400} style={font(170, 700, { color: C.coral, letterSpacing: 4, textShadow: '0 0 60px rgba(228,121,111,.5)' })}>REFERÊNCIA</Punch></>; })()}
         <Rise t={t} t0={W('r47', 'nova') - .1}><Center top={650} style={font(62, 700, { color: C.blush })}>É a nossa nova referência.</Center></Rise>
-      </Dark>)}
+      </AbsoluteFill></>)}
 
       {/* F7 · 2026 → 2027 */}
-      {L('F7', <Dark><Glow y={400} r={620} a={.22} /><Dust t={t} a={.6} />
+      {L('F7', <>{(() => { const a = W('r48', 'dois', 2) - .1, k = eio(pr(t, a, .7)); return <>
+        <Clip src="broll/h6_noite.mp4" from={S.F7[0]} dur={a + .8 - S.F7[0]} blur={3} />
+        <AbsoluteFill style={{ clipPath: `inset(${(1 - k) * 100}% 0 0 0)` }}><Clip src="broll/sp_amanhecer.mp4" from={a} dur={S.F7[1] - a} blur={2} z0={1.12} z1={1.02} /></AbsoluteFill></>; })()}
+        <Grade a={.62} /><Dust t={t} a={.5} /><AbsoluteFill style={shadow}>
         {(() => { const a = W('r48', 'dois', 2) - .1, k = eio(pr(t, a, .7)), num = font(300, 700, { letterSpacing: 6 });
           return <Rise t={t} t0={V.r48} d={.9}><Center top={230} style={{ ...num, color: '#fff' }}>202<span style={{ display: 'inline-block', position: 'relative', overflow: 'hidden', verticalAlign: 'top', height: 320, width: '.62em' }}>
             <span style={{ position: 'absolute', left: 0, top: -k * 320, width: '100%', textAlign: 'center' }}>6</span><span style={{ position: 'absolute', left: 0, top: 320 - k * 320, width: '100%', textAlign: 'center', color: C.coral }}>7</span></span></Center></Rise>; })()}
         <Rise t={t} t0={W('r48', 'entregamos') - .25} t1={W('r48', 'dois', 2) - .4}><Center top={640} style={font(72, 700, { color: '#fff' })}>Terminar 2026 entregando o nosso melhor.</Center></Rise>
         <Rise t={t} t0={W('r48', 'sera') - .2}><Center top={640} style={font(86, 700, { color: C.blush })}>2027 será ainda mais especial.</Center></Rise>
-      </Dark>)}
+      </AbsoluteFill></>)}
 
       {/* F8 · muito obrigado */}
       {L('F8', <Dark><Glow r={560} a={.26} />
         <FaceRing t={t} t0={V.r49 - .4} drift={0} />
         <Rise t={t} t0={V.r49 - .05}><Center top={410} style={font(130, 700, { color: '#fff' })}>Muito obrigado</Center></Rise>
-        <Rise t={t} t0={W('r49', 'cada') - .2}><Center top={570} style={font(64, 700, { color: C.blush })}>a cada um de vocês.</Center></Rise>
+        <Rise t={t} t0={W('r49', 'cada') - .2}><Center top={570} style={font(64, 700, { color: C.blush })}>a cada um de <K t={t} at={W('r49', 'voces')} base={C.blush}>vocês.</K></Center></Rise>
       </Dark>)}
 
       {/* F9 · vamos juntos fazer história */}
@@ -645,7 +672,7 @@ export const Reuniao = () => {
       {[[10.75, 1], [19.9, -1], [30.2, 1], [77.0, -1], [94.35, 1], [105.85, -1], [114.4, 1], [128.45, -1], [147.25, 1], [216.4 + SH, -1], [230.55 + SH, 1], [237.65 + SH, -1], [262.75 + SH, 1], [268.6 + SH, -1], [V.r39a - .3, 1]].map(([t0, s2], i) => <Leak key={i} t={t} t0={t0} side={s2} />)}
       </AbsoluteFill>
 
-      <AbsoluteFill style={{ transform: shake }}>
+      <AbsoluteFill style={{ transform: `${shake} ${(() => { const k = ['B3', 'D4', 'E10'].reduce((m, x) => e[x] > (e[m] ?? 0) ? x : m, null); return k ? cam(k) : ''; })()}` }}>
         <ThreeCanvas width={1920} height={1080} flat camera={{ fov: 30, position: [0, 0, 10], near: .1, far: 100 }} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}>
           <Scene3D t={t} models={models} />
         </ThreeCanvas>
@@ -653,6 +680,7 @@ export const Reuniao = () => {
       {whip && <AbsoluteFill style={{ pointerEvents: 'none', opacity: whip.s * .5, background: 'linear-gradient(90deg, rgba(255,255,255,0), rgba(255,240,230,.9) 50%, rgba(255,255,255,0))' }} />}
       {[...HITS, 2.42, F.end + 8.05].map((t0, i) => <Flare key={'fl' + i} t={t} t0={t0} y={t0 > F.end ? 360 : t0 < 3 ? 358 : 520} />)}
       {HITS.map((t0, i) => t > t0 - .05 && t < t0 + .5 ? <AbsoluteFill key={i} style={{ background: 'radial-gradient(circle at 50% 45%, rgba(255,255,255,.95), rgba(255,255,255,0) 60%)', opacity: 1 - pr(t, t0, .45), pointerEvents: 'none' }} /> : null)}
+      {(() => { const k = pr(t, S.F1[1] - .4, .85); return k > 0 && k < 1 && <AbsoluteFill style={{ pointerEvents: 'none', mixBlendMode: 'screen', opacity: Math.sin(k * Math.PI) * .95, background: 'radial-gradient(circle at 50% 42%, rgba(255,240,215,1), rgba(242,180,90,.85) 45%, rgba(242,180,90,0) 85%)' }} />; })()}
       {/* mergulho no ícone da abertura: flash branco para o capítulo 1 */}
       {t > 7.2 && t < 8.3 && <AbsoluteFill style={{ background: '#fff', opacity: Math.sin(pr(t, 7.2, 1.1) * Math.PI) * .9, pointerEvents: 'none' }} />}
       <AbsoluteFill style={{ background: 'radial-gradient(ellipse at center, rgba(0,0,0,0) 60%, rgba(0,0,0,.22) 100%)', pointerEvents: 'none' }} />
@@ -664,3 +692,31 @@ export const Reuniao = () => {
 
 // b-roll inside a split panel (absolute timeline)
 const ClipSeq = ({ src, from, dur }) => <Sequence from={Math.round(from * 30)} durationInFrames={Math.round(dur * 30)} layout="none"><ClipInnerStart src={src} rate={Math.min(1, 4.95 / dur)} dur={dur} start={0} /></Sequence>;
+
+// ---------- filme completo: abertura de impacto + filme principal com os dois silêncios ----------
+const CO = Math.round(F.co * 30), HF = Math.round(F.hold * 30);
+// um trecho do filme principal (tempo do filme em segundos) mostrado a partir do quadro `at` da composição
+const Excerpt = ({ at, len, m, z0 = 1.08, z1 = 1.0 }) => <Sequence from={at} durationInFrames={len}><ExcerptInner len={len} m={m} z0={z0} z1={z1} /></Sequence>;
+const ExcerptInner = ({ len, m, z0, z1 }) => { const f = useCurrentFrame(), k = eo(f / len);
+  return <AbsoluteFill style={{ transform: `scale(${z0 + (z1 - z0) * k})` }}><Sequence from={-Math.round(m * 30)} layout="none"><Main /></Sequence></AbsoluteFill>; };
+const ColdOpen = () => { const f = useCurrentFrame(), t = f / 30;
+  return <AbsoluteFill style={{ background: '#000' }}>
+    {/* 1 · loja cheia */}
+    <Sequence from={12} durationInFrames={29}><AbsoluteFill style={{ overflow: 'hidden' }}><ClipInnerStart src="broll/h4_black.mp4" rate={1.2} dur={29 / 30} start={1.2} z0={1.16} z1={1.04} /><Grade a={.25} /></AbsoluteFill></Sequence>
+    {/* 2 · R$ 5,5 milhões */}
+    <Excerpt at={41} len={28} m={W('r10', 'milhoes') + .45} z0={1.1} z1={1.02} />
+    {/* 3 · BATEMOS UM RECORDE! */}
+    <Excerpt at={69} len={38} m={HOLD1 + .02} z0={1.0} z1={1.06} />
+    {[12, 41, 69].map(a => f >= a && f < a + 5 ? <AbsoluteFill key={a} style={{ background: '#fff', opacity: 1 - (f - a) / 5 }} /> : null)}
+    <AbsoluteFill style={{ background: 'radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,.35) 100%)' }} />
+    {t < 3.6 && <Letterbox k={1} />}
+    <Grain frame={f} />
+  </AbsoluteFill>; };
+export const Reuniao = () => {
+  const cuts = [0, ...F.holds.map(h => Math.round(h * 30)), Math.round(F.duration * 30)];
+  return <AbsoluteFill style={{ background: '#000' }}>
+    <Audio src={staticFile('mix_v4.wav')} />
+    <Sequence from={0} durationInFrames={CO}><ColdOpen /></Sequence>
+    {cuts.slice(0, -1).map((m, i) => <Sequence key={i} from={CO + m + i * HF} durationInFrames={cuts[i + 1] - m}><Sequence from={-m} layout="none"><Main /></Sequence></Sequence>)}
+  </AbsoluteFill>;
+};

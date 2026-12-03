@@ -1,11 +1,21 @@
 # Reunião mensal Zissou · Dezembro 2026 · filme
 
-**Formato:** 4min56s · 16:9 · 1920×1080 · 30 fps.
+**Formato:** 5min01s · 16:9 · 1920×1080 · 30 fps.
 **Linguagem:** filme de cinema no estilo Apple / Stripe:
 - tipografia grande e centralizada, nas cores Zissou (coral, ardósia e azul-noite);
 - palco claro para os números e momentos escuros e cinematográficos para a emoção;
 - tarjas de cinema nas cenas filmadas;
 - ícone Zissou em 3D, "5,5" em 3D e calendário 3D do dia 1.
+
+**Linguagem de cinema (v4):**
+- **Abertura de impacto (cold open), 4 s:** flashes do clímax (loja cheia, R$ 5,5 mi em 3D, "BATEMOS UM RECORDE!"), corte seco para o preto e só então a abertura com o ícone.
+- **Silêncio antes dos grandes momentos:** 1 s de tela preta e som zerado logo antes de "Batemos um recorde!" e de "Dezembro chegou!".
+- **Câmera sempre em movimento** nas telas gráficas: aproximação lenta com leve giro em perspectiva, sem tirar o texto do centro, e bolhas de luz ao fundo em outra velocidade (paralaxe).
+- **Imagens por trás do capítulo 5:** loja de Natal, bastidores, logística, inauguração, loja cheia, noite e amanhecer, com troca a cada 3 a 5 segundos.
+- **Cortes casados:** o ícone entra girando e vira o "5,5"; a 12ª bolinha dourada (dezembro) cresce e vira o nascer do sol; a noite vira amanhecer no exato momento em que 2026 rola para 2027.
+- **Palavras-chave que acendem em coral** no momento em que são faladas (número, coletiva, empresa, pessoas, juntos, sonhos, surpreender, orgulho, desafios, vocês…).
+- **Cor de cinema única** em todas as cenas de IA (sombras levemente frias, luzes quentes, brilho suave), aplicada por `scripts/grade.sh`.
+- Granulação de filme e reflexo anamórfico nos grandes momentos.
 
 **Transições de cinema:**
 - mergulho no ícone da abertura (com flash branco);
@@ -29,7 +39,7 @@
 | 05 · O melhor ainda está por vir | Emocional → hino | Último mês de 2026 (11 meses escritos, 1 para fechar), orgulho, "não existe grande empresa sem grandes pessoas", LIMITE → REFERÊNCIA, 2026 → 2027, "Muito obrigado" com os rostos, VAMOS JUNTOS FAZER HISTÓRIA (com a buzina Zissou) |
 | Encerramento | Escuro e solene | "Novembro foi histórico. / Dezembro será especial. / 2027 será extraordinário. / O melhor da nossa história ainda está por vir." e o ícone 3D com o logo |
 
-A narração completa está em `roteiro.json` (52 falas, cada uma com o seu estilo de voz).
+A narração completa está em `roteiro.json` (54 falas, cada uma com o seu estilo de voz). Nos aniversariantes e no tempo de casa a narração continua sobre os nomes, sem tela muda.
 
 ## Imagens
 **Higgsfield (Seedance 2.5, 1080p):**
@@ -54,12 +64,13 @@ A narração completa está em `roteiro.json` (52 falas, cada uma com o seu esti
   - Parte A: piano emocional → riser → explosão do recorde → gratidão → orgulho → crescimento.
   - Parte B: tensão → dezembro animado → vitória → festa dos aniversariantes → reflexão no piano → hino → respiro → final.
 - A trilha abaixa sob cada fala, com a voz cerca de 18 dB acima.
-- 93 efeitos sincronizados (whooshes, impactos, pops, aplausos), mais a buzina Zissou no final.
+- 101 efeitos sincronizados (whooshes, impactos, pops, aplausos, grave de cinema nos cartões de capítulo), mais a buzina Zissou no final.
+- Som ambiente bem baixo embaixo das cenas filmadas (cidade de manhã, loja, Natal, quarto, escritório), gerado com ElevenLabs (`scripts/sfxgen.py`).
+- Abertura de impacto e os dois silêncios montados em `scripts/mix.py`.
 - Loudness final de −14 LUFS.
 
 ## Cuidados
 - As pessoas das cenas geradas por IA não são funcionários: o casal é de clientes, e as cenas do time usam só mãos.
-- Os aniversariantes aparecem com dia, nome e loja ou área, sem a idade.
+- Os aniversariantes e o tempo de casa aparecem só com dia (ou anos de casa) e nome: sem área, loja ou idade.
 - As premiações do time de vendas saíram do filme a pedido do Marcio: o filme é para a empresa toda, e as premiações ficam para a reunião comercial. A fala está guardada em `roteiro.json`, em "removidas".
-- Simone (tempo de casa) aparece sem área, porque a área estava "a confirmar".
 - Números oficiais da gestão: R$ 5,5 mi, 1.045 pedidos, B2B + marketplaces acima de R$ 290 mil (+27%) e "cada vez mais perto de R$ 30 mi no ano, só no B2C".

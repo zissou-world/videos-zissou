@@ -22,5 +22,7 @@ for k in R:
         cur += c; pe = e
     t += en[-1] + POST.get(k, 0)
 END = round(t + .9, 2); DUR = round(END + 12.5, 2)
-json.dump({'fps': 30, 'intro': INTRO, 'vo': vo, 'chapters': chapters, 'voEnd': round(t, 2), 'end': END, 'duration': DUR, 'words': words}, open('src/film.json', 'w'), ensure_ascii=False)
+CO, HOLD = 4.3, 1.0  # abertura de impacto (cold open) e silêncios antes dos dois grandes momentos
+HOLDS = [round(vo['r08'] - .04, 2), round(vo['r29'] - .04, 2)]
+json.dump({'fps': 30, 'co': CO, 'hold': HOLD, 'holds': HOLDS, 'total': round(CO + DUR + HOLD * len(HOLDS), 2), 'intro': INTRO, 'vo': vo, 'chapters': chapters, 'voEnd': round(t, 2), 'end': END, 'duration': DUR, 'words': words}, open('src/film.json', 'w'), ensure_ascii=False)
 print('duração', DUR, 'cap4', [c for c in chapters if c['n'] == 4][0]['t'], chapters)
