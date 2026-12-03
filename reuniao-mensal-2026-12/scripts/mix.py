@@ -75,21 +75,13 @@ open('audio/fc.txt', 'w').write(';'.join(fc))
 subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', *inp, '-filter_complex_script', 'audio/fc.txt', '-map', '[out]', '-ar', '48000', 'audio/mix_main.wav'], check=True)
 # abertura de impacto: loja cheia, R$ 5,5 mi, "Batemos um recorde!" (o próprio som do filme nesse ponto) e corte seco para o silêncio
 CO, HOLD, HS, REC = T['co'], T['hold'], T['holds'], T['rec']
-BEATS = [(.45, -5), (1.45, -5), (2.4, -4), (3.6, -5), (4.35, -9), (5.1, -5), (5.7, -7), (6.0, -6), (6.3, -4)]  # coração (igual a BEATS no Reuniao.jsx)
+BEATS = [(.45, -5), (1.45, -5), (2.45, -5)]  # coração (igual a BEATS no Reuniao.jsx); o filme segue batendo em main 0,25 e 1,3
 COS = [('heartbeat', b - .03, g) for b, g in BEATS]
-COS += [('whoosh', 2.2, -15), ('braam', 2.4, -13), ('amb_loja', 2.4, -5), ('whoosh', 3.45, -16), ('impact', 3.6, -14), ('reveal', 3.65, -17),
-        ('whoosh', 4.95, -16), ('reveal', 5.1, -15), ('riser_hit', 4.75, -16)]
 ci, cf = ['-i', 'audio/mix_main.wav'], []
 for j, (k, t, g) in enumerate(COS):
-    ci += ['-i', f'audio/sfx/{k}.mp3']; lim = ',atrim=0:1.2,afade=t=out:st=1.0:d=0.2' if k.startswith('amb') else ''
-    cf.append(f"[{j + 1}:a]aresample=48000,aformat=channel_layouts=stereo{lim},volume={g}dB,adelay={int(t * 1000)}|{int(t * 1000)}[c{j}]")
-seg = 38 / 30
-# "Batemos um recorde!" na abertura sem a locução (a voz fica guardada para o momento real): só a trilha nesse ponto, impacto, grave e aplausos
-ci += ['-i', 'audio/music.wav', '-i', 'audio/sfx/impact.mp3', '-i', 'audio/sfx/sub_drop.mp3', '-i', 'audio/sfx/cheer.mp3']; n0 = len(COS) + 1
-cf.append(f"[{n0}:a]aresample=48000,aformat=channel_layouts=stereo,atrim={REC + .02:.3f}:{REC + .02 + seg:.3f},asetpts=PTS-STARTPTS,volume={mus_db + 3}dB,afade=t=out:st={seg - .22:.3f}:d=0.22[rm]")
-cf.append(f"[{n0 + 1}:a]aresample=48000,aformat=channel_layouts=stereo,volume=-9dB[ri];[{n0 + 2}:a]aresample=48000,aformat=channel_layouts=stereo,volume=-16dB[rs];[{n0 + 3}:a]aresample=48000,aformat=channel_layouts=stereo,volume=-15dB,adelay=150|150[rc]")
-cf.append(f"[rm][ri][rs][rc]amix=inputs=4:normalize=0,atrim=0:{seg:.3f},afade=t=out:st={seg - .22:.3f}:d=0.22,adelay=6300|6300[rec]")
-cf.append(''.join(f'[c{j}]' for j in range(len(COS))) + f"[rec]amix=inputs={len(COS) + 1}:normalize=0,apad,atrim=0:{CO}[co]")
+    ci += ['-i', f'audio/sfx/{k}.mp3']
+    cf.append(f"[{j + 1}:a]aresample=48000,aformat=channel_layouts=stereo,volume={g}dB,adelay={int(t * 1000)}|{int(t * 1000)}[c{j}]")
+cf.append(''.join(f'[c{j}]' for j in range(len(COS))) + f"amix=inputs={len(COS)}:normalize=0,apad,atrim=0:{CO}[co]")
 cuts = [0, *HS, None]
 for k in range(len(HS) + 1):
     a, b = cuts[k], cuts[k + 1]

@@ -714,30 +714,16 @@ const CO = Math.round(F.co * 30), HF = Math.round(F.hold * 30);
 const Excerpt = ({ at, len, m, z0 = 1.08, z1 = 1.0 }) => <Sequence from={at} durationInFrames={len}><ExcerptInner len={len} m={m} z0={z0} z1={z1} /></Sequence>;
 const ExcerptInner = ({ len, m, z0, z1 }) => { const f = useCurrentFrame(), k = eo(f / len);
   return <AbsoluteFill style={{ transform: `scale(${z0 + (z1 - z0) * k})` }}><Sequence from={-Math.round(m * 30)} layout="none"><Main /></Sequence></AbsoluteFill>; };
-// abertura de impacto no ritmo do coração: escuro, batidas e "NOVEMBRO DE 2026"; cada imagem entra numa batida, com tempo para ler
-const QBEATS = [8.1, 9.1, 10.3]; // batidas do coração no fim (segundos depois de F.end)
-const BEATS = [.45, 1.45, 2.4, 3.6, 4.35, 5.1, 5.7, 6.0, 6.3];
+// abertura: só o coração e "NOVEMBRO DE 2026" no escuro, e o filme começa (nada de spoiler do recorde)
+const BEATS = [.45, 1.45, 2.45];
 const ColdOpen = () => { const f = useCurrentFrame(), t = f / 30;
   const [ok, setOk] = useState(false); const [hd] = useState(() => delayRender('cold open fonts'));
   useEffect(() => { (async () => { const f2 = new FontFace('Zona', `url(${staticFile('ZonaPro-SemiBold.woff2')})`, { weight: '600' }); document.fonts.add(await f2.load()); setOk(true); continueRender(hd); })(); }, [hd]);
   if (!ok) return null;
   const pulse = BEATS.reduce((m, b) => Math.max(m, t >= b - .02 ? Math.exp(-(t - b) * 4.5) : 0), 0);
   return <AbsoluteFill style={{ background: '#000' }}>
-    {t < 2.45 && <>
-      <Glow y={520} r={260 + 160 * pulse} a={.12 + .32 * pulse} />
-      <Rise t={t} t0={.95} t1={2.05} d={.8}><Center top={494} style={font(50, 600, { color: C.coral, letterSpacing: 20 })}>NOVEMBRO DE 2026</Center></Rise>
-    </>}
-    {/* 1 · loja cheia */}
-    <Sequence from={72} durationInFrames={36}><AbsoluteFill style={{ overflow: 'hidden' }}><ClipInnerStart src="broll/h4_black.mp4" rate={1} dur={36 / 30} start={1.0} z0={1.14} z1={1.04} /><Grade a={.25} /></AbsoluteFill></Sequence>
-    {/* 2 · R$ 5,5 milhões e 1.045 pedidos */}
-    <Excerpt at={108} len={45} m={W('r12', 'duas') + .5} z0={1.08} z1={1.0} />
-    {/* 3 · nova loja no BH Shopping */}
-    <Excerpt at={153} len={36} m={W('r24', 'be') + .5} z0={1.08} z1={1.0} />
-    {/* 4 · BATEMOS UM RECORDE! */}
-    <Excerpt at={189} len={38} m={HOLD1 + .02} z0={1.0} z1={1.06} />
-    {[72, 108, 153, 189].map(a => f >= a && f < a + 5 ? <AbsoluteFill key={a} style={{ background: '#fff', opacity: .7 * (1 - (f - a) / 5) }} /> : null)}
-    <AbsoluteFill style={{ background: 'radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,.35) 100%)' }} />
-    {f >= 72 && f < 189 && <Letterbox k={1} />}
+    <AbsoluteFill style={{ opacity: 1 - pr(t, 2.7, .5) }}><Glow y={520} r={260 + 160 * pulse} a={.12 + .32 * pulse} /></AbsoluteFill>
+    <Rise t={t} t0={.95} t1={2.55} d={.8}><Center top={494} style={font(50, 600, { color: C.coral, letterSpacing: 20 })}>NOVEMBRO DE 2026</Center></Rise>
     <Grain frame={f} />
   </AbsoluteFill>; };
 export const Reuniao = () => {

@@ -22,7 +22,7 @@ for k in R:
         cur += c; pe = e
     t += en[-1] + POST.get(k, 0)
 END = round(t + .9, 2); DUR = round(END + 18.5, 2)  # +6 s: frase do Steve Jobs antes do logo
-CO, HOLD = 8.4, 1.0  # abertura de impacto (cold open) e silêncios antes dos dois grandes momentos
+CO, HOLD = 3.2, 1.0  # abertura de impacto (cold open) e silêncios antes dos dois grandes momentos
 REC = round(vo['r08'] - .04, 2)  # ponto do "Batemos um recorde!" usado na abertura de impacto
 DEZ = round(vo['r29'] - .04, 2)  # corte seco de "que acabou?" para "DEZEMBRO CHEGOU!"
 HOLDS = []  # os silêncios em tela preta saíram: pareciam travamento

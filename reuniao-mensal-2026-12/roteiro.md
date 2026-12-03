@@ -1,6 +1,6 @@
 # Reunião mensal Zissou · Dezembro 2026 · filme
 
-**Formato:** 5min09s · 16:9 · 1920×1080 · 30 fps.
+**Formato:** 5min04s · 16:9 · 1920×1080 · 30 fps.
 **Linguagem:** filme de cinema no estilo Apple / Stripe:
 - tipografia grande e centralizada, nas cores Zissou (coral, ardósia e azul-noite);
 - palco claro para os números e momentos escuros e cinematográficos para a emoção;
@@ -8,7 +8,7 @@
 - ícone Zissou em 3D, "5,5" em 3D e calendário 3D do dia 1.
 
 **Linguagem de cinema (v4):**
-- **Abertura de impacto (cold open), 8 s, no ritmo do coração:** escuro com batidas de coração e um brilho coral pulsando, "NOVEMBRO DE 2026"; depois cada imagem entra numa batida, com tempo para ler (loja cheia, R$ 5,5 mi + 1.045 pedidos, nova loja no BH Shopping, "BATEMOS UM RECORDE!", sem a locução: a voz fica guardada para o momento real), corte seco para o preto e só então a abertura com o ícone, com o coração ainda batendo baixinho.
+- **Abertura (cold open), 3 s:** só o escuro, três batidas de coração com um brilho coral pulsando e "NOVEMBRO DE 2026"; depois o filme começa direto, com o coração ainda batendo baixinho. Sem flashes do recorde nem da nova loja antes da hora (nada de spoiler).
 - **Sem pausas em tela preta:** os silêncios de 1 s antes de "Batemos um recorde!" e de "Dezembro chegou!" saíram, porque pareciam travamento. Agora "Mas quem disse que acabou?" corta seco para "DEZEMBRO CHEGOU!".
 - **Cartões de capítulo vivos do começo ao fim:** imagem do capítulo desfocada em movimento por trás, aproximação contínua, título entrando palavra por palavra e um feixe de luz passando (antes ficavam parados ~2 s e pareciam travar).
 - **Câmera sempre em movimento** nas telas gráficas: aproximação lenta com leve giro em perspectiva, sem tirar o texto do centro, e bolhas de luz ao fundo em outra velocidade (paralaxe).
@@ -67,7 +67,7 @@ A narração completa está em `roteiro.json` (54 falas, cada uma com o seu esti
 - A trilha abaixa sob cada fala, com a voz cerca de 18 dB acima.
 - 101 efeitos sincronizados (whooshes, impactos, pops, aplausos, grave de cinema nos cartões de capítulo), mais a buzina Zissou no final.
 - Som ambiente bem baixo embaixo das cenas filmadas (cidade de manhã, loja, Natal, quarto, escritório), gerado com ElevenLabs (`scripts/sfxgen.py`).
-- Abertura de impacto montada em `scripts/mix.py`.
+- Batidas da abertura montadas em `scripts/mix.py`.
 - Loudness final de −14 LUFS.
 
 ## Cuidados
