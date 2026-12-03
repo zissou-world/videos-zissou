@@ -84,7 +84,11 @@ for j, (k, t, g) in enumerate(COS):
     ci += ['-i', f'audio/sfx/{k}.mp3']; lim = ',atrim=0:1.2,afade=t=out:st=1.0:d=0.2' if k.startswith('amb') else ''
     cf.append(f"[{j + 1}:a]aresample=48000,aformat=channel_layouts=stereo{lim},volume={g}dB,adelay={int(t * 1000)}|{int(t * 1000)}[c{j}]")
 seg = 38 / 30
-cf.append(f"[0:a]atrim={REC + .02:.3f}:{REC + .02 + seg:.3f},asetpts=PTS-STARTPTS,afade=t=out:st={seg - .22:.3f}:d=0.22,adelay=6300|6300[rec]")
+# "Batemos um recorde!" na abertura sem a locução (a voz fica guardada para o momento real): só a trilha nesse ponto, impacto, grave e aplausos
+ci += ['-i', 'audio/music.wav', '-i', 'audio/sfx/impact.mp3', '-i', 'audio/sfx/sub_drop.mp3', '-i', 'audio/sfx/cheer.mp3']; n0 = len(COS) + 1
+cf.append(f"[{n0}:a]aresample=48000,aformat=channel_layouts=stereo,atrim={REC + .02:.3f}:{REC + .02 + seg:.3f},asetpts=PTS-STARTPTS,volume={mus_db + 3}dB,afade=t=out:st={seg - .22:.3f}:d=0.22[rm]")
+cf.append(f"[{n0 + 1}:a]aresample=48000,aformat=channel_layouts=stereo,volume=-9dB[ri];[{n0 + 2}:a]aresample=48000,aformat=channel_layouts=stereo,volume=-16dB[rs];[{n0 + 3}:a]aresample=48000,aformat=channel_layouts=stereo,volume=-15dB,adelay=150|150[rc]")
+cf.append(f"[rm][ri][rs][rc]amix=inputs=4:normalize=0,atrim=0:{seg:.3f},afade=t=out:st={seg - .22:.3f}:d=0.22,adelay=6300|6300[rec]")
 cf.append(''.join(f'[c{j}]' for j in range(len(COS))) + f"[rec]amix=inputs={len(COS) + 1}:normalize=0,apad,atrim=0:{CO}[co]")
 cuts = [0, *HS, None]
 for k in range(len(HS) + 1):

@@ -539,12 +539,12 @@ const Main = () => {
       {L('E10', <>
         <Rise t={t} t0={V.r38 - .05} t1={V.r39 - .3}><Center top={440} style={font(110, 700, { color: C.navy })}>E sabe o que é <span style={{ color: C.coral }}>mais incrível?</span></Center></Rise>
         <Label t={t} t0={V.r39} top={470}>1º DE DEZEMBRO</Label>
-        <Rise t={t} t0={W('r39', 'superando') - .2}><Center top={520} style={font(104, 700, { color: C.navy })}>Meta comercial <span style={{ color: C.coral }}>superada!</span></Center></Rise>
+        <Rise t={t} t0={W('r39', 'superando') - .2}><Center top={520} style={font(96, 700, { color: C.navy })}>Meta comercial diária <span style={{ color: C.coral }}>superada!</span></Center></Rise>
         {(() => { const k = eo(pr(t, W('r39', 'superando') - .1, 1.4)), w = 1000, x0 = 960 - w / 2, fill = Math.min(1.12, 1.12 * k); if (t < V.r39) return null;
           return <div style={{ position: 'absolute', left: x0, top: 700, width: w, height: 34, borderRadius: 17, background: '#E4E8EE', opacity: clamp(k * 3) }}>
             <div style={{ position: 'absolute', left: 0, top: 0, height: 34, width: w * fill, borderRadius: 17, background: `linear-gradient(90deg, ${C.slate}, ${C.coral})`, boxShadow: fill > 1 ? `0 0 ${30 * (fill - 1) / .12}px rgba(228,121,111,.7)` : 'none' }} />
             <div style={{ position: 'absolute', left: w - 2, top: -16, width: 4, height: 66, background: C.navy, borderRadius: 2 }} />
-            <div style={{ position: 'absolute', left: w - 60, width: 120, top: 56, textAlign: 'center', ...font(24, 700, { color: C.navy, letterSpacing: 2 }) }}>META</div>
+            <div style={{ position: 'absolute', left: w - 110, width: 220, top: 56, textAlign: 'center', ...font(24, 700, { color: C.navy, letterSpacing: 2 }) }}>META DO DIA</div>
             {fill > 1.02 && <div style={{ position: 'absolute', left: w * fill - 22, top: -8, width: 50, height: 50, borderRadius: '50%', background: C.coral, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${backO(pr(fill, 1.02, .08))})`, ...font(30, 700, { color: '#fff' }) }}>✓</div>}
           </div>; })()}
         <Burst t={t} t0={W('r39', 'superando')} cy={560} n={90} />
