@@ -1,0 +1,8 @@
+node_modules/
+out/
+audio/*.wav
+public/mix.wav
+public/broll/
+public/broll_g/
+entregas/*.mp4
+node_modules
