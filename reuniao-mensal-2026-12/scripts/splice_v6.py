@@ -7,7 +7,7 @@ new = lambda m: CO + m + 30 * (m >= H2)
 old = lambda m: OLD_CO + m + 30 * (m >= OLD_H1) + 30 * (m >= H2)
 cards = [(round((c['t'] - .1) * 30), round((c['t'] + 3.15) * 30)) for c in F['chapters']]
 pieces = [('r', 0, CO)]
-bounds = sorted({0, D, H2, *[x for c in cards for x in c]})
+bounds = sorted({0, D, H2, OLD_H1, *[x for c in cards for x in c]})  # OLD_H1: o v4 tem 1 s preto aí
 for a, b in zip(bounds, bounds[1:]):
     if a == H2: pieces.append(('o', old(H2) - 30, 30))  # 1 s preto antes de "Dezembro chegou!" (já existe no v4)
     if any(a >= c0 and b <= c1 for c0, c1 in cards): pieces.append(('r', new(a), b - a))
