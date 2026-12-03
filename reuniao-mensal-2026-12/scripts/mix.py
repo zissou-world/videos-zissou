@@ -32,7 +32,8 @@ SFX += [('impact', w('r39', 'superando') - .05, -11), ('cheer', w('r39', 'supera
 SFX += [('cheer', V['r39b'] - .05, -13), ('impact', V['r39b'] - .08, -14)] + [('pop', V['r39b'] + .9 + i * .16, -22) for i in range(8)]
 SFX += [('reveal', w('r39c', 'completa'), -17)] + [('pop', w('r39c', 'completa') + i * .25, -20) for i in range(3)]
 SFX += [('impact', w('r47', 'limite') + .5, -14), ('reveal', w('r47', 'nova') - .1, -15), ('tick', w('r48', 'dois', 2) - .1, -14), ('reveal', w('r48', 'dois', 2), -16),
-        ('swell', V['r49'] - 1.5, -19), ('impact', V['r50'] - .05, -8), ('cheer', V['r50'] + .1, -13), ('swell', END + 4.6, -19), ('reveal', END + 8.0, -14), ('impact', END + 8.1, -15), ('braam', END + 8.0, -21)]
+        ('swell', V['r49'] - 1.5, -19), ('impact', V['r50'] - .05, -8), ('cheer', V['r50'] + .1, -13), ('swell', END + 4.6, -19), ('heartbeat', END + 8.07, -7), ('heartbeat', END + 9.07, -9), ('heartbeat', END + 10.27, -13),
+        ('reveal', END + 14.0, -14), ('impact', END + 14.1, -15), ('braam', END + 14.0, -19)]
 SH = CH[5] - 209.25
 AMB = [('amb_cidade', 10.75, 20.0), ('amb_escritorio', 23.65, 30.3), ('amb_loja', 30.2, 36.7), ('amb_escritorio', 77.0, 82.55), ('amb_loja', 88.5, 99.2), ('amb_loja', 105.85, 120.47),
        ('amb_escritorio', 128.45, 134.2), ('amb_natal', 147.25, 156.45), ('amb_natal', 159.16, 167.92), ('amb_casa', 167.86, 179.97), ('amb_natal', 179.91, 188.12), ('amb_loja', 188.06, V['r38'] - .1),

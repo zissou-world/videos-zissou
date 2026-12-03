@@ -21,7 +21,7 @@ for k in R:
         if not cur: t0 = s0
         cur += c; pe = e
     t += en[-1] + POST.get(k, 0)
-END = round(t + .9, 2); DUR = round(END + 12.5, 2)
+END = round(t + .9, 2); DUR = round(END + 18.5, 2)  # +6 s: frase do Steve Jobs antes do logo
 CO, HOLD = 8.4, 1.0  # abertura de impacto (cold open) e silêncios antes dos dois grandes momentos
 REC = round(vo['r08'] - .04, 2)  # ponto do "Batemos um recorde!" usado na abertura de impacto
 HOLDS = [round(vo['r29'] - .04, 2)]  # o silêncio antes do recorde saiu: logo depois do cartão do capítulo 2 parecia travamento

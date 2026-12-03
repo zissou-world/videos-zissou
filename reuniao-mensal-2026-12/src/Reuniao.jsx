@@ -157,7 +157,7 @@ function states(t) {
     st.icon = { x: 960, y: 360 - 40 * (1 - k), w: (40 + 380 * backO(pr(t, .35, 2.2))) * (1 + push * 7), ry: (1 - eo(pr(t, .35, 2.7))) * Math.PI * 3 + Math.sin(t * 1.1) * .25, rx: .15 + (1 - k) * .5, op: 1 - pr(t, 7.35, .35) }; }
   { const a = V.r27 - .2, b = CH[4] + .1; if (t > a && t < b) { const k = backO(pr(t, a, 1.0)), up = eo(pr(t, a, 3)), ko = eio(pr(t, b - .5, .45));
     st.icon = { x: 960, y: 330 - 50 * up, w: 300 * k * (1 + .12 * up) * (1 - ko), ry: (1 - eo(pr(t, a, 1.5))) * Math.PI * 2 + Math.sin(t) * .3, rx: .12 }; } }
-  { const a = F.end + 8.0; if (t > a) { const k = backO(pr(t, a, 1.1)); st.icon = { x: 960, y: 360, w: 270 * k, ry: (1 - eo(pr(t, a, 1.7))) * -Math.PI * 2 + Math.sin(t * 1.1) * .28, rx: .12 }; } }
+  { const a = F.end + 14.0; if (t > a) { const k = backO(pr(t, a, 1.1)); st.icon = { x: 960, y: 360, w: 270 * k, ry: (1 - eo(pr(t, a, 1.7))) * -Math.PI * 2 + Math.sin(t * 1.1) * .28, rx: .12 }; } }
   { const a = W('r10', 'cinco') - .05, b = V.r13 - .2; if (t > a && t < b) { const k = pr(t, a, .55), ko = eio(pr(t, b - .45, .4));
     st.num = { x: 1010, y: 390, h: 290 * (.86 + .14 * backO(k)) * (1 + .1 * Math.exp(-Math.pow((t - a - .1) * 6, 2))) * (1 - ko * .3), zk: Math.max(.02, backO(k)), ry: (1 - eo(pr(t, a, 1.4))) * .5 * Math.cos((t - a) * 3) - .12 + Math.sin(t) * .05, op: 1 - ko }; } }
   { const a = V.r39 - .25, b = V.r39a - .2; if (t > a && t < b) { const k = backO(pr(t, a, .8)), ko = eio(pr(t, b - .45, .4));
@@ -673,8 +673,14 @@ const Main = () => {
       {L('G', <Dark><Glow y={400} r={620} a={.22} /><Dust t={t} a={.6} />
         {[['Novembro foi histórico.', .7, 300, 72, '#fff'], ['Dezembro será especial.', 2.4, 400, 72, '#fff'], ['2027 será extraordinário.', 4.1, 500, 72, C.blush], ['O melhor da nossa história', 5.6, 640, 92, '#fff'], ['ainda está por vir.', 6.2, 745, 92, C.coral]].map(([s, d, y, sz, col]) =>
           <Rise key={s} t={t} t0={END + d} t1={END + 7.6} d={.9}><Center top={y} style={font(sz, 700, { color: col })}>{s}</Center></Rise>)}
-        <Rise t={t} t0={END + 8.9} d={.9}><div style={{ position: 'absolute', left: 960 - 190, top: 560, width: 380 }}><Img src={staticFile('logo.png')} style={{ width: 380, filter: 'brightness(0) invert(1)' }} /></div></Rise>
-        <Label t={t} t0={END + 9.4} top={720}>REUNIÃO MENSAL · DEZEMBRO 2026</Label>
+        {/* o coração volta (fecha o círculo com a abertura) e a frase do Steve Jobs */}
+        {(() => { const pulse = QBEATS.reduce((m, b) => Math.max(m, t >= END + b - .02 ? Math.exp(-(t - END - b) * 4.5) : 0), 0), on = env(t, END + 7.9, END + 13.6, .5, .6);
+          return on > 0 && <AbsoluteFill style={{ opacity: on }}><Glow y={500} r={300 + 180 * pulse} a={.08 + .26 * pulse} /></AbsoluteFill>; })()}
+        <Rise t={t} t0={END + 8.75} t1={END + 13.3} d={1.1}><Center top={420} style={font(104, 700, { color: '#fff' })}>Continue com fome. <span style={{ color: C.coral }}>Continue tolo.</span></Center></Rise>
+        <Rise t={t} t0={END + 10.0} t1={END + 13.3} d={1.0}><Center top={575} style={font(40, 600, { color: 'rgba(255,255,255,.7)', letterSpacing: 1 })}><i>"Stay hungry. Stay foolish."</i></Center></Rise>
+        <Label t={t} t0={END + 10.6} t1={END + 13.3} top={650}>STEVE JOBS</Label>
+        <Rise t={t} t0={END + 14.9} d={.9}><div style={{ position: 'absolute', left: 960 - 190, top: 560, width: 380 }}><Img src={staticFile('logo.png')} style={{ width: 380, filter: 'brightness(0) invert(1)' }} /></div></Rise>
+        <Label t={t} t0={END + 15.4} top={720}>REUNIÃO MENSAL · DEZEMBRO 2026</Label>
       </Dark>)}
 
       {/* light leaks nos cortes emocionais */}
@@ -687,7 +693,7 @@ const Main = () => {
         </ThreeCanvas>
       </AbsoluteFill>
       {whip && <AbsoluteFill style={{ pointerEvents: 'none', opacity: whip.s * .5, background: 'linear-gradient(90deg, rgba(255,255,255,0), rgba(255,240,230,.9) 50%, rgba(255,255,255,0))' }} />}
-      {[...HITS, 2.42, F.end + 8.05].map((t0, i) => <Flare key={'fl' + i} t={t} t0={t0} y={t0 > F.end ? 360 : t0 < 3 ? 358 : 520} />)}
+      {[...HITS, 2.42, F.end + 14.05].map((t0, i) => <Flare key={'fl' + i} t={t} t0={t0} y={t0 > F.end ? 360 : t0 < 3 ? 358 : 520} />)}
       {HITS.map((t0, i) => t > t0 - .05 && t < t0 + .5 ? <AbsoluteFill key={i} style={{ background: 'radial-gradient(circle at 50% 45%, rgba(255,255,255,.95), rgba(255,255,255,0) 60%)', opacity: 1 - pr(t, t0, .45), pointerEvents: 'none' }} /> : null)}
       {(() => { const k = pr(t, S.F1[1] - .4, .85); return k > 0 && k < 1 && <AbsoluteFill style={{ pointerEvents: 'none', mixBlendMode: 'screen', opacity: Math.sin(k * Math.PI) * .95, background: 'radial-gradient(circle at 50% 42%, rgba(255,240,215,1), rgba(242,180,90,.85) 45%, rgba(242,180,90,0) 85%)' }} />; })()}
       {/* mergulho no ícone da abertura: flash branco para o capítulo 1 */}
@@ -709,6 +715,7 @@ const Excerpt = ({ at, len, m, z0 = 1.08, z1 = 1.0 }) => <Sequence from={at} dur
 const ExcerptInner = ({ len, m, z0, z1 }) => { const f = useCurrentFrame(), k = eo(f / len);
   return <AbsoluteFill style={{ transform: `scale(${z0 + (z1 - z0) * k})` }}><Sequence from={-Math.round(m * 30)} layout="none"><Main /></Sequence></AbsoluteFill>; };
 // abertura de impacto no ritmo do coração: escuro, batidas e "NOVEMBRO DE 2026"; cada imagem entra numa batida, com tempo para ler
+const QBEATS = [8.1, 9.1, 10.3]; // batidas do coração no fim (segundos depois de F.end)
 const BEATS = [.45, 1.45, 2.4, 3.6, 4.35, 5.1, 5.7, 6.0, 6.3];
 const ColdOpen = () => { const f = useCurrentFrame(), t = f / 30;
   const [ok, setOk] = useState(false); const [hd] = useState(() => delayRender('cold open fonts'));

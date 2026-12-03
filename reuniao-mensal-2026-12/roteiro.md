@@ -1,6 +1,6 @@
 # Reunião mensal Zissou · Dezembro 2026 · filme
 
-**Formato:** 5min04s · 16:9 · 1920×1080 · 30 fps.
+**Formato:** 5min10s · 16:9 · 1920×1080 · 30 fps.
 **Linguagem:** filme de cinema no estilo Apple / Stripe:
 - tipografia grande e centralizada, nas cores Zissou (coral, ardósia e azul-noite);
 - palco claro para os números e momentos escuros e cinematográficos para a emoção;
@@ -38,7 +38,7 @@
 | 03 · Uma Zissou cada vez maior | Caloroso | Nova loja no BH Shopping, novos talentos, promoções internas e ferramentas, processos e tecnologia; "Quando a Zissou cresce, todos nós crescemos juntos" com o ícone 3D |
 | 04 · Dezembro chegou! | Muito animado | DEZEMBRO CHEGOU!, Presentear / Renovar / Realizar sonhos / Noites melhores. 4 ações: Amigo Travesseiro (15% e 25%), Ano novo, cama nova (crédito, doação do colchão antigo, parcelamento longo), Kits presenteáveis e Cashback. Meta batida no dia 1. **Aniversariantes de dezembro e tempo de casa.** |
 | 05 · O melhor ainda está por vir | Emocional → hino | Último mês de 2026 (11 meses escritos, 1 para fechar), orgulho, "não existe grande empresa sem grandes pessoas", LIMITE → REFERÊNCIA, 2026 → 2027, "Muito obrigado" com os rostos, VAMOS JUNTOS FAZER HISTÓRIA (com a buzina Zissou) |
-| Encerramento | Escuro e solene | "Novembro foi histórico. / Dezembro será especial. / 2027 será extraordinário. / O melhor da nossa história ainda está por vir." e o ícone 3D com o logo |
+| Encerramento | Escuro e solene | "Novembro foi histórico. / Dezembro será especial. / 2027 será extraordinário. / O melhor da nossa história ainda está por vir." ; tela preta, o coração volta a bater e entra a frase do Steve Jobs: "Continue com fome. Continue tolo." (*"Stay hungry. Stay foolish."*); depois o ícone 3D com o logo |
 
 A narração completa está em `roteiro.json` (54 falas, cada uma com o seu estilo de voz). Nos aniversariantes e no tempo de casa a narração continua sobre os nomes, sem tela muda.
 
