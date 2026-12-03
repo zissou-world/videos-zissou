@@ -160,7 +160,7 @@ function states(t) {
   { const a = F.end + 14.0; if (t > a) { const k = backO(pr(t, a, 1.1)); st.icon = { x: 960, y: 360, w: 270 * k, ry: (1 - eo(pr(t, a, 1.7))) * -Math.PI * 2 + Math.sin(t * 1.1) * .28, rx: .12 }; } }
   { const a = W('r10', 'cinco') - .05, b = V.r13 - .2; if (t > a && t < b) { const k = pr(t, a, .55), ko = eio(pr(t, b - .45, .4));
     st.num = { x: 1010, y: 390, h: 290 * (.86 + .14 * backO(k)) * (1 + .1 * Math.exp(-Math.pow((t - a - .1) * 6, 2))) * (1 - ko * .3), zk: Math.max(.02, backO(k)), ry: (1 - eo(pr(t, a, 1.4))) * .5 * Math.cos((t - a) * 3) - .12 + Math.sin(t) * .05, op: 1 - ko }; } }
-  { const a = V.r39 - .25, b = V.r39a - .2; if (t > a && t < b) { const k = backO(pr(t, a, .8)), ko = eio(pr(t, b - .45, .4));
+  { const a = V.r39 - .25, b = V.r39m - .2; if (t > a && t < b) { const k = backO(pr(t, a, .8)), ko = eio(pr(t, b - .45, .4));
     st.cal = { x: 960, y: 285, w: 230 * k * (1 - ko), ry: -.3 + .25 * Math.sin(t * .9) + (1 - eo(pr(t, a, 1.2))) * 2, rx: .08 }; } }
   // corte casado: o ícone entra girando e vira o "5,5"
   { const c = W('r10', 'cinco'), a = c - .62; if (t > a && t < c + .16) { const kin = backO(pr(t, a, .4)), kout = eio(pr(t, c - .12, .26));
@@ -182,16 +182,20 @@ const S = {
   O: [0, 7.8], A1: [10.75, 20.0], A2: [19.9, 23.75], A3: [23.65, 30.3], A4: [30.2, 36.7], A5: [36.6, 39.0],
   B1: [HOLD1, 43.88], B2: [43.82, 49.36], B3: [49.3, 58.32], B4: [58.26, 64.12], B5: [64.06, 77.05], B6: [77.0, 82.55], B7: [82.5, 88.55], B8: [88.5, 94.4], B9: [94.35, 99.2], B10: [99.15, 105.9], B11: [105.85, 111.5],
   D1: [114.4, 120.47], D2: [120.41, 128.5], D3: [128.45, 134.2], D4: [134.15, 140.9],
-  E1: [143.85, HOLD2], E2: [HOLD2, 147.3], E3: [147.25, 156.45], E4: [156.4, 159.22], E5: [159.16, 167.92], E6: [167.86, 179.97], E7: [179.91, 188.12], E8: [188.06, V.r38 - .08], E10: [V.r38 - .14, V.r39a - .25], E11: [V.r39a - .3, V.r39c - .25], E12: [V.r39c - .3, CH[5] + .1],
+  E1: [143.85, HOLD2], E2: [HOLD2, 147.3], E3: [147.25, 156.45], E4: [156.4, 159.22], E5: [159.16, 167.92], E6: [167.86, 179.97], E7: [179.91, 188.12], E8: [188.06, V.r38 - .08], E10: [V.r38 - .14, V.r39m - .25], N1: [V.r39m - .3, V.r39m2 - .25], N2: [V.r39m2 - .3, V.r39a - .25], E11: [V.r39a - .3, V.r39c - .25], E12: [V.r39c - .3, CH[5] + .1],
   F1: [212.3 + SH, 216.45 + SH], F2: [216.4 + SH, 221.7 + SH], F3: [221.65 + SH, 230.6 + SH], F4: [230.55 + SH, 237.7 + SH], F5: [237.65 + SH, 248.15 + SH], F6: [248.1 + SH, 253.35 + SH], F7: [253.3 + SH, 262.8 + SH], F8: [262.75 + SH, 265.64 + SH], F9: [265.6 + SH, 268.75 + SH], G: [268.6 + SH, F.duration],
 };
 const WHIPS = [49.33, 58.29, 64.09, 120.44, 159.19, 167.89, 179.94, 188.09, V.r38 - .11];
 // telas gráficas com câmera em movimento (1 / -1 = sentido do giro)
-const CAM = { A2: 1, B2: -1, B3: 1, B4: -1, B5: 1, B10: -1, D2: 1, D4: -1, E1: 1, E4: -1, E10: 1, E11: -1, E12: 1, F1: -1, F5: 1, F6: -1, F7: 1, F8: -1, G: 1 };
-const FAST = new Set(['B1', 'B2', 'B3', 'B4', 'B5', 'D2', 'E2', 'E3', 'E5', 'E6', 'E7', 'E8', 'E9', 'E10', 'E11', 'F9']);
+const CAM = { A2: 1, B2: -1, B3: 1, B4: -1, B5: 1, B10: -1, D2: 1, D4: -1, E1: 1, E4: -1, E10: 1, N1: -1, N2: 1, E11: -1, E12: 1, F1: -1, F5: 1, F6: -1, F7: 1, F8: -1, G: 1 };
+const FAST = new Set(['B1', 'B2', 'B3', 'B4', 'B5', 'D2', 'E2', 'E3', 'E5', 'E6', 'E7', 'E8', 'E9', 'E10', 'N1', 'E11', 'F9']);
 const HITS = [V.r08, W('r12', 'duas'), W('r16', 'conquista'), V.r29, W('r39', 'superando'), V.r50];
 const BDAY = [['03/12', 'José Lucas Gonçalves', 'Itaim'], ['08/12', 'Kevin Shiguihara', 'Villa Lobos'], ['11/12', 'Fabiana Coltro', 'Campinas'], ['11/12', 'Guilherme Oliveira', 'Marketing'],
   ['13/12', 'Estela Vereta', 'Melo Alves'], ['14/12', 'Rosa Furlan', 'Campinas'], ['16/12', 'Thalles Costa', 'Barra Shopping'], ['31/12', 'Lilian dos Santos', 'BH Shopping']];
+// novembro ficou sem homenagem no mês passado: entra antes de dezembro (só nomes, sem idade)
+const BDAY_NOV = [['01/11', 'Lucas Leon Oliveira'], ['07/11', 'Pabliane Siqueira'], ['09/11', 'Camila da Conceição'], ['09/11', 'Hellen Marques Freitas'],
+  ['10/11', 'Daiani Moreira'], ['15/11', 'Beatriz Roque'], ['17/11', 'Erick Chimento'], ['19/11', 'Leticia Mayume Nishi']];
+const CASA_NOV = [['1 ano', 'Kelly Cristiane de Santana'], ['7 anos', 'Luana Testa Rihan']];
 const CASA = [['4 anos', 'Lívia Cambraia Giraldes', 'Produto'], ['1 ano', 'Simone Maria Alves Marsicano', ''], ['3 anos', 'Beatriz Roque da Silva', 'Pós-venda']];
 
 const Main = () => {
@@ -209,7 +213,7 @@ const Main = () => {
   if (!models || !DAILY) return null;
   const D = F.duration, END = F.end;
   const e = Object.fromEntries(Object.entries(S).map(([k, [a, b]]) => [k, k === 'E1' ? (t < b ? env(t, a, b + 1, .4, .1) : 0) : env(t, a, b, FAST.has(k) ? .1 : .4, FAST.has(k) ? .1 : .4)]));
-  const lightBg = Math.max(e.B2, e.B3, e.B4, e.B5, e.D2, e.D4, e.E4, e.E10, e.E11, e.E12);
+  const lightBg = Math.max(e.B2, e.B3, e.B4, e.B5, e.D2, e.D4, e.E4, e.E10, e.N1, e.N2, e.E11, e.E12);
   const shake = (() => { for (const t0 of HITS) { const k = t - t0; if (k >= 0 && k < .6) { const a = 14 * Math.exp(-k * 7); return `translate(${Math.sin(k * 90) * a}px, ${Math.cos(k * 73) * a * .7}px)`; } } return ''; })();
   const whip = (() => { for (const t0 of WHIPS) { const k = (t - t0) / .2; if (k > -1 && k < 1) { const x = k < 0 ? -260 * Math.pow(k + 1, 2) : 260 * Math.pow(1 - k, 2); return { x, b: 34 * (1 - Math.abs(k)), s: 1 - Math.abs(k) }; } } return null; })();
   const cam = k => CAM[k] ? camT(t, S[k][0], S[k][1], CAM[k]) : undefined;
@@ -551,6 +555,32 @@ const Main = () => {
         <Rise t={t} t0={W('r39', 'primeiro') - .2}><Center top={810} style={font(44, 600, { color: C.slate })}>logo no primeiro dia.</Center></Rise>
       </>)}
 
+      {/* N1 · aniversariantes de novembro (homenagem que ficou faltando) */}
+      {L('N1', <>
+        <Rise t={t} t0={V.r39m} t1={W('r39m', 'parabens') - .35}><Center top={400} style={font(84, 700, { color: C.navy })}>Mas antes, uma homenagem</Center></Rise>
+        <Rise t={t} t0={W('r39m', 'ficou') - .2} t1={W('r39m', 'parabens') - .35}><Center top={510} style={font(96, 700, { color: C.coral })}>que ficou faltando!</Center></Rise>
+        <Confetti t={t} t0={W('r39m', 'parabens') - .1} />
+        <Label t={t} t0={W('r39m', 'parabens') - .1} top={175}>ANIVERSARIANTES DE NOVEMBRO</Label>
+        {(() => { const k = backO(pr(t, W('r39m', 'parabens') - .1, .5)); return t > W('r39m', 'parabens') - .1 && <Center top={220} style={{ transform: `scale(${k})`, ...font(120, 700, { color: C.navy }) }}>Parabéns!</Center>; })()}
+        {BDAY_NOV.map(([d, n], i) => { const k = eo5(pr(t, W('r39m', 'novembro') + .2 + i * .16, .6)), cw = 405, gap = 28, x0 = 960 - (4 * cw + 3 * gap) / 2, x = x0 + (i % 4) * (cw + gap), y = 450 + Math.floor(i / 4) * 175;
+          return k > 0 && <div key={i} style={{ position: 'absolute', left: x, top: y + (1 - k) * 40, width: cw, height: 145, borderRadius: 28, background: '#fff', boxShadow: '0 24px 60px rgba(41,60,77,.12)', opacity: k, textAlign: 'center', boxSizing: 'border-box', paddingTop: 24 }}>
+            <div style={font(48, 700, { color: C.coral })}>{d}</div>
+            <div style={{ marginTop: 12, ...font(Math.min(34, Math.floor(350 / (n.length * .56))), 700, { color: C.navy, letterSpacing: -.3, whiteSpace: 'nowrap' }) }}>{n}</div></div>; })}
+        <Burst t={t} t0={W('r39m', 'parabens')} cy={300} n={110} />
+      </>)}
+
+      {/* N2 · tempo de casa em novembro */}
+      {L('N2', <>
+        <Confetti t={t} t0={V.r39m2 - .4} n={36} />
+        <Label t={t} t0={V.r39m2 - .1} top={200}>TEMPO DE CASA · NOVEMBRO</Label>
+        <Rise t={t} t0={V.r39m2}><Center top={250} style={font(70, 700, { color: C.navy })}>Obrigado por mais um ano</Center></Rise>
+        <Rise t={t} t0={W('r39m2', 'casa') - .2}><Center top={340} style={font(70, 700, { color: C.coral })}>de casa com a gente!</Center></Rise>
+        {CASA_NOV.map(([y, n], i) => { const k = eo5(pr(t, W('r39m2', 'completou') + i * .25, .7)), cw = 560, gap = 48, x = 960 - (2 * cw + gap) / 2 + i * (cw + gap);
+          return k > 0 && <div key={i} style={{ position: 'absolute', left: x, top: 500 + (1 - k) * 40, width: cw, height: 250, borderRadius: 32, background: '#fff', boxShadow: '0 30px 80px rgba(41,60,77,.13)', opacity: k, textAlign: 'center', boxSizing: 'border-box', paddingTop: 40 }}>
+            <div style={font(96, 700, { color: C.coral })}>{y}</div>
+            <div style={{ marginTop: 22, padding: '0 24px', ...font(36, 700, { color: C.navy, lineHeight: 1.15 }) }}>{n}</div></div>; })}
+      </>)}
+
       {/* E11 · gente que faz a Zissou: aniversariantes de dezembro */}
       {L('E11', <>
         <Confetti t={t} t0={V.r39b - .1} />
@@ -673,18 +703,17 @@ const Main = () => {
       {L('G', <Dark><Glow y={400} r={620} a={.22} /><Dust t={t} a={.6} />
         {[['Novembro foi histórico.', .7, 300, 72, '#fff'], ['Dezembro será especial.', 2.4, 400, 72, '#fff'], ['2027 será extraordinário.', 4.1, 500, 72, C.blush], ['O melhor da nossa história', 5.6, 640, 92, '#fff'], ['ainda está por vir.', 6.2, 745, 92, C.coral]].map(([s, d, y, sz, col]) =>
           <Rise key={s} t={t} t0={END + d} t1={END + 7.6} d={.9}><Center top={y} style={font(sz, 700, { color: col })}>{s}</Center></Rise>)}
-        {/* o coração volta (fecha o círculo com a abertura) e a frase do Steve Jobs */}
+        {/* o coração volta (fecha o círculo com a abertura) e a frase final */}
         {(() => { const pulse = QBEATS.reduce((m, b) => Math.max(m, t >= END + b - .02 ? Math.exp(-(t - END - b) * 4.5) : 0), 0), on = env(t, END + 7.9, END + 13.6, .5, .6);
           return on > 0 && <AbsoluteFill style={{ opacity: on }}><Glow y={500} r={300 + 180 * pulse} a={.08 + .26 * pulse} /></AbsoluteFill>; })()}
-        <Rise t={t} t0={END + 8.75} t1={END + 13.3} d={1.1}><Center top={420} style={font(104, 700, { color: '#fff' })}>Continue com fome. <span style={{ color: C.coral }}>Continue tolo.</span></Center></Rise>
-        <Rise t={t} t0={END + 10.0} t1={END + 13.3} d={1.0}><Center top={575} style={font(40, 600, { color: 'rgba(255,255,255,.7)', letterSpacing: 1 })}><i>"Stay hungry. Stay foolish."</i></Center></Rise>
-        <Label t={t} t0={END + 10.6} t1={END + 13.3} top={650}>STEVE JOBS</Label>
+        <Rise t={t} t0={END + 8.6} t1={END + 13.3} d={1.1}><Center top={385} style={font(64, 700, { color: '#fff' })}>Não existe conforto na <span style={{ color: C.coral }}>zona de crescimento</span></Center></Rise>
+        <Rise t={t} t0={END + 9.85} t1={END + 13.3} d={1.1}><Center top={490} style={font(64, 700, { color: '#fff' })}>e não existe crescimento na <span style={{ color: C.coral }}>zona de conforto.</span></Center></Rise>
         <Rise t={t} t0={END + 14.9} d={.9}><div style={{ position: 'absolute', left: 960 - 190, top: 560, width: 380 }}><Img src={staticFile('logo.png')} style={{ width: 380, filter: 'brightness(0) invert(1)' }} /></div></Rise>
         <Label t={t} t0={END + 15.4} top={720}>REUNIÃO MENSAL · DEZEMBRO 2026</Label>
       </Dark>)}
 
       {/* light leaks nos cortes emocionais */}
-      {[[10.75, 1], [19.9, -1], [30.2, 1], [77.0, -1], [94.35, 1], [105.85, -1], [114.4, 1], [128.45, -1], [147.25, 1], [216.4 + SH, -1], [230.55 + SH, 1], [237.65 + SH, -1], [262.75 + SH, 1], [268.6 + SH, -1], [V.r39a - .3, 1]].map(([t0, s2], i) => <Leak key={i} t={t} t0={t0} side={s2} />)}
+      {[[10.75, 1], [19.9, -1], [30.2, 1], [77.0, -1], [94.35, 1], [105.85, -1], [114.4, 1], [128.45, -1], [147.25, 1], [216.4 + SH, -1], [230.55 + SH, 1], [237.65 + SH, -1], [262.75 + SH, 1], [268.6 + SH, -1], [V.r39m - .3, -1], [V.r39a - .3, 1]].map(([t0, s2], i) => <Leak key={i} t={t} t0={t0} side={s2} />)}
       </AbsoluteFill>
 
       <AbsoluteFill style={{ transform: `${shake} ${(() => { const k = ['B3', 'D4', 'E10'].reduce((m, x) => e[x] > (e[m] ?? 0) ? x : m, null); return k ? cam(k) : ''; })()}` }}>
@@ -714,6 +743,7 @@ const CO = Math.round(F.co * 30), HF = Math.round(F.hold * 30);
 const Excerpt = ({ at, len, m, z0 = 1.08, z1 = 1.0 }) => <Sequence from={at} durationInFrames={len}><ExcerptInner len={len} m={m} z0={z0} z1={z1} /></Sequence>;
 const ExcerptInner = ({ len, m, z0, z1 }) => { const f = useCurrentFrame(), k = eo(f / len);
   return <AbsoluteFill style={{ transform: `scale(${z0 + (z1 - z0) * k})` }}><Sequence from={-Math.round(m * 30)} layout="none"><Main /></Sequence></AbsoluteFill>; };
+const QBEATS = [8.1, 9.1, 10.3]; // batidas do coração no fim (segundos depois de F.end)
 // abertura: só o coração e "NOVEMBRO DE 2026" no escuro, e o filme começa (nada de spoiler do recorde)
 const BEATS = [.45, 1.45, 2.45];
 const ColdOpen = () => { const f = useCurrentFrame(), t = f / 30;

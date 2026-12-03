@@ -6,8 +6,8 @@ CHAP = {'r01': (1, 'Um novembro inesquecível'), 'r08': (2, 'Fizemos história')
 CARD = 3.0
 GAP = {**{k: .75 for k in ['r02', 'r03', 'r04', 'r05', 'r06', 'r07', 'r17', 'r20', 'r41', 'r42', 'r43', 'r49']},
        **{k: .4 for k in ['r09', 'r10', 'r11', 'r12', 'r14', 'r16', 'r29', 'r30', 'r31', 'r32', 'r38', 'r39', 'r45']}}
-POST = {'r39b2': 1.4, 'r39d': 1.5}  # tempo de tela para os nomes (aniversariantes, tempo de casa)
-GAP['r39a'] = 1.0; GAP['r39b2'] = .3; GAP['r39d'] = .3
+POST = {'r39m': 3.6, 'r39m2': 2.2, 'r39b2': 1.4, 'r39d': 1.5}  # tempo de tela para os nomes (aniversariantes, tempo de casa)
+GAP['r39m'] = .9; GAP['r39m2'] = .6; GAP['r39a'] = 1.062; GAP['r39b2'] = .3; GAP['r39d'] = .3
 t = INTRO; vo = {}; words = []; chapters = []
 for k in R:
     if k in CHAP: chapters.append({'n': CHAP[k][0], 'title': CHAP[k][1], 't': round(t + .15, 2)}); t += CARD + .55

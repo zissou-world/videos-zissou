@@ -11,8 +11,12 @@ def w(line, word, n=1):
             if k == n: return x['t']
     raise SystemExit(f'{line} {word}')
 CUT = CH[4]
+# aniversariantes de novembro entraram depois da trilha B pronta: repete 16 s do começo da seção "Celebration" (NOV_S = tempo que a cena acrescentou)
+NOV_S = 16.0; P = round(V['r39a'] - NOV_S - .3 - CUT, 3); XF = .3
 subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', 'audio/music_A.mp3', '-i', 'audio/music_B.mp3', '-filter_complex',
-                f"[0:a]aresample=44100,atrim=0:{CUT},afade=t=out:st={CUT - .25}:d=0.25[a];[1:a]aresample=44100,afade=t=in:d=0.04[b];[a][b]concat=n=2:v=0:a=1[m]",
+                f"[0:a]aresample=44100,atrim=0:{CUT},afade=t=out:st={CUT - .25}:d=0.25[a];[1:a]aresample=44100,afade=t=in:d=0.04,asplit=3[b0][b1][b2];"
+                f"[b0]atrim=0:{P},asetpts=N/SR/TB[p0];[b1]atrim={P}:{P + NOV_S + XF},asetpts=N/SR/TB[p1];[b2]atrim={P},asetpts=N/SR/TB[p2];"
+                f"[p1][p2]acrossfade=d={XF}:c1=tri:c2=tri[p12];[p0][p12]concat=n=2:v=0:a=1[b];[a][b]concat=n=2:v=0:a=1[m]",
                 '-map', '[m]', 'audio/music.wav'], check=True)
 WHIPS = [49.33, 58.29, 64.09, 120.44, 159.19, 167.89, 179.94, 188.09, V['r38'] - .11]
 SFX = [('heartbeat', .25, -12), ('heartbeat', 1.3, -16), ('swell', .1, -17), ('whoosh', .9, -15), ('impact', 2.4, -11), ('reveal', 2.45, -16), ('whoosh', 6.8, -14), ('reveal', 7.45, -15)]
@@ -29,6 +33,8 @@ SFX += [('pop', w('r31', x) - .12, -18) for x in ('presentear', 'renovar', 'real
 SFX += [('pop', w('r32', 'preparou') - .2, -19), ('pop', w('r33', 'quinze') - .2, -18), ('pop', w('r33', 'vinte') - .2, -18)]
 SFX += [('pop', w('r34', x) - .25, -20) for x in ('credito', 'condicoes', 'parcelamento')]
 SFX += [('impact', w('r39', 'superando') - .05, -11), ('cheer', w('r39', 'superando'), -16)]
+SFX += [('cheer', w('r39m', 'parabens') - .05, -13), ('impact', w('r39m', 'parabens') - .08, -14)] + [('pop', w('r39m', 'novembro') + .2 + i * .16, -22) for i in range(8)]
+SFX += [('reveal', w('r39m2', 'completou'), -17)] + [('pop', w('r39m2', 'completou') + i * .25, -20) for i in range(2)]
 SFX += [('cheer', V['r39b'] - .05, -13), ('impact', V['r39b'] - .08, -14)] + [('pop', V['r39b'] + .9 + i * .16, -22) for i in range(8)]
 SFX += [('reveal', w('r39c', 'completa'), -17)] + [('pop', w('r39c', 'completa') + i * .25, -20) for i in range(3)]
 SFX += [('impact', w('r47', 'limite') + .5, -14), ('reveal', w('r47', 'nova') - .1, -15), ('tick', w('r48', 'dois', 2) - .1, -14), ('reveal', w('r48', 'dois', 2), -16),
