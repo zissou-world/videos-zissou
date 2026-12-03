@@ -37,6 +37,10 @@ const K = ({ t, at, base = '#ffffff', to = C.coral, children }) => { const k = e
   return <span style={{ display: 'inline-block', color: mix(base, to, k), transform: `translateY(${-9 * pop}px) scale(${1 + .04 * pop})`, textShadow: `0 0 ${34 * pop}px rgba(228,121,111,${.75 * pop}), 0 6px 34px rgba(0,0,0,.35)` }}>{children}</span>; };
 // câmera viva nas telas gráficas: aproximação lenta com leve giro em perspectiva (o centro nunca sai do lugar)
 const camT = (t, a, b, dir = 1) => { const p = pr(t, a, b - a); return `perspective(2400px) rotateY(${(.5 - p) * 2.6 * dir}deg) rotateX(${(p - .5) * 1.2}deg) scale(${1.0 + .05 * eio(p)})`; };
+// tempo do movimento ambiente (bokeh, poeira, pulsos): os aniversariantes de novembro acrescentaram 16 s ao filme;
+// nesse trecho o movimento vai e volta, e depois segue igual ao de antes (o resto do filme casa quadro a quadro)
+const DRIFT_A = F.vo.r39m - .1, NOV_S = 16;
+const drift = t => t < DRIFT_A ? t : t < DRIFT_A + NOV_S ? DRIFT_A + 4 * Math.sin(Math.PI * (t - DRIFT_A) / NOV_S) : t - NOV_S;
 const Orbs = ({ t }) => <>{Array.from({ length: 9 }, (_, i) => { const r = 140 + (i * 67) % 180, x = (i * 389) % 1920 + Math.sin(t * .13 + i) * 90, y = (i * 211) % 1080 + Math.cos(t * .11 + i * 2) * 60;
   return <div key={i} style={{ position: 'absolute', left: x - r, top: y - r, width: r * 2, height: r * 2, borderRadius: '50%', filter: 'blur(40px)', background: i % 3 ? 'rgba(228,121,111,.065)' : 'rgba(90,113,150,.07)' }} />; })}</>;
 const PEOPLE = ['lucas', 'margarida', 'luzia', 'silvia', 'alex', 'bernardo', 'camila', 'cecilia', 'daiani', 'tatiane', 'yasmin'];
@@ -105,7 +109,7 @@ function ChapterCard({ t, n, title }) {
     <Clip src={CARD_BG[n][0]} from={a - .05} dur={CARD + .15} srcDur={CARD_BG[n][1]} blur={9} z0={1.2} z1={1.05} x0={-40} x1={40} />
     <AbsoluteFill style={{ background: 'radial-gradient(1200px 800px at 50% 45%, rgba(27,38,56,.6) 0%, rgba(14,19,28,.88) 78%)' }} />
     <AbsoluteFill style={{ transform: `scale(${z + out * .35}) rotate(${(p - .5) * 1.4}deg)`, filter: `blur(${out * 10}px)` }}>
-      <Glow y={470} r={700} a={.2 + .06 * Math.sin(t * 3.2)} /><Dust t={t * 2.4} a={.8} />
+      <Glow y={470} r={700} a={.2 + .06 * Math.sin(drift(t) * 3.2)} /><Dust t={drift(t) * 2.4} a={.8} />
       <Label t={t} t0={a + .1} top={290}>CAPÍTULO</Label>
       <Rise t={t} t0={a + .15} d={.9}><Center top={335} style={{ ...num, color: 'transparent', WebkitTextStroke: '3px rgba(255,255,255,.85)' }}>{pad(n)}</Center>
         <Center top={335} style={{ ...num, color: C.coral, clipPath: `inset(0 ${(1 - sweep) * 100}% 0 0)`, textShadow: '0 0 60px rgba(228,121,111,.45)' }}>{pad(n)}</Center></Rise>
@@ -157,7 +161,7 @@ function states(t) {
     st.icon = { x: 960, y: 360 - 40 * (1 - k), w: (40 + 380 * backO(pr(t, .35, 2.2))) * (1 + push * 7), ry: (1 - eo(pr(t, .35, 2.7))) * Math.PI * 3 + Math.sin(t * 1.1) * .25, rx: .15 + (1 - k) * .5, op: 1 - pr(t, 7.35, .35) }; }
   { const a = V.r27 - .2, b = CH[4] + .1; if (t > a && t < b) { const k = backO(pr(t, a, 1.0)), up = eo(pr(t, a, 3)), ko = eio(pr(t, b - .5, .45));
     st.icon = { x: 960, y: 330 - 50 * up, w: 300 * k * (1 + .12 * up) * (1 - ko), ry: (1 - eo(pr(t, a, 1.5))) * Math.PI * 2 + Math.sin(t) * .3, rx: .12 }; } }
-  { const a = F.end + 14.0; if (t > a) { const k = backO(pr(t, a, 1.1)); st.icon = { x: 960, y: 360, w: 270 * k, ry: (1 - eo(pr(t, a, 1.7))) * -Math.PI * 2 + Math.sin(t * 1.1) * .28, rx: .12 }; } }
+  { const a = F.end + 14.0; if (t > a) { const k = backO(pr(t, a, 1.1)); st.icon = { x: 960, y: 360, w: 270 * k, ry: (1 - eo(pr(t, a, 1.7))) * -Math.PI * 2 + Math.sin(drift(t) * 1.1) * .28, rx: .12 }; } }
   { const a = W('r10', 'cinco') - .05, b = V.r13 - .2; if (t > a && t < b) { const k = pr(t, a, .55), ko = eio(pr(t, b - .45, .4));
     st.num = { x: 1010, y: 390, h: 290 * (.86 + .14 * backO(k)) * (1 + .1 * Math.exp(-Math.pow((t - a - .1) * 6, 2))) * (1 - ko * .3), zk: Math.max(.02, backO(k)), ry: (1 - eo(pr(t, a, 1.4))) * .5 * Math.cos((t - a) * 3) - .12 + Math.sin(t) * .05, op: 1 - ko }; } }
   { const a = V.r39 - .25, b = V.r39m - .2; if (t > a && t < b) { const k = backO(pr(t, a, .8)), ko = eio(pr(t, b - .45, .4));
@@ -222,14 +226,14 @@ const Main = () => {
 
   return (
     <AbsoluteFill style={{ background: C.dark, overflow: 'hidden' }}>
-      <AbsoluteFill style={{ opacity: lightBg, background: C.bg }}><AbsoluteFill style={{ background: `radial-gradient(1300px 900px at 50% 0%, ${C.coralL} 0%, rgba(251,233,230,0) 60%), radial-gradient(1200px 800px at 50% 110%, ${C.slateL} 0%, rgba(227,233,243,0) 60%)` }} />{lightBg > 0 && <Orbs t={t} />}</AbsoluteFill>
+      <AbsoluteFill style={{ opacity: lightBg, background: C.bg }}><AbsoluteFill style={{ background: `radial-gradient(1300px 900px at 50% 0%, ${C.coralL} 0%, rgba(251,233,230,0) 60%), radial-gradient(1200px 800px at 50% 110%, ${C.slateL} 0%, rgba(227,233,243,0) 60%)` }} />{lightBg > 0 && <Orbs t={drift(t)} />}</AbsoluteFill>
       <AbsoluteFill style={{ transform: `${shake} ${whip ? `translateX(${whip.x}px)` : ''}`, filter: whip ? `blur(${whip.b}px)` : 'none' }}>
 
       {/* O · abertura: o ícone 3D entra */}
       {L('O', <Dark>
         <div style={{ position: 'absolute', left: 260, top: -340, width: 1400, height: 1400, borderRadius: '50%', opacity: eo(pr(t, 1.6, 1.2)), background: 'radial-gradient(closest-side, rgba(228,121,111,.30), rgba(228,121,111,0))' }} />
         {[0, 1, 2].map(i => <div key={i} style={{ position: 'absolute', left: -900 + ((t - .2 - i * .55) * 1500), top: -200, width: 260, height: 1500, transform: 'rotate(18deg)', background: 'linear-gradient(90deg, rgba(255,220,200,0), rgba(255,220,200,.07), rgba(255,220,200,0))' }} />)}
-        <Dust t={t} a={clamp(t - .3)} />
+        <Dust t={drift(t)} a={clamp(t - .3)} />
         {(() => { const k = pr(t, 2.4, 1.1); if (k <= 0 || k >= 1) return null; return <div style={{ position: 'absolute', left: 960 - 1100 * eo(k), top: 358, width: 2200 * eo(k), height: 4, borderRadius: 2, background: 'linear-gradient(90deg, rgba(228,121,111,0), rgba(255,230,220,.95), rgba(228,121,111,0))', opacity: 1 - k, boxShadow: '0 0 30px rgba(255,200,180,.8)' }} />; })()}
         <Label t={t} t0={2.6} t1={6.7} top={600}>REUNIÃO MENSAL · DEZEMBRO 2026</Label>
         <Rise t={t} t0={3.1} t1={4.85}><Center top={660} style={font(80, 700, { color: '#fff' })}>Novembro entrou para a história.</Center></Rise>
@@ -450,7 +454,7 @@ const Main = () => {
       <ChapterCard t={t} n={4} title="Dezembro chegou!" />
 
       {/* E1 · mas quem disse que acabou? */}
-      {L('E1', <Dark><Dust t={t} />
+      {L('E1', <Dark><Dust t={drift(t)} />
         <Rise t={t} t0={V.r28 - .05} d={.4}><Center top={400} style={font(90, 700, { color: '#fff' })}>Mas quem disse</Center></Rise>
         <Rise t={t} t0={W('r28', 'que') - .15} d={.4}><Center top={510} style={font(130, 700, { color: C.coral })}>que acabou?</Center></Rise>
       </Dark>)}
@@ -616,7 +620,7 @@ const Main = () => {
         <AbsoluteFill style={{ ...shadow, transform: `scale(${1 + 26 * Math.pow(eio(pr(t, S.F1[1] - .8, .8)), 2)})`, transformOrigin: '1202px 653px' }}>
         <Label t={t} t0={V.r40 - .1} top={220}>O ÚLTIMO MÊS DE</Label>
         <Rise t={t} t0={V.r40 + .1} d={1}><Center top={270} style={font(280, 700, { color: 'transparent', WebkitTextStroke: '3px rgba(255,255,255,.85)', letterSpacing: 6 })}>2026</Center></Rise>
-        <div style={{ position: 'absolute', top: 640, left: 960 - (12 * 26 + 11 * 18) / 2 }}>{Array.from({ length: 12 }, (_, i) => { const k = eo(pr(t, W('r40', 'ultimo') + i * .08, .35)), last = i === 11, pulse = last ? .5 + .5 * Math.sin(t * 5) : 0;
+        <div style={{ position: 'absolute', top: 640, left: 960 - (12 * 26 + 11 * 18) / 2 }}>{Array.from({ length: 12 }, (_, i) => { const k = eo(pr(t, W('r40', 'ultimo') + i * .08, .35)), last = i === 11, pulse = last ? .5 + .5 * Math.sin(drift(t) * 5) : 0;
           return <span key={i} style={{ display: 'inline-block', width: 26, height: 26, marginRight: i < 11 ? 18 : 0, borderRadius: 13, opacity: k, background: last ? C.gold : C.coral, boxShadow: last ? `0 0 ${18 + 18 * pulse}px rgba(242,180,90,.85)` : '0 0 14px rgba(228,121,111,.6)', transform: `scale(${last ? 1 + .25 * pulse : 1})` }} />; })}</div>
         <Rise t={t} t0={W('r40', 'dois') - .2}><Center top={730} style={font(46, 600, { color: 'rgba(255,255,255,.75)', letterSpacing: 4 })}>11 MESES ESCRITOS · 1 PARA FECHAR COM CHAVE DE OURO</Center></Rise>
         </AbsoluteFill>
@@ -656,7 +660,7 @@ const Main = () => {
         <Clip src="broll/bastidores.mp4" from={S.F5[0]} dur={V.r45 - .12 - S.F5[0]} blur={3} />
         <Clip src="broll/logistica.mp4" from={V.r45 - .12} dur={V.r46 - V.r45} start={.5} blur={3} />
         <Clip src="broll/inauguracao.mp4" from={V.r46 - .12} dur={S.F5[1] - V.r46 + .12} blur={3} />
-        <Grade a={.66} /><Dust t={t} a={.5} />
+        <Grade a={.66} /><Dust t={drift(t)} a={.5} />
         <AbsoluteFill style={{ ...shadow }}>
         {[['r44', 'Não existe grande empresa', 'sem grandes pessoas.', V.r45], ['r45', 'Não existe crescimento', 'sem colaboração.', V.r46], ['r46', 'Nenhuma conquista individual é maior', 'do que o que conquistamos juntos.', V.r47]].map(([k, l1, l2, nx]) => <div key={k}>
           <Rise t={t} t0={V[k] - .05} t1={nx - .35}><Center top={400} style={font(k === 'r46' ? 76 : 92, 700, { color: '#fff' })}>{{ r44: <>Não existe <K t={t} at={W('r44', 'grande')}>grande</K> empresa</>, r45: <>Não existe <K t={t} at={W('r45', 'crescimento')}>crescimento</K></>, r46: <>Nenhuma conquista <K t={t} at={W('r46', 'individual')}>individual</K> é maior</> }[k]}</Center></Rise>
@@ -677,7 +681,7 @@ const Main = () => {
       {L('F7', <>{(() => { const a = W('r48', 'dois', 2) - .1, k = eio(pr(t, a, .7)); return <>
         <Clip src="broll/h6_noite.mp4" from={S.F7[0]} dur={a + .8 - S.F7[0]} blur={3} />
         <AbsoluteFill style={{ clipPath: `inset(${(1 - k) * 100}% 0 0 0)` }}><Clip src="broll/sp_amanhecer.mp4" from={a} dur={S.F7[1] - a} blur={2} z0={1.12} z1={1.02} /></AbsoluteFill></>; })()}
-        <Grade a={.62} /><Dust t={t} a={.5} /><AbsoluteFill style={shadow}>
+        <Grade a={.62} /><Dust t={drift(t)} a={.5} /><AbsoluteFill style={shadow}>
         {(() => { const a = W('r48', 'dois', 2) - .1, k = eio(pr(t, a, .7)), num = font(300, 700, { letterSpacing: 6 });
           return <Rise t={t} t0={V.r48} d={.9}><Center top={230} style={{ ...num, color: '#fff' }}>202<span style={{ display: 'inline-block', position: 'relative', overflow: 'hidden', verticalAlign: 'top', height: 320, width: '.62em' }}>
             <span style={{ position: 'absolute', left: 0, top: -k * 320, width: '100%', textAlign: 'center' }}>6</span><span style={{ position: 'absolute', left: 0, top: 320 - k * 320, width: '100%', textAlign: 'center', color: C.coral }}>7</span></span></Center></Rise>; })()}
@@ -700,7 +704,7 @@ const Main = () => {
       </AbsoluteFill>)}
 
       {/* G · encerramento */}
-      {L('G', <Dark><Glow y={400} r={620} a={.22} /><Dust t={t} a={.6} />
+      {L('G', <Dark><Glow y={400} r={620} a={.22} /><Dust t={drift(t)} a={.6} />
         {[['Novembro foi histórico.', .7, 300, 72, '#fff'], ['Dezembro será especial.', 2.4, 400, 72, '#fff'], ['2027 será extraordinário.', 4.1, 500, 72, C.blush], ['O melhor da nossa história', 5.6, 640, 92, '#fff'], ['ainda está por vir.', 6.2, 745, 92, C.coral]].map(([s, d, y, sz, col]) =>
           <Rise key={s} t={t} t0={END + d} t1={END + 7.6} d={.9}><Center top={y} style={font(sz, 700, { color: col })}>{s}</Center></Rise>)}
         {/* o coração volta (fecha o círculo com a abertura) e a frase final */}
