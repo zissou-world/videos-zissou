@@ -15,7 +15,7 @@ subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', 'audio/music_A.mp3',
                 f"[0:a]aresample=44100,atrim=0:{CUT},afade=t=out:st={CUT - .25}:d=0.25[a];[1:a]aresample=44100,afade=t=in:d=0.04[b];[a][b]concat=n=2:v=0:a=1[m]",
                 '-map', '[m]', 'audio/music.wav'], check=True)
 WHIPS = [49.33, 58.29, 64.09, 120.44, 159.19, 167.89, 179.94, 188.09, V['r38'] - .11]
-SFX = [('swell', .1, -17), ('whoosh', .9, -15), ('impact', 2.4, -11), ('reveal', 2.45, -16), ('whoosh', 6.8, -14), ('reveal', 7.45, -15)]
+SFX = [('heartbeat', .25, -12), ('heartbeat', 1.3, -16), ('swell', .1, -17), ('whoosh', .9, -15), ('impact', 2.4, -11), ('reveal', 2.45, -16), ('whoosh', 6.8, -14), ('reveal', 7.45, -15)]
 SFX += [s for n, t in CH.items() for s in (('whoosh', t - .25, -17), ('reveal', t + .35, -20), ('braam', t - .02, -19))]
 SFX += [('whoosh', t - .18, -17) for t in WHIPS]
 SFX += [('impact', V['r08'] - .03, -9), ('sub_drop', V['r08'] - .03, -16), ('cheer', V['r08'] + .2, -16), ('impact', w('r10', 'cinco') - .05, -11), ('reveal', w('r10', 'cinco'), -17), ('pop', w('r11', 'mil') - .1, -18),
@@ -73,20 +73,28 @@ fc.append('[mus][vo]' + ''.join(sx) + f"amix=inputs={2 + len(sx)}:normalize=0:du
 open('audio/fc.txt', 'w').write(';'.join(fc))
 subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', *inp, '-filter_complex_script', 'audio/fc.txt', '-map', '[out]', '-ar', '48000', 'audio/mix_main.wav'], check=True)
 # abertura de impacto: loja cheia, R$ 5,5 mi, "Batemos um recorde!" (o próprio som do filme nesse ponto) e corte seco para o silêncio
-CO, HOLD, (H1, H2) = T['co'], T['hold'], T['holds']
-COS = [('whoosh', .22, -13), ('braam', .4, -11), ('amb_loja', .4, -4), ('impact', 1.37, -11), ('whoosh', 1.3, -15), ('riser_hit', .75, -15)]
+CO, HOLD, HS, REC = T['co'], T['hold'], T['holds'], T['rec']
+BEATS = [(.45, -5), (1.45, -5), (2.4, -4), (3.6, -5), (4.35, -9), (5.1, -5), (5.7, -7), (6.0, -6), (6.3, -4)]  # coração (igual a BEATS no Reuniao.jsx)
+COS = [('heartbeat', b - .03, g) for b, g in BEATS]
+COS += [('whoosh', 2.2, -15), ('braam', 2.4, -13), ('amb_loja', 2.4, -5), ('whoosh', 3.45, -16), ('impact', 3.6, -14), ('reveal', 3.65, -17),
+        ('whoosh', 4.95, -16), ('reveal', 5.1, -15), ('riser_hit', 4.75, -16)]
 ci, cf = ['-i', 'audio/mix_main.wav'], []
 for j, (k, t, g) in enumerate(COS):
-    ci += ['-i', f'audio/sfx/{k}.mp3']; lim = ',atrim=0:0.97,afade=t=out:st=0.8:d=0.17' if k.startswith('amb') else ''
+    ci += ['-i', f'audio/sfx/{k}.mp3']; lim = ',atrim=0:1.2,afade=t=out:st=1.0:d=0.2' if k.startswith('amb') else ''
     cf.append(f"[{j + 1}:a]aresample=48000,aformat=channel_layouts=stereo{lim},volume={g}dB,adelay={int(t * 1000)}|{int(t * 1000)}[c{j}]")
 seg = 38 / 30
-cf.append(f"[0:a]atrim={H1 + .02:.3f}:{H1 + .02 + seg:.3f},asetpts=PTS-STARTPTS,afade=t=out:st={seg - .22:.3f}:d=0.22,adelay=2300|2300[rec]")
+cf.append(f"[0:a]atrim={REC + .02:.3f}:{REC + .02 + seg:.3f},asetpts=PTS-STARTPTS,afade=t=out:st={seg - .22:.3f}:d=0.22,adelay=6300|6300[rec]")
 cf.append(''.join(f'[c{j}]' for j in range(len(COS))) + f"[rec]amix=inputs={len(COS) + 1}:normalize=0,apad,atrim=0:{CO}[co]")
-cf.append(f"[0:a]atrim=0:{H1},asetpts=PTS-STARTPTS,afade=t=out:st={H1 - .015:.3f}:d=0.015[m0]")
-cf.append(f"[0:a]atrim={H1}:{H2},asetpts=PTS-STARTPTS,afade=t=in:d=0.01,afade=t=out:st={H2 - H1 - .015:.3f}:d=0.015[m1]")
-cf.append(f"[0:a]atrim={H2},asetpts=PTS-STARTPTS,afade=t=in:d=0.01[m2]")
-cf.append(f"anullsrc=r=48000:cl=stereo,atrim=0:{HOLD}[z1];anullsrc=r=48000:cl=stereo,atrim=0:{HOLD}[z2]")
-cf.append("[co][m0][z1][m1][z2][m2]concat=n=6:v=0:a=1[out]")
+cuts = [0, *HS, None]
+for k in range(len(HS) + 1):
+    a, b = cuts[k], cuts[k + 1]
+    rng = f"atrim={a}" + (f":{b}" if b else '')
+    fi = ',afade=t=in:d=0.01' if a else ''
+    fo = f",afade=t=out:st={b - a - .015:.3f}:d=0.015" if b else ''
+    cf.append(f"[0:a]{rng},asetpts=PTS-STARTPTS{fi}{fo}[m{k}]")
+    if b: cf.append(f"anullsrc=r=48000:cl=stereo,atrim=0:{HOLD}[z{k}]")
+order = '[co]' + ''.join(f'[m{k}]' + (f'[z{k}]' if k < len(HS) else '') for k in range(len(HS) + 1))
+cf.append(order + f"concat=n={2 * len(HS) + 2}:v=0:a=1[out]")
 open('audio/fc_full.txt', 'w').write(';'.join(cf))
 subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', *ci, '-filter_complex_script', 'audio/fc_full.txt', '-map', '[out]', '-ar', '48000', 'audio/mix_raw.wav'], check=True)
 mm = subprocess.run(['ffmpeg', '-hide_banner', '-i', 'audio/mix_raw.wav', '-af', 'loudnorm=I=-14:TP=-1.0:LRA=11:print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr

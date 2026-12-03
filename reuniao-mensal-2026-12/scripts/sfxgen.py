@@ -1,6 +1,7 @@
 """Efeitos e ambientes (ElevenLabs Sound Effects). Uso: python3 scripts/sfxgen.py [nome ...] -> audio/sfx/<nome>.mp3"""
 import json, os, sys, urllib.request
 FX = {
+ 'heartbeat': ('single deep cinematic heartbeat, one lub-dub, close and warm, low thump, isolated, no music', 1.0),
  'braam': ('deep cinematic movie trailer braam, huge low brass hit with sub bass boom and long dark reverb tail', 4.0),
  'riser_hit': ('fast reverse cymbal swell rising into a punchy cinematic hit', 1.6),
  'sub_drop': ('deep cinematic sub bass drop boom, clean, powerful, short tail', 2.5),

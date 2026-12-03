@@ -94,18 +94,27 @@ const FaceRow = ({ t, t0, y = 820, s = 120, gap = 22 }) => { const w = PEOPLE.le
   return <>{PEOPLE.map((n, i) => <Face key={n} name={n} x={960 - w / 2 + s / 2 + i * (s + gap)} y={y + Math.sin(t * 1.2 + i) * 5} s={s} k={pr(t, t0 + i * .06, .55)} />)}</>; };
 const Label = ({ t, t0, t1, top, children, color = C.coral }) => <Rise t={t} t0={t0} t1={t1}><Center top={top} style={font(30, 600, { color, letterSpacing: 16 })}>{children}</Center></Rise>;
 
+// cartão de capítulo vivo do começo ao fim: imagem do capítulo desfocada em movimento, aproximação contínua, título palavra por palavra e feixe de luz
+const CARD_BG = { 1: ['broll/maos_time.mp4', 5], 2: ['broll/h4_black.mp4', 5], 3: ['broll/inauguracao.mp4', 5], 4: ['broll/natal_loja.mp4', 6], 5: ['broll/h1_amanhecer.mp4', 5] };
 function ChapterCard({ t, n, title }) {
   const a = CH[n], b = a + CARD; const e1 = env(t, a - .05, b + .05, .3, .35); if (e1 <= 0) return null;
-  const z = 1 + .05 * pr(t, a, CARD), out = eio(pr(t, b - .4, .4)), sweep = eio(pr(t, a + .25, 1.1));
-  const num = { ...font(270, 700, { letterSpacing: 4 }) };
-  return <Dark a={e1}><AbsoluteFill style={{ transform: `scale(${z + out * .35})`, filter: `blur(${out * 10}px)` }}>
-    <Glow y={470} r={700} a={.2} /><Dust t={t} a={.6} />
-    <Label t={t} t0={a + .1} top={290}>CAPÍTULO</Label>
-    <Rise t={t} t0={a + .15} d={.9}><Center top={335} style={{ ...num, color: 'transparent', WebkitTextStroke: '3px rgba(255,255,255,.85)' }}>{pad(n)}</Center>
-      <Center top={335} style={{ ...num, color: C.coral, clipPath: `inset(0 ${(1 - sweep) * 100}% 0 0)`, textShadow: '0 0 60px rgba(228,121,111,.45)' }}>{pad(n)}</Center></Rise>
-    <div style={{ position: 'absolute', top: 655, left: 960 - 330 * eo(pr(t, a + .4, .9)), width: 660 * eo(pr(t, a + .4, .9)), height: 3, borderRadius: 2, background: `linear-gradient(90deg, rgba(228,121,111,0), ${C.coral}, rgba(228,121,111,0))` }} />
-    <Rise t={t} t0={a + .55} d={.9}><Center top={690} style={font(88, 700, { color: '#fff' })}>{title}</Center></Rise>
-  </AbsoluteFill></Dark>;
+  const p = pr(t, a, CARD), z = 1 + .1 * eio(p), out = eio(pr(t, b - .4, .4)), sweep = eio(pr(t, a + .25, 1.1)), st = pr(t, a + 1.0, 1.4);
+  const num = { ...font(270, 700, { letterSpacing: 4 }) }, lw = 660 * eo(pr(t, a + .4, .9)) + 260 * eio(pr(t, a + 1.3, 1.7));
+  return <AbsoluteFill style={{ opacity: e1, overflow: 'hidden' }}>
+    <AbsoluteFill style={{ background: C.dark }} />
+    <Clip src={CARD_BG[n][0]} from={a - .05} dur={CARD + .15} srcDur={CARD_BG[n][1]} blur={9} z0={1.2} z1={1.05} x0={-40} x1={40} />
+    <AbsoluteFill style={{ background: 'radial-gradient(1200px 800px at 50% 45%, rgba(27,38,56,.6) 0%, rgba(14,19,28,.88) 78%)' }} />
+    <AbsoluteFill style={{ transform: `scale(${z + out * .35}) rotate(${(p - .5) * 1.4}deg)`, filter: `blur(${out * 10}px)` }}>
+      <Glow y={470} r={700} a={.2 + .06 * Math.sin(t * 3.2)} /><Dust t={t * 2.4} a={.8} />
+      <Label t={t} t0={a + .1} top={290}>CAPÍTULO</Label>
+      <Rise t={t} t0={a + .15} d={.9}><Center top={335} style={{ ...num, color: 'transparent', WebkitTextStroke: '3px rgba(255,255,255,.85)' }}>{pad(n)}</Center>
+        <Center top={335} style={{ ...num, color: C.coral, clipPath: `inset(0 ${(1 - sweep) * 100}% 0 0)`, textShadow: '0 0 60px rgba(228,121,111,.45)' }}>{pad(n)}</Center></Rise>
+      <div style={{ position: 'absolute', top: 655, left: 960 - lw / 2, width: lw, height: 3, borderRadius: 2, background: `linear-gradient(90deg, rgba(228,121,111,0), ${C.coral}, rgba(228,121,111,0))` }} />
+      <Center top={690} style={font(88, 700, { color: '#fff' })}>{title.split(' ').map((w, i) => { const k = eo5(pr(t, a + .5 + i * .16, .7));
+        return <span key={i} style={{ display: 'inline-block', marginRight: '.24em', opacity: clamp(k * 1.3), transform: `translateY(${(1 - k) * 40}px)`, filter: `blur(${(1 - k) * 10}px)` }}>{w}</span>; })}</Center>
+    </AbsoluteFill>
+    {st > 0 && st < 1 && <div style={{ position: 'absolute', top: -300, left: -700 + 3400 * eio(st), width: 260, height: 1700, transform: 'rotate(20deg)', mixBlendMode: 'screen', background: 'linear-gradient(90deg, rgba(255,220,200,0), rgba(255,220,200,.22), rgba(255,220,200,0))' }} />}
+  </AbsoluteFill>;
 }
 
 function DailyChart({ t, t0, t1, DAILY }) {
@@ -168,7 +177,7 @@ function Scene3D({ t, models }) {
 }
 
 // scene windows [in, out]; whip cuts listed separately
-const [HOLD1, HOLD2] = F.holds; // tela preta e silêncio logo antes de "Batemos um recorde!" e de "Dezembro chegou!"
+const HOLD1 = F.rec, [HOLD2] = F.holds; // tela preta e silêncio antes de "Dezembro chegou!"; HOLD1 é o ponto do recorde (abertura de impacto)
 const S = {
   O: [0, 7.8], A1: [10.75, 20.0], A2: [19.9, 23.75], A3: [23.65, 30.3], A4: [30.2, 36.7], A5: [36.6, 39.0],
   B1: [HOLD1, 43.88], B2: [43.82, 49.36], B3: [49.3, 58.32], B4: [58.26, 64.12], B5: [64.06, 77.05], B6: [77.0, 82.55], B7: [82.5, 88.55], B8: [88.5, 94.4], B9: [94.35, 99.2], B10: [99.15, 105.9], B11: [105.85, 111.5],
@@ -699,17 +708,29 @@ const CO = Math.round(F.co * 30), HF = Math.round(F.hold * 30);
 const Excerpt = ({ at, len, m, z0 = 1.08, z1 = 1.0 }) => <Sequence from={at} durationInFrames={len}><ExcerptInner len={len} m={m} z0={z0} z1={z1} /></Sequence>;
 const ExcerptInner = ({ len, m, z0, z1 }) => { const f = useCurrentFrame(), k = eo(f / len);
   return <AbsoluteFill style={{ transform: `scale(${z0 + (z1 - z0) * k})` }}><Sequence from={-Math.round(m * 30)} layout="none"><Main /></Sequence></AbsoluteFill>; };
+// abertura de impacto no ritmo do coração: escuro, batidas e "NOVEMBRO DE 2026"; cada imagem entra numa batida, com tempo para ler
+const BEATS = [.45, 1.45, 2.4, 3.6, 4.35, 5.1, 5.7, 6.0, 6.3];
 const ColdOpen = () => { const f = useCurrentFrame(), t = f / 30;
+  const [ok, setOk] = useState(false); const [hd] = useState(() => delayRender('cold open fonts'));
+  useEffect(() => { (async () => { const f2 = new FontFace('Zona', `url(${staticFile('ZonaPro-SemiBold.woff2')})`, { weight: '600' }); document.fonts.add(await f2.load()); setOk(true); continueRender(hd); })(); }, [hd]);
+  if (!ok) return null;
+  const pulse = BEATS.reduce((m, b) => Math.max(m, t >= b - .02 ? Math.exp(-(t - b) * 4.5) : 0), 0);
   return <AbsoluteFill style={{ background: '#000' }}>
+    {t < 2.45 && <>
+      <Glow y={520} r={260 + 160 * pulse} a={.12 + .32 * pulse} />
+      <Rise t={t} t0={.95} t1={2.05} d={.8}><Center top={494} style={font(50, 600, { color: C.coral, letterSpacing: 20 })}>NOVEMBRO DE 2026</Center></Rise>
+    </>}
     {/* 1 · loja cheia */}
-    <Sequence from={12} durationInFrames={29}><AbsoluteFill style={{ overflow: 'hidden' }}><ClipInnerStart src="broll/h4_black.mp4" rate={1.2} dur={29 / 30} start={1.2} z0={1.16} z1={1.04} /><Grade a={.25} /></AbsoluteFill></Sequence>
-    {/* 2 · R$ 5,5 milhões */}
-    <Excerpt at={41} len={28} m={W('r10', 'milhoes') + .45} z0={1.1} z1={1.02} />
-    {/* 3 · BATEMOS UM RECORDE! */}
-    <Excerpt at={69} len={38} m={HOLD1 + .02} z0={1.0} z1={1.06} />
-    {[12, 41, 69].map(a => f >= a && f < a + 5 ? <AbsoluteFill key={a} style={{ background: '#fff', opacity: 1 - (f - a) / 5 }} /> : null)}
+    <Sequence from={72} durationInFrames={36}><AbsoluteFill style={{ overflow: 'hidden' }}><ClipInnerStart src="broll/h4_black.mp4" rate={1} dur={36 / 30} start={1.0} z0={1.14} z1={1.04} /><Grade a={.25} /></AbsoluteFill></Sequence>
+    {/* 2 · R$ 5,5 milhões e 1.045 pedidos */}
+    <Excerpt at={108} len={45} m={W('r12', 'duas') + .5} z0={1.08} z1={1.0} />
+    {/* 3 · nova loja no BH Shopping */}
+    <Excerpt at={153} len={36} m={W('r24', 'be') + .5} z0={1.08} z1={1.0} />
+    {/* 4 · BATEMOS UM RECORDE! */}
+    <Excerpt at={189} len={38} m={HOLD1 + .02} z0={1.0} z1={1.06} />
+    {[72, 108, 153, 189].map(a => f >= a && f < a + 5 ? <AbsoluteFill key={a} style={{ background: '#fff', opacity: .7 * (1 - (f - a) / 5) }} /> : null)}
     <AbsoluteFill style={{ background: 'radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,.35) 100%)' }} />
-    {t < 3.6 && <Letterbox k={1} />}
+    {f >= 72 && f < 189 && <Letterbox k={1} />}
     <Grain frame={f} />
   </AbsoluteFill>; };
 export const Reuniao = () => {
