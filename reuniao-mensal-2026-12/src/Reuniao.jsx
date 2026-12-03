@@ -65,6 +65,12 @@ const Pill = ({ k, children, bg = C.coral, fg = '#fff', size = 40, style }) => k
 const Confetti = ({ t, t0, n = 60 }) => { const k = t - t0; if (k < 0) return null; const cols = [C.coral, C.slate, C.gold, C.blush, C.navy];
   return <>{Array.from({ length: n }, (_, i) => { const sp = 120 + (i * 37) % 160, x = (i * 173) % 1920 + Math.sin(k * 1.5 + i) * 40, y = -40 + ((k * sp + (i * 97) % 1100) % 1140);
     return <div key={i} style={{ position: 'absolute', left: x, top: y, width: i % 3 ? 16 : 9, height: i % 3 ? 7 : 9, borderRadius: i % 3 ? 2 : 5, background: cols[i % 5], opacity: clamp(k * 2) * .85, transform: `rotate(${k * 200 + i * 41}deg)` }} />; })}</>; };
+const Flare = ({ t, t0, y = 520, col = '255,214,196' }) => { const k = pr(t, t0 - .04, .9); if (k <= 0 || k >= 1) return null; const a = (1 - k) * (1 - k), w = 600 + 1700 * eo(k);
+  return <div style={{ position: 'absolute', left: 960 - w / 2, top: y - 60, width: w, height: 120, mixBlendMode: 'screen', pointerEvents: 'none', opacity: a }}>
+    <div style={{ position: 'absolute', left: 0, top: 57, width: w, height: 6, borderRadius: 3, background: `linear-gradient(90deg, rgba(${col},0), rgba(255,255,255,1) 50%, rgba(${col},0))` }} />
+    <div style={{ position: 'absolute', left: w * .15, top: 30, width: w * .7, height: 60, background: `radial-gradient(closest-side, rgba(${col},.55), rgba(${col},0))` }} /></div>; };
+const Grain = ({ frame }) => <AbsoluteFill style={{ pointerEvents: 'none', mixBlendMode: 'overlay', opacity: .16, overflow: 'hidden' }}>
+  <Img src={staticFile(`fx/grain_${frame % 4}.png`)} style={{ position: 'absolute', left: -((frame * 37) % 60), top: -((frame * 53) % 60), width: 1980, height: 1140, imageRendering: 'auto' }} /></AbsoluteFill>;
 const Glow = ({ x = 960, y = 540, r = 600, a = .26, col = '228,121,111' }) => <div style={{ position: 'absolute', left: x - r, top: y - r, width: r * 2, height: r * 2, borderRadius: '50%', background: `radial-gradient(closest-side, rgba(${col},${a}), rgba(${col},0))` }} />;
 const Dust = ({ t, n = 46, a = 1 }) => <>{Array.from({ length: n }, (_, i) => { const ang = i * 2.39996, r = 120 + (i * 53) % 760 + t * (14 + i % 7 * 5) % 300;
   return <div key={i} style={{ position: 'absolute', left: 960 + Math.cos(ang) * r * 1.5, top: 540 + Math.sin(ang) * r * .75, width: 2 + i % 4, height: 2 + i % 4, borderRadius: '50%', background: i % 3 ? 'rgba(255,200,185,.55)' : 'rgba(255,255,255,.5)', opacity: a * (.5 + .5 * Math.sin(t * 1.3 + i)) }} />; })}</>;
@@ -527,11 +533,10 @@ export const Reuniao = () => {
         <Rise t={t} t0={W('r39a', 'quem') - .2} t1={V.r39b - .35}><Center top={510} style={font(96, 700, { color: C.coral })}>quem faz a Zissou acontecer!</Center></Rise>
         <Label t={t} t0={V.r39b - .1} top={175}>ANIVERSARIANTES DE DEZEMBRO</Label>
         {(() => { const k = backO(pr(t, V.r39b - .1, .5)); return t > V.r39b - .1 && <Center top={220} style={{ transform: `scale(${k})`, ...font(120, 700, { color: C.navy }) }}>Parabéns!</Center>; })()}
-        {BDAY.map(([d, n, l], i) => { const k = eo5(pr(t, V.r39b + .9 + i * .16, .6)), cw = 405, gap = 28, x0 = 960 - (4 * cw + 3 * gap) / 2, x = x0 + (i % 4) * (cw + gap), y = 430 + Math.floor(i / 4) * 215;
-          return k > 0 && <div key={i} style={{ position: 'absolute', left: x, top: y + (1 - k) * 40, width: cw, height: 185, borderRadius: 28, background: '#fff', boxShadow: '0 24px 60px rgba(41,60,77,.12)', opacity: k, textAlign: 'center', boxSizing: 'border-box', paddingTop: 24 }}>
-            <div style={font(50, 700, { color: C.coral })}>{d}</div>
-            <div style={{ marginTop: 12, ...font(32, 700, { color: C.navy, letterSpacing: -.3 }) }}>{n}</div>
-            <div style={{ marginTop: 8, ...font(24, 600, { color: C.slate, letterSpacing: 2 }) }}>{l.toUpperCase()}</div></div>; })}
+        {BDAY.map(([d, n], i) => { const k = eo5(pr(t, V.r39b + .9 + i * .16, .6)), cw = 405, gap = 28, x0 = 960 - (4 * cw + 3 * gap) / 2, x = x0 + (i % 4) * (cw + gap), y = 450 + Math.floor(i / 4) * 175;
+          return k > 0 && <div key={i} style={{ position: 'absolute', left: x, top: y + (1 - k) * 40, width: cw, height: 145, borderRadius: 28, background: '#fff', boxShadow: '0 24px 60px rgba(41,60,77,.12)', opacity: k, textAlign: 'center', boxSizing: 'border-box', paddingTop: 24 }}>
+            <div style={font(48, 700, { color: C.coral })}>{d}</div>
+            <div style={{ marginTop: 12, ...font(34, 700, { color: C.navy, letterSpacing: -.3 }) }}>{n}</div></div>; })}
         <Burst t={t} t0={V.r39b} cy={300} n={110} />
       </>)}
 
@@ -541,11 +546,10 @@ export const Reuniao = () => {
         <Label t={t} t0={V.r39c - .1} top={200}>TEMPO DE CASA · DEZEMBRO</Label>
         <Rise t={t} t0={V.r39c}><Center top={250} style={font(70, 700, { color: C.navy })}>Obrigado por mais um ano</Center></Rise>
         <Rise t={t} t0={W('r39c', 'historia') - .2}><Center top={340} style={font(70, 700, { color: C.coral })}>de história com a gente!</Center></Rise>
-        {CASA.map(([y, n, a], i) => { const k = eo5(pr(t, W('r39c', 'completa') + i * .25, .7)), cw = 500, gap = 40, x = 960 - (3 * cw + 2 * gap) / 2 + i * (cw + gap);
-          return k > 0 && <div key={i} style={{ position: 'absolute', left: x, top: 500 + (1 - k) * 40, width: cw, height: 300, borderRadius: 32, background: '#fff', boxShadow: '0 30px 80px rgba(41,60,77,.13)', opacity: k, textAlign: 'center', boxSizing: 'border-box', paddingTop: 40 }}>
+        {CASA.map(([y, n], i) => { const k = eo5(pr(t, W('r39c', 'completa') + i * .25, .7)), cw = 500, gap = 40, x = 960 - (3 * cw + 2 * gap) / 2 + i * (cw + gap);
+          return k > 0 && <div key={i} style={{ position: 'absolute', left: x, top: 500 + (1 - k) * 40, width: cw, height: 250, borderRadius: 32, background: '#fff', boxShadow: '0 30px 80px rgba(41,60,77,.13)', opacity: k, textAlign: 'center', boxSizing: 'border-box', paddingTop: 40 }}>
             <div style={font(96, 700, { color: C.coral })}>{y}</div>
-            <div style={{ marginTop: 22, padding: '0 24px', ...font(34, 700, { color: C.navy, lineHeight: 1.15 }) }}>{n}</div>
-            {a && <div style={{ marginTop: 12, ...font(24, 600, { color: C.slate, letterSpacing: 2 }) }}>{a.toUpperCase()}</div>}</div>; })}
+            <div style={{ marginTop: 22, padding: '0 24px', ...font(36, 700, { color: C.navy, lineHeight: 1.15 }) }}>{n}</div></div>; })}
       </>)}
 
       <ChapterCard t={t} n={5} title="O melhor ainda está por vir" />
@@ -647,10 +651,12 @@ export const Reuniao = () => {
         </ThreeCanvas>
       </AbsoluteFill>
       {whip && <AbsoluteFill style={{ pointerEvents: 'none', opacity: whip.s * .5, background: 'linear-gradient(90deg, rgba(255,255,255,0), rgba(255,240,230,.9) 50%, rgba(255,255,255,0))' }} />}
+      {[...HITS, 2.42, F.end + 8.05].map((t0, i) => <Flare key={'fl' + i} t={t} t0={t0} y={t0 > F.end ? 360 : t0 < 3 ? 358 : 520} />)}
       {HITS.map((t0, i) => t > t0 - .05 && t < t0 + .5 ? <AbsoluteFill key={i} style={{ background: 'radial-gradient(circle at 50% 45%, rgba(255,255,255,.95), rgba(255,255,255,0) 60%)', opacity: 1 - pr(t, t0, .45), pointerEvents: 'none' }} /> : null)}
       {/* mergulho no ícone da abertura: flash branco para o capítulo 1 */}
       {t > 7.2 && t < 8.3 && <AbsoluteFill style={{ background: '#fff', opacity: Math.sin(pr(t, 7.2, 1.1) * Math.PI) * .9, pointerEvents: 'none' }} />}
       <AbsoluteFill style={{ background: 'radial-gradient(ellipse at center, rgba(0,0,0,0) 60%, rgba(0,0,0,.22) 100%)', pointerEvents: 'none' }} />
+      <Grain frame={frame} />
       <AbsoluteFill style={{ background: '#000', opacity: Math.max(1 - eo(pr(t, 0, .9)), eio(pr(t, D - 1.2, 1.2))), pointerEvents: 'none' }} />
     </AbsoluteFill>
   );
