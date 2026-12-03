@@ -1,6 +1,6 @@
 # Reunião mensal Zissou · Dezembro 2026 · filme
 
-**Formato:** 5min10s · 16:9 · 1920×1080 · 30 fps.
+**Formato:** 5min09s · 16:9 · 1920×1080 · 30 fps.
 **Linguagem:** filme de cinema no estilo Apple / Stripe:
 - tipografia grande e centralizada, nas cores Zissou (coral, ardósia e azul-noite);
 - palco claro para os números e momentos escuros e cinematográficos para a emoção;
@@ -9,7 +9,7 @@
 
 **Linguagem de cinema (v4):**
 - **Abertura de impacto (cold open), 8 s, no ritmo do coração:** escuro com batidas de coração e um brilho coral pulsando, "NOVEMBRO DE 2026"; depois cada imagem entra numa batida, com tempo para ler (loja cheia, R$ 5,5 mi + 1.045 pedidos, nova loja no BH Shopping, "BATEMOS UM RECORDE!", sem a locução: a voz fica guardada para o momento real), corte seco para o preto e só então a abertura com o ícone, com o coração ainda batendo baixinho.
-- **Silêncio antes do grande momento:** 1 s de tela preta e som zerado logo depois de "Mas quem disse que acabou?", antes de "Dezembro chegou!". (O silêncio antes de "Batemos um recorde!" saiu: logo depois do cartão do capítulo 2, parecia que o vídeo tinha travado.)
+- **Sem pausas em tela preta:** os silêncios de 1 s antes de "Batemos um recorde!" e de "Dezembro chegou!" saíram, porque pareciam travamento. Agora "Mas quem disse que acabou?" corta seco para "DEZEMBRO CHEGOU!".
 - **Cartões de capítulo vivos do começo ao fim:** imagem do capítulo desfocada em movimento por trás, aproximação contínua, título entrando palavra por palavra e um feixe de luz passando (antes ficavam parados ~2 s e pareciam travar).
 - **Câmera sempre em movimento** nas telas gráficas: aproximação lenta com leve giro em perspectiva, sem tirar o texto do centro, e bolhas de luz ao fundo em outra velocidade (paralaxe).
 - **Imagens por trás do capítulo 5:** loja de Natal, bastidores, logística, inauguração, loja cheia, noite e amanhecer, com troca a cada 3 a 5 segundos.
@@ -67,7 +67,7 @@ A narração completa está em `roteiro.json` (54 falas, cada uma com o seu esti
 - A trilha abaixa sob cada fala, com a voz cerca de 18 dB acima.
 - 101 efeitos sincronizados (whooshes, impactos, pops, aplausos, grave de cinema nos cartões de capítulo), mais a buzina Zissou no final.
 - Som ambiente bem baixo embaixo das cenas filmadas (cidade de manhã, loja, Natal, quarto, escritório), gerado com ElevenLabs (`scripts/sfxgen.py`).
-- Abertura de impacto e o silêncio antes de "Dezembro chegou!" montados em `scripts/mix.py`.
+- Abertura de impacto montada em `scripts/mix.py`.
 - Loudness final de −14 LUFS.
 
 ## Cuidados

@@ -24,6 +24,7 @@ for k in R:
 END = round(t + .9, 2); DUR = round(END + 18.5, 2)  # +6 s: frase do Steve Jobs antes do logo
 CO, HOLD = 8.4, 1.0  # abertura de impacto (cold open) e silêncios antes dos dois grandes momentos
 REC = round(vo['r08'] - .04, 2)  # ponto do "Batemos um recorde!" usado na abertura de impacto
-HOLDS = [round(vo['r29'] - .04, 2)]  # o silêncio antes do recorde saiu: logo depois do cartão do capítulo 2 parecia travamento
-json.dump({'fps': 30, 'co': CO, 'hold': HOLD, 'holds': HOLDS, 'rec': REC, 'total': round(CO + DUR + HOLD * len(HOLDS), 2), 'intro': INTRO, 'vo': vo, 'chapters': chapters, 'voEnd': round(t, 2), 'end': END, 'duration': DUR, 'words': words}, open('src/film.json', 'w'), ensure_ascii=False)
+DEZ = round(vo['r29'] - .04, 2)  # corte seco de "que acabou?" para "DEZEMBRO CHEGOU!"
+HOLDS = []  # os silêncios em tela preta saíram: pareciam travamento
+json.dump({'fps': 30, 'co': CO, 'hold': HOLD, 'holds': HOLDS, 'rec': REC, 'dez': DEZ, 'total': round(CO + DUR + HOLD * len(HOLDS), 2), 'intro': INTRO, 'vo': vo, 'chapters': chapters, 'voEnd': round(t, 2), 'end': END, 'duration': DUR, 'words': words}, open('src/film.json', 'w'), ensure_ascii=False)
 print('duração', DUR, 'cap4', [c for c in chapters if c['n'] == 4][0]['t'], chapters)

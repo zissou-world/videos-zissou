@@ -177,7 +177,7 @@ function Scene3D({ t, models }) {
 }
 
 // scene windows [in, out]; whip cuts listed separately
-const HOLD1 = F.rec, [HOLD2] = F.holds; // tela preta e silêncio antes de "Dezembro chegou!"; HOLD1 é o ponto do recorde (abertura de impacto)
+const HOLD1 = F.rec, HOLD2 = F.dez; // HOLD1: ponto do recorde (abertura de impacto); HOLD2: corte seco para "DEZEMBRO CHEGOU!"
 const S = {
   O: [0, 7.8], A1: [10.75, 20.0], A2: [19.9, 23.75], A3: [23.65, 30.3], A4: [30.2, 36.7], A5: [36.6, 39.0],
   B1: [HOLD1, 43.88], B2: [43.82, 49.36], B3: [49.3, 58.32], B4: [58.26, 64.12], B5: [64.06, 77.05], B6: [77.0, 82.55], B7: [82.5, 88.55], B8: [88.5, 94.4], B9: [94.35, 99.2], B10: [99.15, 105.9], B11: [105.85, 111.5],
@@ -352,12 +352,12 @@ const Main = () => {
       {L('B7', <>
         {[['PLANEJAMENTO.', 'planejamento', 'broll/bastidores.mp4', 0], ['CRIATIVIDADE.', 'criatividade', 'broll/amigo.mp4', 1], ['TECNOLOGIA.', 'tecnologia', 'broll/tablet_data.mp4', 1], ['DEDICAÇÃO.', 'dedicacao', 'broll/maos_time.mp4', 2],
           ['ATENDIMENTO.', 'atendimento', 'broll/posvenda.mp4', 2], ['OPERAÇÃO.', 'operacao', 'broll/h4_black.mp4', 1], ['LOGÍSTICA.', 'logistica', 'broll/logistica.mp4', 1]].map(([word, w, src, st], i, arr) => {
-          const a = i ? W('r18', w) - .12 : 82.5, b = i < arr.length - 1 ? W('r18', arr[i + 1][1]) - .12 : 88.6;
+          const a = i ? W('r18', w) - .12 : 82.5, b = i < arr.length - 1 ? W('r18', arr[i + 1][1]) - .12 : 88.6, p0 = W('r18', w) - .12; // a palavra só entra quando é falada
           return <Sequence key={w} from={Math.round(a * 30)} durationInFrames={Math.max(1, Math.round((b - a) * 30))} layout="none"><AbsoluteFill>
             <ClipInnerStart src={src} rate={1} dur={b - a} start={st} z0={1.12} z1={1.04} /><Grade a={.5} />
-            <Punch t={t} t0={a} top={455} style={big(150, i === 6 ? C.blush : '#fff', { letterSpacing: 6 })}>{word}</Punch>
+            <Punch t={t} t0={p0} top={455} style={big(150, i === 6 ? C.blush : '#fff', { letterSpacing: 6 })}>{word}</Punch>
           </AbsoluteFill></Sequence>; })}
-        <Rise t={t} t0={V.r18 - .05} t1={W('r18', 'planejamento') - .2}><Center top={470} style={big(90)}>Existe…</Center></Rise>
+        <Rise t={t} t0={V.r18 - .05} t1={W('r18', 'planejamento') + .45}><Center top={335} style={big(72, 'rgba(255,255,255,.9)')}>Existe…</Center></Rise>
         <Letterbox />
       </>)}
 
