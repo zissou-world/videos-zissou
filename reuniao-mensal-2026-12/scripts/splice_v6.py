@@ -12,12 +12,14 @@ for a, b in zip(bounds, bounds[1:]):
     if a == H2: pieces.append(('o', old(H2) - 30, 30))  # 1 s preto antes de "Dezembro chegou!" (já existe no v4)
     if any(a >= c0 and b <= c1 for c0, c1 in cards): pieces.append(('r', new(a), b - a))
     else: pieces.append(('o', old(a), b - a))
+count = lambda o: int(subprocess.run(['ffprobe', '-v', 'error', '-count_frames', '-select_streams', 'v', '-show_entries', 'stream=nb_read_frames', '-of', 'csv=p=0', o], capture_output=True, text=True).stdout.strip().split(',')[0] or 0)
 os.makedirs('out/v6', exist_ok=True); lst = []
 for i, (k, s0, n) in enumerate(pieces):
     o = f'out/v6/p{i:02d}.mp4'; lst.append(o)
+    if os.path.exists(o) and count(o) == n: print(i, 'pronto'); continue
     if k == 'r': subprocess.run(['npx', 'remotion', 'render', 'Reuniao', o, f'--frames={s0}-{s0 + n - 1}', '--muted', '--log=error'], check=True)
     else: subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{s0 / 30:.6f}', '-i', 'out/reuniao_v4.mp4', '-frames:v', str(n), '-an', '-c:v', 'libx264', '-crf', '12', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', o], check=True)
-    got = int(subprocess.run(['ffprobe', '-v', 'error', '-count_frames', '-select_streams', 'v', '-show_entries', 'stream=nb_read_frames', '-of', 'csv=p=0', o], capture_output=True, text=True).stdout)
+    got = count(o)
     print(i, k, s0, n, 'got', got, flush=True); assert got == n, o
 open('out/v6/list.txt', 'w').write(''.join(f"file '{os.path.basename(x)}'\n" for x in lst))
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', 'out/v6/list.txt', '-i', 'public/mix_v4.wav', '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-crf', '16', '-preset', 'medium',
