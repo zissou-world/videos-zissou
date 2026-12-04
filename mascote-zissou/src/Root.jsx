@@ -9,4 +9,6 @@ export const Root = () => (<>
   <Composition id="BrancoNavy" component={Mascote} width={1920} height={1080} fps={30} durationInFrames={Math.round(DURATION * 30)} defaultProps={{ audio: false, skin: 'white', bg: 'navy' }} />
   <Composition id="CoralNavy" component={Mascote} width={1920} height={1080} fps={30} durationInFrames={Math.round(DURATION * 30)} defaultProps={{ audio: false, skin: 'coral', bg: 'navy' }} />
   <Composition id="FalaBranco" component={Fala} width={1920} height={1080} fps={30} durationInFrames={Math.round(FALA_DUR * 30)} defaultProps={{ audio: true, skin: 'white', bg: 'coral' }} />
+  <Composition id="Pixar" component={Mascote} width={1920} height={1080} fps={30} durationInFrames={Math.round(DURATION * 30)} defaultProps={{ audio: false, skin: 'porcelana', bg: 'noite' }} />
+  <Composition id="FalaPixar" component={Fala} width={1920} height={1080} fps={30} durationInFrames={Math.round(FALA_DUR * 30)} defaultProps={{ audio: true, skin: 'porcelana', bg: 'noite' }} />
 </>);

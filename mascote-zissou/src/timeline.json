@@ -4,14 +4,88 @@
   "seg": 3.6,
   "outro": 4.2,
   "reactions": [
-    { "id": "ola", "label": "OLÁ!", "sub": "recebendo o cliente" },
-    { "id": "feliz", "label": "FELIZ", "sub": "cliente satisfeito" },
-    { "id": "surpreso", "label": "SURPRESO", "sub": "oferta imperdível" },
-    { "id": "pensando", "label": "PENSANDO", "sub": "buscando a melhor solução" },
-    { "id": "confiante", "label": "CONFIANTE", "sub": "bora vender!" },
-    { "id": "apaixonado", "label": "APAIXONADO", "sub": "venda fechada" },
-    { "id": "preocupado", "label": "PREOCUPADO", "sub": "cliente sem resposta" },
-    { "id": "sonolento", "label": "SONOLENTO", "sub": "hora de testar o colchão" },
-    { "id": "celebrando", "label": "CELEBRANDO", "sub": "meta batida!" }
-  ]
+    {
+      "id": "ola",
+      "label": "OLÁ!",
+      "sub": "recebendo o cliente"
+    },
+    {
+      "id": "feliz",
+      "label": "FELIZ",
+      "sub": "cliente satisfeito"
+    },
+    {
+      "id": "surpreso",
+      "label": "SURPRESO",
+      "sub": "oferta imperdível"
+    },
+    {
+      "id": "pensando",
+      "label": "PENSANDO",
+      "sub": "buscando a melhor solução"
+    },
+    {
+      "id": "confiante",
+      "label": "CONFIANTE",
+      "sub": "bora vender!"
+    },
+    {
+      "id": "apaixonado",
+      "label": "APAIXONADO",
+      "sub": "venda fechada"
+    },
+    {
+      "id": "preocupado",
+      "label": "PREOCUPADO",
+      "sub": "cliente sem resposta"
+    },
+    {
+      "id": "sonolento",
+      "label": "SONOLENTO",
+      "sub": "hora de testar o colchão"
+    },
+    {
+      "id": "celebrando",
+      "label": "CELEBRANDO",
+      "sub": "meta batida!"
+    }
+  ],
+  "adulto": {
+    "ola": {
+      "label": "ACOLHEDOR",
+      "sub": "recebendo o cliente"
+    },
+    "feliz": {
+      "label": "SATISFEITO",
+      "sub": "cliente bem atendido"
+    },
+    "surpreso": {
+      "label": "SURPRESO",
+      "sub": "uma condição especial"
+    },
+    "pensando": {
+      "label": "ANALISANDO",
+      "sub": "a melhor solução para cada cliente"
+    },
+    "confiante": {
+      "label": "CONFIANTE",
+      "sub": "segurança na recomendação"
+    },
+    "apaixonado": {
+      "label": "ENCANTADO",
+      "sub": "venda fechada"
+    },
+    "preocupado": {
+      "label": "ATENTO",
+      "sub": "cliente sem resposta"
+    },
+    "sonolento": {
+      "label": "EM REPOUSO",
+      "sub": "o sono que a gente vende"
+    },
+    "celebrando": {
+      "label": "ORGULHOSO",
+      "sub": "meta batida"
+    }
+  }
 }
