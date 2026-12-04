@@ -1,7 +1,8 @@
-"""Testa vozes de personagem para o Little Blue: gera a fala com tempos por letra e confere a pronúncia de "Little Blue" em inglês (STT em inglês só no trecho do nome)."""
+"""Testa vozes de personagem para o Little Blue: gera a fala com tempos por letra e confere a pronúncia de "Little Blue" em inglês (STT em inglês só no trecho do nome).
+Uso: python3 scripts/lb_vozes.py ["texto da fala"]   (sem texto, usa a fala de apresentação)"""
 import json, os, sys, base64, subprocess, urllib.request, urllib.error
 KEY = os.environ.get('ELEVENLABS_API_KEY', 'proxy-injected')
-TXT = sys.argv[2] if len(sys.argv) > 2 else "Olá! Eu sou o Little Blue, o mascote da Ziçu. Sou feito do mesmo tecido dos nossos colchões... pra deixar o seu dia mais leve. Prazer!"
+TXT = sys.argv[1] if len(sys.argv) > 1 else "Olá! Eu sou o Little Blue, o mascote da Ziçu. Sou feito do mesmo tecido dos nossos colchões... pra deixar o seu dia mais leve. Prazer!"
 VOZES = {'jonas': 'IGmfzACCDHYu8YfQJuVi', 'zel': 'O4zHchxaTYyyLhoM3tNt', 'nikolas': 'qFUlzR6oDn8rdvk5O5jr'}
 def tts(nome, vid, model, tag):
     body = {'text': TXT, 'model_id': model, 'language_code': 'pt', 'voice_settings': {'stability': .5 if model == 'eleven_v3' else .32, 'similarity_boost': .8, 'style': .55, 'use_speaker_boost': True}}

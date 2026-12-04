@@ -13,4 +13,6 @@ export const Root = () => (<>
   <Composition id="FalaPixar" component={Fala} width={1920} height={1080} fps={30} durationInFrames={Math.round(FALA_DUR * 30)} defaultProps={{ audio: true, skin: 'porcelana', bg: 'noite' }} />
   <Composition id="LittleBlue" component={LittleBlue} width={1920} height={1080} fps={30} durationInFrames={Math.round(LB_DUR * 30)} defaultProps={{ audio: true }} />
   <Composition id="LittleBlueMudo" component={LittleBlue} width={1920} height={1080} fps={30} durationInFrames={Math.round(LB_DUR * 30)} defaultProps={{ audio: false }} />
+  <Composition id="PixarAlpha" component={Mascote} width={1920} height={1080} fps={30} durationInFrames={Math.round(DURATION * 30)} defaultProps={{ audio: false, skin: 'porcelana', bg: 'noite', alpha: true }} />
+  <Composition id="LittleBlueAlpha" component={LittleBlue} width={1920} height={1080} fps={30} durationInFrames={Math.round(LB_DUR * 30)} defaultProps={{ audio: false, alpha: true }} />
 </>);

@@ -525,7 +525,8 @@ const Cine = ({ t }) => <>
   {Array.from({ length: 38 }, (_, i) => { const x = (i * 257) % 1920 + Math.sin(t * .2 + i) * 40, y = (i * 173) % 900 + Math.cos(t * .17 + i * 1.7) * 30, r = 1.5 + (i % 4);
     return <div key={i} style={{ position: 'absolute', left: x, top: y, width: r * 2, height: r * 2, borderRadius: '50%', background: i % 5 ? 'rgba(190,210,245,.5)' : 'rgba(255,170,155,.55)', filter: `blur(${i % 3}px)`, opacity: .25 + .35 * (.5 + .5 * Math.sin(t * .8 + i)) }} />; })}
 </>;
-const Main = ({ mode, skin = 'coral', bg = 'cream' }) => {
+// alpha: só o personagem e a sombra, fundo transparente (para sobrepor em outros vídeos)
+const Main = ({ mode, skin = 'coral', bg = 'cream', alpha = false }) => {
   TH = THEMES[bg]; ADULT = skin === 'porcelana';
   const frame = useCurrentFrame(); const t = frame / 30;
   const [M, setM] = useState(null);
@@ -540,12 +541,14 @@ const Main = ({ mode, skin = 'coral', bg = 'cream' }) => {
   const DD = mode === 'fala' ? FALA.dur : mode === 'lb' ? LB.dur : D, fadeIn = pr(t, 0, .35), fadeOut = 1 - pr(t, DD - .45, .45);
   const shH = clamp(1 - (P.hop + P.jy + Math.max(0, P.drop)) / 400), shW = 560 * (.55 + .45 * shH) * P.sx * (1 + .6 * P.q) * P.zoom * P.cz;
   return (
-    <AbsoluteFill style={{ background: TH.base, overflow: 'hidden' }}>
+    <AbsoluteFill style={{ background: alpha ? 'transparent' : TH.base, overflow: 'hidden' }}>
+      {!alpha && <>
       <AbsoluteFill style={{ background: TH.wash }} />
       {TH.orbs && <Orbs t={t} />}
       {mode === 'lb' && <AbsoluteFill style={{ opacity: eo(pr(t, .25, 1.1)) }}><ZPat t={t} k={1} /></AbsoluteFill>}
       {TH.cine && <AbsoluteFill style={{ opacity: mode === 'lb' ? eo(pr(t, .25, 1.1)) : 1 }}><Cine t={t} /></AbsoluteFill>}
       <div style={{ position: 'absolute', left: 960 - 520, top: 140, width: 1040, height: 760, borderRadius: '50%', background: `radial-gradient(closest-side, ${TH.halo}, rgba(255,255,255,0))` }} />
+      </>}
       <div style={{ position: 'absolute', left: 960 + P.jx - shW / 2, top: BASE_Y - 24 + P.cy, width: shW, height: 50, borderRadius: '50%', background: `radial-gradient(closest-side, ${TH.sh}, rgba(0,0,0,0))`, opacity: .4 + .6 * shH }} />
       <AbsoluteFill>
         <ThreeCanvas width={1920} height={1080} flat shadows camera={{ fov: 30, position: [0, 0, 10], near: .1, far: 100 }} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}>
@@ -554,18 +557,20 @@ const Main = ({ mode, skin = 'coral', bg = 'cream' }) => {
       </AbsoluteFill>
       {!ADULT && <Extras t={t} id={id} lt={lt} P={P} />}
       {!ADULT && id === 'celebrando' && <Burst t={lt} t0={.95} />}
+      {!alpha && <>
       {TH.cine && <AbsoluteFill style={{ background: 'radial-gradient(1400px 900px at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%)' }} />}
       {mode === 'fala' ? <FalaCaption t={t} /> : mode === 'lb' ? <LBFront t={t} /> : <Caption t={t} />}
       <Grain frame={frame} />
       <AbsoluteFill style={{ background: '#000', opacity: 1 - fadeIn * fadeOut }} />
+      </>}
     </AbsoluteFill>
   );
 };
 
-export const Mascote = ({ audio = true, skin = 'coral', bg = 'cream' }) => <AbsoluteFill style={{ background: '#000' }}>{audio && <Audio src={staticFile('mix.wav')} />}<Main skin={skin} bg={bg} /></AbsoluteFill>;
+export const Mascote = ({ audio = true, skin = 'coral', bg = 'cream', alpha = false }) => <AbsoluteFill style={{ background: alpha ? 'transparent' : '#000' }}>{audio && <Audio src={staticFile('mix.wav')} />}<Main skin={skin} bg={bg} alpha={alpha} /></AbsoluteFill>;
 
 export const FALA_DUR = FALA.dur;
 export const Fala = ({ audio = true, skin = 'coral', bg = 'cream' }) => <AbsoluteFill style={{ background: '#000' }}>{audio && <Audio src={staticFile('fala_mix.wav')} />}<Main mode="fala" skin={skin} bg={bg} /></AbsoluteFill>;
 
 export const LB_DUR = LB.dur;
-export const LittleBlue = ({ audio = true, skin = 'porcelana', bg = 'noite' }) => <AbsoluteFill style={{ background: '#000' }}>{audio && <Audio src={staticFile('lb_mix.wav')} />}<Main mode="lb" skin={skin} bg={bg} /></AbsoluteFill>;
+export const LittleBlue = ({ audio = true, skin = 'porcelana', bg = 'noite', alpha = false }) => <AbsoluteFill style={{ background: alpha ? 'transparent' : '#000' }}>{audio && <Audio src={staticFile('lb_mix.wav')} />}<Main mode="lb" skin={skin} bg={bg} alpha={alpha} /></AbsoluteFill>;

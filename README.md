@@ -1,10 +1,13 @@
 # Vídeos Zissou
 
+> **Mascote:** o Little Blue está pronto para entrar em qualquer vídeo. Clipes com fundo transparente, poses, voz e guia do personagem em `assets-comuns/little-blue/`.
+
 Projetos de vídeo feitos em código (three.js + canvas, renderizados com Chromium headless e ffmpeg).
 
 | Pasta | Vídeo | Situação |
 |---|---|---|
 | `reuniao-mensal-2026-10/` | Reunião mensal de outubro/2026, com fotos do time (2m18s) | Projeto completo. Entregas finais em `entregas/`. |
+| `mascote-zissou/` | **Little Blue**, o mascote da Zissou: personagem 3D, reações e apresentação falada | Kit pronto para reaproveitar em `assets-comuns/little-blue/`. |
 
 ## Histórico
 - Antes deste repositório existir, foram feitos "Vendas é disciplina" (funil) e as duas primeiras versões de "A maior Black da nossa história" (57s e 80s), mais a primeira reunião mensal sem fotos.

@@ -1,5 +1,8 @@
 # Recursos comuns aos vídeos
 
+## Little Blue, o mascote
+`little-blue/` tem o vídeo de apresentação, clipes com fundo transparente (entrada, 9 reações, apresentação com voz), poses em PNG e o guia do personagem: visual, voz Jonas na ElevenLabs e pronúncia. Veja `little-blue/README.md`.
+
 - `sfx/buzina_zissou.mp3`: buzina oficial dos vídeos Zissou, enviada pelo Marcio. O silêncio do início e do fim foi cortado, e o som dura cerca de 3,5 s.
   - Use nos momentos de comemoração, como o "Bora vender!" e as metas batidas.
   - Nos projetos, copie como `audio/sfx/horn.mp3`; o `mix.py` usa o nome `horn`.

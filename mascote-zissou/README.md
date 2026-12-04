@@ -45,3 +45,9 @@ python3 scripts/mix.py      # public/mix.wav a -14 LUFS
 npx remotion render Mascote out/mascote.mp4
 COMP=MascoteMudo node scripts/stills.mjs out/stills 96,177,285   # quadros soltos para revisão
 ```
+
+## Little Blue (versão final)
+- Apresentação falada: composição `LittleBlue` (16,6 s). A versão sem fundo é `LittleBlueAlpha`; as reações sem fundo estão em `PixarAlpha`.
+- Áudio: `python3 scripts/lb.py [--gerar]`, com a voz em `audio/lb2/jonas_v2`. Vozes testadas por `scripts/lb_vozes.py`.
+- Kit para outros vídeos: `bash scripts/kit.sh` gera `../assets-comuns/little-blue/` (clipes WebM com alfa e poses PNG).
+- Entrada no espírito da animação de longa: parâmetros `jx`, `jy` e `q` (deslocamento, pulo e squash apoiado no chão), que não são amortecidos no estilo adulto.
