@@ -5,6 +5,7 @@ import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import TL from './timeline.json';
+import FALA from './fala.json';
 
 // Protótipo do mascote Zissou: o ícone 3D ganha olhos, pálpebras, sobrancelhas, boca e bochechas,
 // com um "rig" de expressões controlado por parâmetros (pose) e quadros-chave por reação.
@@ -123,14 +124,41 @@ const HFX = {
   celebrando: (lt, P) => { P.hly += .09 * Math.sin(lt * 15) * win(lt, 1.3, 3.0); P.hry += .09 * Math.sin(lt * 15 + Math.PI) * win(lt, 1.3, 3.0); },
 };
 
+
+// ---------- fala com sincronia labial ----------
+// visemas por letra (português): abertura, largura, forma; o volume do áudio modula a abertura a cada quadro
+const VIS = { a: { mo: .08, mw: .072, mp: .6, mup: .32, mc: .02 }, e: { mo: .04, mw: .088, mp: .7, mup: .25, mc: .035 }, i: { mo: .03, mw: .09, mp: .7, mup: .22, mc: .04 },
+  o: { mo: .065, mw: .045, mp: .5, mup: .45, mc: 0 }, u: { mo: .045, mw: .035, mp: .5, mup: .48, mc: 0 }, m: { mo: 0, mw: .062, mc: .015 }, c: { mo: .028, mw: .07, mp: .7, mup: .3, mc: .02 } };
+const visOf = ch => { const c = ch.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); if ('a'.includes(c)) return VIS.a; if ('e'.includes(c)) return VIS.e; if ('iy'.includes(c)) return VIS.i;
+  if ('o'.includes(c)) return VIS.o; if ('u'.includes(c)) return VIS.u; if ('mbp'.includes(c)) return VIS.m; if (/[a-z]/.test(c)) return VIS.c; return null; };
+const LIPKEYS = (() => { const k = []; FALA.chars.forEach((ch, i) => { const a = FALA.start[i], b = FALA.end[i], v = visOf(ch); k.push([FALA.t0 + a + (b - a) * .4, v || { mo: .006, mw: .068, mc: .03, mp: .7, mup: .3 }]); }); return k; })();
+const SPEAK = [FALA.t0 - .05, FALA.t0 + FALA.end[FALA.end.length - 1] + .12];
+function lipSync(t, P) {
+  const w = pr(t, SPEAK[0], .08) * (1 - pr(t, SPEAK[1] - .1, .15)); if (w <= 0) return;
+  let i = LIPKEYS.findIndex(k => k[0] > t); if (i < 0) i = LIPKEYS.length; const A = LIPKEYS[Math.max(0, i - 1)], B = LIPKEYS[Math.min(LIPKEYS.length - 1, i)];
+  const k = A === B ? 0 : eio((t - A[0]) / (B[0] - A[0])); const env = FALA.env[Math.min(FALA.env.length - 1, Math.max(0, Math.round((t - FALA.t0) * 30)))] ?? 0;
+  for (const p of ['mo', 'mw', 'mc', 'mp', 'mup']) { const a = A[1][p] ?? N[p], b = B[1][p] ?? N[p]; let v = a + (b - a) * k; if (p === 'mo') v *= .55 + .75 * clamp(env * 1.4); P[p] = P[p] + (v - P[p]) * w; }
+};
+const W0 = FALA.t0;
+REACT.fala = { len: FALA.dur, blinks: [.35, 3.55], keys: [
+  [.45, { sy: .92, sx: 1.05 }], [.7, { hop: 40, sy: 1.05, sx: .97 }, 'o'], [.92, { hop: 0, sy: .95, sx: 1.03 }], [1.1, { sy: 1, sx: 1 }],
+  [W0 - .1, { by: 0 }], [W0 + .05, { by: .035, ew: 1.04 }], [W0 + .3, { by: .02, ew: 1 }], [W0 + .35, { rz: 0 }], [W0 + .55, { rz: .08, l: .1 }], [W0 + .7, { rz: .07, l: .1, by: .02 }],
+  [W0 + .9, { rz: -.05, by: .05, ew: 1.06, l: 0 }], [W0 + 1.25, { rz: -.07, by: .055, ew: 1.06, rx: -.05 }], [W0 + 1.7, { rz: -.04, by: .03, ew: 1, rx: 0, ...SMILE }],
+  ...hold(W0 + 1.95, 4.9, { ...SMILE, mw: .09, mc: .055, blush: .5, by: .02 }), [W0 + 2.4, { rz: .04 }], [4.6, { rz: 0 }],
+] };
+HANDS.fala = [...hold(.75, 3.4, WAVE), [3.9, {}]];
+HFX.fala = (lt, P) => { P.hrr += .38 * Math.sin((lt - .85) * 13) * win(lt, .85, 3.1); };
+
 // pose do quadro: qual cena, tempo local, piscadas, movimento de respiração por cima
-function poseAt(t) {
+function poseAt(t, mode) {
   let id, lt, len;
-  if (t < R0) { id = 'intro'; lt = t; len = R0; }
+  if (mode === 'fala') { id = 'fala'; lt = t; len = FALA.dur; }
+  else if (t < R0) { id = 'intro'; lt = t; len = R0; }
   else if (t < OUT) { const i = Math.floor((t - R0) / SEG); id = TL.reactions[i].id; lt = t - R0 - i * SEG; len = SEG; }
   else { id = 'outro'; lt = t - OUT; len = TL.outro; }
   const r = REACT[id]; const P = track([...r.keys, ...(HANDS[id] || [])], lt, r.len || len);
   if (r.fx) r.fx(lt, P); if (HFX[id]) HFX[id](lt, P);
+  if (id === 'fala') lipSync(t, P);
   for (const b of r.blinks || []) { const k = 1 - Math.abs(lt - b) / .1; if (k > 0) P.u *= 1 - eio(k); }
   P.sy += .012 * Math.sin(t * 2.4); P.sx -= .006 * Math.sin(t * 2.4); P.ry += .05 * Math.sin(t * .7); P.rz += .012 * Math.sin(t * .9);
   return { P, id, lt };
@@ -345,6 +373,15 @@ function Extras({ t, id, lt, P }) {
 }
 
 // legenda da reação (abaixo do mascote)
+function FalaCaption({ t }) {
+  const words = []; let cur = null;
+  FALA.chars.forEach((ch, i) => { if (ch === ' ') { cur = null; return; } if (!cur) { cur = { txt: '', a: FALA.t0 + FALA.start[i] }; words.push(cur); } cur.txt += ch; cur.b = FALA.t0 + FALA.end[i]; });
+  return <>
+    <Rise t={t} t0={.5} t1={FALA.dur - .5}><Center top={872} style={font(28, 600, { color: C.coral, letterSpacing: 14 })}>MASCOTE ZISSOU</Center></Rise>
+    <Center top={918} style={font(78, 700, { color: C.navy })}>{words.map((w, i) => { const k = eo5(pr(t, w.a - .06, .25)), on = t >= w.a - .03 && t <= w.b + .15, ko = eio(pr(t, FALA.dur - .5, .35));
+      return <span key={i} style={{ display: 'inline-block', marginRight: '.25em', opacity: clamp(k * 1.3) * (1 - ko), transform: `translateY(${(1 - k) * 24}px) scale(${on ? 1.04 : 1})`, color: on ? C.coral : C.navy, filter: `blur(${(1 - k) * 8}px)` }}>{w.txt}</span>; })}</Center>
+  </>;
+}
 function Caption({ t }) {
   if (t < R0) return <>
     <Rise t={t} t0={.9} t1={R0 - .45}><Center top={862} style={font(28, 600, { color: C.coral, letterSpacing: 14 })}>PROTÓTIPO · MASCOTE ZISSOU</Center></Rise>
@@ -361,7 +398,7 @@ function Caption({ t }) {
   </>;
 }
 
-const Main = () => {
+const Main = ({ mode }) => {
   const frame = useCurrentFrame(); const t = frame / 30;
   const [M, setM] = useState(null);
   const [handle] = useState(() => delayRender('fonts and 3D'));
@@ -371,8 +408,8 @@ const Main = () => {
     setM(buildMascot(await (await fetch(staticFile('icon_shape.json'))).json())); continueRender(handle);
   })(); }, [handle]);
   if (!M) return null;
-  const { P, id, lt } = poseAt(t);
-  const fadeIn = pr(t, 0, .35), fadeOut = 1 - pr(t, D - .6, .6);
+  const { P, id, lt } = poseAt(t, mode);
+  const DD = mode === 'fala' ? FALA.dur : D, fadeIn = pr(t, 0, .35), fadeOut = 1 - pr(t, DD - .45, .45);
   const shH = clamp(1 - P.hop / 400), shW = 560 * (.55 + .45 * shH) * P.sx * P.zoom;
   return (
     <AbsoluteFill style={{ background: C.bg, overflow: 'hidden' }}>
@@ -387,7 +424,7 @@ const Main = () => {
       </AbsoluteFill>
       <Extras t={t} id={id} lt={lt} P={P} />
       {id === 'celebrando' && <Burst t={lt} t0={.95} />}
-      <Caption t={t} />
+      {mode === 'fala' ? <FalaCaption t={t} /> : <Caption t={t} />}
       <Grain frame={frame} />
       <AbsoluteFill style={{ background: '#000', opacity: 1 - fadeIn * fadeOut }} />
     </AbsoluteFill>
@@ -395,3 +432,6 @@ const Main = () => {
 };
 
 export const Mascote = ({ audio = true }) => <AbsoluteFill style={{ background: '#000' }}>{audio && <Audio src={staticFile('mix.wav')} />}<Main /></AbsoluteFill>;
+
+export const FALA_DUR = FALA.dur;
+export const Fala = ({ audio = true }) => <AbsoluteFill style={{ background: '#000' }}>{audio && <Audio src={staticFile('fala_mix.wav')} />}<Main mode="fala" /></AbsoluteFill>;
