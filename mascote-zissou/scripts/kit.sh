@@ -7,7 +7,7 @@ OUT=../assets-comuns/little-blue; mkdir -p "$OUT/clipes" "$OUT/poses" out/seq
 render() { [ -d "out/seq/$1" ] && [ "$(ls out/seq/$1 | wc -l)" -ge "$3" ] || npx remotion render "$1" "out/seq/$1" --sequence --image-format=png --frames="$2" --log=error; }
 render LittleBlueAlpha 0-497 498
 render PixarAlpha 96-1067 972
-seqfile() { printf "out/seq/%s/element-%04d.png" "$1" "$2"; }
+seqfile() { local f; for w in 3 4 5; do f=$(printf "out/seq/%s/element-%0${w}d.png" "$1" "$2"); [ -f "$f" ] && { echo "$f"; return; }; done; echo "quadro $2 de $1 não encontrado" >&2; return 1; }  # o Remotion ajusta os dígitos ao tamanho da composição
 clip() { # nome comp início fim [áudio]
   local n=$1 c=$2 a=$3 b=$4 au=${5:-}; local l=$(mktemp); for ((f=a; f<=b; f++)); do echo "file '$PWD/$(seqfile $c $f)'"; echo "duration 0.0333333"; done > "$l"
   local ai=() am=(); [ -n "$au" ] && ai=(-i "$au") am=(-map 1:a -c:a libopus -b:a 128k -shortest)
