@@ -192,11 +192,13 @@ function heartGeo() {
   const g = new THREE.ExtrudeGeometry(s, { depth: 2, bevelEnabled: true, bevelThickness: 1.6, bevelSize: 1.4, bevelSegments: 6, curveSegments: 24 }); g.center(); g.rotateZ(Math.PI);
   const k = RE * 2.25 / 24; g.scale(k, k, k * .7); return g;
 }
-function buildMascot(shape) {
+function buildMascot(shape, skin = 'coral') {
+  const W = skin === 'white';
   // vinil acetinado de "designer toy": brilho macio, sheen quente nas bordas (efeito de luz atravessando o material)
-  const body = new THREE.MeshPhysicalMaterial({ color: '#E77A6F', roughness: .36, clearcoat: .6, clearcoatRoughness: .16, sheen: 1, sheenRoughness: .42, sheenColor: '#FFC7B8', specularIntensity: .7, envMapIntensity: 1.05 });
+  const body = W ? new THREE.MeshPhysicalMaterial({ color: '#EEE9E5', roughness: .34, clearcoat: .7, clearcoatRoughness: .14, sheen: .7, sheenRoughness: .4, sheenColor: '#FFE9E2', specularIntensity: .6, envMapIntensity: .85 })
+    : new THREE.MeshPhysicalMaterial({ color: '#E77A6F', roughness: .36, clearcoat: .6, clearcoatRoughness: .16, sheen: 1, sheenRoughness: .42, sheenColor: '#FFC7B8', specularIntensity: .7, envMapIntensity: 1.05 });
   const lidM = body.clone(); lidM.side = THREE.DoubleSide;
-  const handM = body.clone(); handM.color = new THREE.Color('#EC867B');
+  const handM = body.clone(); handM.color = new THREE.Color(W ? '#F1ECE8' : '#EC867B');
   const white = new THREE.MeshPhysicalMaterial({ color: '#FBF7F2', roughness: .1, clearcoat: 1, clearcoatRoughness: .03, envMapIntensity: 1.2 });
   const iris = new THREE.MeshPhysicalMaterial({ map: irisTex(), roughness: .12, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.3 });
   const pupil = new THREE.MeshPhysicalMaterial({ color: '#0B0F18', roughness: .1, clearcoat: 1 });
@@ -208,8 +210,8 @@ function buildMascot(shape) {
   const heartM = new THREE.MeshPhysicalMaterial({ color: '#E8434F', roughness: .18, clearcoat: 1, sheen: .6, sheenColor: '#ffb3b8' });
   const shineM = new THREE.MeshBasicMaterial({ map: softboxTex(), transparent: true, depthWrite: false, toneMapped: false });
   const dotM = new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false });
-  const lash = new THREE.MeshPhysicalMaterial({ color: '#B94F46', roughness: .4, sheen: .5, sheenColor: '#ffb4a8' });
-  const aoM = new THREE.MeshBasicMaterial({ map: radial([[0, 'rgba(110,30,28,.55)'], [.62, 'rgba(110,30,28,.42)'], [.8, 'rgba(110,30,28,.12)'], [1, 'rgba(110,30,28,0)']]), transparent: true, depthWrite: false });
+  const lash = new THREE.MeshPhysicalMaterial({ color: W ? '#E4796F' : '#B94F46', roughness: .4, sheen: .5, sheenColor: '#ffb4a8' });
+  const aoM = new THREE.MeshBasicMaterial({ map: (W ? radial([[0, 'rgba(90,70,72,.4)'], [.62, 'rgba(90,70,72,.3)'], [.8, 'rgba(90,70,72,.08)'], [1, 'rgba(90,70,72,0)']]) : radial([[0, 'rgba(110,30,28,.55)'], [.62, 'rgba(110,30,28,.42)'], [.8, 'rgba(110,30,28,.12)'], [1, 'rgba(110,30,28,0)']])), transparent: true, depthWrite: false });
 
   const s = new THREE.Shape(shape.pts.map(p => new THREE.Vector2(p[0], p[1])));
   const ig = new THREE.ExtrudeGeometry(s, { depth: .5, bevelEnabled: true, bevelThickness: .14, bevelSize: .12, bevelSegments: 10, curveSegments: 24 }); ig.center(); ig.computeBoundingBox();
@@ -377,46 +379,54 @@ function FalaCaption({ t }) {
   const words = []; let cur = null;
   FALA.chars.forEach((ch, i) => { if (ch === ' ') { cur = null; return; } if (!cur) { cur = { txt: '', a: FALA.t0 + FALA.start[i] }; words.push(cur); } cur.txt += ch; cur.b = FALA.t0 + FALA.end[i]; });
   return <>
-    <Rise t={t} t0={.5} t1={FALA.dur - .5}><Center top={872} style={font(28, 600, { color: C.coral, letterSpacing: 14 })}>MASCOTE ZISSOU</Center></Rise>
-    <Center top={918} style={font(78, 700, { color: C.navy })}>{words.map((w, i) => { const k = eo5(pr(t, w.a - .06, .25)), on = t >= w.a - .03 && t <= w.b + .15, ko = eio(pr(t, FALA.dur - .5, .35));
-      return <span key={i} style={{ display: 'inline-block', marginRight: '.25em', opacity: clamp(k * 1.3) * (1 - ko), transform: `translateY(${(1 - k) * 24}px) scale(${on ? 1.04 : 1})`, color: on ? C.coral : C.navy, filter: `blur(${(1 - k) * 8}px)` }}>{w.txt}</span>; })}</Center>
+    <Rise t={t} t0={.5} t1={FALA.dur - .5}><Center top={872} style={font(28, 600, { color: TH.label, letterSpacing: 14 })}>MASCOTE ZISSOU</Center></Rise>
+    <Center top={918} style={font(78, 700, { color: TH.title })}>{words.map((w, i) => { const k = eo5(pr(t, w.a - .06, .25)), on = t >= w.a - .03 && t <= w.b + .15, ko = eio(pr(t, FALA.dur - .5, .35));
+      return <span key={i} style={{ display: 'inline-block', marginRight: '.25em', opacity: clamp(k * 1.3) * (1 - ko), transform: `translateY(${(1 - k) * 24}px) scale(${on ? 1.04 : 1})`, color: on ? TH.hi : TH.title, filter: `blur(${(1 - k) * 8}px)` }}>{w.txt}</span>; })}</Center>
   </>;
 }
 function Caption({ t }) {
   if (t < R0) return <>
-    <Rise t={t} t0={.9} t1={R0 - .45}><Center top={862} style={font(28, 600, { color: C.coral, letterSpacing: 14 })}>PROTÓTIPO · MASCOTE ZISSOU</Center></Rise>
-    <Rise t={t} t0={1.1} t1={R0 - .45}><Center top={905} style={font(74, 700, { color: C.navy })}>O ícone <span style={{ color: C.coral }}>ganhou vida.</span></Center></Rise></>;
+    <Rise t={t} t0={.9} t1={R0 - .45}><Center top={862} style={font(28, 600, { color: TH.label, letterSpacing: 14 })}>PROTÓTIPO · MASCOTE ZISSOU</Center></Rise>
+    <Rise t={t} t0={1.1} t1={R0 - .45}><Center top={905} style={font(74, 700, { color: TH.title })}>O ícone <span style={{ color: TH.hi }}>ganhou vida.</span></Center></Rise></>;
   if (t >= OUT) return <>
-    <Rise t={t} t0={OUT + .4}><Center top={862} style={font(28, 600, { color: C.coral, letterSpacing: 14 })}>9 REAÇÕES · UM SÓ PERSONAGEM</Center></Rise>
-    <Rise t={t} t0={OUT + .6}><Center top={905} style={font(74, 700, { color: C.navy })}>Pronto para estrelar <span style={{ color: C.coral }}>nossos vídeos.</span></Center></Rise></>;
+    <Rise t={t} t0={OUT + .4}><Center top={862} style={font(28, 600, { color: TH.label, letterSpacing: 14 })}>9 REAÇÕES · UM SÓ PERSONAGEM</Center></Rise>
+    <Rise t={t} t0={OUT + .6}><Center top={905} style={font(74, 700, { color: TH.title })}>Pronto para estrelar <span style={{ color: TH.hi }}>nossos vídeos.</span></Center></Rise></>;
   const i = Math.floor((t - R0) / SEG), a = R0 + i * SEG, r = TL.reactions[i];
   return <>
-    <Rise key={'n' + i} t={t} t0={a + .12} t1={a + SEG - .38} dy={18}><Center top={858} style={font(28, 600, { color: C.coral, letterSpacing: 12 })}>{pad(i + 1)} / {pad(NR)}</Center></Rise>
-    <Rise key={'l' + i} t={t} t0={a + .18} t1={a + SEG - .36}><Center top={898} style={font(80, 700, { color: C.navy, letterSpacing: 2 })}>{r.label}</Center></Rise>
-    <Rise key={'s' + i} t={t} t0={a + .3} t1={a + SEG - .34} dy={18}><Center top={990} style={font(34, 600, { color: C.slate, letterSpacing: 0 })}>{r.sub}</Center></Rise>
+    <Rise key={'n' + i} t={t} t0={a + .12} t1={a + SEG - .38} dy={18}><Center top={858} style={font(28, 600, { color: TH.label, letterSpacing: 12 })}>{pad(i + 1)} / {pad(NR)}</Center></Rise>
+    <Rise key={'l' + i} t={t} t0={a + .18} t1={a + SEG - .36}><Center top={898} style={font(80, 700, { color: TH.title, letterSpacing: 2 })}>{r.label}</Center></Rise>
+    <Rise key={'s' + i} t={t} t0={a + .3} t1={a + SEG - .34} dy={18}><Center top={990} style={font(34, 600, { color: TH.sub, letterSpacing: 0 })}>{r.sub}</Center></Rise>
     <div style={{ position: 'absolute', top: 1052, left: 960 - NR * 14, display: 'flex', gap: 12 }}>{TL.reactions.map((_, j) => <div key={j} style={{ width: 16, height: 6, borderRadius: 3, background: j === i ? C.coral : 'rgba(90,113,150,.25)' }} />)}</div>
   </>;
 }
 
-const Main = ({ mode }) => {
+// fundos: creme (padrão), coral (marca) e azul-noite (premium); TH guarda as cores de texto do fundo atual
+const THEMES = {
+  cream: { base: C.bg, wash: `radial-gradient(1300px 900px at 50% 0%, ${C.coralL} 0%, rgba(251,233,230,0) 60%), radial-gradient(1200px 800px at 50% 110%, ${C.slateL} 0%, rgba(227,233,243,0) 60%)`, halo: 'rgba(255,255,255,.9)', label: C.coral, title: C.navy, hi: C.coral, sub: C.slate, sh: 'rgba(41,60,77,.28)', orbs: true },
+  coral: { base: '#E07468', wash: 'radial-gradient(1400px 900px at 50% 10%, #F4A79C 0%, rgba(244,167,156,0) 65%), radial-gradient(1300px 800px at 50% 115%, #B9493F 0%, rgba(185,73,63,0) 65%)', halo: 'rgba(255,214,206,.55)', label: '#FFE1DB', title: '#FFFFFF', hi: '#2B3D50', sub: '#FFE9E5', sh: 'rgba(90,20,15,.35)', orbs: false },
+  navy: { base: '#101725', wash: 'radial-gradient(1300px 900px at 50% 5%, #2A3B57 0%, rgba(42,59,87,0) 65%), radial-gradient(1000px 700px at 50% 110%, rgba(228,121,111,.22) 0%, rgba(228,121,111,0) 65%)', halo: 'rgba(120,150,200,.18)', label: C.coral, title: '#FFFFFF', hi: C.coral, sub: '#B9C6DC', sh: 'rgba(0,0,0,.5)', orbs: false },
+};
+let TH = THEMES.cream;
+const Main = ({ mode, skin = 'coral', bg = 'cream' }) => {
+  TH = THEMES[bg];
   const frame = useCurrentFrame(); const t = frame / 30;
   const [M, setM] = useState(null);
   const [handle] = useState(() => delayRender('fonts and 3D'));
   useEffect(() => { (async () => {
     const f1 = new FontFace('Zona', `url(${staticFile('ZonaPro-Bold.woff2')})`, { weight: '700' }), f2 = new FontFace('Zona', `url(${staticFile('ZonaPro-SemiBold.woff2')})`, { weight: '600' });
     document.fonts.add(await f1.load()); document.fonts.add(await f2.load());
-    setM(buildMascot(await (await fetch(staticFile('icon_shape.json'))).json())); continueRender(handle);
+    setM(buildMascot(await (await fetch(staticFile('icon_shape.json'))).json(), skin)); continueRender(handle);
   })(); }, [handle]);
   if (!M) return null;
   const { P, id, lt } = poseAt(t, mode);
   const DD = mode === 'fala' ? FALA.dur : D, fadeIn = pr(t, 0, .35), fadeOut = 1 - pr(t, DD - .45, .45);
   const shH = clamp(1 - P.hop / 400), shW = 560 * (.55 + .45 * shH) * P.sx * P.zoom;
   return (
-    <AbsoluteFill style={{ background: C.bg, overflow: 'hidden' }}>
-      <AbsoluteFill style={{ background: `radial-gradient(1300px 900px at 50% 0%, ${C.coralL} 0%, rgba(251,233,230,0) 60%), radial-gradient(1200px 800px at 50% 110%, ${C.slateL} 0%, rgba(227,233,243,0) 60%)` }} />
-      <Orbs t={t} />
-      <div style={{ position: 'absolute', left: 960 - 520, top: 140, width: 1040, height: 760, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(255,255,255,.9), rgba(255,255,255,0))' }} />
-      <div style={{ position: 'absolute', left: 960 - shW / 2, top: BASE_Y - 24, width: shW, height: 50, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(41,60,77,.28), rgba(41,60,77,0))', opacity: .4 + .6 * shH }} />
+    <AbsoluteFill style={{ background: TH.base, overflow: 'hidden' }}>
+      <AbsoluteFill style={{ background: TH.wash }} />
+      {TH.orbs && <Orbs t={t} />}
+      <div style={{ position: 'absolute', left: 960 - 520, top: 140, width: 1040, height: 760, borderRadius: '50%', background: `radial-gradient(closest-side, ${TH.halo}, rgba(255,255,255,0))` }} />
+      <div style={{ position: 'absolute', left: 960 - shW / 2, top: BASE_Y - 24, width: shW, height: 50, borderRadius: '50%', background: `radial-gradient(closest-side, ${TH.sh}, rgba(0,0,0,0))`, opacity: .4 + .6 * shH }} />
       <AbsoluteFill>
         <ThreeCanvas width={1920} height={1080} flat shadows camera={{ fov: 30, position: [0, 0, 10], near: .1, far: 100 }} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}>
           <Scene3D M={M} P={P} t={t} />
@@ -431,7 +441,7 @@ const Main = ({ mode }) => {
   );
 };
 
-export const Mascote = ({ audio = true }) => <AbsoluteFill style={{ background: '#000' }}>{audio && <Audio src={staticFile('mix.wav')} />}<Main /></AbsoluteFill>;
+export const Mascote = ({ audio = true, skin = 'coral', bg = 'cream' }) => <AbsoluteFill style={{ background: '#000' }}>{audio && <Audio src={staticFile('mix.wav')} />}<Main skin={skin} bg={bg} /></AbsoluteFill>;
 
 export const FALA_DUR = FALA.dur;
-export const Fala = ({ audio = true }) => <AbsoluteFill style={{ background: '#000' }}>{audio && <Audio src={staticFile('fala_mix.wav')} />}<Main mode="fala" /></AbsoluteFill>;
+export const Fala = ({ audio = true, skin = 'coral', bg = 'cream' }) => <AbsoluteFill style={{ background: '#000' }}>{audio && <Audio src={staticFile('fala_mix.wav')} />}<Main mode="fala" skin={skin} bg={bg} /></AbsoluteFill>;
