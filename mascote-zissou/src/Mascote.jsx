@@ -1,0 +1,397 @@
+import { useEffect, useMemo, useState } from 'react';
+import { AbsoluteFill, Audio, Img, staticFile, useCurrentFrame, delayRender, continueRender } from 'remotion';
+import { ThreeCanvas } from '@remotion/three';
+import { useThree } from '@react-three/fiber';
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import TL from './timeline.json';
+
+// Protótipo do mascote Zissou: o ícone 3D ganha olhos, pálpebras, sobrancelhas, boca e bochechas,
+// com um "rig" de expressões controlado por parâmetros (pose) e quadros-chave por reação.
+const C = { coral: '#E4796F', coralD: '#C9584E', coralL: '#FBE9E6', blush: '#FFD3CC', slate: '#5A7196', slateL: '#E3E9F3', navy: '#293C4D', bg: '#F7F5F2', dark: '#0E131C', gold: '#F2B45A' };
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const pr = (t, a, d) => clamp((t - a) / d);
+const eo = x => 1 - Math.pow(1 - clamp(x), 3);
+const eo5 = x => 1 - Math.pow(1 - clamp(x), 5);
+const eio = x => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const backO = x => { x = clamp(x); const c1 = 1.7, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const U = 2 * 10 * Math.tan(15 * Math.PI / 180) / 1080;
+const wx = px => (px - 960) * U, wy = py => (540 - py) * U;
+const font = (size, w = 700, extra = {}) => ({ fontFamily: 'Zona', fontWeight: w, fontSize: size, letterSpacing: -size * .02, lineHeight: 1.06, ...extra });
+const pad = n => String(n).padStart(2, '0');
+
+// ---------- linha do tempo ----------
+const SEG = TL.seg, R0 = TL.intro, NR = TL.reactions.length, OUT = R0 + NR * SEG, D = OUT + TL.outro;
+export const DURATION = D;
+
+// ---------- pose neutra (todos os controles do rig) ----------
+const N = {
+  u: 1, l: 0, lt: 0, wl: 0, wr: 0, ew: 1,          // pálpebra superior (1 aberta), inferior (0 escondida), inclinação, piscadinha esq/dir, tamanho do olho
+  gx: 0, gy: 0, pup: 1, heart: 0, arc: 0, arcD: 0,  // olhar, pupila, olhos de coração, olhos fechados de alegria (^ ^) e de sono (u u)
+  by: 0, ba: 0, bl: 0, br: 0,                       // sobrancelhas: altura, ângulo (+ bravo / - triste), extra esquerda/direita
+  mw: .07, mc: .028, mo: 0, mp: .8, mup: .15, mr: 0, mx: 0, // boca: meia largura, sorriso, abertura, forma, lábio de cima, giro, deslocamento
+  blush: .22, hop: 0, rz: 0, rx: 0, ry: 0, sx: 1, sy: 1, zoom: 1,
+  // mãos flutuantes (coordenadas do corpo): posição, profundidade, giro para fora, tamanho
+  hlx: -1.13, hly: -.3, hlz: .15, hlr: .25, hrx: 1.13, hry: -.18, hrz: .15, hrr: .25, hs: 1, hf: .15, hfl: .15, hp: 0,
+};
+const EASE = { i: eio, o: eo, b: backO, l: x => clamp(x) };
+// quadros-chave: [t, {param: valor}, easing do trecho que termina nesta chave]
+function track(keys, lt, len) {
+  const P = { ...N };
+  const params = new Set(keys.flatMap(k => Object.keys(k[1])));
+  for (const p of params) {
+    const ks = keys.filter(k => p in k[1]).map(k => [k[0], k[1][p], k[2] || 'i']);
+    if (ks[0][0] > 0) ks.unshift([0, N[p], 'i']);
+    if (ks[ks.length - 1][0] < len) ks.push([len, N[p], 'i']);
+    let v = ks[ks.length - 1][1];
+    for (let i = 0; i < ks.length - 1; i++) { const [t0, v0] = ks[i], [t1, v1, e] = ks[i + 1]; if (lt <= t1) { v = v0 + (v1 - v0) * EASE[e]((lt - t0) / Math.max(1e-4, t1 - t0)); break; } }
+    P[p] = v;
+  }
+  return P;
+}
+const hold = (a, b, o) => [[a, o], [b, o]];
+const SMILE = { mw: .085, mc: .05 }, OPEN = { mw: .095, mc: .055, mo: .075, mp: .6, mup: .1 }, OH = { mw: .046, mc: 0, mo: .1, mp: .5, mup: .48 };
+const bounce = (lt, a, b, hz, amp) => lt < a || lt > b ? 0 : amp * Math.abs(Math.sin(Math.PI * (lt - a) * hz)) * (1 - .35 * pr(lt, a, b - a));
+
+// ---------- reações ----------
+const REACT = {
+  intro: { len: R0, blinks: [1.25, 1.5], keys: [
+    [0, { hop: 900, u: 0, sy: 1.12, sx: .92 }], [.62, { hop: 0, sy: 1.1, sx: .93 }, 'l'], [.78, { sy: .8, sx: 1.14 }, 'o'], [1.05, { sy: 1.04, sx: .97 }], [1.25, { sy: 1, sx: 1 }],
+    [.9, { u: 0 }], [1.15, { u: 1 }, 'b'], [1.6, { gx: 0 }], [1.85, { gx: -.75, gy: .1 }], [2.2, { gx: -.75, gy: .1 }], [2.45, { gx: .7, gy: .1 }], [2.75, { gx: .7 }], [2.95, { gx: 0, gy: 0 }],
+    [2.6, { mc: .028, mw: .07 }], [3.0, SMILE],
+  ] },
+  outro: { len: TL.outro, blinks: [1.9, 3.1], keys: [
+    [0, SMILE], ...hold(.35, 3.6, { ...OPEN, blush: .55, by: .025 }), [.25, { sy: .9, sx: 1.06 }], [.5, { hop: 70, sy: 1.07, sx: .95 }, 'o'], [.78, { hop: 0, sy: .9, sx: 1.06 }], [1.0, { sy: 1, sx: 1, rz: .07 }], [2.2, { rz: -.05 }], [3.2, { rz: 0 }],
+    [3.6, { ...OPEN, blush: .55 }], [4.2, SMILE],
+  ] },
+  ola: { blinks: [3.25], keys: [
+    [.25, { sy: .9, sx: 1.06 }], [.5, { hop: 95, sy: 1.08, sx: .95 }, 'o'], [.78, { hop: 0, sy: .9, sx: 1.07 }, 'l'], [1.0, { sy: 1, sx: 1 }],
+    ...hold(.45, 3.0, { ...OPEN, blush: .55, by: .03 }), [1.0, { rz: .13 }], [2.3, { rz: .1 }], [2.9, { rz: 0 }],
+    [1.5, { wr: 0 }], [1.68, { wr: 1 }], [2.1, { wr: 1 }], [2.28, { wr: 0 }], [1.5, { br: 0 }], [1.68, { br: -.03 }], [2.1, { br: -.03 }], [2.28, { br: 0 }],
+  ] },
+  feliz: { blinks: [], fx: (lt, P) => { const b = bounce(lt, .4, 3.0, 2.4, 42); P.hop += b; const c = 1 - Math.min(1, b / 14); P.sy -= .07 * c * pr(lt, .4, .2) * (1 - pr(lt, 2.9, .2)); P.sx += .04 * c * pr(lt, .4, .2) * (1 - pr(lt, 2.9, .2)); P.rz += .06 * Math.sin((lt - .4) * Math.PI * 1.2) * pr(lt, .4, .3) * (1 - pr(lt, 2.8, .3)); },
+    keys: [...hold(.35, 3.05, { arc: 1, ...OPEN, mo: .085, blush: .95, by: .035 })] },
+  surpreso: { blinks: [2.2], fx: (lt, P) => { const k = pr(lt, 1.0, 1.6) * (1 - pr(lt, 2.6, .3)); P.rz += .012 * Math.sin(lt * 70) * k; },
+    keys: [[.2, { sy: .88, sx: 1.07, u: .7 }], [.45, { hop: 135, sy: 1.14, sx: .91, u: 1 }, 'o'], [.75, { hop: 0, sy: .86, sx: 1.1 }, 'l'], [1.0, { sy: 1, sx: 1 }],
+      ...hold(.42, 2.75, { ew: 1.16, pup: .55, by: .07, ...OH, rx: -.12, blush: .1 }), [.2, { by: -.01 }]] },
+  pensando: { blinks: [1.1], keys: [
+    ...hold(.45, 2.1, { gx: .72, gy: .72, rz: -.1, br: .055, bl: -.012, ba: .04, mw: .042, mc: -.004, mx: .03, mr: .2, u: .86 }),
+    [2.35, { gx: 0, gy: .05, rz: .04, by: .045, br: 0, bl: 0, ba: 0, ...OPEN, mo: .055, mx: 0, mr: 0, u: 1, ew: 1.1, blush: .5 }, 'b'], ...hold(2.35, 3.05, { gx: 0, gy: .05, by: .045, ...OPEN, mo: .055, ew: 1.1, blush: .5 }),
+    [2.15, { sy: .9, sx: 1.05 }], [2.45, { hop: 55, sy: 1.06, sx: .96 }, 'o'], [2.7, { hop: 0, sy: .95, sx: 1.03 }], [2.9, { sy: 1, sx: 1, rz: 0 }],
+  ] },
+  confiante: { blinks: [2.5], keys: [
+    ...hold(.4, 3.0, { ba: .26, by: -.012, u: .8, lt: .14, l: .12, mw: .075, mc: .04, mr: .2, mx: .012, rx: .14, zoom: 1.06 }),
+    [1.05, { rx: .14 }], [1.3, { rx: .26 }], [1.6, { rx: .1 }], [1.85, { rx: .14 }],
+  ] },
+  apaixonado: { blinks: [], fx: (lt, P) => { P.rz += .085 * Math.sin((lt - .4) * Math.PI * .9) * pr(lt, .4, .4) * (1 - pr(lt, 2.8, .4)); P.hop += 14 * Math.sin((lt - .4) * Math.PI * .9 * 2) * pr(lt, .4, .4) * (1 - pr(lt, 2.8, .4)); },
+    keys: [...hold(.4, 3.0, { heart: 1, ...OPEN, mo: .06, blush: 1, by: .03 }), [.2, { sy: .92, sx: 1.05 }], [.45, { sy: 1.05, sx: .97 }], [.7, { sy: 1, sx: 1 }]] },
+  preocupado: { blinks: [1.6], fx: (lt, P) => { const k = pr(lt, 2.2, .4) * (1 - pr(lt, 2.75, .4)); P.sy -= .05 * k; P.sx += .025 * k; },
+    keys: [...hold(.45, 3.0, { ba: -.3, by: .025, lt: -.18, u: .82, gx: -.35, gy: -.45, mw: .055, mc: -.035, sy: .965, sx: 1.015, rx: .1, rz: .05, blush: .05 })] },
+  sonolento: { blinks: [], fx: (lt, P) => { const k = pr(lt, .3, .4) * (1 - pr(lt, 3.1, .4)); P.rz += .05 * Math.sin(lt * 2.2) * k; P.sy += .02 * Math.sin(lt * 2.6) * pr(lt, 2.3, .4) * (1 - pr(lt, 3.1, .4)); },
+    keys: [[.45, { u: .38, lt: -.1, gy: -.3, by: -.01, mw: .05, mc: .005 }], [.95, { u: .32, mw: .05, mc: .005 }],
+      [1.3, { u: 0, ...OH, mw: .05, mo: .11, sy: 1.06, sx: .97, by: .03, rx: -.1 }], [1.85, { u: 0, ...OH, mw: .05, mo: .11, sy: 1.06, sx: .97, by: .03, rx: -.1 }],
+      [2.2, { u: .3, lt: -.1, gy: -.3, mw: .04, mc: .01, mo: 0, sy: 1, sx: 1, by: -.01, rx: .06 }], [2.6, { u: 0, arcD: 1, lt: -.1, mw: .028, mc: .004, mo: .022, mp: .5, mup: .5, rx: .12, by: -.015 }], [3.2, { u: 0, arcD: 1, mw: .028, mo: .022, mp: .5, mup: .5, rx: .12, by: -.015 }]] },
+  celebrando: { blinks: [], fx: (lt, P) => { P.ry += Math.PI * 2 * eio(pr(lt, .32, .85)); const b = bounce(lt, 1.35, 3.0, 2.6, 30); P.hop += b; P.rz += .1 * Math.sin((lt - 1.35) * Math.PI * 2.6) * pr(lt, 1.35, .2) * (1 - pr(lt, 2.8, .3)); },
+    keys: [[.22, { sy: .86, sx: 1.08 }], [.55, { hop: 190, sy: 1.12, sx: .92 }, 'o'], [1.0, { hop: 160, sy: 1.02, sx: .99 }], [1.2, { hop: 0, sy: .84, sx: 1.12 }, 'l'], [1.4, { sy: 1, sx: 1 }],
+      ...hold(.3, 3.05, { arc: 1, ...OPEN, mo: .09, blush: .8, by: .04 })] },
+};
+
+
+// gestos das mãos por reação (quadros-chave próprios) e balanço procedural
+const HZ = .52; // à frente do rosto (profundidade)
+const WAVE = { hrx: 1.04, hry: .5, hrr: -.12, hf: 0 };
+const HANDS = {
+  intro: [[0, { hs: 0 }], [1.15, { hs: 0 }], [1.55, { hs: 1 }, 'l']],
+  outro: [...hold(.45, 3.4, WAVE)],
+  ola: [...hold(.35, 3.0, WAVE)],
+  feliz: [...hold(.35, 3.0, { hlx: -1.12, hly: .42, hlr: .45, hrx: 1.1, hry: .55, hrr: .45 })],
+  surpreso: [...hold(.42, 2.75, { hlx: -1.08, hly: .3, hlr: .75, hrx: 1.08, hry: .42, hrr: .75, hs: 1.08 })],
+  pensando: [...hold(.5, 2.05, { hrx: .2, hry: -.46, hrz: HZ, hrr: -.35, hf: .7 }), ...hold(2.35, 3.05, { hrx: 1.04, hry: .74, hrr: -.08, hp: 1 })],
+  confiante: [...hold(.45, 3.0, { hrx: 1.08, hry: .12, hrr: 1.57, hf: 1, hlx: -1.06, hly: -.24, hlr: -.55, hfl: .6 }), [1.2, { hry: .12 }], [1.35, { hry: .22 }, 'o'], [1.6, { hry: .12 }]],
+  apaixonado: [...hold(.4, 3.0, { hlx: -.99, hly: .05, hlr: -.5, hrx: .99, hry: .15, hrr: -.5 })],
+  preocupado: [...hold(.45, 3.0, { hlx: -.18, hly: -.5, hlz: HZ, hlr: -.6, hrx: .26, hry: -.52, hrz: HZ, hrr: -.6, hf: .55, hfl: .55 })],
+  sonolento: [[.6, {}], ...hold(1.0, 1.85, { hrx: .32, hry: -.3, hrz: HZ, hrr: -.4 }), ...hold(2.3, 3.3, { hly: -.44, hry: -.36, hlr: .1, hrr: .1 })],
+  celebrando: [...hold(.3, 3.05, { hlx: -1.05, hly: .76, hlr: .25, hrx: 1.05, hry: .86, hrr: .25, hf: .9, hfl: .9 })],
+};
+const win = (lt, a, b, f = .25) => pr(lt, a, f) * (1 - pr(lt, b - f, f));
+const HFX = {
+  outro: (lt, P) => { P.hrr += .38 * Math.sin((lt - .5) * 13) * win(lt, .5, 2.6); },
+  ola: (lt, P) => { P.hrr += .38 * Math.sin((lt - .4) * 13) * win(lt, .4, 2.7); },
+  feliz: (lt, P) => { P.hlr += .2 * Math.sin(lt * 15) * win(lt, .4, 3.0); P.hrr += .2 * Math.sin(lt * 15 + 1.3) * win(lt, .4, 3.0); },
+  pensando: (lt, P) => { P.hry += .012 * Math.sin(lt * 11) * win(lt, .7, 2.0); },
+  preocupado: (lt, P) => { P.hlr += .16 * Math.sin(lt * 9) * win(lt, .5, 3.0); P.hrr -= .16 * Math.sin(lt * 9 + 1) * win(lt, .5, 3.0); },
+  celebrando: (lt, P) => { P.hly += .09 * Math.sin(lt * 15) * win(lt, 1.3, 3.0); P.hry += .09 * Math.sin(lt * 15 + Math.PI) * win(lt, 1.3, 3.0); },
+};
+
+// pose do quadro: qual cena, tempo local, piscadas, movimento de respiração por cima
+function poseAt(t) {
+  let id, lt, len;
+  if (t < R0) { id = 'intro'; lt = t; len = R0; }
+  else if (t < OUT) { const i = Math.floor((t - R0) / SEG); id = TL.reactions[i].id; lt = t - R0 - i * SEG; len = SEG; }
+  else { id = 'outro'; lt = t - OUT; len = TL.outro; }
+  const r = REACT[id]; const P = track([...r.keys, ...(HANDS[id] || [])], lt, r.len || len);
+  if (r.fx) r.fx(lt, P); if (HFX[id]) HFX[id](lt, P);
+  for (const b of r.blinks || []) { const k = 1 - Math.abs(lt - b) / .1; if (k > 0) P.u *= 1 - eio(k); }
+  P.sy += .012 * Math.sin(t * 2.4); P.sx -= .006 * Math.sin(t * 2.4); P.ry += .05 * Math.sin(t * .7); P.rz += .012 * Math.sin(t * .9);
+  return { P, id, lt };
+}
+
+// ---------- 3D ----------
+function Env() { const { gl, scene } = useThree(); useMemo(() => { gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1.0; gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap; const pm = new THREE.PMREMGenerator(gl); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = .75; }, [gl, scene]); return null; }
+
+const EX = .145, EY = .02, RE = .102, MX = .02, MY = -.13, BRY = .135, CHX = .205, CHY = -.05;
+function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+const radial = (stops) => canvasTex(256, 256, (g) => { const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); for (const [o, c] of stops) gr.addColorStop(o, c); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); });
+function blushTex() { return radial([[0, 'rgba(255,92,105,1)'], [.45, 'rgba(255,92,105,.55)'], [1, 'rgba(255,92,105,0)']]); }
+// íris: x = ângulo em volta, y = do centro (topo) até a borda (base); fibras radiais, anel âmbar perto da pupila e anel escuro na borda
+function irisTex() {
+  return canvasTex(1024, 256, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, 0, h);
+    [[0, '#1a2436'], [.3, '#6b5a3c'], [.42, '#5f86b8'], [.68, '#4a6ea3'], [.84, '#2c4470'], [.93, '#18243a'], [1, '#0f1726']].forEach(([o, c]) => gr.addColorStop(o, c));
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 900; i++) { const x = rnd() * w, y0 = h * (.32 + rnd() * .15), y1 = h * (.62 + rnd() * .28), lw = .6 + rnd() * 1.8;
+      g.strokeStyle = rnd() < .55 ? `rgba(190,215,245,${.08 + rnd() * .22})` : `rgba(15,25,45,${.1 + rnd() * .25})`; g.lineWidth = lw;
+      g.beginPath(); g.moveTo(x, y0); g.bezierCurveTo(x + (rnd() - .5) * 14, (y0 + y1) / 2, x + (rnd() - .5) * 14, (y0 + y1) / 2, x + (rnd() - .5) * 10, y1); g.stroke(); }
+    for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(10,18,32,${.15 + rnd() * .2})`; g.beginPath(); g.ellipse(rnd() * w, h * (.55 + rnd() * .3), 3 + rnd() * 8, 2 + rnd() * 5, 0, 0, Math.PI * 2); g.fill(); }
+  });
+}
+// reflexo de softbox (janela arredondada) para o brilho dos olhos
+function softboxTex() { return canvasTex(256, 256, (g) => { g.filter = 'blur(6px)'; g.fillStyle = '#fff'; const r = 46; g.beginPath(); g.roundRect(48, 60, 160, 136, r); g.fill(); }); }
+function heartGeo() {
+  const s = new THREE.Shape(); s.moveTo(5, 5); s.bezierCurveTo(5, 5, 4, 0, 0, 0); s.bezierCurveTo(-6, 0, -6, 7, -6, 7); s.bezierCurveTo(-6, 11, -3, 15.4, 5, 19);
+  s.bezierCurveTo(12, 15.4, 16, 11, 16, 7); s.bezierCurveTo(16, 7, 16, 0, 10, 0); s.bezierCurveTo(7, 0, 5, 5, 5, 5);
+  const g = new THREE.ExtrudeGeometry(s, { depth: 2, bevelEnabled: true, bevelThickness: 1.6, bevelSize: 1.4, bevelSegments: 6, curveSegments: 24 }); g.center(); g.rotateZ(Math.PI);
+  const k = RE * 2.25 / 24; g.scale(k, k, k * .7); return g;
+}
+function buildMascot(shape) {
+  // vinil acetinado de "designer toy": brilho macio, sheen quente nas bordas (efeito de luz atravessando o material)
+  const body = new THREE.MeshPhysicalMaterial({ color: '#E77A6F', roughness: .36, clearcoat: .6, clearcoatRoughness: .16, sheen: 1, sheenRoughness: .42, sheenColor: '#FFC7B8', specularIntensity: .7, envMapIntensity: 1.05 });
+  const lidM = body.clone(); lidM.side = THREE.DoubleSide;
+  const handM = body.clone(); handM.color = new THREE.Color('#EC867B');
+  const white = new THREE.MeshPhysicalMaterial({ color: '#FBF7F2', roughness: .1, clearcoat: 1, clearcoatRoughness: .03, envMapIntensity: 1.2 });
+  const iris = new THREE.MeshPhysicalMaterial({ map: irisTex(), roughness: .12, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.3 });
+  const pupil = new THREE.MeshPhysicalMaterial({ color: '#0B0F18', roughness: .1, clearcoat: 1 });
+  const navy = new THREE.MeshPhysicalMaterial({ color: '#2E4053', roughness: .42, clearcoat: .4, sheen: .6, sheenColor: '#7f93b3' });
+  const browM = new THREE.MeshPhysicalMaterial({ color: '#253447', roughness: .5, clearcoat: .3 });
+  const mouthM = new THREE.MeshStandardMaterial({ color: '#3A1E26', roughness: .6, polygonOffset: true, polygonOffsetFactor: -2 });
+  const tongueM = new THREE.MeshPhysicalMaterial({ color: '#E9767A', roughness: .35, clearcoat: .5, polygonOffset: true, polygonOffsetFactor: -4 });
+  const teethM = new THREE.MeshPhysicalMaterial({ color: '#FFFBF5', roughness: .2, clearcoat: .8, polygonOffset: true, polygonOffsetFactor: -4 });
+  const heartM = new THREE.MeshPhysicalMaterial({ color: '#E8434F', roughness: .18, clearcoat: 1, sheen: .6, sheenColor: '#ffb3b8' });
+  const shineM = new THREE.MeshBasicMaterial({ map: softboxTex(), transparent: true, depthWrite: false, toneMapped: false });
+  const dotM = new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false });
+  const lash = new THREE.MeshPhysicalMaterial({ color: '#B94F46', roughness: .4, sheen: .5, sheenColor: '#ffb4a8' });
+  const aoM = new THREE.MeshBasicMaterial({ map: radial([[0, 'rgba(110,30,28,.55)'], [.62, 'rgba(110,30,28,.42)'], [.8, 'rgba(110,30,28,.12)'], [1, 'rgba(110,30,28,0)']]), transparent: true, depthWrite: false });
+
+  const s = new THREE.Shape(shape.pts.map(p => new THREE.Vector2(p[0], p[1])));
+  const ig = new THREE.ExtrudeGeometry(s, { depth: .5, bevelEnabled: true, bevelThickness: .14, bevelSize: .12, bevelSegments: 10, curveSegments: 24 }); ig.center(); ig.computeBoundingBox();
+  const FZ = ig.boundingBox.max.z, HH = ig.boundingBox.max.y;
+  const root = new THREE.Group(), pivot = new THREE.Group(), bodyG = new THREE.Group(); root.add(pivot); pivot.add(bodyG); bodyG.position.y = HH;
+  bodyG.add(new THREE.Mesh(ig, body));
+  const face = new THREE.Group(); bodyG.add(face);
+
+  const eyes = [-1, 1].map(side => {
+    const g = new THREE.Group(); g.position.set(side * EX, EY, FZ); face.add(g);
+    const open = new THREE.Group(); g.add(open); open.scale.z = .6;
+    open.add(new THREE.Mesh(new THREE.SphereGeometry(RE, 48, 32), white));
+    const look = new THREE.Group(); open.add(look);
+    const ir = new THREE.Mesh(new THREE.SphereGeometry(RE * 1.006, 64, 16, 0, Math.PI * 2, 0, .7), iris); ir.rotation.x = Math.PI / 2; look.add(ir);
+    const pu = new THREE.Mesh(new THREE.SphereGeometry(RE * 1.012, 48, 8, 0, Math.PI * 2, 0, .33), pupil); pu.rotation.x = Math.PI / 2; look.add(pu);
+    const sh = new THREE.Mesh(new THREE.PlaneGeometry(RE * .62, RE * .62), shineM); sh.position.copy(new THREE.Vector3(-.36, .42, .83).normalize().multiplyScalar(RE * 1.03)); sh.lookAt(sh.position.clone().multiplyScalar(3)); sh.rotation.z += .25; open.add(sh);
+    const sh2 = new THREE.Mesh(new THREE.SphereGeometry(RE * .07, 12, 8), dotM); sh2.position.copy(new THREE.Vector3(.33, -.32, .88).normalize().multiplyScalar(RE * 1.02)); open.add(sh2);
+    const ao = new THREE.Mesh(new THREE.CircleGeometry(RE * 1.6, 48), aoM.clone()); ao.position.set(0, -RE * .08, .0015); g.add(ao);
+    const lids = new THREE.Group(); open.add(lids);
+    const up = new THREE.Mesh(new THREE.SphereGeometry(RE * 1.08, 48, 16, 0, Math.PI * 2, 0, Math.PI / 2), lidM); lids.add(up);
+    const lo = new THREE.Mesh(new THREE.SphereGeometry(RE * 1.075, 48, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), lidM); lids.add(lo);
+    for (const m of [up, lo]) { const rim = new THREE.Mesh(new THREE.TorusGeometry(RE * 1.08, RE * .045, 8, 64), lash); rim.rotation.x = Math.PI / 2; m.add(rim); }
+    const arc = new THREE.Mesh(new THREE.TorusGeometry(RE * .62, RE * .17, 14, 40, Math.PI), navy); arc.position.set(side * EX, EY - RE * .3, FZ + .015); arc.scale.z = .5; face.add(arc);
+    const arcD = new THREE.Mesh(new THREE.TorusGeometry(RE * .6, RE * .15, 14, 40, Math.PI), navy); arcD.rotation.z = Math.PI; arcD.position.set(side * EX, EY + RE * .18, FZ + .015); arcD.scale.z = .5; face.add(arcD);
+    const ht = new THREE.Mesh(heartGeo(), heartM); ht.position.set(side * EX, EY, FZ + .05); face.add(ht);
+    const brow = new THREE.Group(); face.add(brow);
+    const bm = new THREE.Mesh(new THREE.TorusGeometry(.28, .022, 16, 32, .44), browM); bm.rotation.z = Math.PI / 2 - .22; bm.position.y = -.28; bm.scale.z = .9; brow.add(bm);
+    const ck = new THREE.Mesh(new THREE.CircleGeometry(.062, 32), new THREE.MeshBasicMaterial({ map: blushTex(), transparent: true, depthWrite: false })); ck.position.set(side * CHX, CHY, FZ + .002); face.add(ck);
+    // mão de desenho animado: palma, três dedos e polegar, cada um com articulação para fechar (punho, apontar, joinha)
+    const hand = new THREE.Group(); bodyG.add(hand); hand.scale.x = side;
+    const palm = new THREE.Mesh(new THREE.SphereGeometry(.1, 40, 28), handM); palm.scale.set(1.02, .9, .64); hand.add(palm);
+    const fingers = [[-.058, .13], [0, 0], [.058, -.14]].map(([x, a]) => { const pv = new THREE.Group(); pv.position.set(x, .05, .005); pv.rotation.z = a; hand.add(pv);
+      const f = new THREE.Mesh(new THREE.CapsuleGeometry(.033, .07, 8, 20), handM); f.position.y = .055; f.scale.z = .9; pv.add(f); return pv; });
+    const tpv = new THREE.Group(); tpv.position.set(-.075, -.012, .018); tpv.rotation.z = .95; hand.add(tpv);
+    const tm = new THREE.Mesh(new THREE.CapsuleGeometry(.034, .05, 8, 20), handM); tm.position.y = .045; tpv.add(tm);
+    return { side, g, open, look, pu, lids, up, lo, arc, arcD, ht, brow, ck, hand, fingers, tpv, ao };
+  });
+  const mouth = new THREE.Group(); mouth.position.set(MX, MY, FZ + .003); face.add(mouth);
+  const mMesh = new THREE.Mesh(new THREE.BufferGeometry(), mouthM), tMesh = new THREE.Mesh(new THREE.BufferGeometry(), tongueM); mouth.add(mMesh); mouth.add(tMesh); const teeth = new THREE.Mesh(new THREE.BufferGeometry(), teethM); mouth.add(teeth);
+  const caps = [-1, 1].map(() => { const c = new THREE.Mesh(new THREE.CircleGeometry(.008, 24), mouthM); mouth.add(c); return c; });
+  root.traverse(o => { if (o.isMesh) { const basic = o.material.isMeshBasicMaterial; o.castShadow = !basic && o.material !== mouthM && o.material !== teethM && o.material !== tongueM; o.receiveShadow = !basic; } });
+  return { root, pivot, bodyG, eyes, mouth, mMesh, tMesh, teeth, caps, HH, FZ };
+}
+
+function setMouth(M, P) {
+  const n = 40, w = P.mw, c = P.mc, o = P.mo, p = P.mp, up = P.mup, th = .016;
+  const yc = s => -c * (1 - s * s), f = s => Math.pow(Math.max(0, 1 - s * s), p);
+  const pts = [];
+  for (let i = 0; i <= n; i++) { const s = -1 + 2 * i / n; pts.push(new THREE.Vector2(s * w, yc(s) + th / 2 + o * up * f(s))); }
+  for (let i = n; i >= 0; i--) { const s = -1 + 2 * i / n; pts.push(new THREE.Vector2(s * w, yc(s) - th / 2 - o * (1 - up) * f(s))); }
+  M.mMesh.geometry.dispose(); M.mMesh.geometry = new THREE.ShapeGeometry(new THREE.Shape(pts));
+  M.caps[0].position.set(-w, 0, 0); M.caps[1].position.set(w, 0, 0);
+  const tk = clamp((o - .02) / .035);
+  M.tMesh.geometry.dispose();
+  if (tk > 0) { const tp = []; const lo = s => yc(s) - th / 2 - o * (1 - up) * f(s);
+    for (let i = 0; i <= 20; i++) { const s = -.62 + 1.24 * i / 20; tp.push(new THREE.Vector2(s * w, lo(s) + .002)); }
+    for (let i = 20; i >= 0; i--) { const s = -.62 + 1.24 * i / 20; tp.push(new THREE.Vector2(s * w, lo(s) + o * .42 * tk * Math.pow(Math.max(0, 1 - Math.pow(s / .62, 2)), .6))); }
+    M.tMesh.geometry = new THREE.ShapeGeometry(new THREE.Shape(tp)); M.tMesh.position.z = .001;
+  } else M.tMesh.geometry = new THREE.BufferGeometry();
+  M.teeth.geometry.dispose();
+  if (tk > 0) { const tp = [], upL = s => yc(s) + th / 2 + o * up * f(s) - .001;
+    for (let i = 0; i <= 20; i++) { const s = -.74 + 1.48 * i / 20; tp.push(new THREE.Vector2(s * w, upL(s))); }
+    for (let i = 20; i >= 0; i--) { const s = -.74 + 1.48 * i / 20; tp.push(new THREE.Vector2(s * w, upL(s) - .019 * tk * Math.pow(Math.max(0, 1 - Math.pow(s / .74, 2)), .35))); }
+    M.teeth.geometry = new THREE.ShapeGeometry(new THREE.Shape(tp)); M.teeth.position.z = .0012;
+  } else M.teeth.geometry = new THREE.BufferGeometry();
+  M.mouth.position.x = MX + P.mx; M.mouth.rotation.z = P.mr;
+}
+
+const BASE_Y = 770, BODY_W = 800;
+function applyPose(M, P, t) {
+  const S = BODY_W * U / 1.9076 * P.zoom;
+  M.root.position.set(wx(960), wy(BASE_Y - P.hop), 0); M.root.scale.setScalar(S);
+  M.pivot.rotation.set(P.rx, P.ry, P.rz); M.pivot.scale.set(P.sx, P.sy, P.sx);
+  const hb = 1 + .16 * Math.pow(Math.max(0, Math.sin(t * Math.PI * 2 * 1.5)), 6);
+  for (const e of M.eyes) {
+    const w = e.side < 0 ? P.wl : P.wr, hide = Math.max(P.arc, P.heart, P.arcD);
+    e.ao.material.opacity = 1 - clamp(hide * 1.3); e.ao.visible = hide < .76;
+    e.open.visible = hide < .98; e.open.scale.set(P.ew, P.ew * (1 - hide), .6 * P.ew);
+    const dir = new THREE.Vector3(P.gx * .42, P.gy * .42, 1).normalize(); e.look.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir);
+    e.pu.scale.set(P.pup, 1, P.pup);
+    const u = P.u * (1 - w), l = Math.min(.5, P.l + w * .22);
+    e.up.rotation.x = Math.PI / 2 - u * Math.PI; e.lo.rotation.x = Math.PI / 2 - l * Math.PI;
+    e.lids.rotation.z = e.side * P.lt;
+    e.arc.visible = P.arc > .01; e.arc.scale.set(backO(P.arc), backO(P.arc), .5);
+    e.arcD.visible = P.arcD > .01; e.arcD.scale.set(eo(P.arcD), eo(P.arcD), .5);
+    const L = e.side < 0, hs = backO(clamp(P.hs)) * (P.hs > 1 ? P.hs : 1);
+    e.hand.visible = P.hs > .01; e.hand.position.set(L ? P.hlx : P.hrx, L ? P.hly : P.hry, L ? P.hlz : P.hrz); e.hand.rotation.z = -e.side * (L ? P.hlr : P.hrr); e.hand.scale.set(e.side * hs, hs, hs);
+    const fist = L ? P.hfl : P.hf, point = L ? 0 : P.hp;
+    e.fingers.forEach((f, j) => { const k = j === 0 ? fist * (1 - point) : Math.max(fist, point); f.rotation.x = k * 2.0; f.scale.y = 1 - .25 * k; });
+    e.tpv.rotation.x = point * 1.2; e.tpv.rotation.z = .95 + .62 * fist * (1 - point); e.tpv.position.y = -.012 + .03 * fist;
+    e.ht.visible = P.heart > .01; e.ht.scale.setScalar(backO(P.heart) * hb);
+    const extra = e.side < 0 ? P.bl : P.br;
+    e.brow.position.set(e.side * EX, EY + BRY + P.by + extra + (P.ew - 1) * .06, M.FZ + .018); e.brow.rotation.z = e.side * P.ba;
+    e.ck.material.opacity = clamp(P.blush) * .85; e.ck.scale.setScalar(.85 + .3 * clamp(P.blush));
+  }
+  setMouth(M, P);
+}
+
+// luz de estúdio: key quente com sombra suave, fill frio, dois contornos (rim) por trás e rebatedor quente de baixo
+function useKey() { return useMemo(() => { const l = new THREE.DirectionalLight('#FFF3EA', 2.3); l.position.set(-3.2, 7, 6.5); l.castShadow = true; l.shadow.mapSize.set(2048, 2048);
+  Object.assign(l.shadow.camera, { left: -3.6, right: 3.6, top: 3.6, bottom: -3.6, near: 1, far: 25 }); l.shadow.bias = -.0004; l.shadow.normalBias = .015; l.shadow.radius = 6; l.target.position.set(0, -.3, 0); return l; }, []); }
+const GROUND_Y = wy(BASE_Y);
+function Scene3D({ M, P, t }) {
+  applyPose(M, P, t);
+  const key = useKey();
+  return (<><Env />
+    <primitive object={key} /><primitive object={key.target} />
+    <ambientLight intensity={.18} />
+    <directionalLight position={[6, 1.5, 6]} intensity={.55} color="#D3DEF5" />
+    <directionalLight position={[-6, 4, -6]} intensity={2.6} color="#FFE0D4" />
+    <directionalLight position={[6.5, 3, -6]} intensity={2.0} color="#D5E1FF" />
+    <directionalLight position={[0, -6, 4]} intensity={.35} color="#FFD6C6" />
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, GROUND_Y, 0]} receiveShadow><planeGeometry args={[20, 20]} /><shadowMaterial opacity={.16} /></mesh>
+    <primitive object={M.root} /></>);
+}
+
+// ---------- 2D ----------
+const Rise = ({ t, t0, t1 = 1e9, children, style, d = .6, dy = 30 }) => {
+  const k = eo5(pr(t, t0, d)), ko = eio(pr(t, t1, .35));
+  if (k <= 0 || ko >= 1) return null;
+  return <div style={{ ...style, opacity: clamp(k * 1.25) * (1 - ko), transform: `translateY(${(1 - k) * dy - ko * 12}px)`, filter: `blur(${(1 - k) * 10 + ko * 6}px)` }}>{children}</div>;
+};
+const Center = ({ top, children, style }) => <div style={{ position: 'absolute', top, left: 0, width: 1920, textAlign: 'center', ...style }}>{children}</div>;
+const Orbs = ({ t }) => <>{Array.from({ length: 9 }, (_, i) => { const r = 140 + (i * 67) % 180, x = (i * 389) % 1920 + Math.sin(t * .13 + i) * 90, y = (i * 211) % 1080 + Math.cos(t * .11 + i * 2) * 60;
+  return <div key={i} style={{ position: 'absolute', left: x - r, top: y - r, width: r * 2, height: r * 2, borderRadius: '50%', filter: 'blur(40px)', background: i % 3 ? 'rgba(228,121,111,.075)' : 'rgba(90,113,150,.08)' }} />; })}</>;
+const Grain = ({ frame }) => <AbsoluteFill style={{ pointerEvents: 'none', mixBlendMode: 'overlay', opacity: .12, overflow: 'hidden' }}>
+  <Img src={staticFile(`fx/grain_${frame % 4}.png`)} style={{ position: 'absolute', left: -((frame * 37) % 60), top: -((frame * 53) % 60), width: 1980, height: 1140 }} /></AbsoluteFill>;
+const Burst = ({ t, t0, cx = 960, cy = 420, n = 110 }) => { const k = t - t0; if (k < 0 || k > 2.6) return null; const cols = [C.coral, C.slate, C.blush, C.gold, C.navy];
+  return <>{Array.from({ length: n }, (_, i) => { const a = (i * 137.5) * Math.PI / 180, sp = 650 + (i * 71 % 650);
+    const x = cx + Math.cos(a) * sp * (1 - Math.exp(-k * 3)), y = cy - Math.sin(a) * sp * (1 - Math.exp(-k * 3)) * .62 + 240 * k * k;
+    return <div key={i} style={{ position: 'absolute', left: x, top: y, width: i % 3 ? 18 : 10, height: i % 3 ? 8 : 10, borderRadius: i % 3 ? 2 : 5, background: cols[i % 5], opacity: clamp(1.6 - k * .65), transform: `rotate(${k * 400 + i * 33}deg)` }} />; })}</>; };
+const HeartSvg = ({ s = 40, col = '#E8434F' }) => <svg width={s} height={s} viewBox="0 0 24 24"><path fill={col} d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.2 0 3.6 1.2 5.2 3.1 1.6-1.9 3-3.1 5.2-3.1 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z" /></svg>;
+
+// enfeites ao redor da cabeça (nunca sobre o rosto nem sobre o texto)
+function Extras({ t, id, lt, P }) {
+  const top = BASE_Y - 470 - P.hop;
+  if (id === 'feliz' || id === 'ola') { const k = id === 'feliz' ? pr(lt, .4, .3) * (1 - pr(lt, 2.9, .3)) : pr(lt, .6, .3) * (1 - pr(lt, 2.7, .3)); if (k <= 0) return null;
+    return <>{[[-470, 120, 0], [470, 60, .4], [-380, -40, .8], [420, 230, 1.2]].map(([dx, dy, ph], i) => { const s = .6 + .4 * Math.sin(t * 6 + ph * 5);
+      return <svg key={i} width={70} height={70} viewBox="0 0 24 24" style={{ position: 'absolute', left: 960 + dx - 35, top: top + dy - 35, opacity: k * (.55 + .45 * s), transform: `scale(${k * (.7 + .4 * s)}) rotate(${t * 40 + i * 30}deg)` }}><path fill={i % 2 ? C.gold : C.coral} d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z" /></svg>; })}</>; }
+  if (id === 'surpreso') { const k = pr(lt, .4, .15) * (1 - pr(lt, 2.6, .3)); if (k <= 0) return null;
+    return <>{[-1, 1].map(s => [0, 1, 2].map(j => { const a = (-60 + j * 30) * Math.PI / 180, r0 = 330 + 30 * eo(pr(lt, .4, .5));
+      return <div key={s + '' + j} style={{ position: 'absolute', left: 960 + s * (r0 + 40) * Math.cos(a) - 30, top: top + 120 + r0 * Math.sin(a) * .6, width: 60, height: 10, borderRadius: 5, background: C.coral, opacity: k, transform: `rotate(${s > 0 ? a * 180 / Math.PI : 180 - a * 180 / Math.PI}deg) scaleX(${eo(pr(lt, .4 + j * .05, .3))})` }} />; }))}</>; }
+  if (id === 'pensando') { const k1 = 1 - pr(lt, 2.05, .2);
+    const dots = [0, 1, 2].map(i => { const k = backO(pr(lt, .7 + i * .3, .35)) * k1; return k > 0 && <div key={i} style={{ position: 'absolute', left: 1330 + i * 54, top: top + 70 - i * 46, width: 26 + i * 12, height: 26 + i * 12, borderRadius: '50%', background: '#fff', boxShadow: '0 10px 30px rgba(41,60,77,.15)', transform: `scale(${k})` }} />; });
+    const kb = backO(pr(lt, 2.3, .35)) * (1 - pr(lt, 3.0, .3));
+    const bulb = kb > 0 && <div style={{ position: 'absolute', left: 1385 - 70, top: top - 40, width: 140, height: 140, transform: `scale(${kb}) rotate(${8 * Math.sin(lt * 9)}deg)` }}>
+      <div style={{ position: 'absolute', inset: -60, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(242,180,90,.55), rgba(242,180,90,0))' }} />
+      <svg width={140} height={140} viewBox="0 0 24 24"><path fill={C.gold} d="M12 2a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2z" /><rect x="9" y="19" width="6" height="2" rx="1" fill={C.navy} /></svg></div>;
+    return <>{dots}{bulb}</>; }
+  if (id === 'confiante') { const k = pr(lt, .5, .4) * (1 - pr(lt, 2.9, .3)); if (k <= 0) return null; const sp = (lt * 1.6) % 1;
+    return <div style={{ position: 'absolute', left: 1290, top: top + 40, width: 90, height: 90, opacity: k * Math.sin(sp * Math.PI), transform: `scale(${.6 + .6 * sp}) rotate(${sp * 90}deg)` }}><svg width={90} height={90} viewBox="0 0 24 24"><path fill={C.gold} d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z" /></svg></div>; }
+  if (id === 'apaixonado') { const k = pr(lt, .5, .3) * (1 - pr(lt, 3.0, .3)); if (k <= 0) return null;
+    return <>{Array.from({ length: 7 }, (_, i) => { const ph = ((lt - .5) * .55 + i / 7) % 1, side = i % 2 ? 1 : -1, x = 960 + side * (440 + (i * 37) % 120) + Math.sin(ph * 9 + i) * 26, y = BASE_Y - 80 - ph * 620;
+      return <div key={i} style={{ position: 'absolute', left: x - 30, top: y - 30, opacity: k * Math.sin(ph * Math.PI), transform: `scale(${.7 + .5 * ((i * 13) % 5) / 5})` }}><HeartSvg s={60} col={i % 3 ? '#E8434F' : C.coral} /></div>; })}</>; }
+  if (id === 'preocupado') { const k = pr(lt, .7, .3) * (1 - pr(lt, 2.9, .3)); if (k <= 0) return null; const dy = 40 * eio(pr(lt, .7, 2.0));
+    return <svg width={70} height={95} viewBox="0 0 20 28" style={{ position: 'absolute', left: 1300, top: top + 110 + dy, opacity: k }}><path fill="#8EC5F0" d="M10 0C10 0 0 13 0 19a10 10 0 0 0 20 0C20 13 10 0 10 0z" /><ellipse cx="6.5" cy="19" rx="2" ry="3.2" fill="#fff" opacity=".7" /></svg>; }
+  if (id === 'sonolento') { const k = pr(lt, 2.1, .3) * (1 - pr(lt, 3.3, .25)); if (k <= 0) return null;
+    return <>{[0, 1, 2].map(i => { const ph = clamp((lt - 2.1 - i * .3) / 1.1); if (ph <= 0) return null;
+      return <div key={i} style={{ position: 'absolute', left: 1280 + i * 60 + Math.sin(ph * 6) * 12, top: top + 120 - ph * 170 - i * 30, opacity: k * Math.sin(Math.min(1, ph * 1.4) * Math.PI * .5 + .0001), ...font(56 + i * 16, 700, { color: C.slate }) }}>z</div>; })}</>; }
+  return null;
+}
+
+// legenda da reação (abaixo do mascote)
+function Caption({ t }) {
+  if (t < R0) return <>
+    <Rise t={t} t0={.9} t1={R0 - .45}><Center top={862} style={font(28, 600, { color: C.coral, letterSpacing: 14 })}>PROTÓTIPO · MASCOTE ZISSOU</Center></Rise>
+    <Rise t={t} t0={1.1} t1={R0 - .45}><Center top={905} style={font(74, 700, { color: C.navy })}>O ícone <span style={{ color: C.coral }}>ganhou vida.</span></Center></Rise></>;
+  if (t >= OUT) return <>
+    <Rise t={t} t0={OUT + .4}><Center top={862} style={font(28, 600, { color: C.coral, letterSpacing: 14 })}>9 REAÇÕES · UM SÓ PERSONAGEM</Center></Rise>
+    <Rise t={t} t0={OUT + .6}><Center top={905} style={font(74, 700, { color: C.navy })}>Pronto para estrelar <span style={{ color: C.coral }}>nossos vídeos.</span></Center></Rise></>;
+  const i = Math.floor((t - R0) / SEG), a = R0 + i * SEG, r = TL.reactions[i];
+  return <>
+    <Rise key={'n' + i} t={t} t0={a + .12} t1={a + SEG - .38} dy={18}><Center top={858} style={font(28, 600, { color: C.coral, letterSpacing: 12 })}>{pad(i + 1)} / {pad(NR)}</Center></Rise>
+    <Rise key={'l' + i} t={t} t0={a + .18} t1={a + SEG - .36}><Center top={898} style={font(80, 700, { color: C.navy, letterSpacing: 2 })}>{r.label}</Center></Rise>
+    <Rise key={'s' + i} t={t} t0={a + .3} t1={a + SEG - .34} dy={18}><Center top={990} style={font(34, 600, { color: C.slate, letterSpacing: 0 })}>{r.sub}</Center></Rise>
+    <div style={{ position: 'absolute', top: 1052, left: 960 - NR * 14, display: 'flex', gap: 12 }}>{TL.reactions.map((_, j) => <div key={j} style={{ width: 16, height: 6, borderRadius: 3, background: j === i ? C.coral : 'rgba(90,113,150,.25)' }} />)}</div>
+  </>;
+}
+
+const Main = () => {
+  const frame = useCurrentFrame(); const t = frame / 30;
+  const [M, setM] = useState(null);
+  const [handle] = useState(() => delayRender('fonts and 3D'));
+  useEffect(() => { (async () => {
+    const f1 = new FontFace('Zona', `url(${staticFile('ZonaPro-Bold.woff2')})`, { weight: '700' }), f2 = new FontFace('Zona', `url(${staticFile('ZonaPro-SemiBold.woff2')})`, { weight: '600' });
+    document.fonts.add(await f1.load()); document.fonts.add(await f2.load());
+    setM(buildMascot(await (await fetch(staticFile('icon_shape.json'))).json())); continueRender(handle);
+  })(); }, [handle]);
+  if (!M) return null;
+  const { P, id, lt } = poseAt(t);
+  const fadeIn = pr(t, 0, .35), fadeOut = 1 - pr(t, D - .6, .6);
+  const shH = clamp(1 - P.hop / 400), shW = 560 * (.55 + .45 * shH) * P.sx * P.zoom;
+  return (
+    <AbsoluteFill style={{ background: C.bg, overflow: 'hidden' }}>
+      <AbsoluteFill style={{ background: `radial-gradient(1300px 900px at 50% 0%, ${C.coralL} 0%, rgba(251,233,230,0) 60%), radial-gradient(1200px 800px at 50% 110%, ${C.slateL} 0%, rgba(227,233,243,0) 60%)` }} />
+      <Orbs t={t} />
+      <div style={{ position: 'absolute', left: 960 - 520, top: 140, width: 1040, height: 760, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(255,255,255,.9), rgba(255,255,255,0))' }} />
+      <div style={{ position: 'absolute', left: 960 - shW / 2, top: BASE_Y - 24, width: shW, height: 50, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(41,60,77,.28), rgba(41,60,77,0))', opacity: .4 + .6 * shH }} />
+      <AbsoluteFill>
+        <ThreeCanvas width={1920} height={1080} flat shadows camera={{ fov: 30, position: [0, 0, 10], near: .1, far: 100 }} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}>
+          <Scene3D M={M} P={P} t={t} />
+        </ThreeCanvas>
+      </AbsoluteFill>
+      <Extras t={t} id={id} lt={lt} P={P} />
+      {id === 'celebrando' && <Burst t={lt} t0={.95} />}
+      <Caption t={t} />
+      <Grain frame={frame} />
+      <AbsoluteFill style={{ background: '#000', opacity: 1 - fadeIn * fadeOut }} />
+    </AbsoluteFill>
+  );
+};
+
+export const Mascote = ({ audio = true }) => <AbsoluteFill style={{ background: '#000' }}>{audio && <Audio src={staticFile('mix.wav')} />}<Main /></AbsoluteFill>;

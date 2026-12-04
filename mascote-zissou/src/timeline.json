@@ -1,0 +1,17 @@
+{
+  "fps": 30,
+  "intro": 3.2,
+  "seg": 3.6,
+  "outro": 4.2,
+  "reactions": [
+    { "id": "ola", "label": "OLÁ!", "sub": "recebendo o cliente" },
+    { "id": "feliz", "label": "FELIZ", "sub": "cliente satisfeito" },
+    { "id": "surpreso", "label": "SURPRESO", "sub": "oferta imperdível" },
+    { "id": "pensando", "label": "PENSANDO", "sub": "buscando a melhor solução" },
+    { "id": "confiante", "label": "CONFIANTE", "sub": "bora vender!" },
+    { "id": "apaixonado", "label": "APAIXONADO", "sub": "venda fechada" },
+    { "id": "preocupado", "label": "PREOCUPADO", "sub": "cliente sem resposta" },
+    { "id": "sonolento", "label": "SONOLENTO", "sub": "hora de testar o colchão" },
+    { "id": "celebrando", "label": "CELEBRANDO", "sub": "meta batida!" }
+  ]
+}
