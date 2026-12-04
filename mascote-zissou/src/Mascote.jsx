@@ -35,7 +35,8 @@ const N = {
   blush: .22, hop: 0, rz: 0, rx: 0, ry: 0, sx: 1, sy: 1, zoom: 1,
   // mãos flutuantes (coordenadas do corpo): posição, profundidade, giro para fora, tamanho
   hlx: -1.13, hly: -.3, hlz: .15, hlr: .25, hrx: 1.13, hry: -.18, hrz: .15, hrr: .25, hs: 1, hf: .15, hfl: .15, hp: 0,
-  drop: 0, cz: 1, cy: 0, // entrada (px, sem amortecer) e câmera: aproximação e deslocamento vertical
+  drop: 0, cz: 1, cy: 0, jx: 0, jy: 0, q: 0, // jx/jy: deslocamento e pulo (px), q: squash (+) e stretch (−) apoiado no chão; nenhum é amortecido no estilo adulto
+  // entrada (px, sem amortecer) e câmera: aproximação e deslocamento vertical
 };
 const EASE = { i: eio, o: eo, b: backO, l: x => clamp(x) };
 // quadros-chave: [t, {param: valor}, easing do trecho que termina nesta chave]
@@ -170,19 +171,26 @@ function adultize(P, t) {
 // ---------- Little Blue se apresenta ----------
 const L0 = LB.t0, LW = w => { let k = 0, cur = ''; for (let i = 0; i < LB.chars.length; i++) { if (LB.chars[i] === ' ') { cur = ''; continue; } if (cur === '') { k = i; } cur += LB.chars[i]; if (cur.replace(/[.,!…]/g, '') === w) return L0 + LB.start[k]; } throw new Error('lb ' + w); };
 const LEND = L0 + LB.end[LB.end.length - 1];
-const BASE_Y = 770, BODY_W = 800;
+const BASE_Y = 770, BODY_W = 800, SQY = 250; // SQY: distância (px) do centro do corpo ao chão, para o squash ficar apoiado
 const CZ = 1.45, CYZ = 470 - (BASE_Y - CZ * 268);
-REACT.lb = { len: LB.dur, blinks: [3.05, L0 + 2.75, L0 + 5.55, 13.3], keys: [
-  [0, { drop: 1150, u: 0 }], [.9, { drop: 1150 }], [1.9, { drop: 0 }, 'o'], [1.9, { sy: 1 }], [2.05, { sy: .9, sx: 1.06 }], [2.4, { sy: 1, sx: 1 }],
-  [2.05, { u: 0 }], [2.35, { u: 1 }, 'b'], [2.45, { gx: 0 }], [2.65, { gx: -.65, gy: .05 }], [2.85, { gx: -.65 }], [3.05, { gx: .55 }], [3.2, { gx: .55 }], [3.35, { gx: 0, gy: 0 }],
-  [L0 - .15, { by: 0, rz: 0 }], [L0 + .12, { by: .045, ew: 1.08, rz: .06 }], [L0 + .6, { by: .02, ew: 1, rz: .04 }],
-  [LW('Lítou') - .05, { rx: 0 }], [LW('Lítou') + .22, { rx: .13, rz: 0 }], [LW('Blú') + .3, { rx: 0 }],
+// entrada no espírito da animação de longa: espia pela borda, antecipa, dois pulos com squash e stretch, derrapa (overshoot), assenta e faz a "dupla olhada" para a câmera
+const DE = LB.dur;
+REACT.lb = { len: DE, blinks: [1.62, 3.42, L0 + 2.75, L0 + 5.6, DE - 1.3], keys: [
+  [0, { jx: 1500 }], [1.0, { jx: 1500 }], [1.4, { jx: 830 }, 'o'], [1.95, { jx: 830 }], [2.12, { jx: 930 }, 'o'], [2.55, { jx: 470 }, 'l'], [2.98, { jx: 40 }, 'l'], [3.13, { jx: -50 }, 'o'], [3.45, { jx: 0 }, 'b'],
+  [2.12, { jy: 0 }], [2.33, { jy: 175 }, 'o'], [2.55, { jy: 0 }, 'i'], [2.6, { jy: 0 }], [2.79, { jy: 115 }, 'o'], [2.98, { jy: 0 }, 'i'],
+  [1.95, { q: 0 }], [2.12, { q: .2 }, 'o'], [2.2, { q: -.17 }], [2.45, { q: -.05 }], [2.55, { q: .24 }, 'i'], [2.62, { q: .04 }], [2.67, { q: -.13 }], [2.9, { q: -.04 }], [2.98, { q: .27 }, 'i'], [3.08, { q: -.07 }], [3.2, { q: .05 }], [3.34, { q: 0 }],
+  [1.0, { rz: .4 }], [1.4, { rz: .27 }, 'o'], [1.75, { rz: .14 }], [2.12, { rz: -.08 }], [2.32, { rz: .24 }], [2.55, { rz: .05 }], [2.75, { rz: .22 }], [2.98, { rz: .26 }], [3.13, { rz: -.16 }], [3.3, { rz: .05 }], [3.45, { rz: 0 }],
+  [2.12, { ry: 0 }], [2.35, { ry: -.5 }], [2.98, { ry: -.5 }], [3.22, { ry: .1 }], [3.45, { ry: 0 }],
+  [1.0, { gx: -.85, gy: .1 }], [1.55, { gx: -.85, gy: .1 }], [1.72, { gx: 0, gy: 0 }], [1.98, { gx: 0 }], [2.1, { gx: -.75 }], [3.0, { gx: -.75 }], [3.1, { gx: 0, gy: 0 }], [3.16, { gx: 0 }], [3.22, { gx: -.45 }], [3.27, { gx: -.45 }], [3.34, { gx: 0 }],
+  [1.0, { ew: 1.06, by: .02 }], [1.72, { ew: 1.04 }], [1.8, { ew: 1.14, by: .05 }], [2.05, { ew: 1, by: 0 }], [3.26, { ew: 1, by: 0 }], [3.36, { ew: 1.12, by: .05 }],
+  [L0 - .1, { by: .05 }], [L0 + .12, { by: .045, ew: 1.08, rz: .08 }], [L0 + .6, { by: .02, ew: 1, rz: .04 }],
+  [LW('Little') - .05, { rx: 0 }], [LW('Little') + .22, { rx: .13, rz: 0 }], [LW('Blue') + .3, { rx: 0 }],
   [LW('Ziçu') - .25, { gy: 0 }], [LW('Ziçu') + .1, { gy: .7, gx: .05, by: .03 }], [LW('Ziçu') + .6, { gy: .7, gx: .05, by: .03 }], [LW('Sou') - .05, { gy: 0, gx: 0, by: 0 }],
   [LW('Sou') + .05, { cz: 1, cy: 0 }], [LW('mesmo') + .1, { cz: CZ, cy: CYZ }], [LW('colchões') + .7, { cz: CZ, cy: CYZ }], [LW('deixar') + .2, { cz: 1, cy: 0 }],
   [LW('tecido') - .1, { gx: 0, gy: 0 }], [LW('tecido') + .15, { gx: -.5, gy: -.6, rz: .05 }], [LW('nossos'), { gx: -.5, gy: -.6, rz: .05 }], [LW('nossos') + .3, { gx: 0, gy: 0, rz: 0 }],
   [LW('mais'), { drop: 0 }], [LW('leve') + .25, { drop: -55, by: .03 }, 'o'], [LW('Prazer') + .4, { drop: 0, by: .02 }],
   [LW('Prazer') + .05, { rz: 0 }], [LW('Prazer') + .3, { rz: .06 }], [LW('Prazer') + .35, { wr: 0 }], [LW('Prazer') + .5, { wr: 1 }], [LW('Prazer') + .85, { wr: 1 }], [LW('Prazer') + 1.0, { wr: 0 }],
-  ...hold(LEND + .2, 14.0, { ...SMILE, mw: .09, mc: .055, by: .02 }), [LEND + .6, { rz: .03 }], [13.8, { rz: 0 }], [LEND + .3, { cy: 0 }], [LEND + 1.1, { cy: -40 }], ...hold(LEND + 1.1, 14.6, { cy: -40 }),
+  ...hold(LEND + .2, DE - .6, { ...SMILE, mw: .09, mc: .055, by: .02 }), [LEND + .6, { rz: .03 }], [DE - .8, { rz: 0 }], [LEND + .3, { cy: 0 }], [LEND + 1.1, { cy: -40 }], ...hold(LEND + 1.1, DE, { cy: -40 }),
 ] };
 // pose do quadro: qual cena, tempo local, piscadas, movimento de respiração por cima
 function poseAt(t, mode) {
@@ -349,8 +357,8 @@ function setMouth(M, P) {
 
 function applyPose(M, P, t) {
   const S = BODY_W * U / 1.9076 * P.zoom * P.cz;
-  M.root.position.set(wx(960), wy(BASE_Y - P.hop - P.drop + P.cy), 0); M.root.scale.setScalar(S);
-  M.pivot.rotation.set(P.rx, P.ry, P.rz); M.pivot.scale.set(P.sx, P.sy, P.sx);
+  M.root.position.set(wx(960 + P.jx), wy(BASE_Y - P.hop - P.drop - P.jy + P.cy + P.q * SQY * P.cz), 0); M.root.scale.setScalar(S);
+  M.pivot.rotation.set(P.rx, P.ry, P.rz); M.pivot.scale.set(P.sx * (1 + .6 * P.q), P.sy * (1 - P.q), P.sx * (1 + .6 * P.q));
   const hb = 1 + .16 * Math.pow(Math.max(0, Math.sin(t * Math.PI * 2 * 1.5)), 6);
   for (const e of M.eyes) {
     const w = e.side < 0 ? P.wl : P.wr, hide = Math.max(P.arc, P.heart, P.arcD);
@@ -530,7 +538,7 @@ const Main = ({ mode, skin = 'coral', bg = 'cream' }) => {
   if (!M) return null;
   const { P, id, lt } = poseAt(t, mode);
   const DD = mode === 'fala' ? FALA.dur : mode === 'lb' ? LB.dur : D, fadeIn = pr(t, 0, .35), fadeOut = 1 - pr(t, DD - .45, .45);
-  const shH = clamp(1 - (P.hop + Math.max(0, P.drop)) / 400), shW = 560 * (.55 + .45 * shH) * P.sx * P.zoom * P.cz;
+  const shH = clamp(1 - (P.hop + P.jy + Math.max(0, P.drop)) / 400), shW = 560 * (.55 + .45 * shH) * P.sx * (1 + .6 * P.q) * P.zoom * P.cz;
   return (
     <AbsoluteFill style={{ background: TH.base, overflow: 'hidden' }}>
       <AbsoluteFill style={{ background: TH.wash }} />
@@ -538,7 +546,7 @@ const Main = ({ mode, skin = 'coral', bg = 'cream' }) => {
       {mode === 'lb' && <AbsoluteFill style={{ opacity: eo(pr(t, .25, 1.1)) }}><ZPat t={t} k={1} /></AbsoluteFill>}
       {TH.cine && <AbsoluteFill style={{ opacity: mode === 'lb' ? eo(pr(t, .25, 1.1)) : 1 }}><Cine t={t} /></AbsoluteFill>}
       <div style={{ position: 'absolute', left: 960 - 520, top: 140, width: 1040, height: 760, borderRadius: '50%', background: `radial-gradient(closest-side, ${TH.halo}, rgba(255,255,255,0))` }} />
-      <div style={{ position: 'absolute', left: 960 - shW / 2, top: BASE_Y - 24 + P.cy, width: shW, height: 50, borderRadius: '50%', background: `radial-gradient(closest-side, ${TH.sh}, rgba(0,0,0,0))`, opacity: .4 + .6 * shH }} />
+      <div style={{ position: 'absolute', left: 960 + P.jx - shW / 2, top: BASE_Y - 24 + P.cy, width: shW, height: 50, borderRadius: '50%', background: `radial-gradient(closest-side, ${TH.sh}, rgba(0,0,0,0))`, opacity: .4 + .6 * shH }} />
       <AbsoluteFill>
         <ThreeCanvas width={1920} height={1080} flat shadows camera={{ fov: 30, position: [0, 0, 10], near: .1, far: 100 }} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}>
           <Scene3D M={M} P={P} t={t} />
