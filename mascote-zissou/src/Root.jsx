@@ -1,5 +1,5 @@
 import { Composition } from 'remotion';
-import { Mascote, DURATION, Fala, FALA_DUR } from './Mascote';
+import { Mascote, DURATION, Fala, FALA_DUR, LittleBlue, LB_DUR } from './Mascote';
 export const Root = () => (<>
   <Composition id="Mascote" component={Mascote} width={1920} height={1080} fps={30} durationInFrames={Math.round(DURATION * 30)} defaultProps={{ audio: true }} />
   <Composition id="MascoteMudo" component={Mascote} width={1920} height={1080} fps={30} durationInFrames={Math.round(DURATION * 30)} defaultProps={{ audio: false }} />
@@ -11,4 +11,6 @@ export const Root = () => (<>
   <Composition id="FalaBranco" component={Fala} width={1920} height={1080} fps={30} durationInFrames={Math.round(FALA_DUR * 30)} defaultProps={{ audio: true, skin: 'white', bg: 'coral' }} />
   <Composition id="Pixar" component={Mascote} width={1920} height={1080} fps={30} durationInFrames={Math.round(DURATION * 30)} defaultProps={{ audio: false, skin: 'porcelana', bg: 'noite' }} />
   <Composition id="FalaPixar" component={Fala} width={1920} height={1080} fps={30} durationInFrames={Math.round(FALA_DUR * 30)} defaultProps={{ audio: true, skin: 'porcelana', bg: 'noite' }} />
+  <Composition id="LittleBlue" component={LittleBlue} width={1920} height={1080} fps={30} durationInFrames={Math.round(LB_DUR * 30)} defaultProps={{ audio: true }} />
+  <Composition id="LittleBlueMudo" component={LittleBlue} width={1920} height={1080} fps={30} durationInFrames={Math.round(LB_DUR * 30)} defaultProps={{ audio: false }} />
 </>);

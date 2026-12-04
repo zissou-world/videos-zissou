@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import TL from './timeline.json';
 import FALA from './fala.json';
+import LB from './lb.json';
 
 // Protótipo do mascote Zissou: o ícone 3D ganha olhos, pálpebras, sobrancelhas, boca e bochechas,
 // com um "rig" de expressões controlado por parâmetros (pose) e quadros-chave por reação.
@@ -34,6 +35,7 @@ const N = {
   blush: .22, hop: 0, rz: 0, rx: 0, ry: 0, sx: 1, sy: 1, zoom: 1,
   // mãos flutuantes (coordenadas do corpo): posição, profundidade, giro para fora, tamanho
   hlx: -1.13, hly: -.3, hlz: .15, hlr: .25, hrx: 1.13, hry: -.18, hrz: .15, hrr: .25, hs: 1, hf: .15, hfl: .15, hp: 0,
+  drop: 0, cz: 1, cy: 0, // entrada (px, sem amortecer) e câmera: aproximação e deslocamento vertical
 };
 const EASE = { i: eio, o: eo, b: backO, l: x => clamp(x) };
 // quadros-chave: [t, {param: valor}, easing do trecho que termina nesta chave]
@@ -131,14 +133,18 @@ const VIS = { a: { mo: .08, mw: .072, mp: .6, mup: .32, mc: .02 }, e: { mo: .04,
   o: { mo: .065, mw: .045, mp: .5, mup: .45, mc: 0 }, u: { mo: .045, mw: .035, mp: .5, mup: .48, mc: 0 }, m: { mo: 0, mw: .062, mc: .015 }, c: { mo: .028, mw: .07, mp: .7, mup: .3, mc: .02 } };
 const visOf = ch => { const c = ch.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); if ('a'.includes(c)) return VIS.a; if ('e'.includes(c)) return VIS.e; if ('iy'.includes(c)) return VIS.i;
   if ('o'.includes(c)) return VIS.o; if ('u'.includes(c)) return VIS.u; if ('mbp'.includes(c)) return VIS.m; if (/[a-z]/.test(c)) return VIS.c; return null; };
-const LIPKEYS = (() => { const k = []; FALA.chars.forEach((ch, i) => { const a = FALA.start[i], b = FALA.end[i], v = visOf(ch); k.push([FALA.t0 + a + (b - a) * .4, v || { mo: .006, mw: .068, mc: .03, mp: .7, mup: .3 }]); }); return k; })();
-const SPEAK = [FALA.t0 - .05, FALA.t0 + FALA.end[FALA.end.length - 1] + .12];
-function lipSync(t, P) {
-  const w = pr(t, SPEAK[0], .08) * (1 - pr(t, SPEAK[1] - .1, .15)); if (w <= 0) return;
-  let i = LIPKEYS.findIndex(k => k[0] > t); if (i < 0) i = LIPKEYS.length; const A = LIPKEYS[Math.max(0, i - 1)], B = LIPKEYS[Math.min(LIPKEYS.length - 1, i)];
-  const k = A === B ? 0 : eio((t - A[0]) / (B[0] - A[0])); const env = FALA.env[Math.min(FALA.env.length - 1, Math.max(0, Math.round((t - FALA.t0) * 30)))] ?? 0;
+function mkSpeech(F) {
+  const keys = []; F.chars.forEach((ch, i) => { const a = F.start[i], b = F.end[i], v = visOf(ch); keys.push([F.t0 + a + (b - a) * .4, v || { mo: .006, mw: .068, mc: .03, mp: .7, mup: .3 }]); });
+  return { F, keys, speak: [F.t0 - .05, F.t0 + F.end[F.end.length - 1] + .12] };
+}
+const SP_FALA = mkSpeech(FALA), SP_LB = mkSpeech(LB);
+function lipSync(t, P, S) {
+  const { F, keys, speak } = S;
+  const w = pr(t, speak[0], .08) * (1 - pr(t, speak[1] - .1, .15)); if (w <= 0) return;
+  let i = keys.findIndex(k => k[0] > t); if (i < 0) i = keys.length; const A = keys[Math.max(0, i - 1)], B = keys[Math.min(keys.length - 1, i)];
+  const k = A === B ? 0 : eio((t - A[0]) / (B[0] - A[0])); const env = F.env[Math.min(F.env.length - 1, Math.max(0, Math.round((t - F.t0) * 30)))] ?? 0;
   for (const p of ['mo', 'mw', 'mc', 'mp', 'mup']) { const a = A[1][p] ?? N[p], b = B[1][p] ?? N[p]; let v = a + (b - a) * k; if (p === 'mo') v *= .55 + .75 * clamp(env * 1.4); P[p] = P[p] + (v - P[p]) * w; }
-};
+}
 const W0 = FALA.t0;
 const TA = W0 + FALA.start[FALA.chars.indexOf('A')], TT = W0 + FALA.start[FALA.chars.indexOf('T')], TE = W0 + FALA.end[FALA.end.length - 1];
 REACT.fala = { len: FALA.dur, blinks: [.35, 3.55], keys: [
@@ -161,10 +167,28 @@ function adultize(P, t) {
   P.mw *= .86; P.mo *= .72; P.mc *= .9;
   P.gx += .05 * Math.sin(t * 1.7) * Math.sin(t * .37); P.gy += .03 * Math.sin(t * 1.3 + 1);
 }
+// ---------- Little Blue se apresenta ----------
+const L0 = LB.t0, LW = w => { let k = 0, cur = ''; for (let i = 0; i < LB.chars.length; i++) { if (LB.chars[i] === ' ') { cur = ''; continue; } if (cur === '') { k = i; } cur += LB.chars[i]; if (cur.replace(/[.,!…]/g, '') === w) return L0 + LB.start[k]; } throw new Error('lb ' + w); };
+const LEND = L0 + LB.end[LB.end.length - 1];
+const BASE_Y = 770, BODY_W = 800;
+const CZ = 1.45, CYZ = 470 - (BASE_Y - CZ * 268);
+REACT.lb = { len: LB.dur, blinks: [3.05, L0 + 2.75, L0 + 5.55, 13.3], keys: [
+  [0, { drop: 1150, u: 0 }], [.9, { drop: 1150 }], [1.9, { drop: 0 }, 'o'], [1.9, { sy: 1 }], [2.05, { sy: .9, sx: 1.06 }], [2.4, { sy: 1, sx: 1 }],
+  [2.05, { u: 0 }], [2.35, { u: 1 }, 'b'], [2.45, { gx: 0 }], [2.65, { gx: -.65, gy: .05 }], [2.85, { gx: -.65 }], [3.05, { gx: .55 }], [3.2, { gx: .55 }], [3.35, { gx: 0, gy: 0 }],
+  [L0 - .15, { by: 0, rz: 0 }], [L0 + .12, { by: .045, ew: 1.08, rz: .06 }], [L0 + .6, { by: .02, ew: 1, rz: .04 }],
+  [LW('Lítou') - .05, { rx: 0 }], [LW('Lítou') + .22, { rx: .13, rz: 0 }], [LW('Blú') + .3, { rx: 0 }],
+  [LW('Ziçu') - .25, { gy: 0 }], [LW('Ziçu') + .1, { gy: .7, gx: .05, by: .03 }], [LW('Ziçu') + .6, { gy: .7, gx: .05, by: .03 }], [LW('Sou') - .05, { gy: 0, gx: 0, by: 0 }],
+  [LW('Sou') + .05, { cz: 1, cy: 0 }], [LW('mesmo') + .1, { cz: CZ, cy: CYZ }], [LW('colchões') + .7, { cz: CZ, cy: CYZ }], [LW('deixar') + .2, { cz: 1, cy: 0 }],
+  [LW('tecido') - .1, { gx: 0, gy: 0 }], [LW('tecido') + .15, { gx: -.5, gy: -.6, rz: .05 }], [LW('nossos'), { gx: -.5, gy: -.6, rz: .05 }], [LW('nossos') + .3, { gx: 0, gy: 0, rz: 0 }],
+  [LW('mais'), { drop: 0 }], [LW('leve') + .25, { drop: -55, by: .03 }, 'o'], [LW('Prazer') + .4, { drop: 0, by: .02 }],
+  [LW('Prazer') + .05, { rz: 0 }], [LW('Prazer') + .3, { rz: .06 }], [LW('Prazer') + .35, { wr: 0 }], [LW('Prazer') + .5, { wr: 1 }], [LW('Prazer') + .85, { wr: 1 }], [LW('Prazer') + 1.0, { wr: 0 }],
+  ...hold(LEND + .2, 14.0, { ...SMILE, mw: .09, mc: .055, by: .02 }), [LEND + .6, { rz: .03 }], [13.8, { rz: 0 }], [LEND + .3, { cy: 0 }], [LEND + 1.1, { cy: -40 }], ...hold(LEND + 1.1, 14.6, { cy: -40 }),
+] };
 // pose do quadro: qual cena, tempo local, piscadas, movimento de respiração por cima
 function poseAt(t, mode) {
   let id, lt, len;
   if (mode === 'fala') { id = 'fala'; lt = t; len = FALA.dur; }
+  else if (mode === 'lb') { id = 'lb'; lt = t; len = LB.dur; }
   else if (t < R0) { id = 'intro'; lt = t; len = R0; }
   else if (t < OUT) { const i = Math.floor((t - R0) / SEG); id = TL.reactions[i].id; lt = t - R0 - i * SEG; len = SEG; }
   else { id = 'outro'; lt = t - OUT; len = TL.outro; }
@@ -173,7 +197,8 @@ function poseAt(t, mode) {
   for (const b of r.blinks || []) { const k = 1 - Math.abs(lt - b) / .1; if (k > 0) P.u *= 1 - eio(k); }
   P.sy += .012 * Math.sin(t * 2.4); P.sx -= .006 * Math.sin(t * 2.4); P.ry += .05 * Math.sin(t * .7); P.rz += .012 * Math.sin(t * .9);
   if (ADULT) adultize(P, t);
-  if (id === 'fala') lipSync(t, P);
+  if (id === 'fala') lipSync(t, P, SP_FALA);
+  if (id === 'lb') lipSync(t, P, SP_LB);
   return { P, id, lt };
 }
 
@@ -321,10 +346,10 @@ function setMouth(M, P) {
   M.mouth.position.x = MX + P.mx; M.mouth.rotation.z = P.mr;
 }
 
-const BASE_Y = 770, BODY_W = 800;
+
 function applyPose(M, P, t) {
-  const S = BODY_W * U / 1.9076 * P.zoom;
-  M.root.position.set(wx(960), wy(BASE_Y - P.hop), 0); M.root.scale.setScalar(S);
+  const S = BODY_W * U / 1.9076 * P.zoom * P.cz;
+  M.root.position.set(wx(960), wy(BASE_Y - P.hop - P.drop + P.cy), 0); M.root.scale.setScalar(S);
   M.pivot.rotation.set(P.rx, P.ry, P.rz); M.pivot.scale.set(P.sx, P.sy, P.sx);
   const hb = 1 + .16 * Math.pow(Math.max(0, Math.sin(t * Math.PI * 2 * 1.5)), 6);
   for (const e of M.eyes) {
@@ -426,6 +451,31 @@ function Extras({ t, id, lt, P }) {
 }
 
 // legenda da reação (abaixo do mascote)
+function SpeechCaption({ t, F, fadeAt }) {
+  const words = []; let cur = null; const show = F.show || {};
+  F.chars.forEach((ch, i) => { if (ch === ' ') { cur = null; return; } if (!cur) { cur = { txt: '', a: F.t0 + F.start[i] }; words.push(cur); } cur.txt += ch; cur.b = F.t0 + F.end[i]; });
+  const phrases = []; let ph = [];
+  words.forEach(w => { w.txt = show[w.txt] || w.txt; ph.push(w); if (/[.!?]$/.test(w.txt)) { phrases.push(ph); ph = []; } }); if (ph.length) phrases.push(ph);
+  return <>{phrases.map((p, j) => { const a = p[0].a - .12, b = j < phrases.length - 1 ? phrases[j + 1][0].a - .15 : Math.min(fadeAt, p[p.length - 1].b + .6);
+    const ko = eio(pr(t, b - .2, .25)); if (t < a - .3 || ko >= 1) return null;
+    return <Center key={j} top={952} style={font(60, 700, { color: TH.title })}>{p.map((w, i) => { const k = eo5(pr(t, w.a - .06, .25)), on = t >= w.a - .03 && t <= w.b + .1;
+      return <span key={i} style={{ display: 'inline-block', marginRight: '.24em', opacity: clamp(k * 1.3) * (1 - ko), transform: `translateY(${(1 - k) * 20}px)`, color: on ? TH.hi : TH.title, filter: `blur(${(1 - k) * 8 + ko * 6}px)` }}>{w.txt}</span>; })}</Center>; })}</>;
+}
+// fundo da apresentação: malha do colchão (pontos em "Z") no azul da marca, acende com a luz
+const ZPat = ({ t, k }) => <svg width={1920} height={1080} style={{ position: 'absolute', left: 0, top: 0, opacity: k, WebkitMaskImage: 'radial-gradient(900px 620px at 50% 45%, rgba(0,0,0,1), rgba(0,0,0,0))' }}>
+  <defs><pattern id="zq" width="120" height="120" patternUnits="userSpaceOnUse" patternTransform={`translate(${t * 5} ${t * 2})`}>
+    {[[30, 30], [90, 90]].map(([x, y], i) => <g key={i} fill="rgba(150,178,222,.16)">{[[-2, -2], [-1, -2], [0, -2], [1, -2], [1, -1], [0, 0], [-1, 1], [-2, 2], [-1, 2], [0, 2], [1, 2]].map(([a, b], j) => <rect key={j} x={x + a * 3} y={y + b * 3} width={2.4} height={2.4} />)}</g>)}
+    <circle cx="60" cy="60" r="44" fill="none" stroke="rgba(150,178,222,.035)" strokeWidth="18" /></pattern></defs>
+  <rect width="1920" height="1080" fill="url(#zq)" /></svg>;
+function LBFront({ t }) {
+  const zl = LW('Ziçu'), endA = LEND + .45;
+  return <>
+    <Rise t={t} t0={zl - .05} d={.9} dy={16}><Img src={staticFile('logo.png')} style={{ position: 'absolute', left: 960 - 160, top: 70, width: 320, opacity: .92 * (1 - eio(pr(t, LW('mesmo') - .2, .5)) * (1 - eio(pr(t, LW('deixar'), .6)))) }} /></Rise>
+    <SpeechCaption t={t} F={LB} fadeAt={endA} />
+    <Rise t={t} t0={endA} d={.8}><Center top={826} style={font(30, 600, { color: TH.label, letterSpacing: 14 })}>O MASCOTE DA ZISSOU</Center></Rise>
+    <Rise t={t} t0={endA + .15} d={.9}><Center top={868} style={font(112, 700, { color: TH.title, letterSpacing: -1 })}>Little Blue</Center></Rise>
+  </>;
+}
 function FalaCaption({ t }) {
   const words = []; let cur = null;
   FALA.chars.forEach((ch, i) => { if (ch === ' ') { cur = null; return; } if (!cur) { cur = { txt: '', a: FALA.t0 + FALA.start[i] }; words.push(cur); } cur.txt += ch; cur.b = FALA.t0 + FALA.end[i]; });
@@ -479,15 +529,16 @@ const Main = ({ mode, skin = 'coral', bg = 'cream' }) => {
   })(); }, [handle]);
   if (!M) return null;
   const { P, id, lt } = poseAt(t, mode);
-  const DD = mode === 'fala' ? FALA.dur : D, fadeIn = pr(t, 0, .35), fadeOut = 1 - pr(t, DD - .45, .45);
-  const shH = clamp(1 - P.hop / 400), shW = 560 * (.55 + .45 * shH) * P.sx * P.zoom;
+  const DD = mode === 'fala' ? FALA.dur : mode === 'lb' ? LB.dur : D, fadeIn = pr(t, 0, .35), fadeOut = 1 - pr(t, DD - .45, .45);
+  const shH = clamp(1 - (P.hop + Math.max(0, P.drop)) / 400), shW = 560 * (.55 + .45 * shH) * P.sx * P.zoom * P.cz;
   return (
     <AbsoluteFill style={{ background: TH.base, overflow: 'hidden' }}>
       <AbsoluteFill style={{ background: TH.wash }} />
       {TH.orbs && <Orbs t={t} />}
-      {TH.cine && <Cine t={t} />}
+      {mode === 'lb' && <AbsoluteFill style={{ opacity: eo(pr(t, .25, 1.1)) }}><ZPat t={t} k={1} /></AbsoluteFill>}
+      {TH.cine && <AbsoluteFill style={{ opacity: mode === 'lb' ? eo(pr(t, .25, 1.1)) : 1 }}><Cine t={t} /></AbsoluteFill>}
       <div style={{ position: 'absolute', left: 960 - 520, top: 140, width: 1040, height: 760, borderRadius: '50%', background: `radial-gradient(closest-side, ${TH.halo}, rgba(255,255,255,0))` }} />
-      <div style={{ position: 'absolute', left: 960 - shW / 2, top: BASE_Y - 24, width: shW, height: 50, borderRadius: '50%', background: `radial-gradient(closest-side, ${TH.sh}, rgba(0,0,0,0))`, opacity: .4 + .6 * shH }} />
+      <div style={{ position: 'absolute', left: 960 - shW / 2, top: BASE_Y - 24 + P.cy, width: shW, height: 50, borderRadius: '50%', background: `radial-gradient(closest-side, ${TH.sh}, rgba(0,0,0,0))`, opacity: .4 + .6 * shH }} />
       <AbsoluteFill>
         <ThreeCanvas width={1920} height={1080} flat shadows camera={{ fov: 30, position: [0, 0, 10], near: .1, far: 100 }} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}>
           <Scene3D M={M} P={P} t={t} />
@@ -496,7 +547,7 @@ const Main = ({ mode, skin = 'coral', bg = 'cream' }) => {
       {!ADULT && <Extras t={t} id={id} lt={lt} P={P} />}
       {!ADULT && id === 'celebrando' && <Burst t={lt} t0={.95} />}
       {TH.cine && <AbsoluteFill style={{ background: 'radial-gradient(1400px 900px at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%)' }} />}
-      {mode === 'fala' ? <FalaCaption t={t} /> : <Caption t={t} />}
+      {mode === 'fala' ? <FalaCaption t={t} /> : mode === 'lb' ? <LBFront t={t} /> : <Caption t={t} />}
       <Grain frame={frame} />
       <AbsoluteFill style={{ background: '#000', opacity: 1 - fadeIn * fadeOut }} />
     </AbsoluteFill>
@@ -507,3 +558,6 @@ export const Mascote = ({ audio = true, skin = 'coral', bg = 'cream' }) => <Abso
 
 export const FALA_DUR = FALA.dur;
 export const Fala = ({ audio = true, skin = 'coral', bg = 'cream' }) => <AbsoluteFill style={{ background: '#000' }}>{audio && <Audio src={staticFile('fala_mix.wav')} />}<Main mode="fala" skin={skin} bg={bg} /></AbsoluteFill>;
+
+export const LB_DUR = LB.dur;
+export const LittleBlue = ({ audio = true, skin = 'porcelana', bg = 'noite' }) => <AbsoluteFill style={{ background: '#000' }}>{audio && <Audio src={staticFile('lb_mix.wav')} />}<Main mode="lb" skin={skin} bg={bg} /></AbsoluteFill>;
