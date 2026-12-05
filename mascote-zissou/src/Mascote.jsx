@@ -380,17 +380,19 @@ function buildMascot(shape, skin = 'coral') {
   const mMesh = new THREE.Mesh(new THREE.BufferGeometry(), mouthM), tMesh = new THREE.Mesh(new THREE.BufferGeometry(), tongueM); mouth.add(mMesh); mouth.add(tMesh); const teeth = new THREE.Mesh(new THREE.BufferGeometry(), teethM); mouth.add(teeth);
   const caps = [-1, 1].map(() => { const c = new THREE.Mesh(new THREE.CircleGeometry(.0068, 24), mouthM); mouth.add(c); return c; });
   root.traverse(o => { if (o.isMesh) { const basic = o.material.isMeshBasicMaterial; o.castShadow = !basic && o.material !== mouthM && o.material !== teethM && o.material !== tongueM; o.receiveShadow = !basic; } });
-  // sirene de viatura (giroflex) no topo do losango da esquerda: base metálica, cúpula metade vermelha e metade azul que gira, com luzes reais
-  const siren = new THREE.Group(); siren.position.set(-.2526, HH - .05, 0); siren.scale.setScalar(1.45); siren.visible = false; bodyG.add(siren);
-  const metal = new THREE.MeshPhysicalMaterial({ color: '#2A3242', metalness: .75, roughness: .32, clearcoat: .6 }), chrome = new THREE.MeshPhysicalMaterial({ color: '#D9DEE6', metalness: 1, roughness: .18 });
-  const sb = new THREE.Mesh(new THREE.CylinderGeometry(.118, .135, .075, 48), metal); sb.position.y = .037; sb.castShadow = true; siren.add(sb);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(.116, .013, 12, 48), chrome); ring.rotation.x = Math.PI / 2; ring.position.y = .076; siren.add(ring);
-  const rot = new THREE.Group(); rot.position.y = .076; siren.add(rot);
-  const domeM = ['#FF3434', '#3A78FF'].map(c => new THREE.MeshPhysicalMaterial({ color: c, emissive: c, emissiveIntensity: 1, roughness: .12, clearcoat: 1, clearcoatRoughness: .05, transparent: true, opacity: .93, toneMapped: false }));
-  domeM.forEach((m, i) => { const d = new THREE.Mesh(new THREE.SphereGeometry(.104, 48, 24, i ? -Math.PI / 2 : Math.PI / 2, Math.PI, 0, Math.PI / 2), m); d.scale.y = 1.38; rot.add(d); });
-  const cap = new THREE.Mesh(new THREE.SphereGeometry(.022, 16, 12), chrome); cap.position.y = .15; siren.add(cap);
-  const sL = ['#FF2A2A', '#2F6BFF'].map((c, i) => { const l = new THREE.PointLight(c, 0, 4.5, 1.6); l.position.set(i ? -.3 : .3, .12, 0); rot.add(l); return l; });
-  return { root, pivot, bodyG, eyes, mouth, mMesh, tMesh, teeth, caps, HH, FZ, siren: { g: siren, rot, domeM, sL } };
+  // giroflex de viatura no topo do losango da esquerda: barra com lente vermelha (esquerda) e azul (direita), módulo central cromado e luzes reais que piscam no padrão de polícia
+  const siren = new THREE.Group(); siren.position.set(-.2526, HH - .045, 0); siren.visible = false; bodyG.add(siren);
+  const metal = new THREE.MeshPhysicalMaterial({ color: '#232B39', metalness: .7, roughness: .34, clearcoat: .6 }), chrome = new THREE.MeshPhysicalMaterial({ color: '#DDE2EA', metalness: 1, roughness: .16 });
+  const add = (geo, m, x, y, z = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; siren.add(o); return o; };
+  add(new THREE.CylinderGeometry(.05, .085, .09, 32), metal, 0, .01); // suporte central encaixado no topo arredondado
+  add(new THREE.BoxGeometry(.84, .032, .2), metal, 0, .062); add(new THREE.BoxGeometry(.86, .012, .205), chrome, 0, .081);
+  const lensM = ['#FF2D2D', '#2E6BFF'].map(c => new THREE.MeshPhysicalMaterial({ color: c, emissive: c, emissiveIntensity: 1, roughness: .1, clearcoat: 1, clearcoatRoughness: .04, transparent: true, opacity: .9, toneMapped: false }));
+  const coreM = ['#FFD9D4', '#D8E6FF'].map(c => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0, toneMapped: false, depthWrite: false }));
+  [-1, 1].forEach((sd, i) => { const l = add(new THREE.CapsuleGeometry(.078, .23, 10, 32), lensM[i], sd * .222, .163); l.rotation.z = Math.PI / 2;
+    const c = add(new THREE.CapsuleGeometry(.05, .2, 8, 24), coreM[i], sd * .222, .163); c.rotation.z = Math.PI / 2; c.castShadow = false; c.renderOrder = 2; });
+  add(new THREE.BoxGeometry(.1, .15, .18), metal, 0, .158); add(new THREE.BoxGeometry(.104, .02, .184), chrome, 0, .236);
+  const sL = ['#FF2A2A', '#2F6BFF'].map((c, i) => { const l = new THREE.PointLight(c, 0, 5, 1.6); l.position.set(i ? .24 : -.24, .22, .14); siren.add(l); return l; });
+  return { root, pivot, bodyG, eyes, mouth, mMesh, tMesh, teeth, caps, HH, FZ, siren: { g: siren, lensM, coreM, sL } };
 }
 
 function setMouth(M, P) {
@@ -418,17 +420,17 @@ function setMouth(M, P) {
 }
 
 
-// giro da sirene: 1,3 volta por segundo; f = quanto cada metade (vermelha, azul) está virada para a câmera
-const sirAng = t => t * Math.PI * 2 * 1.3, sirFace = a => [clamp(-Math.sin(a)), clamp(Math.sin(a))];
+// padrão de giroflex: vermelho pisca duas vezes, depois o azul duas vezes (ciclo de 0,64 s); pulsos suaves, sem estrobo agressivo
+const pulse = (x, c, w) => Math.exp(-(((x - c) / w) ** 2));
+const sirFlash = t => { const p = (t % .64) / .64; return [clamp(pulse(p, .07, .04) + pulse(p, .21, .04)), clamp(pulse(p, .57, .04) + pulse(p, .71, .04))]; };
 // posição na tela (px) do topo da cabeça, onde fica a sirene: usada para os fachos de luz na parede
-function headPx(P) { const k = BODY_W / 1.9076 * P.zoom * P.cz, lx = -.2526, ly = 1.36 * P.sy * (1 - P.q), c = Math.cos(P.rz), s = Math.sin(P.rz);
+function headPx(P) { const k = BODY_W / 1.9076 * P.zoom * P.cz, lx = -.2526, ly = 1.42 * P.sy * (1 - P.q), c = Math.cos(P.rz), s = Math.sin(P.rz);
   return [960 + P.jx + k * (lx * c - ly * s), BASE_Y - P.hop - P.drop - P.jy + P.cy + P.q * SQY * P.cz - k * (lx * s + ly * c)]; }
 function applyPose(M, P, t) {
   const S = BODY_W * U / 1.9076 * P.zoom * P.cz;
   M.root.position.set(wx(960 + P.jx), wy(BASE_Y - P.hop - P.drop - P.jy + P.cy + P.q * SQY * P.cz), 0); M.root.scale.setScalar(S);
-  if (M.siren) { const on = P.sir > .01; M.siren.g.visible = on; if (on) { const a = sirAng(t), f = sirFace(a), boost = 1 + 1.6 * P.salert;
-    M.siren.rot.rotation.y = a; M.siren.domeM[0].emissiveIntensity = (.55 + 2.6 * f[0] * boost) * P.sir; M.siren.domeM[1].emissiveIntensity = (.55 + 2.6 * f[1] * boost) * P.sir;
-    M.siren.sL[0].intensity = (.35 + 1.4 * f[0]) * boost * P.sir; M.siren.sL[1].intensity = (.35 + 1.4 * f[1]) * boost * P.sir; } }
+  if (M.siren) { const on = P.sir > .01; M.siren.g.visible = on; if (on) { const f = sirFlash(t), boost = 1 + 1.2 * P.salert;
+    for (let i = 0; i < 2; i++) { M.siren.lensM[i].emissiveIntensity = (.45 + 3.4 * f[i] * boost) * P.sir; M.siren.coreM[i].opacity = Math.min(1, f[i] * boost) * .9 * P.sir; M.siren.sL[i].intensity = (.25 + 2.6 * f[i]) * boost * P.sir; } } }
   M.pivot.rotation.set(P.rx, P.ry, P.rz); M.pivot.scale.set(P.sx * (1 + .6 * P.q), P.sy * (1 - P.q), P.sx * (1 + .6 * P.q));
   const hb = 1 + .16 * Math.pow(Math.max(0, Math.sin(t * Math.PI * 2 * 1.5)), 6);
   for (const e of M.eyes) {
@@ -557,13 +559,13 @@ function LBFront({ t }) {
   </>;
 }
 // ---------- Little Blue de plantão: fachos da sirene, cards e cartela ----------
-const SirenBeams = ({ t, P }) => { if (P.sir <= .01) return null; const [hx, hy] = headPx(P), a = sirAng(t), f = sirFace(a), g = (1 + .9 * P.salert) * (1 + 1.3 * clamp((-P.jx - 900) / 500)) * P.sir, deg = a * 180 / Math.PI;
-  return <>
-    <div style={{ position: 'absolute', left: hx - 1700, top: hy - 1700, width: 3400, height: 3400, opacity: Math.min(.5, .22 * g), filter: 'blur(16px)', transform: `rotate(${deg}deg)`,
-      background: 'conic-gradient(from 0deg, rgba(255,50,50,0) 0deg, rgba(255,50,50,1) 12deg, rgba(255,50,50,0) 30deg, rgba(60,110,255,0) 180deg, rgba(60,110,255,1) 192deg, rgba(60,110,255,0) 210deg, rgba(0,0,0,0) 360deg)',
-      WebkitMaskImage: 'radial-gradient(circle at 50% 50%, rgba(0,0,0,1) 0, rgba(0,0,0,.5) 500px, rgba(0,0,0,0) 1500px)' }} />
-    <div style={{ position: 'absolute', left: hx - 320, top: hy - 320, width: 640, height: 640, borderRadius: '50%', opacity: g, background: `radial-gradient(closest-side, rgba(255,60,60,${.3 * f[0]}), rgba(60,110,255,${.3 * f[1]}) 40%, rgba(0,0,0,0))` }} />
-  </>; };
+const SirenBeams = ({ t, P }) => { if (P.sir <= .01) return null; const [hx, hy] = headPx(P), f = sirFlash(t), g = (1 + .9 * P.salert) * (1 + 1.3 * clamp((-P.jx - 900) / 500)) * P.sir;
+  const k = BODY_W / 1.9076 * P.zoom * P.cz * .222, c = Math.cos(P.rz), sn = Math.sin(P.rz), L = [[hx - k * c, hy + k * sn], [hx + k * c, hy - k * sn]], col = ['255,45,45', '50,110,255'];
+  return <>{[0, 1].map(i => { const [x, y] = L[i], v = f[i] * g; return <div key={i}>
+    <div style={{ position: 'absolute', left: x - 900 + (i ? 300 : -300), top: y - 650, width: 1800, height: 1300, borderRadius: '50%', opacity: Math.min(.5, .2 * v), background: `radial-gradient(closest-side, rgba(${col[i]},1), rgba(${col[i]},0))` }} />
+    <div style={{ position: 'absolute', left: x - 240, top: y - 240, width: 480, height: 480, borderRadius: '50%', opacity: Math.min(.9, .55 * v), background: `radial-gradient(closest-side, rgba(${col[i]},.9), rgba(${col[i]},0))` }} />
+    <div style={{ position: 'absolute', left: x - 1000, top: y - 5, width: 2000, height: 10, opacity: Math.min(.8, .5 * v), filter: 'blur(3px)', background: `linear-gradient(90deg, rgba(${col[i]},0), rgba(${col[i]},1) 45%, rgba(255,255,255,1) 50%, rgba(${col[i]},1) 55%, rgba(${col[i]},0))` }} />
+  </div>; })}</>; };
 const cardK = (t, a, b) => ({ k: eo5(pr(t, a, .55)), ko: eio(pr(t, b, .35)) });
 const Card = ({ t, a, b, children, h = 300 }) => { const { k, ko } = cardK(t, a, b); if (k <= 0 || ko >= 1) return null;
   return <div style={{ position: 'absolute', left: 1050, top: 450 - h / 2, width: 640, height: h, borderRadius: 30, boxSizing: 'border-box', padding: '40px 46px',
