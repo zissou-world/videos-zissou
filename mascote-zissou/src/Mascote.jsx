@@ -383,10 +383,27 @@ function buildMascot(shape, skin = 'coral') {
   // giroflex (cúpula giratória) no topo do losango da esquerda. A base de borracha é um cone a 45°, o mesmo ângulo do "telhado" do losango:
   // de frente ela nasce de dentro do corpo, bem encaixada. Cúpula com estrias de lente Fresnel, metade vermelha (esquerda) e metade azul (direita),
   // e por dentro uma lâmpada com refletor espelhado que gira.
-  const siren = new THREE.Group(); siren.position.set(-.2526, HH - .012, 0); siren.visible = false; bodyG.add(siren);
+  // sela sob medida: por baixo copia o contorno do corpo (o polígono do ícone deslocado pelo chanfro 3D), abraça a quina e desce pelos dois lados do "telhado";
+  // por cima é plana, e a cúpula assenta nela. Extrudada ao longo da crista, como uma peça fabricada para ele.
+  const pts = shape.pts, n = pts.length, top = pts.reduce((b, q, i) => q[1] > pts[b][1] ? i : b, 0), at = i => pts[(i + n) % n];
+  const off = (i, d) => { const p0 = at(i - 1), p1 = at(i), p2 = at(i + 1), e1 = [p1[0] - p0[0], p1[1] - p0[1]], e2 = [p2[0] - p1[0], p2[1] - p1[1]];
+    const n1 = [e1[1], -e1[0]], n2 = [e2[1], -e2[0]], l1 = Math.hypot(...n1), l2 = Math.hypot(...n2), a = [n1[0] / l1, n1[1] / l1], b = [n2[0] / l2, n2[1] / l2];
+    const m = [a[0] + b[0], a[1] + b[1]], lm = Math.hypot(...m), u = [m[0] / lm, m[1] / lm], k = d / (u[0] * a[0] + u[1] * a[1]); return [p1[0] + u[0] * k, p1[1] + u[1] * k]; };
+  let i0 = top, i1 = top; while (Math.hypot(at(i0)[0] - at(i0 - 1)[0], at(i0)[1] - at(i0 - 1)[1]) < .06) i0--; while (Math.hypot(at(i1)[0] - at(i1 + 1)[0], at(i1)[1] - at(i1 + 1)[1]) < .06) i1++;
+  // perfil do "telhado" (contorno deslocado pelo chanfro): altura da superfície do corpo em função de x, perto da quina
+  const OFF = .118, prof = []; for (let i = i0 - 1; i <= i1 + 1; i++) prof.push(off(i, OFF)); prof.sort((p, q) => p[0] - q[0]);
+  const surfY = x => { for (let i = 0; i < prof.length - 1; i++) if (x >= prof[i][0] && x <= prof[i + 1][0]) { const k = (x - prof[i][0]) / (prof[i + 1][0] - prof[i][0]); return prof[i][1] + (prof[i + 1][1] - prof[i][1]) * k; } return prof[0][1]; };
+  const x0 = at(top)[0], yTop = surfY(x0), RB = .2, BT = .045;                       // raio da base e quanto ela sobe acima da quina
+  const sadM = new THREE.MeshPhysicalMaterial({ color: '#262D3B', roughness: .62, clearcoat: .35, clearcoatRoughness: .4, sheen: .7, sheenRoughness: .5, sheenColor: '#7d8db0' }); // borracha acetinada
+  const saddle = new THREE.Group(); saddle.visible = false; bodyG.add(saddle);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(RB, RB, .26, 72), sadM); base.position.set(x0, yTop + BT - .13, 0); base.castShadow = base.receiveShadow = true; saddle.add(base);
+  // vedação: tubo de borracha que segue a curva onde a base encontra o corpo (desce pelos dois lados do telhado)
+  const gasket = new THREE.CatmullRomCurve3(Array.from({ length: 96 }, (_, i) => { const th = i / 96 * Math.PI * 2, x = x0 + (RB + .004) * Math.cos(th); return new THREE.Vector3(x, surfY(x) + .004, (RB + .004) * Math.sin(th)); }), true);
+  const gk = new THREE.Mesh(new THREE.TubeGeometry(gasket, 240, .02, 14, true), sadM); gk.castShadow = gk.receiveShadow = true; saddle.add(gk);
+  const SH = BT, SW = RB;
+  const siren = new THREE.Group(); siren.position.set(x0, yTop + BT - .056, 0); siren.visible = false; bodyG.add(siren);
   const rubber = new THREE.MeshPhysicalMaterial({ color: '#171B22', roughness: .78, sheen: .4, sheenColor: '#55627a' }), chrome = new THREE.MeshPhysicalMaterial({ color: '#E3E7EE', metalness: 1, roughness: .14 });
   const add = (geo, m, y, par = siren) => { const o = new THREE.Mesh(geo, m); o.position.y = y; o.castShadow = true; par.add(o); return o; };
-  add(new THREE.CylinderGeometry(.2, .03, .17, 64), rubber, -.085 + .045);          // cone de encaixe (de -0,13 a +0,045)
   add(new THREE.CylinderGeometry(.205, .205, .022, 64), chrome, .056);             // aro cromado
   const ribs = (() => { const c = document.createElement('canvas'); c.width = 512; c.height = 8; const x = c.getContext('2d');
     for (let i = 0; i < 512; i++) { const v = 128 + 127 * Math.sin(i / 512 * Math.PI * 2 * 36); x.fillStyle = `rgb(${v},${v},${v})`; x.fillRect(i, 0, 1, 8); }
@@ -404,7 +421,7 @@ function buildMascot(shape, skin = 'coral') {
   const bulb = add(new THREE.SphereGeometry(.04, 24, 16), new THREE.MeshBasicMaterial({ color: '#FFF4E6', toneMapped: false }), .11, rot); bulb.castShadow = false;
   const sL = ['#FF2A2A', '#2F6BFF'].map((c, i) => { const l = new THREE.PointLight(c, 0, 5, 1.6); l.position.set(i ? .28 : -.28, .16, .14); siren.add(l); return l; });
   const coreM = [];
-  return { root, pivot, bodyG, eyes, mouth, mMesh, tMesh, teeth, caps, HH, FZ, siren: { g: siren, lensM, rot, sL } };
+  return { root, pivot, bodyG, eyes, mouth, mMesh, tMesh, teeth, caps, HH, FZ, siren: { g: siren, saddle, lensM, rot, sL } };
 }
 
 function setMouth(M, P) {
@@ -442,7 +459,7 @@ function headPx(P) { const k = BODY_W / 1.9076 * P.zoom * P.cz, lx = -.2526, ly 
 function applyPose(M, P, t) {
   const S = BODY_W * U / 1.9076 * P.zoom * P.cz;
   M.root.position.set(wx(960 + P.jx), wy(BASE_Y - P.hop - P.drop - P.jy + P.cy + P.q * SQY * P.cz), 0); M.root.scale.setScalar(S);
-  if (M.siren) { const on = P.sir > .01; M.siren.g.visible = on; if (on) { const a = sirAng(t), L = sirLight(a), boost = 1 + 1.2 * P.salert; M.siren.rot.rotation.y = a;
+  if (M.siren) { const on = P.sir > .01; M.siren.g.visible = on; M.siren.saddle.visible = on; if (on) { const a = sirAng(t), L = sirLight(a), boost = 1 + 1.2 * P.salert; M.siren.rot.rotation.y = a;
     for (let i = 0; i < 2; i++) { M.siren.lensM[i].emissiveIntensity = (.5 + 2.2 * L.side[i] + 3.2 * L.hot[i]) * boost * P.sir; M.siren.sL[i].intensity = (.25 + 1.6 * L.side[i] + 1.6 * L.hot[i]) * boost * P.sir; } } }
   M.pivot.rotation.set(P.rx, P.ry, P.rz); M.pivot.scale.set(P.sx * (1 + .6 * P.q), P.sy * (1 - P.q), P.sx * (1 + .6 * P.q));
   const hb = 1 + .16 * Math.pow(Math.max(0, Math.sin(t * Math.PI * 2 * 1.5)), 6);
