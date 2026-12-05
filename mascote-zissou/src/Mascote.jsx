@@ -7,6 +7,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import TL from './timeline.json';
 import FALA from './fala.json';
 import LB from './lb.json';
+import SI from './sirene.json';
 
 // Protótipo do mascote Zissou: o ícone 3D ganha olhos, pálpebras, sobrancelhas, boca e bochechas,
 // com um "rig" de expressões controlado por parâmetros (pose) e quadros-chave por reação.
@@ -35,7 +36,8 @@ const N = {
   blush: .22, hop: 0, rz: 0, rx: 0, ry: 0, sx: 1, sy: 1, zoom: 1,
   // mãos flutuantes (coordenadas do corpo): posição, profundidade, giro para fora, tamanho
   hlx: -1.13, hly: -.3, hlz: .15, hlr: .25, hrx: 1.13, hry: -.18, hrz: .15, hrr: .25, hs: 1, hf: .15, hfl: .15, hp: 0,
-  drop: 0, cz: 1, cy: 0, jx: 0, jy: 0, q: 0, // jx/jy: deslocamento e pulo (px), q: squash (+) e stretch (−) apoiado no chão; nenhum é amortecido no estilo adulto
+  drop: 0, cz: 1, cy: 0, jx: 0, jy: 0, q: 0, sir: 0, salert: 0, // sir: sirene na cabeça (0 = sem sirene), salert: pulso de alerta da sirene
+  // jx/jy: deslocamento e pulo (px), q: squash (+) e stretch (−) apoiado no chão; nenhum é amortecido no estilo adulto
   // entrada (px, sem amortecer) e câmera: aproximação e deslocamento vertical
 };
 const EASE = { i: eio, o: eo, b: backO, l: x => clamp(x) };
@@ -138,7 +140,7 @@ function mkSpeech(F) {
   const keys = []; F.chars.forEach((ch, i) => { const a = F.start[i], b = F.end[i], v = visOf(ch); keys.push([F.t0 + a + (b - a) * .4, v || { mo: .006, mw: .068, mc: .03, mp: .7, mup: .3 }]); });
   return { F, keys, speak: [F.t0 - .05, F.t0 + F.end[F.end.length - 1] + .12] };
 }
-const SP_FALA = mkSpeech(FALA), SP_LB = mkSpeech(LB);
+const SP_FALA = mkSpeech(FALA), SP_LB = mkSpeech(LB), SP_SI = mkSpeech(SI);
 function lipSync(t, P, S) {
   const { F, keys, speak } = S;
   const w = pr(t, speak[0], .08) * (1 - pr(t, speak[1] - .1, .15)); if (w <= 0) return;
@@ -192,11 +194,61 @@ REACT.lb = { len: DE, blinks: [1.62, 3.42, L0 + 2.75, L0 + 5.6, DE - 1.3], keys:
   [LW('Prazer') + .05, { rz: 0 }], [LW('Prazer') + .3, { rz: .06 }], [LW('Prazer') + .35, { wr: 0 }], [LW('Prazer') + .5, { wr: 1 }], [LW('Prazer') + .85, { wr: 1 }], [LW('Prazer') + 1.0, { wr: 0 }],
   ...hold(LEND + .2, DE - .6, { ...SMILE, mw: .09, mc: .055, by: .02 }), [LEND + .6, { rz: .03 }], [DE - .8, { rz: 0 }], [LEND + .3, { cy: 0 }], [LEND + 1.1, { cy: -40 }], ...hold(LEND + 1.1, DE, { cy: -40 }),
 ] };
+// ---------- Little Blue de plantão: lembrete do desconto dos travesseiros ----------
+const SC = SI.cues, SD = SI.dur, SEND = SI.t0 + SI.end[SI.end.length - 1];
+const SW = raw => { const w = SI.words.find(w => w.raw.replace(/[.,!?:]/g, '') === raw); if (!w) throw new Error('sirene ' + raw); return w.a; };
+const STERN = { ba: .22, lt: .16, u: .84, by: -.01, mw: .07, mc: .012 }, WORRY = { ba: -.3, by: .025, lt: -.18, u: .86, mw: .055, mc: -.03 }, CALM = { ba: 0, lt: 0, u: 1, by: 0 };
+const CZ2 = 1.3, CYZ2 = 470 - (BASE_Y - CZ2 * 268), SIDE = -420;
+const runHops = (a, b, h, n) => { const k = [], d = (b - a) / n; for (let i = 0; i < n; i++) { const t0 = a + i * d; k.push([t0, { jy: 0 }], [t0 + d * .5, { jy: h }, 'o'], [t0 + d, { jy: 0 }, 'i'], [t0 + d * .08, { q: -.09 }], [t0 + d * .9, { q: -.02 }], [t0 + d, { q: .1 }]); } return k; };
+REACT.sirene = { len: SD, blinks: [3.9, SI.t0 + 2.6, SC.c1 + 1.6, SC.c2 + 2.2, SC.c4 + 2.4, SC.obrigado + 1.4, SD - 1.6], keys: [
+  ...hold(0, SD, { sir: 1 }),
+  // ronda no escuro (fora de quadro), arrancada, derrapada e virada para a câmera
+  [0, { jx: -1650 }], [SC.dash, { jx: -1650 }], [SC.brake - .2, { jx: 40 }, 'l'], [SC.brake, { jx: 150 }, 'o'], [SC.brake + .45, { jx: 0 }, 'b'],
+  ...runHops(SC.dash, SC.brake - .1, 48, 4), [SC.brake, { q: .24 }, 'i'], [SC.brake + .12, { q: -.08 }], [SC.brake + .26, { q: .05 }], [SC.brake + .42, { q: 0 }],
+  [SC.dash, { ry: .55, rz: -.13 }], [SC.brake - .05, { ry: .55, rz: -.13 }], [SC.brake + .08, { rz: -.3 }], [SC.brake + .28, { rz: .14, ry: -.16 }], [SC.brake + .5, { rz: -.03, ry: .04 }], [SC.brake + .65, { rz: 0, ry: 0 }],
+  [SC.dash, { gx: .8, gy: 0 }], [SC.brake + .2, { gx: .8 }], [SC.brake + .4, { gx: 0 }],
+  // olhar de "policial" e o sorriso
+  [SC.brake + .45, { ...CALM }], [SC.brake + .7, STERN], [SI.t0 - .35, STERN], [SI.t0 - .1, { ...CALM, by: .05 }],
+  [SI.t0 - .3, { ...SMILE }], ...hold(SI.t0 - .05, SC.c3 - .2, { mw: .088, mc: .05 }),
+  [SI.t0 - .05, { jy: 0 }], [SI.t0 + .15, { jy: 34 }, 'o'], [SI.t0 + .34, { jy: 0 }, 'i'], [SI.t0 + .34, { q: .1 }], [SI.t0 + .48, { q: 0 }],
+  [SI.t0, { rz: 0 }], [SI.t0 + .25, { rz: .08 }], [SW('Tudo') - .05, { rz: .06 }], [SW('Tudo') + .25, { rz: -.08, by: .055 }], [SW('passando'), { rz: 0, by: .02 }],
+  // vai para a esquerda e abre espaço para os cards
+  [SC.c1 - 1.0, { jx: 0 }], [SC.c1 - .15, { jx: SIDE }], ...runHops(SC.c1 - 1.0, SC.c1 - .15, 55, 2), [SC.c1 - 1.0, { ry: 0 }], [SC.c1 - .85, { ry: -.4 }], [SC.c1 - .25, { ry: -.4 }], [SC.c1 + .15, { ry: .12 }], [SC.c1 + .4, { ry: 0 }],
+  [SC.c1 - .1, { gx: 0, gy: 0 }], [SC.c1 + .15, { gx: .75, gy: .1 }], [SC.c1 + .8, { gx: .75, gy: .1 }], [SC.c1 + 1.05, { gx: 0, gy: 0 }],
+  [SC.b25 + .1, { gx: 0 }], [SC.b25 + .3, { gx: .6 }], [SC.b25 + .8, { gx: .6 }], [SC.b25 + 1.0, { gx: 0 }],
+  [SC.chk - .2, { gx: 0, by: .02 }], [SC.chk, { gx: .7, by: .05 }], [SC.chk + .7, { gx: .7, by: .05 }], [SC.chk + .95, { gx: 0, by: .02 }],
+  // "não é necessário": sério, balança o corpo dizendo não, sirene em alerta
+  [SC.c3 - .2, { ...CALM }], [SC.c3 + .1, STERN], [SC.c4 - .3, STERN], [SC.c4, { ...CALM }],
+  [SC.c3 - .1, { mw: .088, mc: .05 }], [SC.c3 + .15, { mw: .07, mc: .005 }], [SC.c4 - .2, { mw: .07, mc: .005 }], [SC.c4 + .1, { mw: .08, mc: .03 }],
+  [SC.c3, { ry: 0 }], [SC.c3 + .15, { ry: .16 }], [SC.c3 + .32, { ry: -.16 }], [SC.c3 + .49, { ry: .12 }], [SC.c3 + .66, { ry: -.06 }], [SC.c3 + .82, { ry: 0 }],
+  [SC.c3 - .05, { salert: 0 }], [SC.c3 + .1, { salert: 1 }], [SC.c3 + 1.4, { salert: 1 }], [SC.c3 + 1.9, { salert: 0 }],
+  // prejuízo: preocupado
+  [SC.arrow - .3, { ...CALM, mw: .08, mc: .03 }], [SC.arrow + .05, WORRY], [SC.atentos - .3, WORRY],
+  // "fiquem atentos": volta ao centro, câmera aproxima, inclina para frente
+  [SC.atentos - .55, { jx: SIDE }], [SC.atentos + .15, { jx: 0 }], [SC.atentos - .55, { ry: 0 }], [SC.atentos - .35, { ry: .3 }], [SC.atentos, { ry: .3 }], [SC.atentos + .3, { ry: 0 }],
+  [SC.atentos - .5, { cz: 1, cy: 0 }], [SC.atentos + .35, { cz: CZ2, cy: CYZ2 }], [SC.obrigado - .25, { cz: CZ2, cy: CYZ2 }], [SC.obrigado + .5, { cz: 1, cy: 0 }],
+  [SC.atentos - .1, STERN], [SC.atentos + .1, { ...STERN, ba: .28, lt: .22 }], [SC.obrigado - .2, STERN], [SC.obrigado + .1, { ...CALM, by: .03 }],
+  [SC.atentos, { rx: 0 }], [SC.atentos + .3, { rx: .16 }], [SC.obrigado - .2, { rx: .1 }], [SC.obrigado + .15, { rx: 0 }],
+  [SC.atentos - .1, { salert: 0 }], [SC.atentos + .1, { salert: .7 }], [SC.atentos + .9, { salert: 0 }],
+  [SC.atentos - .3, { mw: .055, mc: -.03 }], [SC.atentos, { mw: .07, mc: .005 }], [SC.obrigado - .2, { mw: .07, mc: .005 }], [SC.obrigado + .1, { mw: .09, mc: .055 }], ...hold(SC.obrigado + .1, SC.exit, { mw: .09, mc: .055 }),
+  // obrigado: reverência; "em breve": piscadinha
+  [SC.obrigado + .15, { rx: 0 }], [SC.obrigado + .45, { rx: .15 }], [SC.obrigado + 1.0, { rx: 0 }],
+  [SW('breve') + .2, { wr: 0 }], [SW('breve') + .38, { wr: 1 }], [SW('breve') + .75, { wr: 1 }], [SW('breve') + .9, { wr: 0 }], [SW('breve') + .2, { rz: 0 }], [SW('breve') + .45, { rz: .07 }], [SEND, { rz: .04 }],
+  // saída correndo pela direita
+  [SC.exit - .3, { jx: 0, q: 0 }], [SC.exit, { jx: -60, q: .18, rz: .12 }, 'o'], [SC.exit + .5, { jx: 1500 }, 'i'], [SC.exit + .05, { q: -.16 }], [SC.exit + .5, { q: -.05 }],
+  [SC.exit - .1, { ry: 0 }], [SC.exit + .1, { ry: .55 }], [SC.exit + .15, { rz: -.16 }], [SC.exit + .1, { gx: 0 }], [SC.exit + .25, { gx: .8 }],
+  // espiada final na cartela
+  [SC.card + 1.0, { jx: 1500 }], [SC.card + 1.4, { jx: 900, rz: .27 }, 'o'], ...hold(SC.card + 1.4, SD, { jx: 900 }),
+  [SC.card + 1.0, { ry: 0, rz: .4, gx: -.85, gy: .05, q: 0 }], [SC.card + 1.4, { gx: -.85 }], [SC.card + 2.4, { gx: -.85 }], [SC.card + 2.6, { gx: 0, gy: 0 }], [SD - .9, { rz: .2 }],
+  [SC.card + 2.7, { wr: 0 }], [SC.card + 2.85, { wr: 1 }], [SC.card + 3.15, { wr: 1 }], [SC.card + 3.3, { wr: 0 }],
+] };
+REACT.sirene.keys.sort((a, b) => a[0] - b[0]); // ordem cronológica por parâmetro (sort estável)
 // pose do quadro: qual cena, tempo local, piscadas, movimento de respiração por cima
 function poseAt(t, mode) {
   let id, lt, len;
   if (mode === 'fala') { id = 'fala'; lt = t; len = FALA.dur; }
   else if (mode === 'lb') { id = 'lb'; lt = t; len = LB.dur; }
+  else if (mode === 'sirene') { id = 'sirene'; lt = t; len = SI.dur; }
   else if (t < R0) { id = 'intro'; lt = t; len = R0; }
   else if (t < OUT) { const i = Math.floor((t - R0) / SEG); id = TL.reactions[i].id; lt = t - R0 - i * SEG; len = SEG; }
   else { id = 'outro'; lt = t - OUT; len = TL.outro; }
@@ -207,6 +259,7 @@ function poseAt(t, mode) {
   if (ADULT) adultize(P, t);
   if (id === 'fala') lipSync(t, P, SP_FALA);
   if (id === 'lb') lipSync(t, P, SP_LB);
+  if (id === 'sirene') lipSync(t, P, SP_SI);
   return { P, id, lt };
 }
 
@@ -327,7 +380,17 @@ function buildMascot(shape, skin = 'coral') {
   const mMesh = new THREE.Mesh(new THREE.BufferGeometry(), mouthM), tMesh = new THREE.Mesh(new THREE.BufferGeometry(), tongueM); mouth.add(mMesh); mouth.add(tMesh); const teeth = new THREE.Mesh(new THREE.BufferGeometry(), teethM); mouth.add(teeth);
   const caps = [-1, 1].map(() => { const c = new THREE.Mesh(new THREE.CircleGeometry(.0068, 24), mouthM); mouth.add(c); return c; });
   root.traverse(o => { if (o.isMesh) { const basic = o.material.isMeshBasicMaterial; o.castShadow = !basic && o.material !== mouthM && o.material !== teethM && o.material !== tongueM; o.receiveShadow = !basic; } });
-  return { root, pivot, bodyG, eyes, mouth, mMesh, tMesh, teeth, caps, HH, FZ };
+  // sirene de viatura (giroflex) no topo do losango da esquerda: base metálica, cúpula metade vermelha e metade azul que gira, com luzes reais
+  const siren = new THREE.Group(); siren.position.set(-.2526, HH - .05, 0); siren.scale.setScalar(1.45); siren.visible = false; bodyG.add(siren);
+  const metal = new THREE.MeshPhysicalMaterial({ color: '#2A3242', metalness: .75, roughness: .32, clearcoat: .6 }), chrome = new THREE.MeshPhysicalMaterial({ color: '#D9DEE6', metalness: 1, roughness: .18 });
+  const sb = new THREE.Mesh(new THREE.CylinderGeometry(.118, .135, .075, 48), metal); sb.position.y = .037; sb.castShadow = true; siren.add(sb);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(.116, .013, 12, 48), chrome); ring.rotation.x = Math.PI / 2; ring.position.y = .076; siren.add(ring);
+  const rot = new THREE.Group(); rot.position.y = .076; siren.add(rot);
+  const domeM = ['#FF3434', '#3A78FF'].map(c => new THREE.MeshPhysicalMaterial({ color: c, emissive: c, emissiveIntensity: 1, roughness: .12, clearcoat: 1, clearcoatRoughness: .05, transparent: true, opacity: .93, toneMapped: false }));
+  domeM.forEach((m, i) => { const d = new THREE.Mesh(new THREE.SphereGeometry(.104, 48, 24, i ? -Math.PI / 2 : Math.PI / 2, Math.PI, 0, Math.PI / 2), m); d.scale.y = 1.38; rot.add(d); });
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(.022, 16, 12), chrome); cap.position.y = .15; siren.add(cap);
+  const sL = ['#FF2A2A', '#2F6BFF'].map((c, i) => { const l = new THREE.PointLight(c, 0, 4.5, 1.6); l.position.set(i ? -.3 : .3, .12, 0); rot.add(l); return l; });
+  return { root, pivot, bodyG, eyes, mouth, mMesh, tMesh, teeth, caps, HH, FZ, siren: { g: siren, rot, domeM, sL } };
 }
 
 function setMouth(M, P) {
@@ -355,9 +418,17 @@ function setMouth(M, P) {
 }
 
 
+// giro da sirene: 1,3 volta por segundo; f = quanto cada metade (vermelha, azul) está virada para a câmera
+const sirAng = t => t * Math.PI * 2 * 1.3, sirFace = a => [clamp(-Math.sin(a)), clamp(Math.sin(a))];
+// posição na tela (px) do topo da cabeça, onde fica a sirene: usada para os fachos de luz na parede
+function headPx(P) { const k = BODY_W / 1.9076 * P.zoom * P.cz, lx = -.2526, ly = 1.36 * P.sy * (1 - P.q), c = Math.cos(P.rz), s = Math.sin(P.rz);
+  return [960 + P.jx + k * (lx * c - ly * s), BASE_Y - P.hop - P.drop - P.jy + P.cy + P.q * SQY * P.cz - k * (lx * s + ly * c)]; }
 function applyPose(M, P, t) {
   const S = BODY_W * U / 1.9076 * P.zoom * P.cz;
   M.root.position.set(wx(960 + P.jx), wy(BASE_Y - P.hop - P.drop - P.jy + P.cy + P.q * SQY * P.cz), 0); M.root.scale.setScalar(S);
+  if (M.siren) { const on = P.sir > .01; M.siren.g.visible = on; if (on) { const a = sirAng(t), f = sirFace(a), boost = 1 + 1.6 * P.salert;
+    M.siren.rot.rotation.y = a; M.siren.domeM[0].emissiveIntensity = (.55 + 2.6 * f[0] * boost) * P.sir; M.siren.domeM[1].emissiveIntensity = (.55 + 2.6 * f[1] * boost) * P.sir;
+    M.siren.sL[0].intensity = (.35 + 1.4 * f[0]) * boost * P.sir; M.siren.sL[1].intensity = (.35 + 1.4 * f[1]) * boost * P.sir; } }
   M.pivot.rotation.set(P.rx, P.ry, P.rz); M.pivot.scale.set(P.sx * (1 + .6 * P.q), P.sy * (1 - P.q), P.sx * (1 + .6 * P.q));
   const hb = 1 + .16 * Math.pow(Math.max(0, Math.sin(t * Math.PI * 2 * 1.5)), 6);
   for (const e of M.eyes) {
@@ -460,10 +531,11 @@ function Extras({ t, id, lt, P }) {
 
 // legenda da reação (abaixo do mascote)
 function SpeechCaption({ t, F, fadeAt }) {
-  const words = []; let cur = null; const show = F.show || {};
-  F.chars.forEach((ch, i) => { if (ch === ' ') { cur = null; return; } if (!cur) { cur = { txt: '', a: F.t0 + F.start[i] }; words.push(cur); } cur.txt += ch; cur.b = F.t0 + F.end[i]; });
-  const phrases = []; let ph = [];
-  words.forEach(w => { w.txt = show[w.txt] || w.txt; ph.push(w); if (/[.!?]$/.test(w.txt)) { phrases.push(ph); ph = []; } }); if (ph.length) phrases.push(ph);
+  let words = []; let cur = null; const show = F.show || {};
+  if (F.words) words = F.words.map(w => ({ ...w }));
+  else F.chars.forEach((ch, i) => { if (ch === ' ') { cur = null; return; } if (!cur) { cur = { txt: '', a: F.t0 + F.start[i] }; words.push(cur); } cur.txt += ch; cur.b = F.t0 + F.end[i]; });
+  const phrases = []; let ph = [], n = 0;
+  words.forEach(w => { w.txt = show[w.txt] || w.txt; ph.push(w); n += w.txt.length + 1; if (/[.!?:]$/.test(w.txt) || (/,$/.test(w.txt) && n >= 28) || n >= 50) { phrases.push(ph); ph = []; n = 0; } }); if (ph.length) phrases.push(ph);
   return <>{phrases.map((p, j) => { const a = p[0].a - .12, b = j < phrases.length - 1 ? phrases[j + 1][0].a - .15 : Math.min(fadeAt, p[p.length - 1].b + .6);
     const ko = eio(pr(t, b - .2, .25)); if (t < a - .3 || ko >= 1) return null;
     return <Center key={j} top={952} style={font(60, 700, { color: TH.title })}>{p.map((w, i) => { const k = eo5(pr(t, w.a - .06, .25)), on = t >= w.a - .03 && t <= w.b + .1;
@@ -482,6 +554,52 @@ function LBFront({ t }) {
     <SpeechCaption t={t} F={LB} fadeAt={endA} />
     <Rise t={t} t0={endA} d={.8}><Center top={826} style={font(30, 600, { color: TH.label, letterSpacing: 14 })}>O MASCOTE DA ZISSOU</Center></Rise>
     <Rise t={t} t0={endA + .15} d={.9}><Center top={868} style={font(112, 700, { color: TH.title, letterSpacing: -1 })}>Little Blue</Center></Rise>
+  </>;
+}
+// ---------- Little Blue de plantão: fachos da sirene, cards e cartela ----------
+const SirenBeams = ({ t, P }) => { if (P.sir <= .01) return null; const [hx, hy] = headPx(P), a = sirAng(t), f = sirFace(a), g = (1 + .9 * P.salert) * (1 + 1.3 * clamp((-P.jx - 900) / 500)) * P.sir, deg = a * 180 / Math.PI;
+  return <>
+    <div style={{ position: 'absolute', left: hx - 1700, top: hy - 1700, width: 3400, height: 3400, opacity: Math.min(.5, .22 * g), filter: 'blur(16px)', transform: `rotate(${deg}deg)`,
+      background: 'conic-gradient(from 0deg, rgba(255,50,50,0) 0deg, rgba(255,50,50,1) 12deg, rgba(255,50,50,0) 30deg, rgba(60,110,255,0) 180deg, rgba(60,110,255,1) 192deg, rgba(60,110,255,0) 210deg, rgba(0,0,0,0) 360deg)',
+      WebkitMaskImage: 'radial-gradient(circle at 50% 50%, rgba(0,0,0,1) 0, rgba(0,0,0,.5) 500px, rgba(0,0,0,0) 1500px)' }} />
+    <div style={{ position: 'absolute', left: hx - 320, top: hy - 320, width: 640, height: 640, borderRadius: '50%', opacity: g, background: `radial-gradient(closest-side, rgba(255,60,60,${.3 * f[0]}), rgba(60,110,255,${.3 * f[1]}) 40%, rgba(0,0,0,0))` }} />
+  </>; };
+const cardK = (t, a, b) => ({ k: eo5(pr(t, a, .55)), ko: eio(pr(t, b, .35)) });
+const Card = ({ t, a, b, children, h = 300 }) => { const { k, ko } = cardK(t, a, b); if (k <= 0 || ko >= 1) return null;
+  return <div style={{ position: 'absolute', left: 1050, top: 450 - h / 2, width: 640, height: h, borderRadius: 30, boxSizing: 'border-box', padding: '40px 46px',
+    background: 'linear-gradient(160deg, rgba(36,52,82,.72), rgba(16,24,40,.72))', border: '1.5px solid rgba(170,195,240,.22)', boxShadow: '0 30px 80px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08)',
+    opacity: clamp(k * 1.3) * (1 - ko), transform: `translateY(${(1 - k) * 40 - ko * 20}px) scale(${.94 + .06 * k})`, filter: `blur(${(1 - k) * 10 + ko * 8}px)` }}>{children}</div>; };
+const Eyebrow = ({ children, color }) => <div style={font(24, 600, { color: color || TH.label, letterSpacing: 7, marginBottom: 18 })}>{children}</div>;
+const Pop = ({ t, at, children, style }) => { const k = backO(clamp((t - at) / .45)), o = clamp((t - at) / .2); return <div style={{ ...style, opacity: o, transform: `scale(${.4 + .6 * k})` }}>{children}</div>; };
+const Badge = ({ v }) => <div style={{ width: 236, height: 128, borderRadius: 22, background: 'linear-gradient(150deg, #EE8A7F, #D9645A)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', boxShadow: '0 16px 40px rgba(228,121,111,.35)' }}>
+  <div style={font(64, 700, { color: '#fff', lineHeight: 1 })}>{v}</div><div style={font(22, 600, { color: 'rgba(255,255,255,.85)', letterSpacing: 6, marginTop: 6 })}>DE DESCONTO</div></div>;
+const Ico = { check: () => <svg width="84" height="84" viewBox="0 0 84 84"><circle cx="42" cy="42" r="40" fill="#E4796F" /><path d="M24 43 l12 12 l24 -26" stroke="#fff" strokeWidth="7" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>,
+  doc: () => <svg width="84" height="96" viewBox="0 0 84 96"><rect x="6" y="4" width="62" height="84" rx="10" fill="#F3F1EE" /><rect x="18" y="22" width="38" height="6" rx="3" fill="#9DACC4" /><rect x="18" y="38" width="30" height="6" rx="3" fill="#9DACC4" /><rect x="18" y="54" width="36" height="6" rx="3" fill="#9DACC4" />
+    <circle cx="62" cy="72" r="20" fill="#E4574C" /><path d="M54 64 l16 16 M70 64 l-16 16" stroke="#fff" strokeWidth="5.5" strokeLinecap="round" /></svg>,
+  down: () => <svg width="70" height="70" viewBox="0 0 70 70"><circle cx="35" cy="35" r="33" fill="#E4574C" /><path d="M35 17 v34 M21 38 l14 14 l14 -14" stroke="#fff" strokeWidth="6.5" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg> };
+function SIFront({ t, P }) {
+  const S = SC, logoK = 1 - eio(pr(t, S.atentos - .4, .4)) * (1 - eio(pr(t, S.obrigado + .3, .5)));
+  return <>
+    <Rise t={t} t0={S.brake + .5} t1={S.card - .5} d={.9} dy={16}><Img src={staticFile('logo.png')} style={{ position: 'absolute', left: 960 - 130, top: 64, width: 260, opacity: .9 * logoK }} /></Rise>
+    <Card t={t} a={S.c1} b={S.c2 - .25} h={330}><Eyebrow>AÇÃO TRAVESSEIROS</Eyebrow>
+      <div style={{ display: 'flex', gap: 28 }}><Pop t={t} at={S.b15}><Badge v="15%" /></Pop><Pop t={t} at={S.b25}><Badge v="25%" /></Pop></div></Card>
+    <Card t={t} a={S.c2} b={S.c3 - .25} h={300}><Eyebrow>COMO FUNCIONA</Eyebrow>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 28 }}><Pop t={t} at={S.chk}>{Ico.check()}</Pop>
+        <div><div style={font(50, 700, { color: TH.title })}>Automático</div><div style={font(30, 600, { color: TH.sub, marginTop: 10, lineHeight: 1.2 })}>na finalização da compra</div></div></div></Card>
+    <Card t={t} a={S.c3} b={S.c4 - .25} h={300}><Eyebrow color="#F08A80">ATENÇÃO</Eyebrow>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 30 }}><Pop t={t} at={S.c3 + .15}>{Ico.doc()}</Pop>
+        <div><div style={font(46, 700, { color: TH.title })}>Não coloque</div><div style={font(46, 700, { color: TH.title })}>no orçamento</div></div></div></Card>
+    <Card t={t} a={S.c4} b={S.atentos - .45} h={400}><Eyebrow>POR QUÊ</Eyebrow>
+      <div style={font(32, 600, { color: TH.sub, lineHeight: 1.3 })}>Desconto no orçamento<br />+ desconto automático</div>
+      <div style={font(46, 700, { color: TH.title, marginTop: 20 })}>= desconto em dobro</div>
+      <Pop t={t} at={S.arrow} style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 22, transformOrigin: 'left center' }}>{Ico.down()}<div style={font(40, 700, { color: '#F08A80' })}>prejuízo</div></Pop></Card>
+    {t < S.card && <SpeechCaption t={t} F={SI} fadeAt={S.exit} />}
+    <Rise t={t} t0={S.card} d={.9}><Img src={staticFile('logo.png')} style={{ position: 'absolute', left: 760 - 150, top: 170, width: 300, opacity: .92 }} /></Rise>
+    <Rise t={t} t0={S.card + .2} d={.8}><div style={{ position: 'absolute', left: 760 - 600, width: 1200, top: 370, textAlign: 'center', ...font(28, 600, { color: TH.label, letterSpacing: 12 }) }}>LEMBRETE DO LITTLE BLUE</div></Rise>
+    <Rise t={t} t0={S.card + .35} d={.9}><div style={{ position: 'absolute', left: 760 - 600, width: 1200, top: 420, textAlign: 'center', ...font(72, 700, { color: TH.title }) }}>O desconto dos travesseiros<br />é automático na finalização.</div></Rise>
+    <Rise t={t} t0={S.card + .7} d={.8}><div style={{ position: 'absolute', left: 760 - 600, width: 1200, top: 640, display: 'flex', justifyContent: 'center' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '18px 34px', borderRadius: 60, border: '2px solid rgba(240,138,128,.7)', background: 'rgba(228,87,76,.12)', ...font(38, 700, { color: '#F6A39A' }) }}>
+        <svg width="34" height="34" viewBox="0 0 34 34"><path d="M8 8 l18 18 M26 8 l-18 18" stroke="#F6A39A" strokeWidth="5" strokeLinecap="round" /></svg>Não coloque no orçamento</div></div></Rise>
   </>;
 }
 function FalaCaption({ t }) {
@@ -538,15 +656,16 @@ const Main = ({ mode, skin = 'coral', bg = 'cream', alpha = false }) => {
   })(); }, [handle]);
   if (!M) return null;
   const { P, id, lt } = poseAt(t, mode);
-  const DD = mode === 'fala' ? FALA.dur : mode === 'lb' ? LB.dur : D, fadeIn = pr(t, 0, .35), fadeOut = 1 - pr(t, DD - .45, .45);
+  const DD = mode === 'fala' ? FALA.dur : mode === 'lb' ? LB.dur : mode === 'sirene' ? SI.dur : D, fadeIn = pr(t, 0, .35), fadeOut = 1 - pr(t, DD - .45, .45);
   const shH = clamp(1 - (P.hop + P.jy + Math.max(0, P.drop)) / 400), shW = 560 * (.55 + .45 * shH) * P.sx * (1 + .6 * P.q) * P.zoom * P.cz;
   return (
     <AbsoluteFill style={{ background: alpha ? 'transparent' : TH.base, overflow: 'hidden' }}>
       {!alpha && <>
       <AbsoluteFill style={{ background: TH.wash }} />
       {TH.orbs && <Orbs t={t} />}
-      {mode === 'lb' && <AbsoluteFill style={{ opacity: eo(pr(t, .25, 1.1)) }}><ZPat t={t} k={1} /></AbsoluteFill>}
-      {TH.cine && <AbsoluteFill style={{ opacity: mode === 'lb' ? eo(pr(t, .25, 1.1)) : 1 }}><Cine t={t} /></AbsoluteFill>}
+      {(mode === 'lb' || mode === 'sirene') && <AbsoluteFill style={{ opacity: eo(pr(t, .25, 1.1)) }}><ZPat t={t} k={1} /></AbsoluteFill>}
+      {TH.cine && <AbsoluteFill style={{ opacity: mode === 'lb' || mode === 'sirene' ? eo(pr(t, .25, 1.1)) : 1 }}><Cine t={t} /></AbsoluteFill>}
+      {mode === 'sirene' && <SirenBeams t={t} P={P} />}
       <div style={{ position: 'absolute', left: 960 - 520, top: 140, width: 1040, height: 760, borderRadius: '50%', background: `radial-gradient(closest-side, ${TH.halo}, rgba(255,255,255,0))` }} />
       </>}
       <div style={{ position: 'absolute', left: 960 + P.jx - shW / 2, top: BASE_Y - 24 + P.cy, width: shW, height: 50, borderRadius: '50%', background: `radial-gradient(closest-side, ${TH.sh}, rgba(0,0,0,0))`, opacity: .4 + .6 * shH }} />
@@ -559,7 +678,7 @@ const Main = ({ mode, skin = 'coral', bg = 'cream', alpha = false }) => {
       {!ADULT && id === 'celebrando' && <Burst t={lt} t0={.95} />}
       {!alpha && <>
       {TH.cine && <AbsoluteFill style={{ background: 'radial-gradient(1400px 900px at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%)' }} />}
-      {mode === 'fala' ? <FalaCaption t={t} /> : mode === 'lb' ? <LBFront t={t} /> : <Caption t={t} />}
+      {mode === 'fala' ? <FalaCaption t={t} /> : mode === 'lb' ? <LBFront t={t} /> : mode === 'sirene' ? <SIFront t={t} P={P} /> : <Caption t={t} />}
       <Grain frame={frame} />
       <AbsoluteFill style={{ background: '#000', opacity: 1 - fadeIn * fadeOut }} />
       </>}
@@ -574,3 +693,6 @@ export const Fala = ({ audio = true, skin = 'coral', bg = 'cream' }) => <Absolut
 
 export const LB_DUR = LB.dur;
 export const LittleBlue = ({ audio = true, skin = 'porcelana', bg = 'noite', alpha = false }) => <AbsoluteFill style={{ background: alpha ? 'transparent' : '#000' }}>{audio && <Audio src={staticFile('lb_mix.wav')} />}<Main mode="lb" skin={skin} bg={bg} alpha={alpha} /></AbsoluteFill>;
+
+export const SI_DUR = SI.dur;
+export const Sirene = ({ audio = true, alpha = false }) => <AbsoluteFill style={{ background: alpha ? 'transparent' : '#000' }}>{audio && <Audio src={staticFile('sirene_mix.wav')} />}<Main mode="sirene" skin="porcelana" bg="noite" alpha={alpha} /></AbsoluteFill>;
