@@ -1,7 +1,7 @@
 """Little Blue de plantão (desconto dos travesseiros): legenda por palavra, marcas da coreografia, trilha, efeitos e mixagem.
 Saída: src/sirene.json e public/sirene_mix.wav. Uso: python3 scripts/sirene.py [--gerar]   (--gerar pede trilha e efeitos novos à ElevenLabs)"""
 import json, os, subprocess, sys, urllib.request, urllib.error, numpy as np
-VOZ, T0, FPS, A = 'audio/sirene/voz3', 4.4, 30, 'audio/sirene/'
+VOZ, T0, FPS, A = 'audio/sirene/voz4', 4.4, 30, 'audio/sirene/'
 KEY = os.environ.get('ELEVENLABS_API_KEY', 'proxy-injected')
 al = json.load(open(VOZ + '.json')); CH, ST, EN = al['characters'], al['character_start_times_seconds'], al['character_end_times_seconds']
 END = EN[-1]
@@ -11,7 +11,7 @@ for i, c in enumerate(CH):
     if c == ' ': cur = None; continue
     if cur is None: cur = {'raw': '', 'a': T0 + ST[i]}; words.append(cur)
     cur['raw'] += c; cur['b'] = T0 + EN[i]
-for w in words: w['txt'] = w['raw']
+for w in words: w['txt'] = w['raw'].replace('Ziçu', 'Zissou')
 k = next(i for i, w in enumerate(words) if w['raw'] == 'quinze'); words[k]['txt'] = '15%'
 k = next(i for i, w in enumerate(words) if w['raw'] == 'vinte'); words[k]['txt'] = '25%,'; words[k]['b'] = words[k + 4]['b']; del words[k + 1:k + 5]
 for w in words: w['a'], w['b'] = round(w['a'], 3), round(w['b'], 3)

@@ -2,7 +2,8 @@
 Uso: python3 scripts/sirene_voz.py [nº da tomada]"""
 import json, os, sys, base64, urllib.request
 KEY = os.environ.get('ELEVENLABS_API_KEY', 'proxy-injected')
-TXT = ("Olá, time! Tudo bem? Tô passando aqui pra lembrar vocês: a ação de desconto dos travesseiros, de quinze e vinte e cinco por cento, "
+TXT = ("Olá, time! Prazer, eu sou o Little Blue, o mascote da Ziçu. A gente vai se ver muito por aqui! "
+       "E hoje eu tô de plantão pra lembrar vocês: a ação de desconto dos travesseiros, de quinze e vinte e cinco por cento, "
        "já acontece automaticamente quando o cliente vai finalizar a compra. Não é necessário colocar no orçamento. "
        "Se a gente coloca no orçamento, o desconto fica maior pro cliente, e a gente tem prejuízo. Fiquem atentos a isso! "
        "Obrigado, e agradeço a compreensão de todos. Em breve eu volto com mais dicas e informações pra vocês!")

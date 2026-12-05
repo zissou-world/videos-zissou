@@ -211,9 +211,19 @@ REACT.sirene = { len: SD, blinks: [3.9, SI.t0 + 2.6, SC.c1 + 1.6, SC.c2 + 2.2, S
   [SC.brake + .45, { ...CALM }], [SC.brake + .7, STERN], [SI.t0 - .35, STERN], [SI.t0 - .1, { ...CALM, by: .05 }],
   [SI.t0 - .3, { ...SMILE }], ...hold(SI.t0 - .05, SC.c3 - .2, { mw: .088, mc: .05 }),
   [SI.t0 - .05, { jy: 0 }], [SI.t0 + .15, { jy: 34 }, 'o'], [SI.t0 + .34, { jy: 0 }, 'i'], [SI.t0 + .34, { q: .1 }], [SI.t0 + .48, { q: 0 }],
-  [SI.t0, { rz: 0 }], [SI.t0 + .25, { rz: .08 }], [SW('Tudo') - .05, { rz: .06 }], [SW('Tudo') + .25, { rz: -.08, by: .055 }], [SW('passando'), { rz: 0, by: .02 }],
+  [SI.t0, { rz: 0 }], [SI.t0 + .25, { rz: .08 }], [SW('Prazer') - .2, { rz: 0 }],
+  // apresentação: "Prazer" — vai para a esquerda e abre espaço para o nome; "Little Blue" — reverência; "por aqui" — piscadinha; "de plantão" — sirene pisca
+  [SW('Prazer') - .15, { jx: 0 }], [SW('Prazer') + .7, { jx: SIDE }], ...runHops(SW('Prazer') - .15, SW('Prazer') + .7, 50, 2),
+  [SW('Prazer') - .15, { ry: 0 }], [SW('Prazer') + .02, { ry: -.4 }], [SW('Prazer') + .45, { ry: -.4 }], [SW('Prazer') + .8, { ry: .1 }], [SW('Prazer') + 1.0, { ry: 0 }],
+  [SW('Little') - .25, { rx: 0, by: .02 }], [SW('Little') + .1, { rx: .15, by: .06 }], [SW('mascote') + .2, { rx: 0, by: .03 }],
+  [SW('mascote') + .3, { gx: 0, gy: 0 }], [SW('mascote') + .5, { gx: .7, gy: .05 }], [SW('A') - .1, { gx: .7, gy: .05 }], [SW('A') + .1, { gx: 0, gy: 0 }],
+  [SW('muito') - .1, { rz: 0 }], [SW('aqui') - .05, { rz: .08 }], [SW('E') + .2, { rz: 0 }],
+  [SW('aqui') - .1, { wr: 0 }], [SW('aqui') + .08, { wr: 1 }], [SW('aqui') + .45, { wr: 1 }], [SW('aqui') + .6, { wr: 0 }],
+  [SW('plantão') - .1, { salert: 0 }], [SW('plantão') + .05, { salert: 1 }], [SW('plantão') + .9, { salert: 0 }],
+  [SW('plantão') - .15, { ba: 0, lt: 0 }], [SW('plantão') + .05, { ba: .2, lt: .12 }], [SW('lembrar') + .1, { ba: .2, lt: .12 }], [SW('lembrar') + .35, { ba: 0, lt: 0 }],
+  [SW('plantão') - .05, { jy: 0 }], [SW('plantão') + .14, { jy: 26 }, 'o'], [SW('plantão') + .3, { jy: 0 }, 'i'],
   // vai para a esquerda e abre espaço para os cards
-  [SC.c1 - 1.0, { jx: 0 }], [SC.c1 - .15, { jx: SIDE }], ...runHops(SC.c1 - 1.0, SC.c1 - .15, 55, 2), [SC.c1 - 1.0, { ry: 0 }], [SC.c1 - .85, { ry: -.4 }], [SC.c1 - .25, { ry: -.4 }], [SC.c1 + .15, { ry: .12 }], [SC.c1 + .4, { ry: 0 }],
+  [SC.c1 - .2, { ry: 0 }], [SC.c1 + .15, { ry: .12 }], [SC.c1 + .4, { ry: 0 }],
   [SC.c1 - .1, { gx: 0, gy: 0 }], [SC.c1 + .15, { gx: .75, gy: .1 }], [SC.c1 + .8, { gx: .75, gy: .1 }], [SC.c1 + 1.05, { gx: 0, gy: 0 }],
   [SC.b25 + .1, { gx: 0 }], [SC.b25 + .3, { gx: .6 }], [SC.b25 + .8, { gx: .6 }], [SC.b25 + 1.0, { gx: 0 }],
   [SC.chk - .2, { gx: 0, by: .02 }], [SC.chk, { gx: .7, by: .05 }], [SC.chk + .7, { gx: .7, by: .05 }], [SC.chk + .95, { gx: 0, by: .02 }],
@@ -677,10 +687,10 @@ const Ico = { check: () => <svg width="84" height="84" viewBox="0 0 84 84"><circ
     <circle cx="62" cy="72" r="20" fill="#E4574C" /><path d="M54 64 l16 16 M70 64 l-16 16" stroke="#fff" strokeWidth="5.5" strokeLinecap="round" /></svg>,
   down: () => <svg width="70" height="70" viewBox="0 0 70 70"><circle cx="35" cy="35" r="33" fill="#E4574C" /><path d="M35 17 v34 M21 38 l14 14 l14 -14" stroke="#fff" strokeWidth="6.5" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg> };
 // diagramação dos avisos: objeto 3D em cima, texto centralizado embaixo, tudo dentro da área da direita (x 1000 a 1680)
-const InfoText = ({ t, a, b, eyebrow, title, sub, subAt, warn }) => { const { k, ko } = cardK(t, a + .15, b); if (k <= 0 || ko >= 1) return null; const ks = subAt ? eo5(pr(t, subAt, .5)) : 1;
-  return <div style={{ position: 'absolute', left: 1340 - 440, width: 880, top: 590, textAlign: 'center', opacity: clamp(k * 1.3) * (1 - ko), transform: `translateY(${(1 - k) * 28 - ko * 14}px)`, filter: `blur(${(1 - k) * 8 + ko * 6}px)` }}>
+const InfoText = ({ t, a, b, eyebrow, title, sub, subAt, warn, top = 590, big = 60 }) => { const { k, ko } = cardK(t, a + .15, b); if (k <= 0 || ko >= 1) return null; const ks = subAt ? eo5(pr(t, subAt, .5)) : 1;
+  return <div style={{ position: 'absolute', left: 1340 - 440, width: 880, top, textAlign: 'center', opacity: clamp(k * 1.3) * (1 - ko), transform: `translateY(${(1 - k) * 28 - ko * 14}px)`, filter: `blur(${(1 - k) * 8 + ko * 6}px)` }}>
     <div style={font(26, 600, { color: warn ? '#F28B80' : TH.label, letterSpacing: 10, marginBottom: 18 })}>{eyebrow}</div>
-    <div style={font(60, 700, { color: TH.title, lineHeight: 1.08, whiteSpace: 'nowrap' })}>{title}</div>
+    <div style={font(big, 700, { color: TH.title, lineHeight: 1.08, whiteSpace: 'nowrap' })}>{title}</div>
     {sub && <div style={font(36, 600, { color: TH.sub, marginTop: 16, lineHeight: 1.25, opacity: ks, transform: `translateY(${(1 - ks) * 14}px)` })}>{sub}</div>}
   </div>; };
 function SIFront({ t, P }) {
@@ -689,6 +699,8 @@ function SIFront({ t, P }) {
     <Rise t={t} t0={S.brake + .5} t1={S.card - .5} d={.9} dy={16}><Img src={staticFile('logo.png')} style={{ position: 'absolute', left: 1920 - 96 - 200, top: 58, width: 200, opacity: .8 }} /></Rise>
     {/* brilho suave atrás dos objetos 3D */}
     {t > S.c1 - .3 && t < S.atentos && <div style={{ position: 'absolute', left: 1340 - 420, top: 380 - 300, width: 840, height: 600, borderRadius: '50%', opacity: .5 * eo(pr(t, S.c1 - .3, .6)) * (1 - eio(pr(t, S.atentos - .5, .4))), background: 'radial-gradient(closest-side, rgba(120,150,210,.28), rgba(0,0,0,0))' }} />}
+    <InfoText t={t} a={SW('Little') - .3} b={SW('plantão') + .9} eyebrow="PRAZER, EU SOU O" title="Little Blue" big={112} top={360} sub="o mascote da Zissou" subAt={SW('mascote')} />
+    <InfoText t={t} a={SW('plantão') + .9} b={S.c1 - .35} eyebrow="HOJE ESTOU DE PLANTÃO" title="Um lembrete importante" top={420} />
     <InfoText t={t} a={S.c1} b={S.c2 - .25} eyebrow="AÇÃO TRAVESSEIROS" title="15% e 25% de desconto" sub="nos travesseiros Zissou" subAt={S.b25 + .2} />
     <InfoText t={t} a={S.c2} b={S.c3 - .25} eyebrow="COMO FUNCIONA" title="Desconto automático" sub="aplicado na finalização da compra" subAt={S.chk} />
     <InfoText t={t} a={S.c3} b={S.c4 - .25} eyebrow="ATENÇÃO" warn title="Não coloque no orçamento" sub="o desconto já entra sozinho" subAt={S.c3 + .9} />
