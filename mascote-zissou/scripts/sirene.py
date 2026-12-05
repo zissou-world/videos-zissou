@@ -1,7 +1,7 @@
 """Little Blue de plantão (desconto dos travesseiros): legenda por palavra, marcas da coreografia, trilha, efeitos e mixagem.
 Saída: src/sirene.json e public/sirene_mix.wav. Uso: python3 scripts/sirene.py [--gerar]   (--gerar pede trilha e efeitos novos à ElevenLabs)"""
 import json, os, subprocess, sys, urllib.request, urllib.error, numpy as np
-VOZ, T0, FPS, A = 'audio/sirene/voz4', 4.4, 30, 'audio/sirene/'
+VOZ, T0, FPS, A = 'audio/sirene/voz6', 4.4, 30, 'audio/sirene/'
 KEY = os.environ.get('ELEVENLABS_API_KEY', 'proxy-injected')
 al = json.load(open(VOZ + '.json')); CH, ST, EN = al['characters'], al['character_start_times_seconds'], al['character_end_times_seconds']
 END = EN[-1]

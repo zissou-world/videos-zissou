@@ -215,8 +215,8 @@ REACT.sirene = { len: SD, blinks: [3.9, SI.t0 + 2.6, SC.c1 + 1.6, SC.c2 + 2.2, S
   // apresentação: "Prazer" — vai para a esquerda e abre espaço para o nome; "Little Blue" — reverência; "por aqui" — piscadinha; "de plantão" — sirene pisca
   [SW('Prazer') - .15, { jx: 0 }], [SW('Prazer') + .7, { jx: SIDE }], ...runHops(SW('Prazer') - .15, SW('Prazer') + .7, 50, 2),
   [SW('Prazer') - .15, { ry: 0 }], [SW('Prazer') + .02, { ry: -.4 }], [SW('Prazer') + .45, { ry: -.4 }], [SW('Prazer') + .8, { ry: .1 }], [SW('Prazer') + 1.0, { ry: 0 }],
-  [SW('Little') - .25, { rx: 0, by: .02 }], [SW('Little') + .1, { rx: .15, by: .06 }], [SW('mascote') + .2, { rx: 0, by: .03 }],
-  [SW('mascote') + .3, { gx: 0, gy: 0 }], [SW('mascote') + .5, { gx: .7, gy: .05 }], [SW('A') - .1, { gx: .7, gy: .05 }], [SW('A') + .1, { gx: 0, gy: 0 }],
+  [SW('Little') - .25, { rx: 0, by: .02 }], [SW('Little') + .1, { rx: .15, by: .06 }], [SW('Blue') + .7, { rx: 0, by: .03 }],
+  [SW('Blue') + .75, { gx: 0, gy: 0 }], [SW('Blue') + .95, { gx: .7, gy: .05 }], [SW('A') - .1, { gx: .7, gy: .05 }], [SW('A') + .1, { gx: 0, gy: 0 }],
   [SW('muito') - .1, { rz: 0 }], [SW('aqui') - .05, { rz: .08 }], [SW('E') + .2, { rz: 0 }],
   [SW('aqui') - .1, { wr: 0 }], [SW('aqui') + .08, { wr: 1 }], [SW('aqui') + .45, { wr: 1 }], [SW('aqui') + .6, { wr: 0 }],
   [SW('plantão') - .1, { salert: 0 }], [SW('plantão') + .05, { salert: 1 }], [SW('plantão') + .9, { salert: 0 }],
@@ -699,7 +699,7 @@ function SIFront({ t, P }) {
     <Rise t={t} t0={S.brake + .5} t1={S.card - .5} d={.9} dy={16}><Img src={staticFile('logo.png')} style={{ position: 'absolute', left: 1920 - 96 - 200, top: 58, width: 200, opacity: .8 }} /></Rise>
     {/* brilho suave atrás dos objetos 3D */}
     {t > S.c1 - .3 && t < S.atentos && <div style={{ position: 'absolute', left: 1340 - 420, top: 380 - 300, width: 840, height: 600, borderRadius: '50%', opacity: .5 * eo(pr(t, S.c1 - .3, .6)) * (1 - eio(pr(t, S.atentos - .5, .4))), background: 'radial-gradient(closest-side, rgba(120,150,210,.28), rgba(0,0,0,0))' }} />}
-    <InfoText t={t} a={SW('Little') - .3} b={SW('plantão') + .9} eyebrow="PRAZER, EU SOU O" title="Little Blue" big={112} top={360} sub="o mascote da Zissou" subAt={SW('mascote')} />
+    <InfoText t={t} a={SW('Little') - .3} b={SW('plantão') + .9} eyebrow="PRAZER, EU SOU O" title="Little Blue" big={112} top={360} />
     <InfoText t={t} a={SW('plantão') + .9} b={S.c1 - .35} eyebrow="HOJE ESTOU DE PLANTÃO" title="Um lembrete importante" top={420} />
     <InfoText t={t} a={S.c1} b={S.c2 - .25} eyebrow="AÇÃO TRAVESSEIROS" title="15% e 25% de desconto" sub="nos travesseiros Zissou" subAt={S.b25 + .2} />
     <InfoText t={t} a={S.c2} b={S.c3 - .25} eyebrow="COMO FUNCIONA" title="Desconto automático" sub="aplicado na finalização da compra" subAt={S.chk} />
