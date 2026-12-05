@@ -235,7 +235,7 @@ REACT.sirene = { len: SD, blinks: [3.9, SI.t0 + 2.6, SC.c1 + 1.6, SC.c2 + 2.2, S
   [SC.obrigado + .15, { rx: 0 }], [SC.obrigado + .45, { rx: .15 }], [SC.obrigado + 1.0, { rx: 0 }],
   [SW('breve') + .2, { wr: 0 }], [SW('breve') + .38, { wr: 1 }], [SW('breve') + .75, { wr: 1 }], [SW('breve') + .9, { wr: 0 }], [SW('breve') + .2, { rz: 0 }], [SW('breve') + .45, { rz: .07 }], [SEND, { rz: .04 }],
   // saída correndo pela direita
-  [SC.exit - .3, { jx: 0, q: 0 }], [SC.exit, { jx: -60, q: .18, rz: .12 }, 'o'], [SC.exit + .5, { jx: 1500 }, 'i'], [SC.exit + .05, { q: -.16 }], [SC.exit + .5, { q: -.05 }],
+  [SC.exit - .3, { jx: 0, q: 0 }], [SC.exit, { jx: -60, q: .18, rz: .12 }, 'o'], [SC.exit + .5, { jx: 1500 }, 'i'], [SC.exit + .05, { q: -.07 }], [SC.exit + .5, { q: -.03 }],
   [SC.exit - .1, { ry: 0 }], [SC.exit + .1, { ry: .55 }], [SC.exit + .15, { rz: -.16 }], [SC.exit + .1, { gx: 0 }], [SC.exit + .25, { gx: .8 }],
   // espiada final na cartela
   [SC.card + 1.0, { jx: 1500 }], [SC.card + 1.4, { jx: 900, rz: .27 }, 'o'], ...hold(SC.card + 1.4, SD, { jx: 900 }),
