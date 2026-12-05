@@ -255,7 +255,7 @@ function poseAt(t, mode) {
   const r = REACT[id]; const P = track([...r.keys, ...(HANDS[id] || [])], lt, r.len || len);
   if (r.fx) r.fx(lt, P); if (HFX[id]) HFX[id](lt, P);
   for (const b of r.blinks || []) { const k = 1 - Math.abs(lt - b) / .1; if (k > 0) P.u *= 1 - eio(k); }
-  P.sy += .012 * Math.sin(t * 2.4); P.sx -= .006 * Math.sin(t * 2.4); P.ry += .05 * Math.sin(t * .7); P.rz += .012 * Math.sin(t * .9);
+  P.jy += 3 * Math.sin(t * 2.4); // respiração: flutua, sem deformar P.ry += .05 * Math.sin(t * .7); P.rz += .012 * Math.sin(t * .9);
   if (ADULT) adultize(P, t);
   if (id === 'fala') lipSync(t, P, SP_FALA);
   if (id === 'lb') lipSync(t, P, SP_LB);
@@ -421,7 +421,7 @@ function buildMascot(shape, skin = 'coral') {
   const bulb = add(new THREE.SphereGeometry(.04, 24, 16), new THREE.MeshBasicMaterial({ color: '#FFF4E6', toneMapped: false }), .11, rot); bulb.castShadow = false;
   const sL = ['#FF2A2A', '#2F6BFF'].map((c, i) => { const l = new THREE.PointLight(c, 0, 5, 1.6); l.position.set(i ? .28 : -.28, .16, .14); siren.add(l); return l; });
   const coreM = [];
-  return { root, pivot, bodyG, eyes, mouth, mMesh, tMesh, teeth, caps, HH, FZ, siren: { g: siren, saddle, lensM, rot, sL } };
+  return { bodyMat: body, root, pivot, bodyG, eyes, mouth, mMesh, tMesh, teeth, caps, HH, FZ, siren: { g: siren, saddle, lensM, rot, sL } };
 }
 
 function setMouth(M, P) {
@@ -454,14 +454,78 @@ const sirAng = t => t * Math.PI * 2 * 1.2 + 1.2;
 const sirLight = a => { const sx = Math.sin(a), cz = Math.cos(a), hot = Math.pow(clamp(cz), 10);
   return { sx, cz, side: [clamp(-sx), clamp(sx)], hot: [hot * clamp(.5 - sx * 3), hot * clamp(.5 + sx * 3)] }; };
 // posição na tela (px) do topo da cabeça, onde fica a sirene: usada para os fachos de luz na parede
-function headPx(P) { const k = BODY_W / 1.9076 * P.zoom * P.cz, lx = -.2526, ly = 1.42 * P.sy * (1 - P.q), c = Math.cos(P.rz), s = Math.sin(P.rz);
-  return [960 + P.jx + k * (lx * c - ly * s), BASE_Y - P.hop - P.drop - P.jy + P.cy + P.q * SQY * P.cz - k * (lx * s + ly * c)]; }
+function headPx(P) { const k = BODY_W / 1.9076 * P.zoom * P.cz, lx = -.2526, ly = 1.42, c = Math.cos(P.rz), s = Math.sin(P.rz);
+  return [960 + P.jx + k * (lx * c - ly * s), BASE_Y - P.hop - P.drop - P.jy + P.cy - k * (lx * s + ly * c)]; }
+// ---------- objetos 3D dos avisos (em px: o grupo é escalado por U) ----------
+function labelTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w * 2; c.height = h * 2; const x = c.getContext('2d'); x.scale(2, 2); draw(x, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+const zfont = (x, size, w = 700) => { x.font = `${w} ${size}px Zona`; };
+function buildProps(M, shape) {
+  const g = new THREE.Group(); g.scale.setScalar(U); const it = {};
+  const gloss = c => new THREE.MeshPhysicalMaterial({ color: c, roughness: .22, clearcoat: 1, clearcoatRoughness: .08, sheen: .4, sheenColor: '#ffffff' });
+  const coral = gloss('#E4796F'), red = gloss('#E0574C'), white = new THREE.MeshPhysicalMaterial({ color: '#FBFAF8', roughness: .3, clearcoat: .8, clearcoatRoughness: .1 });
+  const mk = (name, x, y) => { const o = new THREE.Group(), inner = new THREE.Group(); o.position.set(x - 960, 540 - y, 0); o.add(inner); g.add(o); it[name] = { o, inner, x, y }; return inner; };
+  // travesseiro Zissou (referência: foto do produto): cetim branco liso, caixa com faixa lateral, vivo nas costuras, zíper e ícone bordado no topo
+  { const W = 520, D = 340, H = 112, PUFF = 42, P6 = 4.6, geo = new THREE.BoxGeometry(2, 2, 2, 72, 20, 52), pa = geo.attributes.position;
+    const foot = (u, w) => { const m = Math.max(Math.abs(u), Math.abs(w)); if (m < 1e-6) return [0, 0, 0]; const k = m / Math.pow(Math.pow(Math.abs(u), P6) + Math.pow(Math.abs(w), P6), 1 / P6); return [u * k, w * k, m]; };
+    const bul = v => 1 + .06 * (1 - v * v);
+    const topY = m => H / 2 + PUFF * Math.pow(Math.max(0, 1 - m * m), .45);
+    for (let i = 0; i < pa.count; i++) { const u = pa.getX(i), v = pa.getY(i), w = pa.getZ(i), [fu, fw, m] = foot(u, w), cap = Math.abs(v) > .999, bb = cap ? 1 : bul(v);
+      pa.setXYZ(i, fu * W / 2 * bb, cap ? Math.sign(v) * topY(m) : v * H / 2, fw * D / 2 * bb); }
+    geo.computeVertexNormals();
+    const satin = new THREE.MeshPhysicalMaterial({ color: '#F3F5F9', roughness: .5, sheen: 1, sheenColor: '#FFFFFF', sheenRoughness: .3, clearcoat: .15, clearcoatRoughness: .5 });
+    const loop = (y, grow) => { const pts = []; for (let j = 0; j < 160; j++) { const th = j / 160 * Math.PI * 2, c = Math.cos(th), sn = Math.sin(th), [fu, fw] = foot(c / Math.max(Math.abs(c), Math.abs(sn)), sn / Math.max(Math.abs(c), Math.abs(sn))); pts.push(new THREE.Vector3(fu * (W / 2 + grow), y, fw * (D / 2 + grow))); } return new THREE.CatmullRomCurve3(pts, true); };
+    const pipeM = new THREE.MeshPhysicalMaterial({ color: '#FAFBFD', roughness: .35, sheen: 1, sheenColor: '#fff', clearcoat: .3 });
+    const piping = y => new THREE.Mesh(new THREE.TubeGeometry(loop(y, 1), 320, 4.2, 10, true), pipeM);
+    const zt = labelTex(64, 8, (c, w, h) => { c.fillStyle = '#D9DEE6'; c.fillRect(0, 0, w, h); c.fillStyle = '#AEB6C3'; for (let x = 0; x < w; x += 4) c.fillRect(x, 0, 2, h); }); zt.wrapS = zt.wrapT = THREE.RepeatWrapping; zt.repeat.set(90, 1);
+    const zip = new THREE.Mesh(new THREE.TubeGeometry(loop(-H / 2 + 24, 4.6), 320, 3.2, 8, true), new THREE.MeshPhysicalMaterial({ map: zt, roughness: .4, clearcoat: .4 }));
+    // ícone bordado: contorno do ícone da marca em linha fina, acompanhando o topo estufado
+    const sc = 40, cx = -60, cz = 70, ipts = shape.pts.filter((_, j) => j % 2 === 0).map(([x, y]) => { const X = cx + x * sc, Z = cz - y * sc, [, , m] = foot(X / (W / 2), Z / (D / 2)); return new THREE.Vector3(X, topY(m) - .5, Z); });
+    const emb = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ipts, true), 400, 2, 6, true), new THREE.MeshPhysicalMaterial({ color: '#CDD4DF', roughness: .6, sheen: 1, sheenColor: '#fff' }));
+    const pil = new THREE.Group(); pil.add(new THREE.Mesh(geo, satin), piping(H / 2), piping(-H / 2), zip, emb);
+    const tilt = new THREE.Group(); tilt.rotation.x = .5; pil.rotation.y = -.5; tilt.add(pil); tilt.scale.setScalar(.95); mk('pillow', 1340, 300).add(tilt); }
+  // etiqueta de preço: corpo coral com furo + rótulo em textura
+  const tagShape = () => { const sh = new THREE.Shape(); sh.moveTo(-70, -62); sh.lineTo(108, -62); sh.quadraticCurveTo(122, -62, 122, -48); sh.lineTo(122, 48); sh.quadraticCurveTo(122, 62, 108, 62); sh.lineTo(-70, 62); sh.lineTo(-122, 6); sh.quadraticCurveTo(-126, 0, -122, -6); sh.closePath();
+    const h = new THREE.Path(); h.absarc(-84, 0, 11, 0, Math.PI * 2, true); sh.holes.push(h); return sh; };
+  const tagGeo = new THREE.ExtrudeGeometry(tagShape(), { depth: 12, bevelEnabled: true, bevelThickness: 4, bevelSize: 4, bevelSegments: 5, curveSegments: 24 }); tagGeo.translate(0, 0, -6);
+  const tag = (name, x, y, big, small, mat = coral) => { const inner = mk(name, x, y); it[name].o.position.z = 190; inner.add(new THREE.Mesh(tagGeo, mat));
+    const lt = labelTex(220, 120, (c, w, h) => { c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; zfont(c, big.length > 4 ? 30 : 66); c.fillText(big, w / 2, h / 2 - 12); zfont(c, big.length > 4 ? 15 : 17, 600); c.globalAlpha = .9; c.fillText(small.split('').join(String.fromCharCode(8202)), w / 2, h / 2 + 34); });
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(200, 109), new THREE.MeshBasicMaterial({ map: lt, transparent: true, toneMapped: false })); pl.position.set(14, 0, 10.5); inner.add(pl); return inner; };
+  tag('tag15', 1195, 455, '15%', 'DE DESCONTO'); tag('tag25', 1485, 470, '25%', 'DE DESCONTO');
+  tag('tagA', 1215, 330, 'DESCONTO', 'NO ORÇAMENTO', gloss('#8FA3C7')); tag('tagB', 1465, 330, 'DESCONTO', 'AUTOMÁTICO');
+  // medalha com check
+  const coin = (name, x, y, r, mat) => { const inner = mk(name, x, y); const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 26, 72), mat); c.rotation.x = Math.PI / 2; inner.add(c);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(r - 2, 4, 12, 72), gloss('#FFFFFF')); rim.position.z = 13; rim.material.opacity = .5; rim.material.transparent = true; inner.add(rim); return inner; };
+  { const inner = coin('check', 1340, 330, 118, coral), path = new THREE.CatmullRomCurve3([new THREE.Vector3(-52, 4, 0), new THREE.Vector3(-16, -32, 0), new THREE.Vector3(54, 40, 0)], false, 'catmullrom', 0);
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(path, 64, 15, 16, false), white); tube.position.z = 22; inner.add(tube);
+    [[-52, 4], [54, 40], [-16, -32]].forEach(([a, b]) => { const sp = new THREE.Mesh(new THREE.SphereGeometry(15, 20, 14), white); sp.position.set(a, b, 22); inner.add(sp); }); }
+  // orçamento (folha) + selo X
+  { const inner = mk('doc', 1320, 335), paper = labelTex(230, 300, (c, w, h) => { c.fillStyle = '#FBFAF8'; c.fillRect(0, 0, w, h); c.fillStyle = '#293C4D'; zfont(c, 24); c.fillText('ORÇAMENTO', 26, 46);
+      c.fillStyle = '#C9D2E0'; [86, 116, 146, 176].forEach((y, i) => c.fillRect(26, y, [170, 140, 160, 120][i], 10)); c.fillStyle = '#F2B9B2'; c.fillRect(26, 214, 178, 34); c.fillStyle = '#C9584E'; zfont(c, 18, 600); c.fillText('Desconto', 36, 237); });
+    const sheet = new THREE.Mesh(new THREE.BoxGeometry(230, 300, 8), [white, white, white, white, new THREE.MeshPhysicalMaterial({ map: paper, roughness: .45, clearcoat: .3 }), white]); inner.add(sheet); inner.scale.setScalar(1.3); }
+  { const inner = coin('xcoin', 1470, 450, 74, red); [1, -1].forEach(sg => { const b = new THREE.Mesh(new THREE.BoxGeometry(80, 18, 14), white); b.rotation.z = sg * Math.PI / 4; b.position.z = 18; inner.add(b); }); }
+  // seta de prejuízo
+  { const sh = new THREE.Shape(); sh.moveTo(-24, 60); sh.lineTo(24, 60); sh.lineTo(24, -6); sh.lineTo(56, -6); sh.lineTo(0, -66); sh.lineTo(-56, -6); sh.lineTo(-24, -6); sh.closePath();
+    const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 26, bevelEnabled: true, bevelThickness: 7, bevelSize: 6, bevelSegments: 6 }), red); m.position.z = -13; mk('arrow', 1340, 500).add(m); }
+  // cartela: travesseiro pequeno com medalha
+  return { g, it };
+}
+// janelas de cada objeto: entra com mola (escala + giro), flutua, sai encolhendo
+function applyProps(Pr, t) { const S = SC, W = { pillow: [S.c1, S.c2 - .25], tag15: [S.b15, S.c2 - .25], tag25: [S.b25, S.c2 - .25], check: [S.chk - .2, S.c3 - .25], doc: [S.c3, S.c4 - .25], xcoin: [S.c3 + .25, S.c4 - .25],
+    tagA: [S.c4, S.atentos - .45], tagB: [S.c4 + .4, S.atentos - .45], arrow: [S.arrow, S.atentos - .45] }, ROT = { tag15: -.16, tag25: .12, tagA: -.1, tagB: .1, doc: .05 };
+  Object.entries(Pr.it).forEach(([k, o], i) => { const [a, b] = W[k] || [1e9, 1e9], kin = backO(clamp((t - a) / .55)), kout = eio(clamp((t - b) / .35)), sc = kin * (1 - kout);
+    o.o.visible = sc > .002; if (!o.o.visible) return; o.o.scale.setScalar(sc); const ph = i * 1.7;
+    o.o.position.y = 540 - o.y + 7 * Math.sin(t * 1.5 + ph) + (k === 'arrow' ? -14 * Math.abs(Math.sin(t * 3.2)) : 0);
+    o.inner.rotation.y = (1 - eo(clamp((t - a) / .8))) * (k === 'check' || k === 'xcoin' ? 3.6 : 1.2) + .18 * Math.sin(t * .9 + ph);
+    o.inner.rotation.z = (ROT[k] || 0) + .03 * Math.sin(t * 1.1 + ph); });
+}
 function applyPose(M, P, t) {
+  if (M.props) applyProps(M.props, t);
   const S = BODY_W * U / 1.9076 * P.zoom * P.cz;
-  M.root.position.set(wx(960 + P.jx), wy(BASE_Y - P.hop - P.drop - P.jy + P.cy + P.q * SQY * P.cz), 0); M.root.scale.setScalar(S);
+  M.root.position.set(wx(960 + P.jx), wy(BASE_Y - P.hop - P.drop - P.jy + P.cy), 0); M.root.scale.setScalar(S);
   if (M.siren) { const on = P.sir > .01; M.siren.g.visible = on; M.siren.saddle.visible = on; if (on) { const a = sirAng(t), L = sirLight(a), boost = 1 + 1.2 * P.salert; M.siren.rot.rotation.y = a;
     for (let i = 0; i < 2; i++) { M.siren.lensM[i].emissiveIntensity = (.5 + 2.2 * L.side[i] + 3.2 * L.hot[i]) * boost * P.sir; M.siren.sL[i].intensity = (.25 + 1.6 * L.side[i] + 1.6 * L.hot[i]) * boost * P.sir; } } }
-  M.pivot.rotation.set(P.rx, P.ry, P.rz); M.pivot.scale.set(P.sx * (1 + .6 * P.q), P.sy * (1 - P.q), P.sx * (1 + .6 * P.q));
+  // regra da marca: o Little Blue nunca se deforma (sem squash and stretch). Só gira, inclina, pula e aproxima, sempre com a proporção do ícone.
+  M.pivot.rotation.set(P.rx, P.ry, P.rz); M.pivot.scale.setScalar(1);
   const hb = 1 + .16 * Math.pow(Math.max(0, Math.sin(t * Math.PI * 2 * 1.5)), 6);
   for (const e of M.eyes) {
     const w = e.side < 0 ? P.wl : P.wr, hide = Math.max(P.arc, P.heart, P.arcD);
@@ -503,7 +567,7 @@ function Scene3D({ M, P, t }) {
     <directionalLight position={[6.5, 4, -6]} intensity={2.6} color="#BFD2FF" />
     <directionalLight position={[0, -6, 3]} intensity={.22} color="#7C8FB8" />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, GROUND_Y, 0]} receiveShadow><planeGeometry args={[20, 20]} /><shadowMaterial opacity={.35} /></mesh>
-    <primitive object={M.root} /></>);
+    <primitive object={M.root} />{M.props && <primitive object={M.props.g} />}</>);
   return (<><Env />
     <primitive object={key} /><primitive object={key.target} />
     <ambientLight intensity={.18} />
@@ -612,22 +676,23 @@ const Ico = { check: () => <svg width="84" height="84" viewBox="0 0 84 84"><circ
   doc: () => <svg width="84" height="96" viewBox="0 0 84 96"><rect x="6" y="4" width="62" height="84" rx="10" fill="#F3F1EE" /><rect x="18" y="22" width="38" height="6" rx="3" fill="#9DACC4" /><rect x="18" y="38" width="30" height="6" rx="3" fill="#9DACC4" /><rect x="18" y="54" width="36" height="6" rx="3" fill="#9DACC4" />
     <circle cx="62" cy="72" r="20" fill="#E4574C" /><path d="M54 64 l16 16 M70 64 l-16 16" stroke="#fff" strokeWidth="5.5" strokeLinecap="round" /></svg>,
   down: () => <svg width="70" height="70" viewBox="0 0 70 70"><circle cx="35" cy="35" r="33" fill="#E4574C" /><path d="M35 17 v34 M21 38 l14 14 l14 -14" stroke="#fff" strokeWidth="6.5" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg> };
+// diagramação dos avisos: objeto 3D em cima, texto centralizado embaixo, tudo dentro da área da direita (x 1000 a 1680)
+const InfoText = ({ t, a, b, eyebrow, title, sub, subAt, warn }) => { const { k, ko } = cardK(t, a + .15, b); if (k <= 0 || ko >= 1) return null; const ks = subAt ? eo5(pr(t, subAt, .5)) : 1;
+  return <div style={{ position: 'absolute', left: 1340 - 440, width: 880, top: 590, textAlign: 'center', opacity: clamp(k * 1.3) * (1 - ko), transform: `translateY(${(1 - k) * 28 - ko * 14}px)`, filter: `blur(${(1 - k) * 8 + ko * 6}px)` }}>
+    <div style={font(26, 600, { color: warn ? '#F28B80' : TH.label, letterSpacing: 10, marginBottom: 18 })}>{eyebrow}</div>
+    <div style={font(60, 700, { color: TH.title, lineHeight: 1.08, whiteSpace: 'nowrap' })}>{title}</div>
+    {sub && <div style={font(36, 600, { color: TH.sub, marginTop: 16, lineHeight: 1.25, opacity: ks, transform: `translateY(${(1 - ks) * 14}px)` })}>{sub}</div>}
+  </div>; };
 function SIFront({ t, P }) {
-  const S = SC, logoK = 1 - eio(pr(t, S.atentos - .4, .4)) * (1 - eio(pr(t, S.obrigado + .3, .5)));
+  const S = SC;
   return <>
     <Rise t={t} t0={S.brake + .5} t1={S.card - .5} d={.9} dy={16}><Img src={staticFile('logo.png')} style={{ position: 'absolute', left: 1920 - 96 - 200, top: 58, width: 200, opacity: .8 }} /></Rise>
-    <Card t={t} a={S.c1} b={S.c2 - .25} h={330}><Eyebrow>AÇÃO TRAVESSEIROS</Eyebrow>
-      <div style={{ display: 'flex', gap: 28 }}><Pop t={t} at={S.b15}><Badge v="15%" /></Pop><Pop t={t} at={S.b25}><Badge v="25%" /></Pop></div></Card>
-    <Card t={t} a={S.c2} b={S.c3 - .25} h={300}><Eyebrow>COMO FUNCIONA</Eyebrow>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 28 }}><Pop t={t} at={S.chk}>{Ico.check()}</Pop>
-        <div><div style={font(50, 700, { color: TH.title })}>Automático</div><div style={font(30, 600, { color: TH.sub, marginTop: 10, lineHeight: 1.2 })}>na finalização da compra</div></div></div></Card>
-    <Card t={t} a={S.c3} b={S.c4 - .25} h={300}><Eyebrow color="#F08A80">ATENÇÃO</Eyebrow>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 30 }}><Pop t={t} at={S.c3 + .15}>{Ico.doc()}</Pop>
-        <div><div style={font(46, 700, { color: TH.title })}>Não coloque</div><div style={font(46, 700, { color: TH.title })}>no orçamento</div></div></div></Card>
-    <Card t={t} a={S.c4} b={S.atentos - .45} h={400}><Eyebrow>POR QUÊ</Eyebrow>
-      <div style={font(32, 600, { color: TH.sub, lineHeight: 1.3 })}>Desconto no orçamento<br />+ desconto automático</div>
-      <div style={font(46, 700, { color: TH.title, marginTop: 20 })}>= desconto em dobro</div>
-      <Pop t={t} at={S.arrow} style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 22, transformOrigin: 'left center' }}>{Ico.down()}<div style={font(40, 700, { color: '#F08A80' })}>prejuízo</div></Pop></Card>
+    {/* brilho suave atrás dos objetos 3D */}
+    {t > S.c1 - .3 && t < S.atentos && <div style={{ position: 'absolute', left: 1340 - 420, top: 380 - 300, width: 840, height: 600, borderRadius: '50%', opacity: .5 * eo(pr(t, S.c1 - .3, .6)) * (1 - eio(pr(t, S.atentos - .5, .4))), background: 'radial-gradient(closest-side, rgba(120,150,210,.28), rgba(0,0,0,0))' }} />}
+    <InfoText t={t} a={S.c1} b={S.c2 - .25} eyebrow="AÇÃO TRAVESSEIROS" title="15% e 25% de desconto" sub="nos travesseiros Zissou" subAt={S.b25 + .2} />
+    <InfoText t={t} a={S.c2} b={S.c3 - .25} eyebrow="COMO FUNCIONA" title="Desconto automático" sub="aplicado na finalização da compra" subAt={S.chk} />
+    <InfoText t={t} a={S.c3} b={S.c4 - .25} eyebrow="ATENÇÃO" warn title="Não coloque no orçamento" sub="o desconto já entra sozinho" subAt={S.c3 + .9} />
+    <InfoText t={t} a={S.c4} b={S.atentos - .45} eyebrow="POR QUÊ" warn title="Desconto em dobro" sub="e a gente tem prejuízo" subAt={S.arrow} />
     {t < S.card && <SpeechCaption t={t} F={SI} fadeAt={S.exit} />}
     <Rise t={t} t0={S.card} d={.9}><Img src={staticFile('logo.png')} style={{ position: 'absolute', left: 760 - 150, top: 170, width: 300, opacity: .92 }} /></Rise>
     <Rise t={t} t0={S.card + .2} d={.8}><div style={{ position: 'absolute', left: 760 - 600, width: 1200, top: 370, textAlign: 'center', ...font(28, 600, { color: TH.label, letterSpacing: 12 }) }}>LEMBRETE DO LITTLE BLUE</div></Rise>
@@ -687,12 +752,12 @@ const Main = ({ mode, skin = 'coral', bg = 'cream', alpha = false }) => {
   useEffect(() => { (async () => {
     const f1 = new FontFace('Zona', `url(${staticFile('ZonaPro-Bold.woff2')})`, { weight: '700' }), f2 = new FontFace('Zona', `url(${staticFile('ZonaPro-SemiBold.woff2')})`, { weight: '600' });
     document.fonts.add(await f1.load()); document.fonts.add(await f2.load());
-    setM(buildMascot(await (await fetch(staticFile('icon_shape.json'))).json(), skin)); continueRender(handle);
+    const shp = await (await fetch(staticFile('icon_shape.json'))).json(), m = buildMascot(shp, skin); if (mode === 'sirene') m.props = buildProps(m, shp); setM(m); continueRender(handle);
   })(); }, [handle]);
   if (!M) return null;
   const { P, id, lt } = poseAt(t, mode);
   const DD = mode === 'fala' ? FALA.dur : mode === 'lb' ? LB.dur : mode === 'sirene' ? SI.dur : D, fadeIn = pr(t, 0, .35), fadeOut = 1 - pr(t, DD - .45, .45);
-  const shH = clamp(1 - (P.hop + P.jy + Math.max(0, P.drop)) / 400), shW = 560 * (.55 + .45 * shH) * P.sx * (1 + .6 * P.q) * P.zoom * P.cz;
+  const shH = clamp(1 - (P.hop + P.jy + Math.max(0, P.drop)) / 400), shW = 560 * (.55 + .45 * shH) * P.zoom * P.cz;
   return (
     <AbsoluteFill style={{ background: alpha ? 'transparent' : TH.base, overflow: 'hidden' }}>
       {!alpha && <>

@@ -24,6 +24,9 @@ Ele é feito em código (Remotion + three.js), não em IA generativa. Por isso f
 **Visual**
 - Corpo branco "porcelana" com a textura do tecido dos nossos colchões: matelassê com o "Z" cinza em cada ponto.
 - Olhos com íris azul, sobrancelhas finas e boca pequena.
+- **Proporção sagrada:** o Little Blue mantém sempre a mesma proporção do ícone da Zissou. Nada de squash and stretch, achatar, esticar ou escalar só um eixo. Pode: mover, girar, pular e aproximar a câmera (zoom uniforme). No código isso está travado em `applyPose` (`pivot.scale` sempre 1).
+- Acessórios (como a sirene) ficam encaixados no corpo, nunca flutuando.
+- Objetos de produto seguem a foto real. Exemplo: o travesseiro é de cetim branco liso, com faixa lateral, vivo nas costuras, zíper e o ícone bordado em cima. Não usa matelassê. Foto de referência: `../produtos/travesseiro_referencia.jpg`.
 - Estilo adulto, nível Pixar: movimento contido, sem mãos, sem bochechas coradas e sem olhos de coração. Os clientes da Zissou são premium, então nada infantil.
 - Fundo preferido: azul-noite `#0B111D`, com feixe de luz de cima e brilho coral no chão.
 - Cores de apoio: coral `#E4796F` e títulos em `#F3F1EE`. Em fundo creme o branco perde força; prefira o azul-noite ou o coral.
