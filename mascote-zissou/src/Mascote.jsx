@@ -1577,7 +1577,7 @@ const Cine = ({ t }) => <>
 </>;
 // alpha: só o personagem e a sombra, fundo transparente (para sobrepor em outros vídeos)
 // ---------- Nosso Padrão: montagem (planos, câmera, balões, cartelas, ícones e encerramento) ----------
-const NP_HAS_TAKES = false; // vira true quando os takes do Marcio (public/np/take_W.mp4 e take_C.mp4) existirem
+const NP_HAS_TAKES = true; // vira true quando os takes do Marcio (public/np/take_W.mp4 e take_C.mp4) existirem
 const NP_SHOT = t => NPJ.shots.find(s => t >= s.a && t < s.b) || NPJ.shots[NPJ.shots.length - 1];
 const NP_END = NE('l8') + 2.3;  // entra a cartela final
 const NP_CAMK = (() => { const K = [], add = (t, s, ox, oy) => K.push([t, s, ox, oy]);
