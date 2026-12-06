@@ -769,6 +769,7 @@ function Scene3D({ M, P, t }) {
     <directionalLight position={[6.5, 4, -6]} intensity={2.6} color="#BFD2FF" />
     <directionalLight position={[0, -6, 3]} intensity={.22} color="#7C8FB8" />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, GROUND_Y, 0]} receiveShadow><planeGeometry args={[20, 20]} /><shadowMaterial opacity={.35} /></mesh>
+    {(M.dez || M.recado) && <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, GROUND_Y - .002, 0]} renderOrder={-1}><planeGeometry args={[60, 60]} /><meshBasicMaterial colorWrite={false} /></mesh>}
     <primitive object={M.root} />{M.props && <primitive object={M.props.g} />}{M.recado && <primitive object={M.recado.g} />}{M.dez && <primitive object={M.dez.g} />}</>);
   return (<><Env />
     <primitive object={key} /><primitive object={key.target} />
@@ -920,7 +921,7 @@ function DZFront({ t }) {
     <InfoText t={t} a={C.duas} b={C.cA - .25} eyebrow="DUAS CONDIÇÕES" title="Depende da marca" sub="do colchão que o cliente tem hoje" subAt={C.duas + 1.2} />
     <InfoText t={t} a={C.cA} b={C.cB - .25} eyebrow="COLCHÃO DE OUTRA MARCA" title="15% de desconto" sub="em qualquer modelo de colchão Zissou" subAt={C.a15 + .4} />
     <InfoText t={t} a={C.cB} b={C.atencao - .25} eyebrow="COLCHÃO ZISSOU" title="50% em crédito" sub="do valor pago no colchão antigo" subAt={C.b50 + .4} />
-    <InfoText t={t} a={C.atencao} b={C.ex - .25} eyebrow="ATENÇÃO" warn title="Mesmo modelo ou superior" sub="nunca um modelo inferior" subAt={C.nunca} top={620} />
+    <InfoText t={t} a={C.atencao} b={C.ex - .25} eyebrow="ATENÇÃO" warn title="Mesmo modelo ou superior" big={54} sub="nunca um modelo inferior" subAt={C.nunca} top={620} />
     {[['INFERIOR', 1190, DZM.inferior], ['MESMO', 1340, DZM.mesmo], ['SUPERIOR', 1490, DZM.superior]].map(([l, x, a]) => <Rise key={l} t={t} t0={C.atencao + .7} t1={C.ex - .25} d={.5} dy={10}>
       <div style={{ position: 'absolute', left: x - 90, width: 180, top: 545, textAlign: 'center', ...font(20, 600, { color: t > a ? (l === 'INFERIOR' ? '#F28B80' : TH.title) : TH.sub, letterSpacing: 4 }) }}>{l}</div></Rise>)}
     <InfoText t={t} a={C.ex} b={C.troca - .3} eyebrow="EXEMPLO DE RENOVAÇÃO" title="Pagou R$ 6.000?" sub="ganha R$ 3.000 de crédito para o novo" subAt={C.tres + .2} />
