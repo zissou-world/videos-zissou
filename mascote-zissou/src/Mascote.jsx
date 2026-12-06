@@ -38,7 +38,7 @@ const N = {
   blush: .22, hop: 0, rz: 0, rx: 0, ry: 0, sx: 1, sy: 1, zoom: 1,
   // mãos flutuantes (coordenadas do corpo): posição, profundidade, giro para fora, tamanho
   hlx: -1.13, hly: -.3, hlz: .15, hlr: .25, hrx: 1.13, hry: -.18, hrz: .15, hrr: .25, hs: 1, hf: .15, hfl: .15, hp: 0,
-  drop: 0, cz: 1, cy: 0, jx: 0, jy: 0, q: 0, sir: 0, salert: 0, sh: 1, bjx: 0, bjy: 70, bcz: .9, // sir: sirene na cabeça (0 = sem sirene), salert: pulso de alerta da sirene
+  drop: 0, cz: 1, cy: 0, jx: 0, jy: 0, q: 0, sir: 0, salert: 0, sh: 1, bjx: 0, bjy: 70, bcz: .9, hat: 0, bow: 0, bell: 0, ding: 0, swing: 1, sink: 0, // sir: sirene na cabeça (0 = sem sirene), salert: pulso de alerta da sirene
   // jx/jy: deslocamento e pulo (px), q: squash (+) e stretch (−) apoiado no chão; nenhum é amortecido no estilo adulto
   // entrada (px, sem amortecer) e câmera: aproximação e deslocamento vertical
 };
@@ -394,6 +394,10 @@ const MV_FX = {}; MV_FX.blinks = [3.2, 7.8, 11.4, 14.9, 23.3, 25.1, 29.6]; MV_FX
   if (lt >= C.s6) { P.jy += 2.5 * Math.sin(lt * 1.3); }  // respiração de sono, lenta
 };
 // pose do quadro: qual cena, tempo local, piscadas, movimento de respiração por cima
+// Nosso Padrão: enquadramento sobre a foto da loja (plano aberto: o Little Blue em pé sobre a cama, à direita)
+const NP_D = 6;
+const NPB = { jx: 1450 - 960, cy: 925 + 9 - BASE_Y, sink: 9, cz: .7, hat: 1, bow: 1, bell: 1, gx: -.55, gy: .12, ry: -.3 };
+function npPose(t) { const P = { ...N, ...NPB }; P.jy += 3 * Math.sin(t * 2.4); return P; }
 function poseAt(t, mode) {
   let id, lt, len;
   if (mode === 'mv') { const n = mvScene(t), t0 = MV_T0[n], t1 = MV_T0[n + 1] ?? MV_D, P = track(MV_SK[n], t - t0, t1 - t0, true); MV_FX.fx(t, P);
@@ -401,6 +405,7 @@ function poseAt(t, mode) {
     P.jy += 3 * Math.sin(t * 2.4); adultize(P, t);
     for (const S of SP_MV) if (t > S.speak[0] - .1 && t < S.speak[1] + .2) lipSync(t, P, S);
     return { P, id: 'mv', lt: t }; }
+  if (mode === 'np') { const P = npPose(t); adultize(P, t); return { P, id: 'np', lt: t }; }
   if (mode === 'fala') { id = 'fala'; lt = t; len = FALA.dur; }
   else if (mode === 'lb') { id = 'lb'; lt = t; len = LB.dur; }
   else if (mode === 'sirene') { id = 'sirene'; lt = t; len = SI.dur; }
@@ -428,6 +433,7 @@ function Env() { const { gl, scene } = useThree(); useMemo(() => { gl.toneMappin
 const EX = .145, EY = .02, RE = .102, MX = .02, MY = -.13, BRY = .135, CHX = .205, CHY = -.05;
 function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
 const radial = (stops) => canvasTex(256, 256, (g) => { const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); for (const [o, c] of stops) gr.addColorStop(o, c); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); });
+let _npBlob = null; const npBlob = () => _npBlob || (_npBlob = canvasTex(256, 256, (g) => { g.fillStyle = '#000'; g.fillRect(0, 0, 256, 256); const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, '#9a9a9a'); gr.addColorStop(.45, '#5c5c5c'); gr.addColorStop(.75, '#181818'); gr.addColorStop(1, '#000'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); }));
 function blushTex() { return radial([[0, 'rgba(255,92,105,1)'], [.45, 'rgba(255,92,105,.55)'], [1, 'rgba(255,92,105,0)']]); }
 // íris: x = ângulo em volta, y = do centro (topo) até a borda (base); fibras radiais, anel âmbar perto da pupila e anel escuro na borda
 function irisTex(deep = false) {
@@ -580,7 +586,7 @@ function buildMascot(shape, skin = 'coral') {
   const bulb = add(new THREE.SphereGeometry(.04, 24, 16), new THREE.MeshBasicMaterial({ color: '#FFF4E6', toneMapped: false }), .11, rot); bulb.castShadow = false;
   const sL = ['#FF2A2A', '#2F6BFF'].map((c, i) => { const l = new THREE.PointLight(c, 0, 5, 1.6); l.position.set(i ? .28 : -.28, .16, .14); siren.add(l); return l; });
   const coreM = [];
-  return { bodyMat: body, root, pivot, bodyG, eyes, mouth, mMesh, tMesh, teeth, caps, HH, FZ, siren: { g: siren, saddle, lensM, rot, sL } };
+  return { bodyMat: body, root, pivot, bodyG, eyes, mouth, mMesh, tMesh, teeth, caps, HH, FZ, siren: { g: siren, saddle, lensM, rot, sL }, top: { x0, yTop, surfY } };
 }
 
 function setMouth(M, P) {
@@ -1010,7 +1016,52 @@ function applyMov(F, t, P) {
     const buzz = on && ((t > .55 && t < 1.25) || (t > 1.6 && t < 2.1)) ? 1 : 0; F.phone.g.position.x = 560 + buzz * 3 * Math.sin(t * 190); F.phone.g.rotation.z = .2 + buzz * .02 * Math.sin(t * 160);
     F.phone.glow.material.opacity = on ? .6 + .4 * clamp(1 - t / 6) : 0; F.bandOff.visible = n >= 6; }
 }
+// ---------- Nosso Padrão: Little Blue anfitrião (crachá na cordinha e sininho de recepção) ----------
+function buildNP(M, shape) {
+  const { x0, yTop, surfY } = M.top, B = M.bodyG, FZ = M.FZ;
+  const satin = (c, sc) => new THREE.MeshPhysicalMaterial({ color: c, roughness: .38, sheen: 1, sheenRoughness: .35, sheenColor: sc, clearcoat: .25, clearcoatRoughness: .35 });
+  const coralM = satin('#E4796F', '#FFC4B8'), navyM = satin('#22324A', '#8296BA'), gold = new THREE.MeshPhysicalMaterial({ color: '#F3C77E', metalness: 1, roughness: .2, clearcoat: .6, emissive: '#5a3a10', emissiveIntensity: .25 });
+  const cast = o => { o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); return o; };
+  // crachá de anfitrião: a cordinha laça a quina do losango da esquerda como um colar (apoiada no "telhado", contorna o chanfro e desce pela frente),
+  // e o crachá fica pendurado no clipe, encostado no rosto do losango, sempre na vertical (pêndulo)
+  const strapM = satin('#E4796F', '#FFD0C4'), chromeC = new THREE.MeshPhysicalMaterial({ color: '#E9ECF1', metalness: 1, roughness: .15 });
+  const poly = shape.pts;
+  const topEdge = x => { let best = -9; for (let k = 0; k < poly.length; k++) { const a = poly[k], b = poly[(k + 1) % poly.length]; if ((a[0] - x) * (b[0] - x) <= 0 && a[0] !== b[0]) { const y = a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); if (y > best) best = y; } } return best; };
+  const BS = .12, BT = .14, ZM = FZ - BT, CLIP = new THREE.Vector3(-.5, .02, FZ + .012);
+  const strand = (x, nx, ny) => { const yE = topEdge(x), n = new THREE.Vector2(nx, ny).normalize(), pts3 = [], o = .013;
+    pts3.push(new THREE.Vector3(x + n.x * (BS + o), yE + n.y * (BS + o), -ZM * .6));
+    for (let k = 0; k <= 8; k++) { const th = k / 8 * Math.PI / 2, r = BS * Math.cos(th) + o; pts3.push(new THREE.Vector3(x + n.x * r, yE + n.y * r, ZM + (BT + o) * Math.sin(th))); }
+    const e = new THREE.Vector3(x - n.x * .03, yE - n.y * .03, FZ + o);
+    for (let k = 1; k <= 6; k++) { const f = k / 6, q = e.clone().lerp(CLIP, f); q.z = FZ + o + .004 * Math.sin(f * Math.PI); pts3.push(q); }
+    return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts3), 120, .011, 10, false), strapM); };
+  const hat = new THREE.Group(); B.add(hat);
+  hat.add(strand(-.46, -1, 1)); hat.add(strand(-.13, .82, 1));
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(.022, .006, 10, 32), chromeC); ring.position.copy(CLIP); hat.add(ring);
+  const badge = new THREE.Group(); badge.position.copy(CLIP); hat.add(badge);
+  const clip = new THREE.Mesh(new THREE.BoxGeometry(.03, .05, .012), chromeC); clip.position.set(0, -.03, .004); badge.add(clip);
+  const card = new THREE.Group(); card.position.set(0, -.055, 0); badge.add(card);
+  const CW = .2, CH = .26, cardS = new THREE.Shape(); { const r = .022; cardS.moveTo(-CW / 2 + r, -CH); cardS.lineTo(CW / 2 - r, -CH); cardS.quadraticCurveTo(CW / 2, -CH, CW / 2, -CH + r); cardS.lineTo(CW / 2, -r); cardS.quadraticCurveTo(CW / 2, 0, CW / 2 - r, 0); cardS.lineTo(-CW / 2 + r, 0); cardS.quadraticCurveTo(-CW / 2, 0, -CW / 2, -r); cardS.lineTo(-CW / 2, -CH + r); cardS.quadraticCurveTo(-CW / 2, -CH, -CW / 2 + r, -CH); }
+  const holder = new THREE.Mesh(new THREE.ExtrudeGeometry(cardS, { depth: .006, bevelEnabled: true, bevelThickness: .003, bevelSize: .003, bevelSegments: 4 }), new THREE.MeshPhysicalMaterial({ color: '#FFFFFF', roughness: .08, clearcoat: 1, transparent: true, opacity: .45 })); card.add(holder);
+  const face2 = new THREE.Mesh(new THREE.PlaneGeometry(CW - .014, CH - .014), new THREE.MeshPhysicalMaterial({ map: labelTex(200, 260, (c, w, h) => {
+    c.fillStyle = '#FBF8F4'; c.fillRect(0, 0, w, h); c.fillStyle = '#E4796F'; c.fillRect(0, 0, w, 92);
+    c.save(); c.translate(w / 2, 46); c.scale(46, -46); c.beginPath(); poly.forEach((q, k) => k ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.restore();
+    c.fillStyle = '#22324A'; c.textAlign = 'center'; c.textBaseline = 'middle'; zfont(c, 30); c.fillText('Little Blue', w / 2, 150); zfont(c, 15, 600); c.fillStyle = '#5A7196'; c.fillText('A N F I T R I Ã O', w / 2, 192);
+    c.fillStyle = '#E4796F'; c.fillRect(w / 2 - 22, 222, 44, 4); }), roughness: .5 }));
+  face2.position.set(0, -CH / 2, .0095); card.add(face2); cast(hat); face2.castShadow = false; holder.castShadow = false;
+  // sininho de recepção ao lado dele (coordenadas do corpo: o chão fica em y = -HH)
+  const bell = new THREE.Group(); bell.position.set(-1.05, -M.HH, .45); B.add(bell);
+  const chrome = new THREE.MeshPhysicalMaterial({ color: '#E9ECF1', metalness: 1, roughness: .12 });
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(.19, .2, .06, 64), navyM); base.position.y = .03; bell.add(base);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(.15, 64, 24, 0, Math.PI * 2, 0, Math.PI / 2), chrome); dome.position.y = .06; dome.scale.y = .78; bell.add(dome);
+  const plg = new THREE.Group(); plg.position.y = .06 + .15 * .78; bell.add(plg);
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .05, 16), chrome); stem.position.y = .025; plg.add(stem);
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(.03, 24, 16), chrome); cap.position.y = .055; cap.scale.y = .6; plg.add(cap); cast(bell);
+  return { hat, badge, bell, plg };
+}
+function applyNP(Q, t, P) { Q.hat.visible = P.hat > .5; Q.badge.rotation.z = -P.rz * .9 + .04 * Math.sin(t * 2.1) * P.swing; Q.bell.visible = P.bell > .5; Q.plg.position.y = .06 + .15 * .78 - .025 * P.ding; }
+
 function applyPose(M, P, t) {
+  if (M.np) applyNP(M.np, t, P);
   if (M.mv) applyMov(M.mv, t, P);
   if (M.fit) applyFit(M.fit, t, P);
   if (M.props) applyProps(M.props, t);
@@ -1055,6 +1106,20 @@ function Scene3D({ M, P, t }) {
   applyPose(M, P, t);
   const key = useKey();
   if (ADULT) { key.position.set(-6.2, 5.2, 4.2); key.intensity = 2.9; key.color.set('#FFF6EE'); }
+  if (M.np) { key.position.set(-6.5, 5.5, 5); key.intensity = 2.5; key.color.set('#FFE0C6'); return (<><Env />
+    <primitive object={key} /><primitive object={key.target} />
+    <ambientLight intensity={.22} color="#FFE9DC" />
+    <directionalLight position={[5, 1, 6]} intensity={.5} color="#FFE2D6" />
+    <directionalLight position={[-6, 4, -5]} intensity={2.2} color="#FFC9B0" />
+    <directionalLight position={[6, 4, -6]} intensity={1.4} color="#FFE6D8" />
+    <directionalLight position={[0, -6, 3]} intensity={.3} color="#F3D9CC" />
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, wy(BASE_Y + P.cy - P.sink) - .002, 0]} renderOrder={-1}><planeGeometry args={[30, 30]} /><meshBasicMaterial colorWrite={false} /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, wy(BASE_Y + P.cy - P.sink), 0]} receiveShadow><planeGeometry args={[20, 20]} /><shadowMaterial opacity={.3} /></mesh>
+    <primitive object={M.root} />{(() => { M.root.updateMatrixWorld(true); const ys = wy(BASE_Y + P.cy - P.sink) + .004, S = BODY_W * U / 1.9076 * P.zoom * P.cz, out = [];
+      const b = new THREE.Vector3(.18, -M.HH, 0); M.bodyG.localToWorld(b); out.push(<mesh key="sb" rotation={[-Math.PI / 2, 0, 0]} position={[b.x, ys, b.z]} scale={[S * 1.25, S * .55, 1]} renderOrder={2}><planeGeometry args={[1, 1]} /><meshBasicMaterial color="#3A241E" alphaMap={npBlob()} transparent depthWrite={false} opacity={.75} /></mesh>);
+      out.push(<mesh key="sb2" rotation={[-Math.PI / 2, 0, 0]} position={[b.x + .02, ys + .001, b.z]} scale={[S * .5, S * .22, 1]} renderOrder={3}><planeGeometry args={[1, 1]} /><meshBasicMaterial color="#3A241E" alphaMap={npBlob()} transparent depthWrite={false} opacity={.85} /></mesh>);
+      if (M.np.bell.visible) { const w = new THREE.Vector3(); M.np.bell.getWorldPosition(w); out.push(<mesh key="bb" rotation={[-Math.PI / 2, 0, 0]} position={[w.x + .01, ys, w.z]} scale={[S * .55, S * .55, 1]} renderOrder={2}><planeGeometry args={[1, 1]} /><meshBasicMaterial color="#3A241E" alphaMap={npBlob()} transparent depthWrite={false} opacity={.8} /></mesh>); }
+      return out; })()}</>); }
   if (ADULT) return (<><Env />
     <primitive object={key} /><primitive object={key.target} />
     <ambientLight intensity={.08} />
@@ -1397,12 +1462,23 @@ const Main = ({ mode, skin = 'coral', bg = 'cream', alpha = false }) => {
   useEffect(() => { (async () => {
     const f1 = new FontFace('Zona', `url(${staticFile('ZonaPro-Bold.woff2')})`, { weight: '700' }), f2 = new FontFace('Zona', `url(${staticFile('ZonaPro-SemiBold.woff2')})`, { weight: '600' });
     document.fonts.add(await f1.load()); document.fonts.add(await f2.load());
-    const shp = await (await fetch(staticFile('icon_shape.json'))).json(), m = buildMascot(shp, skin); if (mode === 'sirene') m.props = buildProps(m, shp); if (mode === 'recado') m.recado = buildRecado(m, shp); if (mode === 'dez') m.dez = buildDez(m, shp); if (mode === 'fit') m.fit = buildFit(m, shp); if (mode === 'mv') m.mv = buildMov(m, shp); setM(m); continueRender(handle);
+    const shp = await (await fetch(staticFile('icon_shape.json'))).json(), m = buildMascot(shp, skin); if (mode === 'sirene') m.props = buildProps(m, shp); if (mode === 'recado') m.recado = buildRecado(m, shp); if (mode === 'dez') m.dez = buildDez(m, shp); if (mode === 'fit') m.fit = buildFit(m, shp); if (mode === 'mv') m.mv = buildMov(m, shp); if (mode === 'np') m.np = buildNP(m, shp); setM(m); continueRender(handle);
   })(); }, [handle]);
   if (!M) return null;
   const { P, id, lt } = poseAt(t, mode);
-  const DD = mode === 'fala' ? FALA.dur : mode === 'lb' ? LB.dur : mode === 'sirene' ? SI.dur : mode === 'recado' ? RD : mode === 'dez' ? DZ.dur : mode === 'fit' ? FD : mode === 'mv' ? MV_D : D, fadeIn = pr(t, 0, .35), fadeOut = 1 - pr(t, DD - .45, .45);
+  const DD = mode === 'fala' ? FALA.dur : mode === 'lb' ? LB.dur : mode === 'sirene' ? SI.dur : mode === 'recado' ? RD : mode === 'dez' ? DZ.dur : mode === 'fit' ? FD : mode === 'mv' ? MV_D : mode === 'np' ? NP_D : D, fadeIn = pr(t, 0, .35), fadeOut = 1 - pr(t, DD - .45, .45);
   const shH = clamp(1 - (P.hop + P.jy + Math.max(0, P.drop)) / 400), shW = 560 * (.55 + .45 * shH) * P.zoom * P.cz;
+  if (mode === 'np') return (
+    <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
+      {!alpha && <Img src={staticFile('np/wide.jpg')} style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 1080 }} />}
+      <div style={{ position: 'absolute', left: 960 + P.jx - shW * .45, top: BASE_Y - 26 + P.cy, width: shW * 1.1, height: 52, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(80,52,44,.55), rgba(80,52,44,0))', opacity: (.5 + .5 * shH) * P.sh }} />
+      <div style={{ position: 'absolute', left: 960 + P.jx + shW * .05, top: BASE_Y - 12 + P.cy, width: shW * .4, height: 20, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(60,38,32,.6), rgba(60,38,32,0))', opacity: shH * P.sh, filter: 'blur(2px)' }} />
+      <AbsoluteFill>
+        <ThreeCanvas width={1920} height={1080} flat shadows camera={{ fov: 30, position: [0, 0, 10], near: .1, far: 100 }} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}>
+          <Scene3D M={M} P={P} t={t} />
+        </ThreeCanvas>
+      </AbsoluteFill>
+    </AbsoluteFill>);
   return (
     <AbsoluteFill style={{ background: alpha ? 'transparent' : TH.base, overflow: 'hidden', ...(mode === 'mv' && mvWhip(t) > 0 ? { filter: `blur(${10 * mvWhip(t)}px) brightness(${1 + .35 * mvWhip(t)})` } : {}) }}>
       {!alpha && <>
@@ -1458,3 +1534,6 @@ export const EmMovimento = () => <AbsoluteFill style={{ background: '#000' }}><M
 
 export const MV_DUR = MV_D;
 export const Movimento = ({ audio = true }) => <AbsoluteFill style={{ background: '#000' }}>{audio && <Audio src={staticFile('mv_mix.wav')} />}<Main mode="mv" skin="porcelana" bg="noite" /></AbsoluteFill>;
+
+export const NP_DUR = NP_D;
+export const NossoPadrao = ({ alpha = false }) => <AbsoluteFill style={{ background: alpha ? 'transparent' : '#000' }}><Main mode="np" skin="porcelana" bg="noite" alpha={alpha} /></AbsoluteFill>;
