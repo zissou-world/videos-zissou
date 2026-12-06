@@ -11,7 +11,13 @@ SEQ = [('m1', 'M', 'C', .6), ('l1', 'L', 'W', 1.75, .15), ('m2', 'M', 'W', .35),
        ('l6', 'L', 'W', 1.5), ('m7', 'M', 'C', .4), ('l7', 'L', 'W', 1.0, .12), ('j', 'J', 'W', .12),
        ('m8', 'M', 'C', 1.5), ('l8', 'L', 'W', .45)]
 TAIL = 6.5  # cartela final
-JL = 1.5    # duração-alvo da fala em coro
+# Ritmo (v2, mais dinâmico): voz do Marcio 10% mais rápida, Little Blue 6%, pausas encurtadas.
+# Os takes do HeyGen não são refeitos: scripts/np_retake.py os reamostra pelo mapa 'retime' (lábios seguem a voz).
+SPEED = {'M': 1.10, 'L': 1.06, 'J': 1.08}
+GAP_K, GAP_MIN = .6, .1
+GAP_KEEP = {'l1', 'l7'}           # pausas com coreografia (entrada e plim) ficam como estão
+GAP_CARD = {'l5': 1.15, 'l6': 1.15, 'm8': 1.2}  # pausas das cartelas: tempo de leitura
+JL = 1.5 / SPEED['J']  # duração-alvo da fala em coro
 def load(k):
     al = json.load(open(f'{A}/{k}.json')); return al
 def wav(path, tempo=1.0):
@@ -20,6 +26,8 @@ def wav(path, tempo=1.0):
     return np.frombuffer(raw, np.float32).copy()
 lines, T = [], 0.0
 for k, who, shot, gap, *cl in SEQ:
+    if k in GAP_CARD: gap = GAP_CARD[k]
+    elif k not in GAP_KEEP and k != 'm1': gap = max(GAP_MIN, round(gap * GAP_K, 3))
     T += gap
     if who == 'J':
         parts = []
@@ -28,8 +36,8 @@ for k, who, shot, gap, *cl in SEQ:
             parts.append(dict(id=kk, who=w2, shot=shot, a=round(T, 3), tempo=tp, al=al, dur=JL))
         lines += parts; T += JL
     else:
-        al = load(k); dur = al['character_end_times_seconds'][-1]
-        lines.append(dict(id=k, who=who, shot=shot, a=round(T, 3), tempo=1.0, al=al, dur=dur, cl=cl[0] if cl else None)); T += dur
+        al = load(k); sp = SPEED[who]; dur = al['character_end_times_seconds'][-1] / sp
+        lines.append(dict(id=k, who=who, shot=shot, a=round(T, 3), tempo=sp, al=al, dur=dur, cl=cl[0] if cl else None)); T += dur
 D = round(T + TAIL, 2)
 # planos: corta para o novo plano um pouco antes de quem fala
 shots, cur = [], None
@@ -74,8 +82,20 @@ def save(x, path): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le',
 os.makedirs(f'{A}/out', exist_ok=True)
 save(mar, f'{A}/out/marcio_full.wav'); save(lb, f'{A}/out/lb_full.wav'); save(mar + lb, f'{A}/out/voz.wav')
 # trilhas HeyGen: concatena os trechos de cada plano (com folga), e guarda o mapa tempo-do-filme -> tempo-do-take
-PAD = .5; maps = {}
-for kind in ('W', 'C'):
+V1 = json.load(open(f'{A}/out/np_v1.json'))
+maps = V1['takes']  # takes do HeyGen gerados na linha do tempo v1
+OP = {p['id']: p for p in V1['phrases']}
+# mapa tempo-novo -> tempo-v1, contínuo por trechos (falas e pausas)
+seq = []
+for L in lines:
+    if L['id'] == 'jl': continue
+    seq.append((L['a'], L['ph']['b'], OP[L['id']]['a'], OP[L['id']]['b']))
+retime, pn, po = [], 0.0, 0.0
+for na, nb, oa, ob in seq:
+    retime.append([round(pn, 4), round(na, 4), round(po, 4), round(oa, 4)]); retime.append([round(na, 4), round(nb, 4), round(oa, 4), round(ob, 4)]); pn, po = nb, ob
+retime.append([round(pn, 4), D, round(po, 4), V1['dur']])
+PAD = .5
+for kind in ():
     segs, chunks, off = [], [], 0.0
     for s in shots:
         if s['shot'] != kind: continue
@@ -84,6 +104,6 @@ for kind in ('W', 'C'):
     save(np.concatenate(chunks), f'{A}/out/heygen_{kind}.wav'); maps[kind] = segs
     print(kind, 'take', round(off, 2), 's', len(segs), 'trechos')
 cues = {f"{L['id']}": L['a'] for L in lines}; cues.update({f"{L['id']}_e": L['ph']['b'] for L in lines})
-json.dump(dict(dur=D, phrases=phrases, words=words, shots=shots, takes=maps, cues={k: round(v, 3) for k, v in cues.items()}), open('src/np.json', 'w'), ensure_ascii=False)
+json.dump(dict(dur=D, phrases=phrases, words=words, shots=shots, takes=maps, retime=retime, cues={k: round(v, 3) for k, v in cues.items()}), open('src/np.json', 'w'), ensure_ascii=False)
 print('dur', D)
 for s in shots: print(s)

@@ -406,7 +406,7 @@ const NP_S0 = BODY_W / 1.9076 * NPB.cz;                     // px por unidade do
 // (a quina fica ~.16 acima do colchão; o botão, ~.27: ele pousa inclinado para a direita e o botão afunda)
 const BELL_X = -1.05, BELL_LIFT = 5;
 const PRESS = { jx: NPB.jx + (BELL_X + .62) * NP_S0, rz: -.094, jy: 8, ry: 0 };
-const LM = { gx: -.55, gy: .15, ry: -.28 }, LC = { gx: -.06, gy: .02, ry: -.1 };   // olhar para o Marcio / para o time (câmera)
+const LM = { gx: -.58, gy: .15, ry: -.44 }, LC = { gx: -.1, gy: .02, ry: -.24 };   // olhar para o Marcio / para o time (câmera)
 const REST = { mw: .085, mc: .045, ba: 0, by: 0, lt: 0, ew: 1, u: 1, mo: 0 };
 const NP_DINGS = [];
 const NPT = { pA: NW('l5', 'produto') - .1, st: NW('l5', 'apresenta') - .15, ghost: NW('l6', 'não') + .05, out: NW('l7', 'exposto') - .1, pB: NW('jl', 'precisa') - .05, coin: NW('jl', 'venda') - .2 };
@@ -423,7 +423,7 @@ const NP_KEYS = (() => { const K = [], k = (t, o, e) => K.push([t, o, e]);
   const look = (t, o, d = .3) => { const keys = Object.keys(o); k(t, Object.fromEntries(keys.map(p => [p, null]))); k(t + d, o); };
   k(0, { ...NPB, ...REST, ...LC, jx: 1250, rx: 0, rz: 0, jy: 0, ding: 0 });
   // 1) entrada: dois pulos vindos da direita; o segundo pousa no sininho (plim!), volta ao lugar e se apresenta para o time
-  const e0 = 4.32;
+  const e0 = NA('l1') - 1.513;
   k(e0, { jx: 1250, jy: 0, rz: 0 }); k(e0 + .2, { jy: 150, rz: .12 }, 'o'); k(e0 + .4, { jx: 830, jy: 0, rz: .04 }, 'l');
   k(e0 + .4, { sink: 9 }); k(e0 + .46, { sink: 15 }, 'o'); k(e0 + .62, { sink: 9 }, 'i');
   k(e0, { ew: 1.08, by: .04, mc: .055, mw: .09 });
@@ -1582,13 +1582,13 @@ const NP_SHOT = t => NPJ.shots.find(s => t >= s.a && t < s.b) || NPJ.shots[NPJ.s
 const NP_END = NE('l8') + 2.3;  // entra a cartela final
 const NP_CAMK = (() => { const K = [], add = (t, s, ox, oy) => K.push([t, s, ox, oy]);
   const LBF = [1.14, 1430, 790], MF = [1.05, 820, 560], ALL = [1, 960, 540];
-  add(0, ...ALL); add(5.7, ...ALL); add(6.6, ...LBF); add(NE('l1') + .2, ...LBF); add(NE('l1') + 1.2, ...MF);
+  add(0, ...ALL); add(NA('l1') - .133, ...ALL); add(NA('l1') + .767, ...LBF); add(NE('l1') + .2, ...LBF); add(NE('l1') + 1.2, ...MF);
   add(NA('l2') - .2, ...MF); add(NA('l2') + .8, ...LBF); add(NE('l2'), ...LBF); add(NA('m3') + .6, 1.06, 960, 600);
   add(NA('l3') - .4, 1.06, 960, 600); add(NA('l3') + .5, ...ALL); add(NW('m4', 'dentro'), ...ALL); add(NW('m4', 'dentro') + 1.2, ...MF);
   add(NA('l4') - .2, ...MF); add(NA('l4') + .7, ...LBF);
   add(NA('l5') - .6, 1.05, 1350, 860); add(NE('l5') + .2, 1.1, 1350, 860); add(NA('m6') + 1, 1.04, 900, 640);
   add(NE('m6') - .5, 1.04, 900, 640); add(NA('l6') + .3, 1.12, 1380, 840); add(NW('l6', 'não') - .2, 1.12, 1380, 840); add(NW('l6', 'não') + .6, 1.2, 1360, 880);
-  add(82.1, 1.1, 1400, 800); add(NA('jl') - .3, 1.1, 1400, 800); add(NA('jl') + .6, 1.06, 1280, 820);
+  add(NA('l7') - .986, 1.1, 1400, 800); add(NA('jl') - .3, 1.1, 1400, 800); add(NA('jl') + .6, 1.06, 1280, 820);
   add(NA('l8') - .4, 1.1, 1430, 780); add(NP_D, 1.16, 1430, 780); return K; })();
 function npCam(t, sh) {
   if (sh.shot === 'C') { const k = eio(clamp((t - sh.a) / Math.max(1, sh.b - sh.a))); return { s: 1 + .07 * k, ox: 1000, oy: 420 }; } // close: aproximação lenta
@@ -1656,9 +1656,13 @@ function NPClosing({ t }) { const k = clamp((t - NP_END) / .7); if (k <= 0) retu
   </AbsoluteFill>);
 }
 function NPPlate({ kind, t }) {
-  if (!NP_HAS_TAKES) return <Img src={staticFile(kind === 'W' ? 'np/wide.jpg' : 'np/close.jpg')} style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 1080 }} />;
-  return NPJ.takes[kind].map((s, i) => <Sequence key={i} from={Math.round(s.a * 30)} durationInFrames={Math.max(1, Math.round((s.b - s.a) * 30))} layout="none">
-    <AbsoluteFill><OffthreadVideo src={staticFile(`np/take_${kind}.mp4`)} startFrom={Math.round(s.src * 30)} muted style={{ width: 1920, height: 1080 }} /></AbsoluteFill></Sequence>);
+  const plate = <Img src={staticFile(kind === 'W' ? 'np/wide.jpg' : 'np/close.jpg')} style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 1080 }} />;
+  if (!NP_HAS_TAKES) return plate;
+  // No plano aberto o vídeo animado só vale na região do Marcio (gestos vão até x≈940); o resto é a foto fixa.
+  // Assim nada que a IA invente na cama ou no fundo aparece em cena.
+  const mask = kind === 'W' ? { WebkitMaskImage: 'linear-gradient(to right, #000 0px, #000 990px, transparent 1090px)', maskImage: 'linear-gradient(to right, #000 0px, #000 990px, transparent 1090px)' } : {};
+  // takes já reamostrados para o tempo do filme (scripts/np_retake.py): voz acelerada e boca sincronizadas
+  return <>{kind === 'W' && plate}<AbsoluteFill style={mask}><OffthreadVideo src={staticFile(`np/take_${kind}_ft.mp4`)} muted style={{ width: 1920, height: 1080 }} /></AbsoluteFill></>;
 }
 
 const Main = ({ mode, skin = 'coral', bg = 'cream', alpha = false }) => {

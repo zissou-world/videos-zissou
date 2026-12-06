@@ -3,7 +3,7 @@ import json, subprocess
 d = json.load(open('src/np.json')); P = {p['id']: p for p in d['phrases']}; D = d['dur']
 def NW(i, raw, n=1): return [w['a'] for w in d['words'] if w['id'] == i and w['raw'].strip('.,!?:…') == raw][n - 1]
 NA = lambda i: P[i]['a']; NE = lambda i: P[i]['b']
-e0 = 4.32; dings = [e0 + .88, NA('l7') - .42, NE('l8') + .55]
+e0 = NA('l1') - 1.513; dings = [e0 + .88, NA('l7') - .42, NE('l8') + .55]
 FX = []  # (arquivo, tempo, ganho dB)
 FX += [('hop', e0 - .02, -14), ('land', e0 + .4, -12)]
 for t in dings: FX += [('hop', t - .38, -16), ('ding', t - .01, -5), ('land', t + .46, -14)]
@@ -18,7 +18,7 @@ FX += [('pop', NW('m8', w) + .05, -17) for w in ('detalhe', 'palavra', 'experiê
 FX += [('whoosh', NE('l8') + 2.1, -17)]
 ins = ['-i', 'audio/np/out/voz.wav', '-i', 'audio/np/musica.mp3'] + sum([['-i', f'audio/np/fx/{f}.mp3'] for f, _, _ in FX], [])
 duck = '+'.join(f"clip((t-{p['a'] - .3:.3f})/0.3,0,1)*clip(({p['b'] + .45:.3f}-t)/0.4,0,1)" for p in d['phrases'])
-fc = [f"[1:a]volume='0.62*(1-0.83*min(1,{duck}))':eval=frame,afade=t=out:st={D - 1.2:.2f}:d=1.2[m]"]
+fc = [f"[1:a]volume='0.62*(1-0.902*min(1,{duck}))':eval=frame,afade=t=out:st={D - 1.2:.2f}:d=1.2[m]"]
 for i, (f, t, g) in enumerate(FX): fc.append(f"[{i + 2}:a]adelay={int(t * 1000)}|{int(t * 1000)},volume={g}dB[f{i}]")
 fc.append('[0:a]volume=1.0[v]')
 fc.append('[v][m]' + ''.join(f'[f{i}]' for i in range(len(FX))) + f'amix=inputs={len(FX) + 2}:normalize=0:duration=first,atrim=0:{D}[a]')

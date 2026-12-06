@@ -6,7 +6,7 @@ def post(url, body, out, to=600):
     open(out, 'wb').write(urllib.request.urlopen(req, timeout=to).read()); print('ok', out, flush=True)
 what = sys.argv[1] if len(sys.argv) > 1 else 'all'
 if what in ('all', 'musica'):
-    G = ['premium modern brand film score', 'warm and elegant', 'felt piano, soft pizzicato strings, light marimba plucks, gentle brushed percussion', 'playful animated-film charm, optimistic', 'instrumental', '96 bpm', 'clean mix with space for dialogue']
+    G = ['premium modern brand film score', 'warm and elegant', 'felt piano, soft pizzicato strings, light marimba plucks, gentle brushed percussion', 'playful animated-film charm, optimistic', 'instrumental', '104 bpm', 'clean mix with space for dialogue']
     N = ['vocals', 'choir', 'singing', 'lyrics', 'heavy drums', 'electric guitar', 'dubstep', 'distortion', 'epic trailer', 'cheesy']
     S = [('Abertura', ['soft felt piano motif', 'intimate, welcoming'], ['drums'], 4200),
          ('Encontro', ['light playful pizzicato and marimba join', 'bouncy, curious, warm'], ['loud'], 20300),
@@ -16,6 +16,8 @@ if what in ('all', 'musica'):
          ('Regra', ['bright uplifting lift', 'joyful accents'], ['slow'], 6500),
          ('Excelencia', ['inspiring emotional build', 'full warm strings and piano', 'heartfelt'], ['bombastic'], 19000),
          ('Final', ['resolving final chord with a soft bell-like shimmer', 'short natural tail'], ['fade out slowly'], 6480)]
+    D_ms = int(round(json.load(open('src/np.json'))['dur'] * 1000)); k = D_ms / sum(x[3] for x in S)  # seções acompanham a duração atual
+    S = [(n, pp, q, int(round(dd * k))) for n, pp, q, dd in S]; S[-1] = (*S[-1][:3], D_ms - sum(x[3] for x in S[:-1]))
     plan = {'positive_global_styles': G, 'negative_global_styles': N, 'sections': [{'section_name': n, 'positive_local_styles': p, 'negative_local_styles': q, 'duration_ms': d, 'lines': []} for n, p, q, d in S]}
     body = {'composition_plan': plan, 'model_id': 'music_v1'}
     if len(sys.argv) > 2: body['seed'] = int(sys.argv[2])
