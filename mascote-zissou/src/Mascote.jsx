@@ -253,12 +253,26 @@ REACT.sirene = { len: SD, blinks: [3.9, SI.t0 + 2.6, SC.c1 + 1.6, SC.c2 + 2.2, S
   [SC.card + 2.7, { wr: 0 }], [SC.card + 2.85, { wr: 1 }], [SC.card + 3.15, { wr: 1 }], [SC.card + 3.3, { wr: 0 }],
 ] };
 REACT.sirene.keys.sort((a, b) => a[0] - b[0]); // ordem cronológica por parâmetro (sort estável)
+// ---------- recado importante (conceito): sobe atrás da bancada, sério e direto; resumo no fim ----------
+const RD = 12, RJY = 132, RSIDE = -430;
+REACT.recado = { len: RD, blinks: [2.9, 5.7, 8.1, 11.2], keys: [
+  ...hold(0, RD, { zoom: .74 }), ...hold(1.8, RD, { jy: RJY }), ...hold(4.9, RD, { jx: RSIDE }), ...hold(9.6, RD, { ry: .12 }), ...hold(9.5, RD, { gx: .55, gy: .08 }), ...hold(10.0, RD, { ...SMILE }), ...hold(9.9, RD, { ...CALM, by: .03 }),
+  [0, { jy: -460 }], [.9, { jy: -460 }], [1.5, { jy: RJY + 18 }, 'o'], [1.8, { jy: RJY }, 'i'],
+  [0, { jx: 0 }], [4.0, { jx: 0 }], [4.9, { jx: RSIDE }],
+  [1.4, { ...CALM }], [2.1, { ba: .12, lt: .08, by: -.005 }], [9.3, { ba: .12, lt: .08, by: -.005 }], [9.9, { ...CALM, by: .03 }],
+  [1.8, { mw: .07, mc: .028 }], [2.1, { mw: .066, mc: .008 }], [6.1, { mw: .066, mc: .008, mo: 0 }], [6.35, { mo: .055, mp: .6, mw: .072 }], [6.75, { mo: .055 }], [7.0, { mo: 0, mw: .066 }], [9.6, { mw: .066, mc: .008 }], [10.0, { ...SMILE }],
+  [2.0, { rx: 0 }], [2.4, { rx: .06 }], [3.8, { rx: .04 }], [4.6, { rx: 0 }],
+  [4.0, { ry: 0 }], [4.3, { ry: -.25 }], [4.8, { ry: -.1 }], [5.1, { ry: 0 }], [9.2, { ry: 0 }], [9.6, { ry: .12 }],
+  [4.9, { gx: 0, gy: 0 }], [5.2, { gx: .6, gy: .05 }], [5.9, { gx: .6, gy: .05 }], [6.1, { gx: 0, gy: 0 }], [9.2, { gx: 0, gy: 0 }], [9.5, { gx: .55, gy: .08 }],
+] };
+REACT.recado.keys.sort((a, b) => a[0] - b[0]);
 // pose do quadro: qual cena, tempo local, piscadas, movimento de respiração por cima
 function poseAt(t, mode) {
   let id, lt, len;
   if (mode === 'fala') { id = 'fala'; lt = t; len = FALA.dur; }
   else if (mode === 'lb') { id = 'lb'; lt = t; len = LB.dur; }
   else if (mode === 'sirene') { id = 'sirene'; lt = t; len = SI.dur; }
+  else if (mode === 'recado') { id = 'recado'; lt = t; len = RD; }
   else if (t < R0) { id = 'intro'; lt = t; len = R0; }
   else if (t < OUT) { const i = Math.floor((t - R0) / SEG); id = TL.reactions[i].id; lt = t - R0 - i * SEG; len = SEG; }
   else { id = 'outro'; lt = t - OUT; len = TL.outro; }
@@ -528,8 +542,49 @@ function applyProps(Pr, t) { const S = SC, W = { pillow: [S.c1, S.c2 - .25], tag
     o.inner.rotation.y = (1 - eo(clamp((t - a) / .8))) * (k === 'check' || k === 'xcoin' ? 3.6 : 1.2) + .18 * Math.sin(t * .9 + ph);
     o.inner.rotation.z = (ROT[k] || 0) + .03 * Math.sin(t * 1.1 + ph); });
 }
+// bancada de pronunciamento + microfone, selo "!" e medalhas numeradas do resumo
+function buildRecado(M, shape) {
+  const g = new THREE.Group(); g.scale.setScalar(U); const it = {};
+  const gloss = c => new THREE.MeshPhysicalMaterial({ color: c, roughness: .22, clearcoat: 1, clearcoatRoughness: .08 });
+  const coral = gloss('#E4796F'), white = new THREE.MeshPhysicalMaterial({ color: '#FBFAF8', roughness: .3, clearcoat: .8, clearcoatRoughness: .1 }), graph = new THREE.MeshPhysicalMaterial({ color: '#2A303B', roughness: .35, metalness: .4, clearcoat: .6 });
+  // bancada: frente azul-noite laqueada, tampo branco, filete coral e o ícone em relevo coral
+  { const desk = new THREE.Group(), W = 760, H = 196, Dp = 190, sh = new THREE.Shape(), r = 26;
+    sh.moveTo(-W / 2 + r, 0); sh.lineTo(W / 2 - r, 0); sh.quadraticCurveTo(W / 2, 0, W / 2, r); sh.lineTo(W / 2, H); sh.lineTo(-W / 2, H); sh.lineTo(-W / 2, r); sh.quadraticCurveTo(-W / 2, 0, -W / 2 + r, 0);
+    const body = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: Dp, bevelEnabled: true, bevelThickness: 14, bevelSize: 12, bevelSegments: 6, curveSegments: 12 }), new THREE.MeshPhysicalMaterial({ color: '#17233A', roughness: .25, clearcoat: 1, clearcoatRoughness: .06 }));
+    body.position.z = -Dp / 2; body.castShadow = true; desk.add(body);
+    const top = new THREE.Mesh(new THREE.BoxGeometry(W + 70, 22, Dp + 64), white); top.position.set(0, H + 16, 0); top.castShadow = true; desk.add(top);
+    const line = new THREE.Mesh(new THREE.BoxGeometry(W - 20, 7, 3), coral); line.position.set(0, H - 30, Dp / 2 + 15); desk.add(line);
+    const ish = new THREE.Shape(shape.pts.map(([x, y]) => new THREE.Vector2(x * 66, y * 66)));
+    const emb = new THREE.Mesh(new THREE.ExtrudeGeometry(ish, { depth: 8, bevelEnabled: true, bevelThickness: 3, bevelSize: 2.5, bevelSegments: 4 }), coral); emb.position.set(0, 88, Dp / 2 + 13); desk.add(emb);
+    // microfone de haste fina apontado para a boca
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(34, 38, 12, 40), graph); base.position.set(230, H + 33, 30); desk.add(base);
+    const neck = new THREE.CatmullRomCurve3([new THREE.Vector3(230, H + 38, 30), new THREE.Vector3(229, H + 76, 22), new THREE.Vector3(214, H + 100, -8), new THREE.Vector3(182, H + 110, -40)]);
+    desk.add(new THREE.Mesh(new THREE.TubeGeometry(neck, 40, 5, 10, false), graph));
+    const cap = new THREE.Mesh(new THREE.CapsuleGeometry(15, 38, 8, 16), graph); cap.position.set(170, H + 112, -46); cap.rotation.z = Math.PI / 2 - .15; cap.rotation.y = .5; desk.add(cap);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(16, 3.2, 10, 32), coral); ring.position.set(192, H + 109, -32); ring.rotation.y = Math.PI / 2 + .5; desk.add(ring);
+    desk.position.set(0, 540 - BASE_Y, 220); g.add(desk); it.desk = desk; }
+  // selo "!" coral
+  { const o = new THREE.Group(), inner = new THREE.Group(); o.add(inner); const c = new THREE.Mesh(new THREE.CylinderGeometry(150, 150, 36, 96), coral); c.rotation.x = Math.PI / 2; inner.add(c);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(132, 5, 12, 96), new THREE.MeshPhysicalMaterial({ color: '#FFFFFF', transparent: true, opacity: .55, roughness: .3 })); rim.position.z = 19; inner.add(rim);
+    const bar = new THREE.Mesh(new THREE.CapsuleGeometry(20, 96, 8, 24), white); bar.position.set(0, 30, 24); inner.add(bar);
+    const dot = new THREE.Mesh(new THREE.SphereGeometry(22, 24, 18), white); dot.position.set(0, -78, 24); inner.add(dot);
+    g.add(o); it.selo = { o, inner }; }
+  // medalhas numeradas do resumo
+  it.nums = [1, 2, 3].map(n => { const o = new THREE.Group(), inner = new THREE.Group(); o.add(inner); const c = new THREE.Mesh(new THREE.CylinderGeometry(36, 36, 16, 56), coral); c.rotation.x = Math.PI / 2; inner.add(c);
+    const lt = labelTex(64, 64, (x, w, h) => { x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; zfont(x, 40); x.fillText(String(n), w / 2, h / 2 + 2); });
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(64, 64), new THREE.MeshBasicMaterial({ map: lt, transparent: true, toneMapped: false, depthTest: false })); pl.position.z = 9; pl.renderOrder = 10; inner.add(pl); g.add(o); return { o, inner }; });
+  return { g, it };
+}
+const RC = { selo: 4.8, corner: 8.3, rows: 8.9 };
+function applyRecado(Rr, t, P) { const { desk, selo, nums } = Rr.it; desk.position.x = P.jx;
+  const kin = backO(clamp((t - RC.selo) / .6)), k2 = eio(clamp((t - RC.corner) / .8)), x = 1340 + (1768 - 1340) * k2, y = 370 + (112 - 370) * k2;
+  selo.o.visible = kin > .002; selo.o.position.set(x - 960, 540 - y + 6 * Math.sin(t * 1.4) * (1 - k2), 0); selo.o.scale.setScalar(kin * (1 - .72 * k2));
+  selo.inner.rotation.y = (1 - eo(clamp((t - RC.selo) / .9))) * 3.6 + .16 * Math.sin(t * .9) * (1 - k2);
+  nums.forEach((n, i) => { const k = backO(clamp((t - RC.rows - .35 * i) / .5)); n.o.visible = k > .002; n.o.scale.setScalar(k); n.o.position.set(1046 - 960, 540 - (452 + 130 * i), 0); n.inner.rotation.y = (1 - eo(clamp((t - RC.rows - .35 * i) / .7))) * 3.2 + .12 * Math.sin(t + i); });
+}
 function applyPose(M, P, t) {
   if (M.props) applyProps(M.props, t);
+  if (M.recado) applyRecado(M.recado, t, P);
   const S = BODY_W * U / 1.9076 * P.zoom * P.cz;
   M.root.position.set(wx(960 + P.jx), wy(BASE_Y - P.hop - P.drop - P.jy + P.cy), 0); M.root.scale.setScalar(S);
   if (M.siren) { const on = P.sir > .01; M.siren.g.visible = on; M.siren.saddle.visible = on; if (on) { const a = sirAng(t), L = sirLight(a), boost = 1 + 1.2 * P.salert; M.siren.rot.rotation.y = a;
@@ -577,7 +632,7 @@ function Scene3D({ M, P, t }) {
     <directionalLight position={[6.5, 4, -6]} intensity={2.6} color="#BFD2FF" />
     <directionalLight position={[0, -6, 3]} intensity={.22} color="#7C8FB8" />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, GROUND_Y, 0]} receiveShadow><planeGeometry args={[20, 20]} /><shadowMaterial opacity={.35} /></mesh>
-    <primitive object={M.root} />{M.props && <primitive object={M.props.g} />}</>);
+    <primitive object={M.root} />{M.props && <primitive object={M.props.g} />}{M.recado && <primitive object={M.recado.g} />}</>);
   return (<><Env />
     <primitive object={key} /><primitive object={key.target} />
     <ambientLight intensity={.18} />
@@ -693,6 +748,23 @@ const InfoText = ({ t, a, b, eyebrow, title, sub, subAt, warn, top = 590, big = 
     <div style={font(big, 700, { color: TH.title, lineHeight: 1.08, whiteSpace: 'nowrap' })}>{title}</div>
     {sub && <div style={font(36, 600, { color: TH.sub, marginTop: 16, lineHeight: 1.25, opacity: ks, transform: `translateY(${(1 - ks) * 14}px)` })}>{sub}</div>}
   </div>; };
+// recado: luz de palco sobre o personagem (acende depois do escuro) e poça de luz no chão
+const RecadoSpot = ({ t, P }) => { const k = eo(pr(t, .5, 1.2)), x = 960 + P.jx;
+  return <><div style={{ position: 'absolute', left: x - 700, top: -120, width: 1400, height: 1100, opacity: k, background: 'conic-gradient(from 180deg at 50% 0%, rgba(205,220,250,0) 166deg, rgba(205,220,250,.17) 180deg, rgba(205,220,250,0) 194deg)', filter: 'blur(18px)' }} />
+    <div style={{ position: 'absolute', left: x - 520, top: BASE_Y - 30, width: 1040, height: 150, borderRadius: '50%', opacity: k, background: 'radial-gradient(closest-side, rgba(205,220,250,.16), rgba(205,220,250,0))' }} /></>; };
+const RCRow = ({ t, t0, y, label, value }) => <Rise t={t} t0={t0} d={.6} dy={18}><div style={{ position: 'absolute', left: 1110, top: y - 50, width: 720 }}>
+  <div style={font(22, 600, { color: TH.label, letterSpacing: 7 })}>{label}</div><div style={font(44, 700, { color: TH.title, marginTop: 6, whiteSpace: 'nowrap' })}>{value}</div></div></Rise>;
+function RCFront({ t }) {
+  return <>
+    <Rise t={t} t0={1.6} d={.9} dy={16}><Img src={staticFile('logo.png')} style={{ position: 'absolute', left: 96, top: 58, width: 200, opacity: .8 }} /></Rise>
+    <InfoText t={t} a={RC.selo + .1} b={RC.corner - .2} eyebrow="COMUNICADO OFICIAL" title="Recado importante" big={84} top={590} sub="leia com atenção até o final" subAt={RC.selo + .8} />
+    {t > 5.1 && t < RC.corner && <Center top={952} style={{ ...font(60, 700, { color: TH.title }), opacity: eo(pr(t, 5.1, .4)) * (1 - eio(pr(t, RC.corner - .4, .3))) }}>Pessoal, um recado <span style={{ color: TH.hi }}>importante.</span></Center>}
+    <Rise t={t} t0={RC.rows - .3} d={.7}><div style={{ position: 'absolute', left: 1006, top: 300, ...font(26, 600, { color: TH.label, letterSpacing: 10 }) }}>RESUMO DO RECADO</div></Rise>
+    <RCRow t={t} t0={RC.rows + .05} y={452} label="O QUE MUDA" value="Novo fluxo de orçamentos" />
+    <RCRow t={t} t0={RC.rows + .4} y={582} label="A PARTIR DE QUANDO" value="Segunda, 8 de dezembro" />
+    <RCRow t={t} t0={RC.rows + .75} y={712} label="O QUE FAZER" value="Enviar pelo Painel do Líder" />
+  </>;
+}
 function SIFront({ t, P }) {
   const S = SC;
   return <>
@@ -764,20 +836,21 @@ const Main = ({ mode, skin = 'coral', bg = 'cream', alpha = false }) => {
   useEffect(() => { (async () => {
     const f1 = new FontFace('Zona', `url(${staticFile('ZonaPro-Bold.woff2')})`, { weight: '700' }), f2 = new FontFace('Zona', `url(${staticFile('ZonaPro-SemiBold.woff2')})`, { weight: '600' });
     document.fonts.add(await f1.load()); document.fonts.add(await f2.load());
-    const shp = await (await fetch(staticFile('icon_shape.json'))).json(), m = buildMascot(shp, skin); if (mode === 'sirene') m.props = buildProps(m, shp); setM(m); continueRender(handle);
+    const shp = await (await fetch(staticFile('icon_shape.json'))).json(), m = buildMascot(shp, skin); if (mode === 'sirene') m.props = buildProps(m, shp); if (mode === 'recado') m.recado = buildRecado(m, shp); setM(m); continueRender(handle);
   })(); }, [handle]);
   if (!M) return null;
   const { P, id, lt } = poseAt(t, mode);
-  const DD = mode === 'fala' ? FALA.dur : mode === 'lb' ? LB.dur : mode === 'sirene' ? SI.dur : D, fadeIn = pr(t, 0, .35), fadeOut = 1 - pr(t, DD - .45, .45);
+  const DD = mode === 'fala' ? FALA.dur : mode === 'lb' ? LB.dur : mode === 'sirene' ? SI.dur : mode === 'recado' ? RD : D, fadeIn = pr(t, 0, .35), fadeOut = 1 - pr(t, DD - .45, .45);
   const shH = clamp(1 - (P.hop + P.jy + Math.max(0, P.drop)) / 400), shW = 560 * (.55 + .45 * shH) * P.zoom * P.cz;
   return (
     <AbsoluteFill style={{ background: alpha ? 'transparent' : TH.base, overflow: 'hidden' }}>
       {!alpha && <>
       <AbsoluteFill style={{ background: TH.wash }} />
       {TH.orbs && <Orbs t={t} />}
-      {(mode === 'lb' || mode === 'sirene') && <AbsoluteFill style={{ opacity: eo(pr(t, .25, 1.1)) }}><ZPat t={t} k={1} /></AbsoluteFill>}
+      {(mode === 'lb' || mode === 'sirene' || mode === 'recado') && <AbsoluteFill style={{ opacity: eo(pr(t, .25, 1.1)) * (mode === 'recado' ? .55 : 1) }}><ZPat t={t} k={1} /></AbsoluteFill>}
       {TH.cine && <AbsoluteFill style={{ opacity: mode === 'lb' || mode === 'sirene' ? eo(pr(t, .25, 1.1)) : 1 }}><Cine t={t} /></AbsoluteFill>}
       {mode === 'sirene' && <SirenBeams t={t} P={P} />}
+      {mode === 'recado' && <RecadoSpot t={t} P={P} />}
       <div style={{ position: 'absolute', left: 960 - 520, top: 140, width: 1040, height: 760, borderRadius: '50%', background: `radial-gradient(closest-side, ${TH.halo}, rgba(255,255,255,0))` }} />
       </>}
       <div style={{ position: 'absolute', left: 960 + P.jx - shW / 2, top: BASE_Y - 24 + P.cy, width: shW, height: 50, borderRadius: '50%', background: `radial-gradient(closest-side, ${TH.sh}, rgba(0,0,0,0))`, opacity: .4 + .6 * shH }} />
@@ -790,7 +863,7 @@ const Main = ({ mode, skin = 'coral', bg = 'cream', alpha = false }) => {
       {!ADULT && id === 'celebrando' && <Burst t={lt} t0={.95} />}
       {!alpha && <>
       {TH.cine && <AbsoluteFill style={{ background: 'radial-gradient(1400px 900px at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%)' }} />}
-      {mode === 'fala' ? <FalaCaption t={t} /> : mode === 'lb' ? <LBFront t={t} /> : mode === 'sirene' ? <SIFront t={t} P={P} /> : <Caption t={t} />}
+      {mode === 'fala' ? <FalaCaption t={t} /> : mode === 'lb' ? <LBFront t={t} /> : mode === 'sirene' ? <SIFront t={t} P={P} /> : mode === 'recado' ? <RCFront t={t} /> : <Caption t={t} />}
       <Grain frame={frame} />
       <AbsoluteFill style={{ background: '#000', opacity: 1 - fadeIn * fadeOut }} />
       </>}
@@ -808,3 +881,6 @@ export const LittleBlue = ({ audio = true, skin = 'porcelana', bg = 'noite', alp
 
 export const SI_DUR = SI.dur;
 export const Sirene = ({ audio = true, alpha = false }) => <AbsoluteFill style={{ background: alpha ? 'transparent' : '#000' }}>{audio && <Audio src={staticFile('sirene_mix.wav')} />}<Main mode="sirene" skin="porcelana" bg="noite" alpha={alpha} /></AbsoluteFill>;
+
+export const RC_DUR = RD;
+export const Recado = ({ alpha = false }) => <AbsoluteFill style={{ background: alpha ? 'transparent' : '#000' }}><Main mode="recado" skin="porcelana" bg="noite" alpha={alpha} /></AbsoluteFill>;
