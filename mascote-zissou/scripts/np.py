@@ -1,0 +1,89 @@
+"""Nosso Padrão: monta a linha do tempo dos diálogos, os planos (aberto/close), src/np.json e as trilhas para o HeyGen.
+Uso: python3 scripts/np.py"""
+import json, subprocess, os
+import numpy as np
+FPS, SR = 30, 44100
+A = 'audio/np'
+# (id, quem, plano, pausa antes)
+SEQ = [('m1', 'M', 'C', .6), ('l1', 'L', 'W', 1.75, .15), ('m2', 'M', 'W', .35), ('l2', 'L', 'W', .3), ('m3', 'M', 'W', .25),
+       ('l3', 'L', 'W', 1.0), ('m4', 'M', 'W', .45), ('l4', 'L', 'W', .3), ('m5', 'M', 'C', .2),
+       ('l5', 'L', 'W', 1.5), ('m6', 'M', 'W', .25),
+       ('l6', 'L', 'W', 1.5), ('m7', 'M', 'C', .4), ('l7', 'L', 'W', 1.0, .12), ('j', 'J', 'W', .12),
+       ('m8', 'M', 'C', 1.5), ('l8', 'L', 'W', .45)]
+TAIL = 6.5  # cartela final
+JL = 1.5    # duração-alvo da fala em coro
+def load(k):
+    al = json.load(open(f'{A}/{k}.json')); return al
+def wav(path, tempo=1.0):
+    af = f'atempo={tempo}' if tempo != 1 else 'anull'
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-af', af, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32).copy()
+lines, T = [], 0.0
+for k, who, shot, gap, *cl in SEQ:
+    T += gap
+    if who == 'J':
+        parts = []
+        for kk, w2 in (('jm', 'M'), ('jl', 'L')):
+            al = load(kk); dur = al['character_end_times_seconds'][-1]; tp = dur / JL
+            parts.append(dict(id=kk, who=w2, shot=shot, a=round(T, 3), tempo=tp, al=al, dur=JL))
+        lines += parts; T += JL
+    else:
+        al = load(k); dur = al['character_end_times_seconds'][-1]
+        lines.append(dict(id=k, who=who, shot=shot, a=round(T, 3), tempo=1.0, al=al, dur=dur, cl=cl[0] if cl else None)); T += dur
+D = round(T + TAIL, 2)
+# planos: corta para o novo plano um pouco antes de quem fala
+shots, cur = [], None
+for i, L in enumerate(lines):
+    if L['shot'] != cur:
+        gap = L['a'] - (lines[i - 1]['a'] + lines[i - 1]['dur']) if i else L['a']
+        cut = 0.0 if not i else round(L['a'] - gap + L['cl'] if L.get('cl') is not None else L['a'] - min(.22, gap * .55), 3)
+        if shots: shots[-1]['b'] = cut
+        shots.append(dict(shot=L['shot'], a=cut)); cur = L['shot']
+shots[-1]['b'] = D
+# frases + palavras no formato do Mascote.jsx
+phrases, words = [], []
+for L in lines:
+    al, tp = L['al'], L['tempo']
+    CH = al['characters']; ST = [x / tp for x in al['character_start_times_seconds']]; EN = [x / tp for x in al['character_end_times_seconds']]
+    L['ph'] = dict(id=L['id'], who=L['who'], shot=L['shot'], t0=L['a'], a=L['a'], b=round(L['a'] + EN[-1], 3), chars=CH, start=[round(x, 4) for x in ST], end=[round(x, 4) for x in EN])
+    phrases.append(L['ph'])
+    w, ws = '', None
+    for c, s, e in zip(CH, ST, EN):
+        if c.strip() and ws is None: ws = s
+        if c in ' \n' or c == CH[-1] and False:
+            if w: words.append(dict(id=L['id'], raw=w, a=round(L['a'] + ws, 3), b=round(L['a'] + pe, 3))); w, ws = '', None
+        else: w += c; pe = e
+    if w: words.append(dict(id=L['id'], raw=w, a=round(L['a'] + ws, 3), b=round(L['a'] + pe, 3)))
+# trilhas
+N = int(D * SR) + SR
+mar, lb = np.zeros(N, np.float32), np.zeros(N, np.float32)
+for L in lines:
+    x = wav(f"{A}/{L['id']}.mp3", L['tempo']); i = int(L['a'] * SR)
+    (mar if L['who'] == 'M' else lb)[i:i + len(x)] += x[:N - i]
+def env_of(x, a, n):
+    out = []
+    for f in range(n):
+        s = x[int((a + f / FPS) * SR):int((a + (f + 1) / FPS) * SR)]
+        out.append(float(np.sqrt(np.mean(s ** 2))) if len(s) else 0.0)
+    return out
+for L in lines:
+    src = mar if L['who'] == 'M' else lb
+    e = env_of(src, L['a'], int((L['dur'] + 1) * FPS)); m = max(e) or 1
+    L['ph']['env'] = [round(v / m, 3) for v in e]
+def save(x, path): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', path], input=x.astype(np.float32).tobytes(), check=True)
+os.makedirs(f'{A}/out', exist_ok=True)
+save(mar, f'{A}/out/marcio_full.wav'); save(lb, f'{A}/out/lb_full.wav'); save(mar + lb, f'{A}/out/voz.wav')
+# trilhas HeyGen: concatena os trechos de cada plano (com folga), e guarda o mapa tempo-do-filme -> tempo-do-take
+PAD = .5; maps = {}
+for kind in ('W', 'C'):
+    segs, chunks, off = [], [], 0.0
+    for s in shots:
+        if s['shot'] != kind: continue
+        a0, b0 = max(0, s['a'] - PAD), min(D, s['b'] + PAD)
+        chunks.append(mar[int(a0 * SR):int(b0 * SR)]); segs.append(dict(a=s['a'], b=s['b'], src=round(off + (s['a'] - a0), 3))); off += b0 - a0
+    save(np.concatenate(chunks), f'{A}/out/heygen_{kind}.wav'); maps[kind] = segs
+    print(kind, 'take', round(off, 2), 's', len(segs), 'trechos')
+cues = {f"{L['id']}": L['a'] for L in lines}; cues.update({f"{L['id']}_e": L['ph']['b'] for L in lines})
+json.dump(dict(dur=D, phrases=phrases, words=words, shots=shots, takes=maps, cues={k: round(v, 3) for k, v in cues.items()}), open('src/np.json', 'w'), ensure_ascii=False)
+print('dur', D)
+for s in shots: print(s)

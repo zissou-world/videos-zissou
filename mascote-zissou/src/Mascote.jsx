@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AbsoluteFill, Audio, Img, staticFile, useCurrentFrame, delayRender, continueRender } from 'remotion';
+import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, staticFile, useCurrentFrame, delayRender, continueRender } from 'remotion';
 import { ThreeCanvas } from '@remotion/three';
 import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -10,6 +10,7 @@ import LB from './lb.json';
 import SI from './sirene.json';
 import DZ from './dz.json';
 import MV from './mv.json';
+import NPJ from './np.json';
 
 // Protótipo do mascote Zissou: o ícone 3D ganha olhos, pálpebras, sobrancelhas, boca e bochechas,
 // com um "rig" de expressões controlado por parâmetros (pose) e quadros-chave por reação.
@@ -394,10 +395,89 @@ const MV_FX = {}; MV_FX.blinks = [3.2, 7.8, 11.4, 14.9, 23.3, 25.1, 29.6]; MV_FX
   if (lt >= C.s6) { P.jy += 2.5 * Math.sin(lt * 1.3); }  // respiração de sono, lenta
 };
 // pose do quadro: qual cena, tempo local, piscadas, movimento de respiração por cima
-// Nosso Padrão: enquadramento sobre a foto da loja (plano aberto: o Little Blue em pé sobre a cama, à direita)
-const NP_D = 6;
-const NPB = { jx: 1450 - 960, cy: 925 + 9 - BASE_Y, sink: 9, cz: .7, hat: 1, bow: 1, bell: 1, gx: -.55, gy: .12, ry: -.3 };
-function npPose(t) { const P = { ...N, ...NPB }; P.jy += 3 * Math.sin(t * 2.4); return P; }
+// Nosso Padrão: atuação do Little Blue sobre a loja (plano aberto: em pé sobre a cama, à direita do Marcio), sincronizada com src/np.json
+const NP_D = NPJ.dur, NPP = Object.fromEntries(NPJ.phrases.map(p => [p.id, p]));
+const NA = id => NPP[id].a, NE = id => NPP[id].b;
+const NW = (id, raw, n = 1) => { const h = NPJ.words.filter(w => w.id === id && w.raw.replace(/[.,!?:…]/g, '') === raw); if (!h[n - 1]) throw new Error('np ' + id + ' ' + raw); return h[n - 1].a; };
+const NP_SP = NPJ.phrases.filter(p => p.who === 'L').map(mkSpeech);
+const NPB = { jx: 490, cy: 164, sink: 9, cz: .7, hat: 1, bell: 1 };
+const NP_S0 = BODY_W / 1.9076 * NPB.cz;                     // px por unidade do corpo no plano aberto
+// sininho fixo na cama, à esquerda dele. Para tocar, ele pula até o sininho e pousa a quina de baixo do losango da esquerda no botão
+// (a quina fica ~.16 acima do colchão; o botão, ~.27: ele pousa inclinado para a direita e o botão afunda)
+const BELL_X = -1.05, BELL_LIFT = 5;
+const PRESS = { jx: NPB.jx + (BELL_X + .62) * NP_S0, rz: -.094, jy: 8, ry: 0 };
+const LM = { gx: -.55, gy: .15, ry: -.28 }, LC = { gx: -.06, gy: .02, ry: -.1 };   // olhar para o Marcio / para o time (câmera)
+const REST = { mw: .085, mc: .045, ba: 0, by: 0, lt: 0, ew: 1, u: 1, mo: 0 };
+const NP_DINGS = [];
+const NPT = { pA: NW('l5', 'produto') - .1, st: NW('l5', 'apresenta') - .15, ghost: NW('l6', 'não') + .05, out: NW('l7', 'exposto') - .1, pB: NW('jl', 'precisa') - .05, coin: NW('jl', 'venda') - .2 };
+const NP_KEYS = (() => { const K = [], k = (t, o, e) => K.push([t, o, e]);
+  // pulo até o sininho, toque, pulo de volta (t = instante do toque)
+  const ding = (t, from = NPB.jx) => { NP_DINGS.push(t);
+    k(t - .36, { jx: from, jy: 0, rz: 0, ry: LC.ry }); k(t - .18, { jy: 95 }, 'o'); k(t, { jx: PRESS.jx, jy: PRESS.jy, rz: PRESS.rz, ry: 0 }, 'i');
+    k(t - .03, { ding: 0 }); k(t + .02, { ding: 1 }, 'o'); k(t + .12, { ding: 1 }); k(t + .22, { ding: 0 }, 'o');
+    k(t - .1, { ew: 1, by: 0 }); k(t + .04, { ew: 1.12, by: .05, mc: .055 }, 'o');
+    k(t + .1, { jx: PRESS.jx, jy: PRESS.jy, rz: PRESS.rz }); k(t + .29, { jy: 70, rz: .05 }, 'o'); k(t + .47, { jx: NPB.jx, jy: 0, rz: 0, ry: LC.ry }, 'i');
+    k(t + .47, { sink: 9 }); k(t + .54, { sink: 14 }, 'o'); k(t + .74, { sink: 9 }, 'i'); k(t + .7, { rz: -.03 }, 'o'); k(t + .9, { rz: 0 }, 'i'); k(t + .6, { ew: 1, by: .02 }); };
+  const nod = (t, a = .09) => { k(t - .05, { rx: 0 }); k(t + .14, { rx: a }, 'o'); k(t + .42, { rx: 0 }); };
+  const blinkTo = (t, look, d = .32) => { k(t, {}); k(t + d, look); };
+  const look = (t, o, d = .3) => { const keys = Object.keys(o); k(t, Object.fromEntries(keys.map(p => [p, null]))); k(t + d, o); };
+  k(0, { ...NPB, ...REST, ...LC, jx: 1250, rx: 0, rz: 0, jy: 0, ding: 0 });
+  // 1) entrada: dois pulos vindos da direita; o segundo pousa no sininho (plim!), volta ao lugar e se apresenta para o time
+  const e0 = 4.32;
+  k(e0, { jx: 1250, jy: 0, rz: 0 }); k(e0 + .2, { jy: 150, rz: .12 }, 'o'); k(e0 + .4, { jx: 830, jy: 0, rz: .04 }, 'l');
+  k(e0 + .4, { sink: 9 }); k(e0 + .46, { sink: 15 }, 'o'); k(e0 + .62, { sink: 9 }, 'i');
+  k(e0, { ew: 1.08, by: .04, mc: .055, mw: .09 });
+  ding(e0 + .88, 830);
+  k(NA('l1') - .1, { ...LC, by: .03 }); k(NW('l1', 'anfitrião'), { rx: 0 }); k(NW('l1', 'anfitrião') + .25, { rx: -.06, by: .04 }, 'o'); k(NW('l1', 'Ziçu') + .2, { rx: 0 });
+  k(NW('l1', 'ao') - .05, { rx: 0 }); k(NW('l1', 'dispor') + .05, { rx: .15, gy: -.1 }, 'o'); k(NE('l1') + .2, { rx: .15, gy: -.1 }); k(NE('l1') + .55, { rx: 0, gy: LC.gy }, 'i');
+  // Marcio fala com ele: vira para o Marcio e escuta, concordando
+  look(NE('l1') + .25, { ...LM, by: 0 }, .4);
+  nod(NW('m2', 'crescendo') + .1); nod(NW('m2', 'excelência') + .15, .07); nod(NW('m2', 'lojas') + .1, .06);
+  // l2: animado, começa para o Marcio e termina para o time
+  k(NA('l2') - .1, { by: .03, ew: 1.04 }); k(NA('l2') + .3, { by: .045, ew: 1.06 }, 'o');
+  look(NW('l2', 'em') - .15, LC, .35); k(NW('l2', 'qualquer') - .05, { jy: 0 }); k(NW('l2', 'qualquer') + .15, { jy: 28 }, 'o'); k(NW('l2', 'qualquer') + .38, { jy: 0 }, 'i');
+  k(NE('l2') + .05, { by: .045, ew: 1.06 }); k(NE('l2') + .4, { by: .02, ew: 1 });
+  // "Exatamente." -> sorrisão e pulinho
+  look(NE('l2') + .1, LM, .3); k(NA('m3'), { mc: .045 }); k(NA('m3') + .3, { mc: .06, mw: .092, by: .04 }, 'o'); k(NA('m3') + .32, { jy: 0 }); k(NA('m3') + .5, { jy: 32 }, 'o'); k(NA('m3') + .72, { jy: 0 }, 'i');
+  // 2) sem graça: olha para baixo, sobrancelha triste, dá uma olhadinha para o Marcio no "eu ouvi"
+  const WR = { ba: -.26, mc: -.008, mw: .062, lt: -.04, by: .01 };
+  k(NA('l3') - .4, { mc: .06, mw: .092, by: .04, ba: 0, lt: 0 }); k(NA('l3') - .05, { ...WR }, 'o');
+  look(NA('l3') - .35, { gx: -.32, gy: -.32, ry: -.18 }, .35); k(NA('l3') - .3, { rz: 0 }); k(NA('l3') + .2, { rz: .05 }); 
+  look(NW('l3', 'eu') - .1, { gx: -.55, gy: .12 }, .2); look(NW('l3', 'coisas'), { gx: -.3, gy: -.28 }, .3); k(NE('l3') + .3, { rz: .05 });
+  look(NE('l3') + .3, LM, .35); k(NE('l3') + .35, { rz: 0, ba: -.15, mc: 0 }, 'i');
+  k(NW('m4', 'Little') - .05, { ew: 1 }); k(NW('m4', 'Little') + .15, { ew: 1.08, by: .03 }, 'o'); k(NW('m4', 'Blue') + .4, { ew: 1.02, ba: 0, mc: .03, mw: .08 });
+  nod(NW('m4', 'dentro') + .05); nod(NW('m4', 'cliente') + .05, .07);
+  // l4: tem a ideia -> olha para cima, sobrancelha sobe; no "problema" volta para o Marcio, esperando a resposta
+  k(NA('l4') - .2, { by: .02, ba: 0, lt: 0 }); k(NA('l4') + .15, { by: .055, ew: 1.06, mc: .045 }, 'o'); look(NA('l4') - .15, { gx: -.2, gy: .38, ry: -.18 }, .3);
+  look(NW('l4', 'problema') - .1, LM, .3); k(NE('l4') + .2, { by: .05, ew: 1.06 }); k(NE('l4') + 1.2, { by: .02, ew: 1 });
+  // 3) orgulhoso: peito estufado, para o time
+  k(NA('l5') - .5, { ...LM, rx: 0, by: .02 }); look(NA('l5') - .4, LC, .35); k(NA('l5') - .1, { rx: -.07, by: .045, mc: .05 }, 'o'); k(NE('l5'), { rx: -.07 }); k(NE('l5') + .4, { rx: 0 });
+  look(NE('l5') + .15, LM, .35); k(NE('l5') + .5, { by: .02 });
+  nod(NW('m6', 'marca') + .1, .06); nod(NW('m6', 'identidade') + .1, .06); nod(NW('m6', 'compromisso') + .15, .06);
+  k(NW('m6', 'Ziçu') - .1, { jy: 0, mc: .045 }); k(NW('m6', 'Ziçu') + .12, { jy: 36, mc: .06, by: .05 }, 'o'); k(NW('m6', 'Ziçu') + .36, { jy: 0 }, 'i'); k(NW('m6', 'E') + .3, { by: .02, mc: .05 });
+  nod(NW('m6', 'marca', 2) + .1, .07);
+  // 4) encantado ("imagina... se encanta") e depois triste ("não tem")
+  look(NA('l6') - .3, { gx: -.12, gy: .26, ry: -.12 }, .4); k(NA('l6') - .1, { ew: 1.04, by: .04, mc: .05, mw: .088 }, 'o');
+  look(NW('l6', 'cliente'), LC, .4); k(NW('l6', 'encanta'), { u: 1, mc: .05 }); k(NW('l6', 'encanta') + .3, { u: .7, mc: .065, mw: .094, by: .05 }, 'o'); k(NW('l6', 'encanta') + .2, { rz: 0 }); k(NW('l6', 'encanta') + .6, { rz: -.05 }, 'o');
+  k(NW('l6', 'e') - .05, { u: .7, rz: -.05 }); k(NW('l6', 'e') + .25, { u: 1, by: .02, mc: .03, rz: 0 }, 'i');
+  k(NW('l6', 'não') - .1, { ba: 0, mc: .03, mw: .08, rx: 0 }); k(NW('l6', 'não') + .25, { ba: -.32, mc: -.03, mw: .06, lt: -.05, rx: .1, by: 0 }, 'o'); look(NW('l6', 'não') - .05, { gx: -.1, gy: -.32 }, .35);
+  k(NE('l6') + .2, { ba: -.32, rx: .1 });
+  // 5) a regra: plim! e fala para o time; coro "precisa estar à venda!" com pulinho no "venda"
+  const d2 = NA('l7') - .42; k(d2 - .6, { ba: 0, mc: .05, mw: .085, lt: 0, rx: 0, ...LC });
+  ding(d2);
+  k(NA('l7') + .05, { by: .04 }); k(NW('l7', 'lembrar') + .1, { wr: 0 }); k(NW('l7', 'lembrar') + .25, { wr: 1 }, 'o'); k(NW('l7', 'lembrar') + .55, { wr: 1 }); k(NW('l7', 'lembrar') + .7, { wr: 0 });
+  k(NW('l7', 'exposto') - .1, { by: .04 }); k(NW('l7', 'exposto') + .2, { by: .06, ew: 1.06 }, 'o');
+  k(NW('jl', 'venda') - .1, { jy: 0 }); k(NW('jl', 'venda') + .12, { jy: 44, mc: .06 }, 'o'); k(NW('jl', 'venda') + .36, { jy: 0 }, 'i'); k(NE('jl') + .4, { by: .03, ew: 1, mc: .058, mw: .092 });
+  // 6) "Pode contar comigo também!" + plim final + piscadinha
+  k(NA('l8') - .3, { ...LC, by: .04, mc: .055 }); k(NA('l8') + .2, { rx: -.05 }, 'o'); k(NE('l8'), { rx: 0 });
+  ding(NE('l8') + .55); const w8 = NE('l8') + 1.5; k(w8, { wr: 0 }); k(w8 + .15, { wr: 1, mc: .06 }, 'o'); k(w8 + .5, { wr: 1 }); k(w8 + .65, { wr: 0 });
+  // piscadas: regulares + depois das viradas
+  for (let b = 6.4; b < NP_D; b += 3.1 + (Math.round(b * 7) % 5) * .35) K.push([b, { __blink: 1 }]);
+  return K.filter(x => !('__blink' in x[1])).map(x => [x[0], Object.fromEntries(Object.entries(x[1]).filter(([, v]) => v !== null)), x[2]]).filter(x => Object.keys(x[1]).length).sort((a, b) => a[0] - b[0]); })();
+const NP_BLINKS = (() => { const B = []; for (let b = 6.4; b < NP_D; b += 3.1 + (Math.round(b * 7) % 5) * .35) B.push(b); return B; })();
+function npPose(t) { const P = track(NP_KEYS, t, NP_D, true);
+  for (const b of NP_BLINKS) { const k = 1 - Math.abs(t - b) / .1; if (k > 0) P.u *= 1 - eio(k); }
+  P.jy += 2.5 * Math.sin(t * 2.4) * clamp(1 - P.jy / 20); P.ry += .02 * Math.sin(t * .7); return P; }
 function poseAt(t, mode) {
   let id, lt, len;
   if (mode === 'mv') { const n = mvScene(t), t0 = MV_T0[n], t1 = MV_T0[n + 1] ?? MV_D, P = track(MV_SK[n], t - t0, t1 - t0, true); MV_FX.fx(t, P);
@@ -405,7 +485,7 @@ function poseAt(t, mode) {
     P.jy += 3 * Math.sin(t * 2.4); adultize(P, t);
     for (const S of SP_MV) if (t > S.speak[0] - .1 && t < S.speak[1] + .2) lipSync(t, P, S);
     return { P, id: 'mv', lt: t }; }
-  if (mode === 'np') { const P = npPose(t); adultize(P, t); return { P, id: 'np', lt: t }; }
+  if (mode === 'np') { const P = npPose(t), rz = P.rz, rx = P.rx; adultize(P, t); P.rz = rz; P.rx = rx; for (const S of NP_SP) if (t > S.speak[0] - .1 && t < S.speak[1] + .2) lipSync(t, P, S); return { P, id: 'np', lt: t }; }
   if (mode === 'fala') { id = 'fala'; lt = t; len = FALA.dur; }
   else if (mode === 'lb') { id = 'lb'; lt = t; len = LB.dur; }
   else if (mode === 'sirene') { id = 'sirene'; lt = t; len = SI.dur; }
@@ -1049,19 +1129,59 @@ function buildNP(M, shape) {
     c.fillStyle = '#E4796F'; c.fillRect(w / 2 - 22, 222, 44, 4); }), roughness: .5 }));
   face2.position.set(0, -CH / 2, .0095); card.add(face2); cast(hat); face2.castShadow = false; holder.castShadow = false;
   // sininho de recepção ao lado dele (coordenadas do corpo: o chão fica em y = -HH)
-  const bell = new THREE.Group(); bell.position.set(-1.05, -M.HH, .45); B.add(bell);
+  const bellRoot = new THREE.Group(), bell = new THREE.Group(); bellRoot.add(bell);
   const chrome = new THREE.MeshPhysicalMaterial({ color: '#E9ECF1', metalness: 1, roughness: .12 });
   const base = new THREE.Mesh(new THREE.CylinderGeometry(.19, .2, .06, 64), navyM); base.position.y = .03; bell.add(base);
   const dome = new THREE.Mesh(new THREE.SphereGeometry(.15, 64, 24, 0, Math.PI * 2, 0, Math.PI / 2), chrome); dome.position.y = .06; dome.scale.y = .78; bell.add(dome);
   const plg = new THREE.Group(); plg.position.y = .06 + .15 * .78; bell.add(plg);
   const stem = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .05, 16), chrome); stem.position.y = .025; plg.add(stem);
   const cap = new THREE.Mesh(new THREE.SphereGeometry(.03, 24, 16), chrome); cap.position.y = .055; cap.scale.y = .6; plg.add(cap); cast(bell);
-  return { hat, badge, bell, plg };
+  return { hat, badge, bell, bellRoot, plg };
 }
-function applyNP(Q, t, P) { Q.hat.visible = P.hat > .5; Q.badge.rotation.z = -P.rz * .9 + .04 * Math.sin(t * 2.1) * P.swing; Q.bell.visible = P.bell > .5; Q.plg.position.y = .06 + .15 * .78 - .025 * P.ding; }
+function applyNP(Q, t, P) { Q.hat.visible = P.hat > .5; Q.badge.rotation.z = -P.rz * .9 + .04 * Math.sin(t * 2.1) * P.swing; Q.bell.visible = P.bell > .5; Q.plg.position.y = .06 + .15 * .78 - .025 * P.ding;
+  const S0 = BODY_W * U / 1.9076 * NPB.cz; Q.bellRoot.position.set(wx(960 + NPB.jx) + BELL_X * S0, wy(BASE_Y + NPB.cy - BELL_LIFT), 0); Q.bellRoot.scale.setScalar(S0); Q.bellRoot.updateMatrixWorld(true); }
+
+// produtos sobre a cama (mesmo plano do colchão, mais perto da câmera): travesseiro em exposição, enxoval dobrado e o travesseiro novo com selo
+function npGround(px, py) { // ponto do colchão que aparece em (px, py) na tela: o mesmo plano do Little Blue, mais à frente
+  const yG = wy(BASE_Y + NPB.cy), f = (540 - py) * U / yG; // f = 10/(10 - z)
+  const z = 10 - 10 / f; return new THREE.Vector3(wx(px) * (10 - z) / 10, yG, z); }
+function buildNPProducts(shape) {
+  const g = new THREE.Group(), cast = o => { o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); return o; };
+  const place = (obj, px, py, s, ry = 0) => { const o = new THREE.Group(), tilt = new THREE.Group(); o.position.copy(npGround(px, py)); tilt.add(obj); tilt.rotation.x = .26; o.add(tilt); o.scale.setScalar(s * U); o.rotation.y = ry; g.add(o); return { o, tilt, base: o.position.clone(), s }; };
+  const pillow = () => { const p = makePillow(shape); p.position.y = 56 + 30; return cast(p); }; // apoiado no colchão (a base estufada afunda um pouco no edredom)
+  const pA = place(pillow(), 1236, 1034, .36, .5), pB = place(pillow(), 1236, 1034, .36, .5);
+  // material translúcido para o "não tem"
+    // enxoval dobrado: três camadas macias (branco, areia e ardósia) com friso
+  const stack = new THREE.Group();
+  [['#FBFAF7', 0], ['#E9DFD2', 1], ['#5A7196', 2]].forEach(([c, k]) => { const { geo, loop } = softBox(300, 210, 30, 6, 6, .04), m = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ color: c, roughness: .8, sheen: 1, sheenColor: '#ffffff', sheenRoughness: .5 }));
+    const lay = new THREE.Group(); lay.add(m); lay.add(new THREE.Mesh(new THREE.TubeGeometry(loop(0, 1.5), 240, 2.4, 8, true), new THREE.MeshPhysicalMaterial({ color: k === 2 ? '#8FA2C0' : '#FFFFFF', roughness: .5, sheen: 1 })));
+    lay.position.y = 18 + k * 36; lay.rotation.y = (k - 1) * .05; stack.add(lay); });
+  const st = place(cast(stack), 1772, 1020, .58, -.38);
+  // selo de check (moeda coral) que pousa em cima do travesseiro novo
+  const coral = new THREE.MeshPhysicalMaterial({ color: '#E4796F', roughness: .22, clearcoat: 1, clearcoatRoughness: .08 }), white = new THREE.MeshPhysicalMaterial({ color: '#FBFAF8', roughness: .3, clearcoat: .8 });
+  const coin = new THREE.Group(); { const r = 58, c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 18, 64), coral); coin.add(c); const k = r / 118;
+    const path = new THREE.CatmullRomCurve3([new THREE.Vector3(-52 * k, 0, -4 * k), new THREE.Vector3(-16 * k, 0, 32 * k), new THREE.Vector3(54 * k, 0, -40 * k)], false, 'catmullrom', 0);
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(path, 48, 13 * k, 12, false), white); tube.position.y = 10; coin.add(tube); [[-52, -4], [54, -40], [-16, 32]].forEach(([a, b]) => { const sp = new THREE.Mesh(new THREE.SphereGeometry(13 * k, 16, 12), white); sp.position.set(a * k, 10, b * k); coin.add(sp); }); }
+  cast(coin); coin.position.set(40, 56 + 30 + 56 + 42 + 9 - 6, 20); pB.tilt.add(coin);
+  const slate = new THREE.MeshPhysicalMaterial({ color: '#8A93A3', roughness: .3, clearcoat: 1, clearcoatRoughness: .1 }), xc = new THREE.Group(); { const r = 58; xc.add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, 18, 64), slate));
+    [1, -1].forEach(sg => { const b = new THREE.Mesh(new THREE.BoxGeometry(r * 1.05, r * .2, r * .24), white); b.rotation.y = sg * Math.PI / 4; b.position.y = 10; xc.add(b); }); }
+  cast(xc); xc.position.set(40, 0, 20); pA.tilt.add(xc);
+  return { g, pA, pB, st, coin, xc };
+}
+// queda com gravidade: cai de h px, pousa, afunda no edredom e assenta (sem deformar)
+const npDrop = (t, t0, h = 420) => { const k = (t - t0) / .42; if (k < 0) return { y: h, on: false }; if (k < 1) return { y: h * (1 - k * k), on: true };
+  const b = t - t0 - .42; return { y: b < .28 ? -7 * Math.sin(b / .28 * Math.PI) + 14 * Math.sin(b / .28 * Math.PI) * Math.max(0, .5 - b) : 0, on: true }; };
+function applyNPProducts(Q, t) { const T = NPT;
+  const set = (it, t0, extraX = 0, extraZ = 0) => { const d = npDrop(t, t0); it.o.visible = d.on; it.o.position.set(it.base.x + extraX, it.base.y + d.y * U, it.base.z + extraZ); };
+  set(Q.pA, T.pA); set(Q.st, T.st);
+  const out = clamp((t - T.out) / .55);
+  const xd = npDrop(t, T.ghost, 260); Q.xc.visible = xd.on; Q.xc.position.y = 56 + 30 + 56 + 42 + 3 + xd.y; Q.xc.rotation.y = .4 + (xd.on ? (1 - clamp((t - T.ghost) / .42)) * 2.2 : 0);
+  if (t > T.out) { Q.pA.o.position.z = Q.pA.base.z + 2.2 * eio(out); Q.pA.o.position.x = Q.pA.base.x - .35 * eio(out); Q.pA.o.visible = out < 1; }
+  set(Q.pB, T.pB); const c = npDrop(t, T.coin, 260); Q.coin.visible = c.on; Q.coin.position.y = 56 + 30 + 56 + 42 + 3 + c.y; Q.coin.rotation.y = .4 + (c.on ? (1 - clamp((t - T.coin) / .42)) * 2.2 : 0);
+}
 
 function applyPose(M, P, t) {
-  if (M.np) applyNP(M.np, t, P);
+  if (M.np) { applyNP(M.np, t, P); applyNPProducts(M.np.prod, t); }
   if (M.mv) applyMov(M.mv, t, P);
   if (M.fit) applyFit(M.fit, t, P);
   if (M.props) applyProps(M.props, t);
@@ -1115,10 +1235,12 @@ function Scene3D({ M, P, t }) {
     <directionalLight position={[0, -6, 3]} intensity={.3} color="#F3D9CC" />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, wy(BASE_Y + P.cy - P.sink) - .002, 0]} renderOrder={-1}><planeGeometry args={[30, 30]} /><meshBasicMaterial colorWrite={false} /></mesh>
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, wy(BASE_Y + P.cy - P.sink), 0]} receiveShadow><planeGeometry args={[20, 20]} /><shadowMaterial opacity={.3} /></mesh>
-    <primitive object={M.root} />{(() => { M.root.updateMatrixWorld(true); const ys = wy(BASE_Y + P.cy - P.sink) + .004, S = BODY_W * U / 1.9076 * P.zoom * P.cz, out = [];
-      const b = new THREE.Vector3(.18, -M.HH, 0); M.bodyG.localToWorld(b); out.push(<mesh key="sb" rotation={[-Math.PI / 2, 0, 0]} position={[b.x, ys, b.z]} scale={[S * 1.25, S * .55, 1]} renderOrder={2}><planeGeometry args={[1, 1]} /><meshBasicMaterial color="#3A241E" alphaMap={npBlob()} transparent depthWrite={false} opacity={.75} /></mesh>);
-      out.push(<mesh key="sb2" rotation={[-Math.PI / 2, 0, 0]} position={[b.x + .02, ys + .001, b.z]} scale={[S * .5, S * .22, 1]} renderOrder={3}><planeGeometry args={[1, 1]} /><meshBasicMaterial color="#3A241E" alphaMap={npBlob()} transparent depthWrite={false} opacity={.85} /></mesh>);
-      if (M.np.bell.visible) { const w = new THREE.Vector3(); M.np.bell.getWorldPosition(w); out.push(<mesh key="bb" rotation={[-Math.PI / 2, 0, 0]} position={[w.x + .01, ys, w.z]} scale={[S * .55, S * .55, 1]} renderOrder={2}><planeGeometry args={[1, 1]} /><meshBasicMaterial color="#3A241E" alphaMap={npBlob()} transparent depthWrite={false} opacity={.8} /></mesh>); }
+    <primitive object={M.root} /><primitive object={M.np.bellRoot} /><primitive object={M.np.prod.g} />{(() => { M.root.updateMatrixWorld(true); const air = clamp(1 - (P.jy + P.drop) / 160); const ys = wy(BASE_Y + P.cy - P.sink) + .004, S = BODY_W * U / 1.9076 * P.zoom * P.cz, out = [];
+      const b = new THREE.Vector3(.18, -M.HH, 0); M.bodyG.localToWorld(b); out.push(<mesh key="sb" rotation={[-Math.PI / 2, 0, 0]} position={[b.x, ys, b.z]} scale={[S * 1.25 * (1.25 - .25 * air), S * .55 * (1.25 - .25 * air), 1]} renderOrder={2}><planeGeometry args={[1, 1]} /><meshBasicMaterial color="#3A241E" alphaMap={npBlob()} transparent depthWrite={false} opacity={.75 * (.35 + .65 * air)} /></mesh>);
+      out.push(<mesh key="sb2" rotation={[-Math.PI / 2, 0, 0]} position={[b.x + .02, ys + .001, b.z]} scale={[S * .5, S * .22, 1]} renderOrder={3}><planeGeometry args={[1, 1]} /><meshBasicMaterial color="#3A241E" alphaMap={npBlob()} transparent depthWrite={false} opacity={.85 * air * air} /></mesh>);
+      if (M.np.bell.visible) { const w = new THREE.Vector3(); M.np.bell.getWorldPosition(w); out.push(<mesh key="bb" rotation={[-Math.PI / 2, 0, 0]} position={[w.x + .01, ys, w.z]} scale={[NP_S0 * U * .55, NP_S0 * U * .55, 1]} renderOrder={2}><planeGeometry args={[1, 1]} /><meshBasicMaterial color="#3A241E" alphaMap={npBlob()} transparent depthWrite={false} opacity={.8} /></mesh>); }
+      for (const [k, it, w, d] of [['pa', M.np.prod.pA, 1.0, .62], ['pb', M.np.prod.pB, 1.0, .62], ['st', M.np.prod.st, .66, .46]]) { if (!it.o.visible) continue; const hgt = Math.max(0, it.o.position.y - it.base.y), a = clamp(1 - hgt / (300 * U)), op = 1;
+        out.push(<mesh key={k} rotation={[-Math.PI / 2, 0, -it.o.rotation.y]} position={[it.o.position.x, ys, it.o.position.z]} scale={[it.s * U * 560 * w * (1.3 - .3 * a), it.s * U * 560 * d * (1.3 - .3 * a), 1]} renderOrder={2}><planeGeometry args={[1, 1]} /><meshBasicMaterial color="#3A241E" alphaMap={npBlob()} transparent depthWrite={false} opacity={.7 * a * op} /></mesh>); }
       return out; })()}</>); }
   if (ADULT) return (<><Env />
     <primitive object={key} /><primitive object={key.target} />
@@ -1454,6 +1576,91 @@ const Cine = ({ t }) => <>
     return <div key={i} style={{ position: 'absolute', left: x, top: y, width: r * 2, height: r * 2, borderRadius: '50%', background: i % 5 ? 'rgba(190,210,245,.5)' : 'rgba(255,170,155,.55)', filter: `blur(${i % 3}px)`, opacity: .25 + .35 * (.5 + .5 * Math.sin(t * .8 + i)) }} />; })}
 </>;
 // alpha: só o personagem e a sombra, fundo transparente (para sobrepor em outros vídeos)
+// ---------- Nosso Padrão: montagem (planos, câmera, balões, cartelas, ícones e encerramento) ----------
+const NP_HAS_TAKES = false; // vira true quando os takes do Marcio (public/np/take_W.mp4 e take_C.mp4) existirem
+const NP_SHOT = t => NPJ.shots.find(s => t >= s.a && t < s.b) || NPJ.shots[NPJ.shots.length - 1];
+const NP_END = NE('l8') + 2.3;  // entra a cartela final
+const NP_CAMK = (() => { const K = [], add = (t, s, ox, oy) => K.push([t, s, ox, oy]);
+  const LBF = [1.14, 1430, 790], MF = [1.05, 820, 560], ALL = [1, 960, 540];
+  add(0, ...ALL); add(5.7, ...ALL); add(6.6, ...LBF); add(NE('l1') + .2, ...LBF); add(NE('l1') + 1.2, ...MF);
+  add(NA('l2') - .2, ...MF); add(NA('l2') + .8, ...LBF); add(NE('l2'), ...LBF); add(NA('m3') + .6, 1.06, 960, 600);
+  add(NA('l3') - .4, 1.06, 960, 600); add(NA('l3') + .5, ...ALL); add(NW('m4', 'dentro'), ...ALL); add(NW('m4', 'dentro') + 1.2, ...MF);
+  add(NA('l4') - .2, ...MF); add(NA('l4') + .7, ...LBF);
+  add(NA('l5') - .6, 1.05, 1350, 860); add(NE('l5') + .2, 1.1, 1350, 860); add(NA('m6') + 1, 1.04, 900, 640);
+  add(NE('m6') - .5, 1.04, 900, 640); add(NA('l6') + .3, 1.12, 1380, 840); add(NW('l6', 'não') - .2, 1.12, 1380, 840); add(NW('l6', 'não') + .6, 1.2, 1360, 880);
+  add(82.1, 1.1, 1400, 800); add(NA('jl') - .3, 1.1, 1400, 800); add(NA('jl') + .6, 1.06, 1280, 820);
+  add(NA('l8') - .4, 1.1, 1430, 780); add(NP_D, 1.16, 1430, 780); return K; })();
+function npCam(t, sh) {
+  if (sh.shot === 'C') { const k = eio(clamp((t - sh.a) / Math.max(1, sh.b - sh.a))); return { s: 1 + .07 * k, ox: 1000, oy: 420 }; } // close: aproximação lenta
+  const K = NP_CAMK; let i = K.findIndex(k => k[0] > t); if (i < 0) return { s: K[K.length - 1][1], ox: K[K.length - 1][2], oy: K[K.length - 1][3] }; if (i === 0) i = 1;
+  const [t0, s0, x0, y0] = K[i - 1], [t1, s1, x1, y1] = K[i], k = eio(clamp((t - t0) / Math.max(.01, t1 - t0)));
+  return { s: s0 + (s1 - s0) * k, ox: x0 + (x1 - x0) * k, oy: y0 + (y1 - y0) * k }; }
+const NP_CARDS = [
+  { a: NE('m5') - .35, b: NA('l5') + .25, lines: [['Menos questões internas.', '#FFFFFF'], ['Mais soluções.', '#F4A79F']] },
+  { a: NE('m6') - .25, b: NA('l6') + .2, lines: [['Uma marca.', '#FFFFFF'], ['Uma identidade.', '#FFFFFF'], ['Um compromisso.', '#F4A79F']] },
+  { a: NE('jl') - .1, b: NA('m8') + .3, lines: [['Se está exposto,', '#FFFFFF'], ['precisa estar à venda.', '#F4A79F']] },
+];
+const npCardK = t => { let v = 0; for (const c of NP_CARDS) v = Math.max(v, eio(clamp((t - c.a) / .35)) * (1 - eio(clamp((t - c.b + .4) / .4)))); return v; };
+const NP_BAL = [['Trocamos de fornecedor…', 1135, 175, NW('l3', 'ouvi') + .15], ['Esse está em falta no estoque…', 1520, 300, NW('l3', 'coisas') + .1], ['Esse a gente não vende mais…', 1175, 430, NE('l3') + .05]];
+const NP_BAL_OUT = NW('m4', 'resolve') - .1;
+function NPBalloons({ t }) {
+  return NP_BAL.map(([txt, x, y, t0], i) => { const tin = clamp((t - t0) / .35), tout = clamp((t - NP_BAL_OUT - i * .12) / .35); if (tin <= 0 || tout >= 1) return null;
+    const sc = (.86 + .14 * backO(tin)) * (1 - .12 * eio(tout)), op = eio(tin) * (1 - eio(tout)), dy = 6 * Math.sin((t - t0) * 1.6 + i);
+    return (<div key={i} style={{ position: 'absolute', left: x, top: y + dy, transform: `translate(-50%, -50%) scale(${sc})`, opacity: op, filter: `blur(${6 * eio(tout)}px)` }}>
+      <div style={{ position: 'relative', padding: '22px 34px', borderRadius: 34, background: 'rgba(255,255,255,.86)', boxShadow: '0 18px 40px rgba(40,24,18,.22), inset 0 1px 0 rgba(255,255,255,.9)', border: '1.5px solid rgba(255,255,255,.95)', backdropFilter: 'blur(8px)', whiteSpace: 'nowrap', ...font(38, 600), color: '#22324A', letterSpacing: -.4 }}>
+        <span style={{ color: '#E4796F', marginRight: 10 }}>“</span>{txt}<span style={{ color: '#E4796F', marginLeft: 6 }}>”</span>
+        <div style={{ position: 'absolute', left: i === 1 ? '24%' : '70%', bottom: -16, width: 34, height: 34, background: 'rgba(255,255,255,.86)', transform: 'rotate(45deg)', borderRadius: 6, boxShadow: '8px 8px 14px rgba(40,24,18,.08)' }} />
+      </div></div>); });
+}
+function NPCards({ t }) {
+  return NP_CARDS.map((c, ci) => { if (t < c.a - .05 || t > c.b + .05) return null; const out = eio(clamp((t - c.b + .4) / .4)), n = c.lines.length;
+    return (<AbsoluteFill key={ci} style={{ alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 6 }}>
+      {c.lines.map(([txt, col], j) => { const k = eio(clamp((t - c.a - .12 - j * .28) / .45)); return (
+        <div key={j} style={{ ...font(n > 2 ? 96 : 104, 700), color: col, opacity: k * (1 - out), transform: `translateY(${(1 - k) * 34 - out * 14}px)`, textAlign: 'center', textShadow: '0 6px 30px rgba(10,14,24,.35)', whiteSpace: 'nowrap' }}>{txt}</div>); })}
+    </AbsoluteFill>); });
+}
+// ícones 3D do fechamento (sobre o close): confiança (escudo), qualidade (selo com check), excelência (estrela)
+const NP_ICONS = [['Confiança', NW('m8', 'detalhe'), 250], ['Qualidade', NW('m8', 'palavra'), 520], ['Excelência', NW('m8', 'experiência'), 790]];
+const NP_ICON_OUT = NW('m8', 'E') - .2, NP_IX = 1690;
+function NPIconMeshes({ t }) {
+  const G = useMemo(() => { const gloss = c => new THREE.MeshPhysicalMaterial({ color: c, roughness: .22, clearcoat: 1, clearcoatRoughness: .08 }), white = new THREE.MeshPhysicalMaterial({ color: '#FBFAF8', roughness: .28, clearcoat: .8 });
+    const ex = (sh, d = .2) => { const g = new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: true, bevelThickness: .07, bevelSize: .06, bevelSegments: 8, curveSegments: 36 }); g.center(); return g; };
+    const shield = new THREE.Group(); { const s = new THREE.Shape(); s.moveTo(0, .62); s.bezierCurveTo(.2, .5, .42, .48, .55, .46); s.lineTo(.55, .05); s.bezierCurveTo(.55, -.35, .25, -.55, 0, -.7); s.bezierCurveTo(-.25, -.55, -.55, -.35, -.55, .05); s.lineTo(-.55, .46); s.bezierCurveTo(-.42, .48, -.2, .5, 0, .62);
+      shield.add(new THREE.Mesh(ex(s), gloss('#5A7196'))); const h = new THREE.Shape(); h.moveTo(0, -.2); h.bezierCurveTo(-.32, .02, -.24, .3, 0, .16); h.bezierCurveTo(.24, .3, .32, .02, 0, -.2); const hm = new THREE.Mesh(ex(h, .08), white); hm.position.z = .17; shield.add(hm); }
+    const seal = new THREE.Group(); { const c = new THREE.Mesh(new THREE.CylinderGeometry(.6, .6, .2, 64), white); c.rotation.x = Math.PI / 2; seal.add(c); const rim = new THREE.Mesh(new THREE.TorusGeometry(.6, .05, 16, 96), gloss('#E4796F')); seal.add(rim);
+      const path = new THREE.CatmullRomCurve3([new THREE.Vector3(-.27, .02, 0), new THREE.Vector3(-.08, -.17, 0), new THREE.Vector3(.29, .21, 0)], false, 'catmullrom', 0); const tb = new THREE.Mesh(new THREE.TubeGeometry(path, 48, .075, 14, false), gloss('#E4796F')); tb.position.z = .12; seal.add(tb);
+      [[-.27, .02], [-.08, -.17], [.29, .21]].forEach(([a, b]) => { const sp = new THREE.Mesh(new THREE.SphereGeometry(.075, 18, 14), gloss('#E4796F')); sp.position.set(a, b, .12); seal.add(sp); }); }
+    const star = new THREE.Group(); { const s = new THREE.Shape(); for (let k = 0; k < 10; k++) { const r = k % 2 ? .3 : .68, a = Math.PI / 2 + k * Math.PI / 5, p = [r * Math.cos(a), r * Math.sin(a)]; k ? s.lineTo(...p) : s.moveTo(...p); } s.closePath(); star.add(new THREE.Mesh(ex(s, .22), gloss('#E4796F'))); }
+    return [shield, seal, star]; }, []);
+  return G.map((g, i) => { const [, t0, y] = NP_ICONS[i], k = clamp((t - t0) / .55), out = clamp((t - NP_ICON_OUT - i * .1) / .4), vis = k > 0 && out < 1;
+    g.visible = vis; const sc = 150 * U * backO(k) * (1 - eio(out)); g.scale.setScalar(Math.max(1e-4, sc)); g.position.set(wx(NP_IX), wy(y + 6 * Math.sin(t * 1.4 + i)), 0); g.rotation.set(.08, -.5 + .5 * eo(k) + .12 * Math.sin(t * .9 + i), 0);
+    return <primitive key={i} object={g} />; });
+}
+function NPIcons({ t }) { const on = t > NP_ICONS[0][1] - .2 && t < NP_ICON_OUT + .8;
+  return (<AbsoluteFill style={{ opacity: on ? 1 : 0 }}>
+    <ThreeCanvas width={1920} height={1080} flat camera={{ fov: 30, position: [0, 0, 10], near: .1, far: 100 }} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}>
+      <Env /><ambientLight intensity={.35} /><directionalLight position={[-4, 5, 6]} intensity={2.4} color="#FFF1E6" /><directionalLight position={[5, -1, 4]} intensity={.7} color="#FFE0D6" /><directionalLight position={[3, 4, -5]} intensity={1.4} color="#FFFFFF" />
+      <NPIconMeshes t={t} />
+    </ThreeCanvas>
+    {NP_ICONS.map(([lab, t0, y], i) => { const k = eio(clamp((t - t0 - .2) / .4)), out = eio(clamp((t - NP_ICON_OUT - i * .1) / .4)); return (
+      <div key={i} style={{ position: 'absolute', left: NP_IX, top: y + 96, transform: `translate(-50%, ${(1 - k) * 10}px)`, opacity: k * (1 - out), padding: '8px 22px', borderRadius: 999, background: 'rgba(255,255,255,.82)', boxShadow: '0 10px 26px rgba(40,24,18,.16)', ...font(30, 700), color: '#22324A', whiteSpace: 'nowrap' }}>{lab}</div>); })}
+  </AbsoluteFill>);
+}
+function NPClosing({ t }) { const k = clamp((t - NP_END) / .7); if (k <= 0) return null;
+  const L = [['Uma marca.', .7], ['Uma linguagem.', 1.15], ['Uma experiência.', 1.6]], lg = eio(clamp((t - NP_END - 2.2) / .6));
+  return (<AbsoluteFill style={{ background: '#F7F2EC', opacity: eio(k), alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
+    <AbsoluteFill style={{ background: 'radial-gradient(1200px 700px at 50% 40%, rgba(255,255,255,.9), rgba(247,242,236,0))' }} />
+    <div style={{ ...font(30, 600), letterSpacing: 12, color: '#5A7196', marginBottom: 40, opacity: eio(clamp((t - NP_END - .35) / .5)) }}>NOSSO PADRÃO</div>
+    {L.map(([txt, d], j) => { const q = eio(clamp((t - NP_END - d) / .5)); return <div key={j} style={{ ...font(92, 700), color: j === 2 ? '#E4796F' : '#22324A', opacity: q, transform: `translateY(${(1 - q) * 26}px)`, margin: '4px 0' }}>{txt}</div>; })}
+    <div style={{ width: 360, height: 360 * 454 / 1486, marginTop: 64, opacity: lg, transform: `translateY(${(1 - lg) * 14}px)`, background: '#22324A', WebkitMaskImage: `url(${staticFile('logo.png')})`, WebkitMaskSize: 'contain', WebkitMaskRepeat: 'no-repeat', WebkitMaskPosition: 'center' }} />
+  </AbsoluteFill>);
+}
+function NPPlate({ kind, t }) {
+  if (!NP_HAS_TAKES) return <Img src={staticFile(kind === 'W' ? 'np/wide.jpg' : 'np/close.jpg')} style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 1080 }} />;
+  return NPJ.takes[kind].map((s, i) => <Sequence key={i} from={Math.round(s.a * 30)} durationInFrames={Math.max(1, Math.round((s.b - s.a) * 30))} layout="none">
+    <AbsoluteFill><OffthreadVideo src={staticFile(`np/take_${kind}.mp4`)} startFrom={Math.round(s.src * 30)} muted style={{ width: 1920, height: 1080 }} /></AbsoluteFill></Sequence>);
+}
+
 const Main = ({ mode, skin = 'coral', bg = 'cream', alpha = false }) => {
   TH = THEMES[bg]; ADULT = skin === 'porcelana';
   const frame = useCurrentFrame(); const t = frame / 30;
@@ -1462,23 +1669,35 @@ const Main = ({ mode, skin = 'coral', bg = 'cream', alpha = false }) => {
   useEffect(() => { (async () => {
     const f1 = new FontFace('Zona', `url(${staticFile('ZonaPro-Bold.woff2')})`, { weight: '700' }), f2 = new FontFace('Zona', `url(${staticFile('ZonaPro-SemiBold.woff2')})`, { weight: '600' });
     document.fonts.add(await f1.load()); document.fonts.add(await f2.load());
-    const shp = await (await fetch(staticFile('icon_shape.json'))).json(), m = buildMascot(shp, skin); if (mode === 'sirene') m.props = buildProps(m, shp); if (mode === 'recado') m.recado = buildRecado(m, shp); if (mode === 'dez') m.dez = buildDez(m, shp); if (mode === 'fit') m.fit = buildFit(m, shp); if (mode === 'mv') m.mv = buildMov(m, shp); if (mode === 'np') m.np = buildNP(m, shp); setM(m); continueRender(handle);
+    const shp = await (await fetch(staticFile('icon_shape.json'))).json(), m = buildMascot(shp, skin); if (mode === 'sirene') m.props = buildProps(m, shp); if (mode === 'recado') m.recado = buildRecado(m, shp); if (mode === 'dez') m.dez = buildDez(m, shp); if (mode === 'fit') m.fit = buildFit(m, shp); if (mode === 'mv') m.mv = buildMov(m, shp); if (mode === 'np') { m.np = buildNP(m, shp); m.np.prod = buildNPProducts(shp); } setM(m); continueRender(handle);
   })(); }, [handle]);
   if (!M) return null;
   const { P, id, lt } = poseAt(t, mode);
   const DD = mode === 'fala' ? FALA.dur : mode === 'lb' ? LB.dur : mode === 'sirene' ? SI.dur : mode === 'recado' ? RD : mode === 'dez' ? DZ.dur : mode === 'fit' ? FD : mode === 'mv' ? MV_D : mode === 'np' ? NP_D : D, fadeIn = pr(t, 0, .35), fadeOut = 1 - pr(t, DD - .45, .45);
   const shH = clamp(1 - (P.hop + P.jy + Math.max(0, P.drop)) / 400), shW = 560 * (.55 + .45 * shH) * P.zoom * P.cz;
-  if (mode === 'np') return (
+  if (mode === 'np') { const sh = NP_SHOT(t), wide = sh.shot === 'W', cam = npCam(t, sh), ck = npCardK(t), cl = clamp((t - NP_END) / .7), fade = pr(t, 0, .5) * (1 - pr(t, NP_D - .5, .5));
+    const camS = { position: 'absolute', inset: 0, transformOrigin: `${cam.ox}px ${cam.oy}px`, transform: `scale(${cam.s})`, filter: ck > 0 ? `blur(${14 * ck}px) brightness(${1 - .3 * ck})` : 'none' };
+    return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
-      {!alpha && <Img src={staticFile('np/wide.jpg')} style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 1080 }} />}
-      <div style={{ position: 'absolute', left: 960 + P.jx - shW * .45, top: BASE_Y - 26 + P.cy, width: shW * 1.1, height: 52, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(80,52,44,.55), rgba(80,52,44,0))', opacity: (.5 + .5 * shH) * P.sh }} />
-      <div style={{ position: 'absolute', left: 960 + P.jx + shW * .05, top: BASE_Y - 12 + P.cy, width: shW * .4, height: 20, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(60,38,32,.6), rgba(60,38,32,0))', opacity: shH * P.sh, filter: 'blur(2px)' }} />
-      <AbsoluteFill>
-        <ThreeCanvas width={1920} height={1080} flat shadows camera={{ fov: 30, position: [0, 0, 10], near: .1, far: 100 }} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}>
-          <Scene3D M={M} P={P} t={t} />
-        </ThreeCanvas>
-      </AbsoluteFill>
-    </AbsoluteFill>);
+      <div style={{ ...camS, opacity: wide ? 1 : 0 }}>
+        {!alpha && <NPPlate kind="W" t={t} />}
+        <div style={{ position: 'absolute', left: 960 + P.jx - shW * .45, top: BASE_Y - 26 + P.cy, width: shW * 1.1, height: 52, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(80,52,44,.55), rgba(80,52,44,0))', opacity: (.5 + .5 * shH) * P.sh }} />
+        <div style={{ position: 'absolute', left: 960 + P.jx + shW * .05, top: BASE_Y - 12 + P.cy, width: shW * .4, height: 20, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(60,38,32,.6), rgba(60,38,32,0))', opacity: shH * P.sh, filter: 'blur(2px)' }} />
+        <AbsoluteFill>
+          <ThreeCanvas width={1920} height={1080} flat shadows camera={{ fov: 30, position: [0, 0, 10], near: .1, far: 100 }} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}>
+            <Scene3D M={M} P={P} t={t} />
+          </ThreeCanvas>
+        </AbsoluteFill>
+      </div>
+      <div style={{ ...camS, opacity: wide ? 0 : 1 }}>{!alpha && <NPPlate kind="C" t={t} />}</div>
+      {ck > 0 && <AbsoluteFill style={{ background: 'rgba(16,23,37,.28)', opacity: ck }} />}
+      <NPBalloons t={t} />
+      <NPIcons t={t} />
+      <NPCards t={t} />
+      <NPClosing t={t} />
+      <Grain frame={frame} />
+      <AbsoluteFill style={{ background: '#000', opacity: 1 - fade }} />
+    </AbsoluteFill>); }
   return (
     <AbsoluteFill style={{ background: alpha ? 'transparent' : TH.base, overflow: 'hidden', ...(mode === 'mv' && mvWhip(t) > 0 ? { filter: `blur(${10 * mvWhip(t)}px) brightness(${1 + .35 * mvWhip(t)})` } : {}) }}>
       {!alpha && <>
@@ -1536,4 +1755,4 @@ export const MV_DUR = MV_D;
 export const Movimento = ({ audio = true }) => <AbsoluteFill style={{ background: '#000' }}>{audio && <Audio src={staticFile('mv_mix.wav')} />}<Main mode="mv" skin="porcelana" bg="noite" /></AbsoluteFill>;
 
 export const NP_DUR = NP_D;
-export const NossoPadrao = ({ alpha = false }) => <AbsoluteFill style={{ background: alpha ? 'transparent' : '#000' }}><Main mode="np" skin="porcelana" bg="noite" alpha={alpha} /></AbsoluteFill>;
+export const NossoPadrao = ({ alpha = false, audio = true }) => <AbsoluteFill style={{ background: alpha ? 'transparent' : '#000' }}>{audio && <Audio src={staticFile('np/np_mix.wav')} />}<Main mode="np" skin="porcelana" bg="noite" alpha={alpha} /></AbsoluteFill>;
