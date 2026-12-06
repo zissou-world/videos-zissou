@@ -8,6 +8,7 @@ import TL from './timeline.json';
 import FALA from './fala.json';
 import LB from './lb.json';
 import SI from './sirene.json';
+import DZ from './dz.json';
 
 // Protótipo do mascote Zissou: o ícone 3D ganha olhos, pálpebras, sobrancelhas, boca e bochechas,
 // com um "rig" de expressões controlado por parâmetros (pose) e quadros-chave por reação.
@@ -140,7 +141,7 @@ function mkSpeech(F) {
   const keys = []; F.chars.forEach((ch, i) => { const a = F.start[i], b = F.end[i], v = visOf(ch); keys.push([F.t0 + a + (b - a) * .4, v || { mo: .006, mw: .068, mc: .03, mp: .7, mup: .3 }]); });
   return { F, keys, speak: [F.t0 - .05, F.t0 + F.end[F.end.length - 1] + .12] };
 }
-const SP_FALA = mkSpeech(FALA), SP_LB = mkSpeech(LB), SP_SI = mkSpeech(SI);
+const SP_FALA = mkSpeech(FALA), SP_LB = mkSpeech(LB), SP_SI = mkSpeech(SI), SP_DZ = mkSpeech(DZ);
 function lipSync(t, P, S) {
   const { F, keys, speak } = S;
   const w = pr(t, speak[0], .08) * (1 - pr(t, speak[1] - .1, .15)); if (w <= 0) return;
@@ -266,6 +267,55 @@ REACT.recado = { len: RD, blinks: [2.9, 5.7, 8.1, 11.2], keys: [
   [4.9, { gx: 0, gy: 0 }], [5.2, { gx: .6, gy: .05 }], [5.9, { gx: .6, gy: .05 }], [6.1, { gx: 0, gy: 0 }], [9.2, { gx: 0, gy: 0 }], [9.5, { gx: .55, gy: .08 }],
 ] };
 REACT.recado.keys.sort((a, b) => a[0] - b[0]);
+// ---------- campanha de dezembro: o Little Blue apresenta; objetos 3D e textos na área da direita ----------
+const DC = DZ.cues, DD_ = DZ.dur, DEND = DZ.t0 + DZ.end[DZ.end.length - 1];
+const DW = (raw, n = 1) => { const h = DZ.words.filter(w => w.raw.replace(/[.,!?:]/g, '') === raw); if (!h[n - 1]) throw new Error('dz ' + raw); return h[n - 1].a; };
+const DZ_DASH = 3.5, DZ_BRAKE = 4.15, DZCZ = 1.3, DZCYZ = 470 - (BASE_Y - DZCZ * 268) + 30;
+const DZM = { mesmo: DW('mesmo'), superior: DW('superior'), inferior: DW('inferior'), fiel: DW('fiel'), bem2: DW('bem', 2), unibes: DW('Uníbes'), comp: DW('compromete') };
+REACT.dez = { len: DD_, blinks: [5.2, 9.8, 16.2, 22.6, 28.9, 34.6, 44.2, 49.1, 56.2, 62.3, 69.5, 74.8, 80.6, 87.9, 93.1, DD_ - 1.6], keys: [
+  // entrada: arrancada pela esquerda, derrapada e virada para a câmera
+  [0, { jx: -1650 }], [DZ_DASH, { jx: -1650 }], [DZ_BRAKE - .2, { jx: 40 }, 'l'], [DZ_BRAKE, { jx: 140 }, 'o'], [DZ_BRAKE + .45, { jx: 0 }, 'b'],
+  ...runHops(DZ_DASH, DZ_BRAKE - .1, 44, 3),
+  [DZ_DASH, { ry: .55, rz: -.12 }], [DZ_BRAKE - .05, { ry: .55, rz: -.12 }], [DZ_BRAKE + .08, { rz: -.26 }], [DZ_BRAKE + .28, { rz: .12, ry: -.14 }], [DZ_BRAKE + .5, { rz: -.03, ry: .04 }], [DZ_BRAKE + .65, { rz: 0, ry: 0 }],
+  [DZ_DASH, { gx: .8 }], [DZ_BRAKE + .2, { gx: .8 }], [DZ_BRAKE + .4, { gx: 0 }],
+  // "Time!": pulinho e sorriso
+  [DZ.t0 - .3, { ...SMILE }], ...hold(DZ.t0 - .05, DC.atencao - .25, { mw: .088, mc: .05 }),
+  [DZ.t0 - .05, { jy: 0 }], [DZ.t0 + .15, { jy: 32 }, 'o'], [DZ.t0 + .34, { jy: 0 }, 'i'],
+  // dormir melhor (lua à direita) e fazer o bem (coração à esquerda)
+  [DC.melhor - .1, { gx: 0, gy: 0 }], [DC.melhor + .15, { gx: .75, gy: .1 }], [DC.melhor + 1.0, { gx: .75, gy: .1 }], [DC.bem - .15, { gx: -.75, gy: .1 }], [DC.bem + 1.1, { gx: -.75, gy: .1 }], [DC.bem + 1.4, { gx: 0, gy: 0 }],
+  [DC.bem - .1, { rz: 0 }], [DC.bem + .2, { rz: .07 }], [DC.bora, { rz: 0 }],
+  // "Bora entender?": pulo e vai para a esquerda
+  [DC.bora + .1, { jx: 0 }], [DC.bora + .95, { jx: SIDE }], ...runHops(DC.bora + .1, DC.bora + .95, 52, 2), ...hold(DC.bora + .95, DC.venda - .1, { jx: SIDE }),
+  [DC.bora + .1, { ry: 0 }], [DC.bora + .25, { ry: -.4 }], [DC.bora + .7, { ry: -.4 }], [DC.bora + 1.05, { ry: .1 }], [DC.bora + 1.25, { ry: 0 }],
+  // olhares para os objetos da direita
+  ...[DC.duas, DC.cA, DC.a15, DC.cB, DC.b50, DC.seis, DC.tres, DC.troca, DC.sp, DC.confianca, DC.carteiras].flatMap(a => [[a + .05, { gx: 0, gy: 0 }], [a + .25, { gx: .7, gy: .06 }], [a + .9, { gx: .7, gy: .06 }], [a + 1.15, { gx: 0, gy: 0 }]]),
+  // "Mas atenção": sério; "nunca": balança dizendo não
+  [DC.atencao - .25, { ...CALM, mw: .088, mc: .05 }], [DC.atencao + .05, STERN], [DC.ex - .4, STERN], [DC.ex - .1, { ...CALM }], ...hold(DC.ex - .05, DC.ponto - .2, { mw: .085, mc: .045 }),
+  [DC.nunca, { ry: 0 }], [DC.nunca + .15, { ry: .15 }], [DC.nunca + .32, { ry: -.15 }], [DC.nunca + .49, { ry: .1 }], [DC.nunca + .66, { ry: 0 }],
+  [DC.atencao, { rx: 0 }], [DC.atencao + .3, { rx: .08 }], [DC.nunca + .8, { rx: .05 }], [DC.ex, { rx: 0 }],
+  // "ponto muito importante": sério de novo, inclina para frente
+  [DC.ponto - .2, { ...CALM, mw: .085, mc: .045 }], [DC.ponto + .1, STERN], [DC.logistica + 1.0, STERN], [DC.logistica + 1.3, { ...CALM }], ...hold(DC.logistica + 1.35, DC.exit, { mw: .088, mc: .05 }),
+  [DC.ponto, { rx: 0 }], [DC.ponto + .35, { rx: .1 }], [DC.logistica + .9, { rx: .06 }], [DC.logistica + 1.3, { rx: 0 }],
+  [DC.logistica, { ry: 0 }], [DC.logistica + .15, { ry: .12 }], [DC.logistica + .32, { ry: -.12 }], [DC.logistica + .5, { ry: 0 }],
+  // confiança: reverência suave
+  [DC.palavra - .1, { rx: 0, by: .02 }], [DC.palavra + .25, { rx: .13, by: .05 }], [DC.palavra + .9, { rx: 0, by: .02 }],
+  // volta ao centro: "venda nova, cliente fiel, fazendo o bem"
+  [DC.venda - .1, { jx: SIDE }], [DC.venda + .8, { jx: 0 }], ...runHops(DC.venda - .1, DC.venda + .8, 50, 2), ...hold(DC.venda + .8, DC.exit - .3, { jx: 0 }),
+  [DC.venda - .1, { ry: 0 }], [DC.venda + .05, { ry: .4 }], [DC.venda + .5, { ry: .4 }], [DC.venda + .85, { ry: -.08 }], [DC.venda + 1.05, { ry: 0 }],
+  // "Conto com vocês": câmera aproxima; "Bora vender!": pulo, câmera abre e piscadinha
+  [DC.conto - .35, { cz: 1, cy: 0 }], [DC.conto + .35, { cz: DZCZ, cy: DZCYZ }], [DC.bora2 - .05, { cz: DZCZ, cy: DZCYZ }], [DC.bora2 + .45, { cz: 1, cy: 0 }],
+  [DC.conto, { rx: 0 }], [DC.conto + .3, { rx: .1 }], [DC.bora2 - .1, { rx: .06 }], [DC.bora2 + .1, { rx: 0 }],
+  [DC.bora2, { jy: 0 }], [DC.bora2 + .2, { jy: 70 }, 'o'], [DC.bora2 + .45, { jy: 0 }, 'i'],
+  [DC.bora2 + .55, { wr: 0 }], [DC.bora2 + .72, { wr: 1 }], [DC.bora2 + 1.05, { wr: 1 }], [DC.bora2 + 1.2, { wr: 0 }], [DC.bora2 + .5, { rz: 0 }], [DC.bora2 + .7, { rz: .07 }], [DC.exit - .3, { rz: .04 }],
+  // saída correndo pela direita e espiada na cartela final
+  [DC.exit - .3, { jx: 0 }], [DC.exit, { jx: -60, rz: .12 }, 'o'], [DC.exit + .5, { jx: 1500 }, 'i'],
+  [DC.exit - .1, { ry: 0 }], [DC.exit + .1, { ry: .55 }], [DC.exit + .15, { rz: -.16 }], [DC.exit + .1, { gx: 0 }], [DC.exit + .25, { gx: .8 }],
+  [DC.card + 1.2, { jx: 1500 }], [DC.card + 1.6, { jx: 900, rz: .27 }, 'o'], ...hold(DC.card + 1.6, DD_, { jx: 900 }),
+  [DC.card + 1.2, { ry: 0, rz: .4, gx: -.85, gy: .05 }], [DC.card + 1.6, { gx: -.85 }], [DC.card + 2.8, { gx: -.85 }], [DC.card + 3.0, { gx: 0, gy: 0 }], [DD_ - .9, { rz: .2 }],
+  [DC.card + 3.1, { wr: 0 }], [DC.card + 3.25, { wr: 1 }], [DC.card + 3.55, { wr: 1 }], [DC.card + 3.7, { wr: 0 }],
+  ...hold(DC.exit, DD_, { mw: .088, mc: .05 }),
+] };
+REACT.dez.keys.sort((a, b) => a[0] - b[0]);
 // pose do quadro: qual cena, tempo local, piscadas, movimento de respiração por cima
 function poseAt(t, mode) {
   let id, lt, len;
@@ -273,6 +323,7 @@ function poseAt(t, mode) {
   else if (mode === 'lb') { id = 'lb'; lt = t; len = LB.dur; }
   else if (mode === 'sirene') { id = 'sirene'; lt = t; len = SI.dur; }
   else if (mode === 'recado') { id = 'recado'; lt = t; len = RD; }
+  else if (mode === 'dez') { id = 'dez'; lt = t; len = DZ.dur; }
   else if (t < R0) { id = 'intro'; lt = t; len = R0; }
   else if (t < OUT) { const i = Math.floor((t - R0) / SEG); id = TL.reactions[i].id; lt = t - R0 - i * SEG; len = SEG; }
   else { id = 'outro'; lt = t - OUT; len = TL.outro; }
@@ -284,6 +335,7 @@ function poseAt(t, mode) {
   if (id === 'fala') lipSync(t, P, SP_FALA);
   if (id === 'lb') lipSync(t, P, SP_LB);
   if (id === 'sirene') lipSync(t, P, SP_SI);
+  if (id === 'dez') lipSync(t, P, SP_DZ);
   return { P, id, lt };
 }
 
@@ -582,8 +634,104 @@ function applyRecado(Rr, t, P) { const { desk, selo, nums } = Rr.it; desk.positi
   selo.inner.rotation.y = (1 - eo(clamp((t - RC.selo) / .9))) * 3.6 + .16 * Math.sin(t * .9) * (1 - k2);
   nums.forEach((n, i) => { const k = backO(clamp((t - RC.rows - .35 * i) / .5)); n.o.visible = k > .002; n.o.scale.setScalar(k); n.o.position.set(1046 - 960, 540 - (452 + 130 * i), 0); n.inner.rotation.y = (1 - eo(clamp((t - RC.rows - .35 * i) / .7))) * 3.2 + .12 * Math.sin(t + i); });
 }
+// ---------- objetos 3D da campanha de dezembro ----------
+function softBox(W, D, H, PUFF, P6, BUL) { const geo = new THREE.BoxGeometry(2, 2, 2, 64, 14, 48), pa = geo.attributes.position;
+  const foot = (u, w) => { const m = Math.max(Math.abs(u), Math.abs(w)); if (m < 1e-6) return [0, 0, 0]; const k = m / Math.pow(Math.pow(Math.abs(u), P6) + Math.pow(Math.abs(w), P6), 1 / P6); return [u * k, w * k, m]; };
+  const topY = m => H / 2 + PUFF * Math.pow(Math.max(0, 1 - m * m), .45);
+  for (let i = 0; i < pa.count; i++) { const u = pa.getX(i), v = pa.getY(i), w = pa.getZ(i), [fu, fw, m] = foot(u, w), cap = Math.abs(v) > .999, bb = cap ? 1 : 1 + BUL * (1 - v * v);
+    pa.setXYZ(i, fu * W / 2 * bb, cap ? Math.sign(v) * topY(m) : v * H / 2, fw * D / 2 * bb); }
+  geo.computeVertexNormals(); const uv = geo.attributes.uv; for (let i = 0; i < pa.count; i++) uv.setXY(i, pa.getX(i), pa.getY(i) + pa.getZ(i)); uv.needsUpdate = true;
+  const loop = (y, grow) => { const pts = []; for (let j = 0; j < 160; j++) { const th = j / 160 * Math.PI * 2, c = Math.cos(th), sn = Math.sin(th), mm = Math.max(Math.abs(c), Math.abs(sn)), [fu, fw] = foot(c / mm, sn / mm); pts.push(new THREE.Vector3(fu * (W / 2 + grow), y, fw * (D / 2 + grow))); } return new THREE.CatmullRomCurve3(pts, true); };
+  return { geo, loop, topY, foot }; }
+function buildDez(M, shape) {
+  const g = new THREE.Group(); g.scale.setScalar(U); const it = {};
+  const gloss = c => new THREE.MeshPhysicalMaterial({ color: c, roughness: .22, clearcoat: 1, clearcoatRoughness: .08 });
+  const coral = gloss('#E4796F'), red = gloss('#E0574C'), slate = gloss('#5A7196'), white = new THREE.MeshPhysicalMaterial({ color: '#FBFAF8', roughness: .3, clearcoat: .8, clearcoatRoughness: .1 }), graph = new THREE.MeshPhysicalMaterial({ color: '#2A303B', roughness: .35, metalness: .4, clearcoat: .6 });
+  const mk = (name, x, y, z = 0) => { const o = new THREE.Group(), inner = new THREE.Group(); o.position.set(x - 960, 540 - y, z); o.add(inner); g.add(o); it[name] = { o, inner, x, y, z }; return inner; };
+  const label = (w, h, pw, ph, draw, z) => { const pl = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), new THREE.MeshBasicMaterial({ map: labelTex(w, h, draw), transparent: true, toneMapped: false, depthTest: false })); pl.position.z = z; pl.renderOrder = 10; return pl; };
+  const quilt = () => { const pm = M.bodyMat.clone(); ['map', 'bumpMap', 'normalMap', 'roughnessMap'].forEach(k => { if (pm[k]) { pm[k] = pm[k].clone(); pm[k].repeat.set(.011, .011); pm[k].needsUpdate = true; } }); return pm; };
+  const plain = new THREE.MeshPhysicalMaterial({ color: '#B9B2A8', roughness: .85, sheen: .6, sheenColor: '#ffffff' }), pipeM = new THREE.MeshPhysicalMaterial({ color: '#F4F2EE', roughness: .4, sheen: 1, sheenColor: '#fff' });
+  const mattress = (mat, pipe) => { const { geo, loop } = softBox(500, 360, 96, 16, 7, .05), grp = new THREE.Group(); grp.add(new THREE.Mesh(geo, mat));
+    [48, -48].forEach(y => grp.add(new THREE.Mesh(new THREE.TubeGeometry(loop(y, 1), 320, 4, 8, true), pipe))); const tilt = new THREE.Group(); tilt.rotation.x = .46; grp.rotation.y = -.5; tilt.add(grp); return tilt; };
+  // calendário 365
+  { const inner = mk('cal', 960, 360), sh = new THREE.Shape(), Wc = 300, Hc = 320, r = 30; sh.moveTo(-Wc / 2 + r, -Hc / 2); sh.lineTo(Wc / 2 - r, -Hc / 2); sh.quadraticCurveTo(Wc / 2, -Hc / 2, Wc / 2, -Hc / 2 + r); sh.lineTo(Wc / 2, Hc / 2 - r); sh.quadraticCurveTo(Wc / 2, Hc / 2, Wc / 2 - r, Hc / 2); sh.lineTo(-Wc / 2 + r, Hc / 2); sh.quadraticCurveTo(-Wc / 2, Hc / 2, -Wc / 2, Hc / 2 - r); sh.lineTo(-Wc / 2, -Hc / 2 + r); sh.quadraticCurveTo(-Wc / 2, -Hc / 2, -Wc / 2 + r, -Hc / 2);
+    const body = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 50, bevelEnabled: true, bevelThickness: 10, bevelSize: 8, bevelSegments: 5 }), white); body.position.z = -25; inner.add(body);
+    inner.add(label(300, 320, 300, 320, (c, w, h) => { c.fillStyle = '#E4796F'; c.beginPath(); c.roundRect(0, 0, w, 86, [28, 28, 0, 0]); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; zfont(c, 26, 600); c.fillText('D E Z E M B R O', w / 2, 46);
+      c.fillStyle = '#293C4D'; zfont(c, 120); c.fillText('365', w / 2, 188); c.fillStyle = '#7C8BA3'; zfont(c, 22, 600); c.fillText('noites e dias', w / 2, 270); }, 36));
+    [-80, 80].forEach(x => { const ring = new THREE.Mesh(new THREE.TorusGeometry(20, 6, 12, 32), graph); ring.position.set(x, Hc / 2 - 2, 0); ring.rotation.y = Math.PI / 2; inner.add(ring); }); }
+  // lua (dormir melhor) e coração (fazer o bem)
+  { const sh = new THREE.Shape(); for (let a = 60; a <= 300; a += 4) { const r = a * Math.PI / 180, p = [80 * Math.cos(r), 80 * Math.sin(r)]; a === 60 ? sh.moveTo(...p) : sh.lineTo(...p); }
+    for (let a = 278.2; a >= 81.8; a -= 4) { const r = a * Math.PI / 180; sh.lineTo(30 + 70 * Math.cos(r), 70 * Math.sin(r)); } sh.closePath();
+    const moon = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 26, bevelEnabled: true, bevelThickness: 10, bevelSize: 8, bevelSegments: 6, curveSegments: 24 }), new THREE.MeshPhysicalMaterial({ color: '#F6E8C8', roughness: .3, clearcoat: 1, emissive: '#5A4A20', emissiveIntensity: .25 }));
+    moon.position.z = -13; moon.rotation.z = -.35; mk('moon', 1580, 360).add(moon); }
+  const heartGeo = (sc, depth) => { const h = new THREE.Shape(); h.moveTo(25, 25); h.bezierCurveTo(25, 25, 20, 0, 0, 0); h.bezierCurveTo(-30, 0, -30, 35, -30, 35); h.bezierCurveTo(-30, 55, -10, 77, 25, 95); h.bezierCurveTo(60, 77, 80, 55, 80, 35); h.bezierCurveTo(80, 35, 80, 0, 50, 0); h.bezierCurveTo(35, 0, 25, 25, 25, 25);
+    const geo = new THREE.ExtrudeGeometry(h, { depth, bevelEnabled: true, bevelThickness: depth * .6, bevelSize: depth * .5, bevelSegments: 8, curveSegments: 32 }); geo.translate(-25, -47.5, -depth / 2); geo.rotateZ(Math.PI); geo.scale(sc, sc, sc); return geo; };
+  mk('heart0', 340, 360).add(new THREE.Mesh(heartGeo(1.5, 18), coral));
+  // colchões: prévia das duas condições, outra marca (liso) e Zissou (matelassê)
+  mk('pvA', 1180, 380).add((() => { const m = mattress(plain, pipeM); m.scale.setScalar(.52); return m; })());
+  mk('pvB', 1500, 380).add((() => { const m = mattress(quilt(), pipeM); m.scale.setScalar(.52); return m; })());
+  mk('matA', 1340, 330).add(mattress(plain, pipeM)); mk('matB', 1340, 330).add(mattress(quilt(), pipeM));
+  // etiquetas
+  const tagShape = () => { const sh = new THREE.Shape(); sh.moveTo(-70, -62); sh.lineTo(108, -62); sh.quadraticCurveTo(122, -62, 122, -48); sh.lineTo(122, 48); sh.quadraticCurveTo(122, 62, 108, 62); sh.lineTo(-70, 62); sh.lineTo(-122, 6); sh.quadraticCurveTo(-126, 0, -122, -6); sh.closePath();
+    const h = new THREE.Path(); h.absarc(-84, 0, 11, 0, Math.PI * 2, true); sh.holes.push(h); return sh; };
+  const tagGeo = new THREE.ExtrudeGeometry(tagShape(), { depth: 12, bevelEnabled: true, bevelThickness: 4, bevelSize: 4, bevelSegments: 5, curveSegments: 24 }); tagGeo.translate(0, 0, -6);
+  const tag = (name, x, y, big, small) => { const inner = mk(name, x, y, 190); inner.add(new THREE.Mesh(tagGeo, coral));
+    inner.add((() => { const pl = label(220, 120, 200, 109, (c, w, h) => { c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; zfont(c, 66); c.fillText(big, w / 2, h / 2 - 12); zfont(c, 17, 600); c.globalAlpha = .9; c.fillText(small.split('').join(String.fromCharCode(8202)), w / 2, h / 2 + 34); }, 10.5); pl.position.x = 14; return pl; })()); };
+  tag('tag15', 1500, 450, '15%', 'DE DESCONTO'); tag('tag50', 1500, 450, '50%', 'EM CRÉDITO');
+  // selo "!"
+  { const inner = mk('selo', 1340, 190); const c = new THREE.Mesh(new THREE.CylinderGeometry(150, 150, 36, 96), coral); c.rotation.x = Math.PI / 2; inner.add(c);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(132, 5, 12, 96), new THREE.MeshPhysicalMaterial({ color: '#FFFFFF', transparent: true, opacity: .55, roughness: .3 })); rim.position.z = 19; inner.add(rim);
+    const bar = new THREE.Mesh(new THREE.CapsuleGeometry(20, 96, 8, 24), white); bar.position.set(0, 30, 24); inner.add(bar); const dot = new THREE.Mesh(new THREE.SphereGeometry(22, 24, 18), white); dot.position.set(0, -78, 24); inner.add(dot); }
+  // moedas com símbolo: check, X e números
+  const coinBase = (inner, r, mat) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, r * .36, 64), mat); c.rotation.x = Math.PI / 2; inner.add(c); };
+  const checkCoin = (name, x, y, r = 46, z = 0) => { const inner = mk(name, x, y, z); coinBase(inner, r, coral); const k = r / 118, path = new THREE.CatmullRomCurve3([new THREE.Vector3(-52 * k, 4 * k, 0), new THREE.Vector3(-16 * k, -32 * k, 0), new THREE.Vector3(54 * k, 40 * k, 0)], false, 'catmullrom', 0);
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(path, 48, 15 * k, 12, false), white); tube.position.z = r * .2; inner.add(tube); [[-52, 4], [54, 40], [-16, -32]].forEach(([a, b]) => { const sp = new THREE.Mesh(new THREE.SphereGeometry(15 * k, 16, 12), white); sp.position.set(a * k, b * k, r * .2); inner.add(sp); }); };
+  const xCoin = (name, x, y, r = 46, z = 0) => { const inner = mk(name, x, y, z); coinBase(inner, r, red); [1, -1].forEach(sg => { const b = new THREE.Mesh(new THREE.BoxGeometry(r * 1.1, r * .25, r * .2), white); b.rotation.z = sg * Math.PI / 4; b.position.z = r * .22; inner.add(b); }); };
+  const numCoin = (name, x, y, txt, mat = coral) => { const inner = mk(name, x, y); coinBase(inner, 36, mat); inner.add(label(64, 64, 64, 64, (c, w, h) => { c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; zfont(c, 40); c.fillText(txt, w / 2, h / 2 + 2); }, 9)); };
+  // degraus de modelo: inferior (X), mesmo e superior (check)
+  const step = (name, x, h, mat) => { const inner = mk(name, x, 520); const sh = new THREE.Shape(), Wb = 120, r = 16; sh.moveTo(-Wb / 2, 0); sh.lineTo(Wb / 2, 0); sh.lineTo(Wb / 2, h - r); sh.quadraticCurveTo(Wb / 2, h, Wb / 2 - r, h); sh.lineTo(-Wb / 2 + r, h); sh.quadraticCurveTo(-Wb / 2, h, -Wb / 2, h - r); sh.closePath();
+    const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 90, bevelEnabled: true, bevelThickness: 8, bevelSize: 6, bevelSegments: 4 }), mat); m.position.z = -45; inner.add(m); };
+  step('stI', 1190, 70, slate); step('stM', 1340, 120, white); step('stS', 1490, 170, white);
+  xCoin('xI', 1190, 520 - 70 - 58, 40, 40); checkCoin('ckM', 1340, 520 - 120 - 58, 40, 40); checkCoin('ckS', 1490, 520 - 170 - 58, 40, 40);
+  // exemplo: placas R$ 6.000 -> R$ 3.000
+  const plate = (name, x, y, big, small, mat, dark) => { const inner = mk(name, x, y), sh = new THREE.Shape(), Wp = 280, Hp = 150, r = 28; sh.moveTo(-Wp / 2 + r, -Hp / 2); sh.lineTo(Wp / 2 - r, -Hp / 2); sh.quadraticCurveTo(Wp / 2, -Hp / 2, Wp / 2, -Hp / 2 + r); sh.lineTo(Wp / 2, Hp / 2 - r); sh.quadraticCurveTo(Wp / 2, Hp / 2, Wp / 2 - r, Hp / 2); sh.lineTo(-Wp / 2 + r, Hp / 2); sh.quadraticCurveTo(-Wp / 2, Hp / 2, -Wp / 2, Hp / 2 - r); sh.lineTo(-Wp / 2, -Hp / 2 + r); sh.quadraticCurveTo(-Wp / 2, -Hp / 2, -Wp / 2 + r, -Hp / 2);
+    const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 20, bevelEnabled: true, bevelThickness: 7, bevelSize: 6, bevelSegments: 5 }), mat); m.position.z = -10; inner.add(m);
+    inner.add(label(280, 150, 280, 150, (c, w, h) => { c.fillStyle = dark ? '#293C4D' : '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; zfont(c, 52); c.fillText(big, w / 2, h / 2 - 12); zfont(c, 16, 600); c.globalAlpha = .85; c.fillText(small.split('').join(String.fromCharCode(8202)), w / 2, h / 2 + 38); }, 18)); };
+  plate('pl6', 1150, 330, 'R$ 6.000', 'VALOR PAGO NO ANTIGO', white, true); plate('pl3', 1530, 330, 'R$ 3.000', 'CRÉDITO PARA O NOVO', coral, false);
+  { const sh = new THREE.Shape(); sh.moveTo(-26, -12); sh.lineTo(6, -12); sh.lineTo(6, -30); sh.lineTo(34, 0); sh.lineTo(6, 30); sh.lineTo(6, 12); sh.lineTo(-26, 12); sh.closePath();
+    const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 14, bevelEnabled: true, bevelThickness: 4, bevelSize: 3, bevelSegments: 4 }), white); m.position.z = -7; mk('arr', 1340, 330, 30).add(m); }
+  checkCoin('ckEx', 1640, 268, 34, 60);
+  // doação: casinha, colchão antigo e coração
+  { const inner = mk('house', 1450, 340); const b = new THREE.Mesh(new THREE.BoxGeometry(230, 170, 170), white); b.position.y = -40; inner.add(b);
+    const rs = new THREE.Shape(); rs.moveTo(-140, 0); rs.lineTo(0, 110); rs.lineTo(140, 0); rs.closePath(); const roof = new THREE.Mesh(new THREE.ExtrudeGeometry(rs, { depth: 190, bevelEnabled: true, bevelThickness: 6, bevelSize: 6, bevelSegments: 3 }), coral); roof.position.set(0, 42, -95); inner.add(roof);
+    const door = new THREE.Mesh(new THREE.BoxGeometry(56, 92, 8), new THREE.MeshPhysicalMaterial({ color: '#17233A', roughness: .3, clearcoat: 1 })); door.position.set(0, -79, 86); inner.add(door);
+    const hh = new THREE.Mesh(heartGeo(.55, 10), coral); hh.position.set(0, 2, 90); inner.add(hh); inner.rotation.y = -.35; inner.rotation.x = .12; }
+  mk('oldMat', 1180, 420).add((() => { const m = mattress(plain, pipeM); m.scale.setScalar(.48); return m; })());
+  // linhas com moedas numeradas: doação (1, 2, !) e chamada final (1, 2, 3)
+  numCoin('d1', 1046, 452, '1'); numCoin('d2', 1046, 582, '2'); numCoin('d3', 1046, 712, '!', red);
+  numCoin('c1', 1046, 452, '1'); numCoin('c2', 1046, 582, '2'); numCoin('c3', 1046, 712, '3');
+  // coração da confiança
+  mk('heartBig', 1340, 320).add(new THREE.Mesh(heartGeo(2.6, 26), coral));
+  return { g, it };
+}
+const DZW = () => { const C = DC; return { cal: [.6, 3.3], moon: [C.melhor - .1, C.bora + .3], heart0: [C.bem - .1, C.bora + .3], pvA: [C.duas + .1, C.cA - .25], pvB: [C.duas + .35, C.cA - .25],
+  matA: [C.cA, C.cB - .25], tag15: [C.a15, C.cB - .25], matB: [C.cB, C.atencao - .25], tag50: [C.b50, C.atencao - .25], selo: [C.atencao, C.ex - .25],
+  stI: [C.atencao + .5, C.ex - .25], stM: [C.atencao + .65, C.ex - .25], stS: [C.atencao + .8, C.ex - .25], ckM: [DZM.mesmo, C.ex - .25], ckS: [DZM.superior, C.ex - .25], xI: [DZM.inferior, C.ex - .25],
+  pl6: [C.seis - .15, C.troca - .3], arr: [C.tres - .3, C.troca - .3], pl3: [C.tres, C.troca - .3], ckEx: [C.regra + .3, C.troca - .3],
+  house: [C.troca, C.sp - .3], oldMat: [C.troca + .25, C.sp - .3], d1: [C.sp, C.confianca - .25], d2: [C.outras, C.confianca - .25], d3: [C.retirada, C.confianca - .25],
+  heartBig: [C.confianca, C.entao - .25], c1: [C.carteiras - .1, C.venda - .2], c2: [C.liguem - .1, C.venda - .2], c3: [C.apresentem - .1, C.venda - .2] }; };
+const DZSIZE = { selo: .52, pl6: .88, pl3: .88 }, DZWIN = DZW(), DZROT = { tag15: -.14, tag50: -.14, pl6: .04, pl3: -.04, house: 0 }, DZSPIN = { ckM: 3.4, ckS: 3.4, xI: 3.4, ckEx: 3.4, selo: 3.6, d1: 3.2, d2: 3.2, d3: 3.2, c1: 3.2, c2: 3.2, c3: 3.2, heart0: 2.4, heartBig: 3.0, cal: 1.4 };
+function applyDez(Dz, t) {
+  Object.entries(Dz.it).forEach(([k, o], i) => { const [a, b] = DZWIN[k] || [1e9, 1e9], kin = backO(clamp((t - a) / .55)), kout = eio(clamp((t - b) / .35)), sc = kin * (1 - kout);
+    o.o.visible = sc > .002; if (!o.o.visible) return; o.o.scale.setScalar(sc * (DZSIZE[k] || 1)); const ph = i * 1.7, still = k.startsWith('st') || k.startsWith('ck') && k !== 'ckEx' || k === 'xI';
+    o.o.position.y = 540 - o.y + (still ? 0 : 6 * Math.sin(t * 1.5 + ph));
+    if (k === 'oldMat') o.o.position.x = o.x - 960 + 30 * eio(clamp((t - a - .6) / 1.6));
+    o.inner.rotation.y = (1 - eo(clamp((t - a) / .8))) * (DZSPIN[k] || 1.1) + (still ? 0 : .14 * Math.sin(t * .9 + ph));
+    o.inner.rotation.z = (DZROT[k] || 0) + (still ? 0 : .025 * Math.sin(t * 1.1 + ph)); });
+}
 function applyPose(M, P, t) {
   if (M.props) applyProps(M.props, t);
+  if (M.dez) applyDez(M.dez, t);
   if (M.recado) applyRecado(M.recado, t, P);
   const S = BODY_W * U / 1.9076 * P.zoom * P.cz;
   M.root.position.set(wx(960 + P.jx), wy(BASE_Y - P.hop - P.drop - P.jy + P.cy), 0); M.root.scale.setScalar(S);
@@ -632,7 +780,7 @@ function Scene3D({ M, P, t }) {
     <directionalLight position={[6.5, 4, -6]} intensity={2.6} color="#BFD2FF" />
     <directionalLight position={[0, -6, 3]} intensity={.22} color="#7C8FB8" />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, GROUND_Y, 0]} receiveShadow><planeGeometry args={[20, 20]} /><shadowMaterial opacity={.35} /></mesh>
-    <primitive object={M.root} />{M.props && <primitive object={M.props.g} />}{M.recado && <primitive object={M.recado.g} />}</>);
+    <primitive object={M.root} />{M.props && <primitive object={M.props.g} />}{M.recado && <primitive object={M.recado.g} />}{M.dez && <primitive object={M.dez.g} />}</>);
   return (<><Env />
     <primitive object={key} /><primitive object={key.target} />
     <ambientLight intensity={.18} />
@@ -765,6 +913,48 @@ function RCFront({ t }) {
     <RCRow t={t} t0={RC.rows + .75} y={712} label="O QUE FAZER" value="Enviar pelo Painel do Líder" />
   </>;
 }
+// campanha de dezembro: textos
+const DZRow = ({ t, t0, t1 = 1e9, y, label, value, sub, subAt, warn }) => { const ks = subAt ? eo5(pr(t, subAt, .5)) : 0;
+  return <Rise t={t} t0={t0} t1={t1} d={.6} dy={18}><div style={{ position: 'absolute', left: 1110, top: y - 50, width: 760 }}>
+    <div style={font(22, 600, { color: warn ? '#F28B80' : TH.label, letterSpacing: 7 })}>{label}</div><div style={font(44, 700, { color: TH.title, marginTop: 6, whiteSpace: 'nowrap' })}>{value}</div>
+    {sub && <div style={font(28, 600, { color: '#F6A39A', marginTop: 6, opacity: ks, transform: `translateY(${(1 - ks) * 10}px)` })}>{sub}</div>}</div></Rise>; };
+const Pill = ({ t, t0, t1, x, txt }) => <Rise t={t} t0={t0} t1={t1} d={.5} dy={14}><div style={{ position: 'absolute', left: x - 200, width: 400, top: 120, display: 'flex', justifyContent: 'center' }}>
+  <div style={{ padding: '14px 30px', borderRadius: 50, border: '2px solid rgba(240,138,128,.65)', background: 'rgba(228,121,111,.12)', ...font(34, 700, { color: '#F6C2BB', whiteSpace: 'nowrap' }) }}>{txt}</div></div></Rise>;
+function DZFront({ t }) {
+  const C = DC, out = C.venda - .2;
+  return <>
+    {/* abertura */}
+    <Rise t={t} t0={1.1} t1={3.3} d={.8}><Center top={588} style={font(26, 600, { color: TH.label, letterSpacing: 12 })}>CAMPANHA DE DEZEMBRO</Center></Rise>
+    <Rise t={t} t0={1.35} t1={3.3} d={.9}><Center top={636} style={font(80, 700, { color: TH.title })}>Dormir 365 noites. Viver 365 dias.</Center></Rise>
+    <Rise t={t} t0={DZ.t0 + .3} t1={C.card - .5} d={.9} dy={16}><Img src={staticFile('logo.png')} style={{ position: 'absolute', left: 1920 - 96 - 200, top: 58, width: 200, opacity: .8 }} /></Rise>
+    {t > C.duas - .3 && t < out && <div style={{ position: 'absolute', left: 1340 - 420, top: 80, width: 840, height: 600, borderRadius: '50%', opacity: .5 * eo(pr(t, C.duas - .3, .6)) * (1 - eio(pr(t, out - .4, .4))), background: 'radial-gradient(closest-side, rgba(120,150,210,.26), rgba(0,0,0,0))' }} />}
+    <InfoText t={t} a={C.duas} b={C.cA - .25} eyebrow="DUAS CONDIÇÕES" title="Depende da marca" sub="do colchão que o cliente tem hoje" subAt={C.duas + 1.2} />
+    <InfoText t={t} a={C.cA} b={C.cB - .25} eyebrow="COLCHÃO DE OUTRA MARCA" title="15% de desconto" sub="em qualquer modelo de colchão Zissou" subAt={C.a15 + .4} />
+    <InfoText t={t} a={C.cB} b={C.atencao - .25} eyebrow="COLCHÃO ZISSOU" title="50% em crédito" sub="do valor pago no colchão antigo" subAt={C.b50 + .4} />
+    <InfoText t={t} a={C.atencao} b={C.ex - .25} eyebrow="ATENÇÃO" warn title="Mesmo modelo ou superior" sub="nunca um modelo inferior" subAt={C.nunca} top={620} />
+    {[['INFERIOR', 1190, DZM.inferior], ['MESMO', 1340, DZM.mesmo], ['SUPERIOR', 1490, DZM.superior]].map(([l, x, a]) => <Rise key={l} t={t} t0={C.atencao + .7} t1={C.ex - .25} d={.5} dy={10}>
+      <div style={{ position: 'absolute', left: x - 90, width: 180, top: 545, textAlign: 'center', ...font(20, 600, { color: t > a ? (l === 'INFERIOR' ? '#F28B80' : TH.title) : TH.sub, letterSpacing: 4 }) }}>{l}</div></Rise>)}
+    <InfoText t={t} a={C.ex} b={C.troca - .3} eyebrow="EXEMPLO DE RENOVAÇÃO" title="Pagou R$ 6.000?" sub="ganha R$ 3.000 de crédito para o novo" subAt={C.tres + .2} />
+    <InfoText t={t} a={C.troca} b={C.sp - .3} eyebrow="DOAÇÃO DO ANTIGO" title="O antigo ganha nova casa" sub="o cliente se compromete a doar" subAt={DZM.comp} />
+    <Rise t={t} t0={C.sp - .1} t1={C.confianca - .25} d={.7}><div style={{ position: 'absolute', left: 1006, top: 300, ...font(26, 600, { color: TH.label, letterSpacing: 10 }) }}>PARA ONDE VAI O ANTIGO</div></Rise>
+    <DZRow t={t} t0={C.sp + .05} y={452} t1={C.confianca - .25} label="SÃO PAULO" value="Recomendamos a Unibes" />
+    <DZRow t={t} t0={C.outras + .05} y={582} t1={C.confianca - .25} label="DEMAIS LOCALIDADES" value="Instituição de confiança" />
+    <DZRow t={t} t0={C.retirada + .05} y={712} t1={C.confianca - .25} label="AGENDAMENTO E RETIRADA" warn value="Direto com a instituição" sub="sem envolver a logística Zissou" subAt={C.logistica} />
+    <InfoText t={t} a={C.confianca} b={C.entao - .25} eyebrow="UMA RELAÇÃO DE CONFIANÇA" title="A palavra do cliente vale" sub="incentivar, orientar e facilitar" subAt={C.papel + .3} />
+    <Rise t={t} t0={C.entao} t1={out} d={.7}><div style={{ position: 'absolute', left: 1006, top: 300, ...font(26, 600, { color: TH.label, letterSpacing: 10 }) }}>AGORA É COM VOCÊS</div></Rise>
+    <DZRow t={t} t0={C.carteiras} y={452} t1={out} label="PASSO 1" value="Trabalhe sua carteira" />
+    <DZRow t={t} t0={C.liguem} y={582} t1={out} label="PASSO 2" value="Ligue para clientes antigos" />
+    <DZRow t={t} t0={C.apresentem} y={712} t1={out} label="PASSO 3" value="Apresente a condição" />
+    <Pill t={t} t0={C.venda} t1={C.conto - .2} x={530} txt="Venda nova" /><Pill t={t} t0={DZM.fiel} t1={C.conto - .2} x={960} txt="Cliente fiel" /><Pill t={t} t0={DZM.bem2} t1={C.conto - .2} x={1390} txt="Fazendo o bem" />
+    <Rise t={t} t0={C.bora2} t1={C.exit} d={.5} dy={24}><Center top={96} style={font(110, 700, { color: TH.hi })}>Bora vender!</Center></Rise>
+    {t < C.card && <SpeechCaption t={t} F={DZ} fadeAt={C.exit} />}
+    {/* cartela final */}
+    <Rise t={t} t0={C.card} d={.9}><Img src={staticFile('logo.png')} style={{ position: 'absolute', left: 760 - 150, top: 170, width: 300, opacity: .92 }} /></Rise>
+    <Rise t={t} t0={C.card + .2} d={.8}><div style={{ position: 'absolute', left: 760 - 600, width: 1200, top: 370, textAlign: 'center', ...font(28, 600, { color: TH.label, letterSpacing: 12 }) }}>CAMPANHA DE DEZEMBRO</div></Rise>
+    <Rise t={t} t0={C.card + .35} d={.9}><div style={{ position: 'absolute', left: 760 - 600, width: 1200, top: 420, textAlign: 'center', ...font(76, 700, { color: TH.title, lineHeight: 1.12 }) }}>Dormir 365 noites.<br />Viver 365 dias.</div></Rise>
+    <Rise t={t} t0={C.card + .9} d={.8}><div style={{ position: 'absolute', left: 760 - 600, width: 1200, top: 640, textAlign: 'center', ...font(32, 600, { color: TH.sub, lineHeight: 1.4 }) }}>Um novo ano. Um novo colchão.<br />Uma nova oportunidade de fazer o bem.</div></Rise>
+  </>;
+}
 function SIFront({ t, P }) {
   const S = SC;
   return <>
@@ -836,19 +1026,19 @@ const Main = ({ mode, skin = 'coral', bg = 'cream', alpha = false }) => {
   useEffect(() => { (async () => {
     const f1 = new FontFace('Zona', `url(${staticFile('ZonaPro-Bold.woff2')})`, { weight: '700' }), f2 = new FontFace('Zona', `url(${staticFile('ZonaPro-SemiBold.woff2')})`, { weight: '600' });
     document.fonts.add(await f1.load()); document.fonts.add(await f2.load());
-    const shp = await (await fetch(staticFile('icon_shape.json'))).json(), m = buildMascot(shp, skin); if (mode === 'sirene') m.props = buildProps(m, shp); if (mode === 'recado') m.recado = buildRecado(m, shp); setM(m); continueRender(handle);
+    const shp = await (await fetch(staticFile('icon_shape.json'))).json(), m = buildMascot(shp, skin); if (mode === 'sirene') m.props = buildProps(m, shp); if (mode === 'recado') m.recado = buildRecado(m, shp); if (mode === 'dez') m.dez = buildDez(m, shp); setM(m); continueRender(handle);
   })(); }, [handle]);
   if (!M) return null;
   const { P, id, lt } = poseAt(t, mode);
-  const DD = mode === 'fala' ? FALA.dur : mode === 'lb' ? LB.dur : mode === 'sirene' ? SI.dur : mode === 'recado' ? RD : D, fadeIn = pr(t, 0, .35), fadeOut = 1 - pr(t, DD - .45, .45);
+  const DD = mode === 'fala' ? FALA.dur : mode === 'lb' ? LB.dur : mode === 'sirene' ? SI.dur : mode === 'recado' ? RD : mode === 'dez' ? DZ.dur : D, fadeIn = pr(t, 0, .35), fadeOut = 1 - pr(t, DD - .45, .45);
   const shH = clamp(1 - (P.hop + P.jy + Math.max(0, P.drop)) / 400), shW = 560 * (.55 + .45 * shH) * P.zoom * P.cz;
   return (
     <AbsoluteFill style={{ background: alpha ? 'transparent' : TH.base, overflow: 'hidden' }}>
       {!alpha && <>
       <AbsoluteFill style={{ background: TH.wash }} />
       {TH.orbs && <Orbs t={t} />}
-      {(mode === 'lb' || mode === 'sirene' || mode === 'recado') && <AbsoluteFill style={{ opacity: eo(pr(t, .25, 1.1)) * (mode === 'recado' ? .55 : 1) }}><ZPat t={t} k={1} /></AbsoluteFill>}
-      {TH.cine && <AbsoluteFill style={{ opacity: mode === 'lb' || mode === 'sirene' ? eo(pr(t, .25, 1.1)) : 1 }}><Cine t={t} /></AbsoluteFill>}
+      {(mode === 'lb' || mode === 'sirene' || mode === 'recado' || mode === 'dez') && <AbsoluteFill style={{ opacity: eo(pr(t, .25, 1.1)) * (mode === 'recado' ? .55 : 1) }}><ZPat t={t} k={1} /></AbsoluteFill>}
+      {TH.cine && <AbsoluteFill style={{ opacity: mode === 'lb' || mode === 'sirene' || mode === 'dez' ? eo(pr(t, .25, 1.1)) : 1 }}><Cine t={t} /></AbsoluteFill>}
       {mode === 'sirene' && <SirenBeams t={t} P={P} />}
       {mode === 'recado' && <RecadoSpot t={t} P={P} />}
       <div style={{ position: 'absolute', left: 960 - 520, top: 140, width: 1040, height: 760, borderRadius: '50%', background: `radial-gradient(closest-side, ${TH.halo}, rgba(255,255,255,0))` }} />
@@ -863,7 +1053,7 @@ const Main = ({ mode, skin = 'coral', bg = 'cream', alpha = false }) => {
       {!ADULT && id === 'celebrando' && <Burst t={lt} t0={.95} />}
       {!alpha && <>
       {TH.cine && <AbsoluteFill style={{ background: 'radial-gradient(1400px 900px at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%)' }} />}
-      {mode === 'fala' ? <FalaCaption t={t} /> : mode === 'lb' ? <LBFront t={t} /> : mode === 'sirene' ? <SIFront t={t} P={P} /> : mode === 'recado' ? <RCFront t={t} /> : <Caption t={t} />}
+      {mode === 'fala' ? <FalaCaption t={t} /> : mode === 'lb' ? <LBFront t={t} /> : mode === 'sirene' ? <SIFront t={t} P={P} /> : mode === 'recado' ? <RCFront t={t} /> : mode === 'dez' ? <DZFront t={t} /> : <Caption t={t} />}
       <Grain frame={frame} />
       <AbsoluteFill style={{ background: '#000', opacity: 1 - fadeIn * fadeOut }} />
       </>}
@@ -884,3 +1074,6 @@ export const Sirene = ({ audio = true, alpha = false }) => <AbsoluteFill style={
 
 export const RC_DUR = RD;
 export const Recado = ({ alpha = false }) => <AbsoluteFill style={{ background: alpha ? 'transparent' : '#000' }}><Main mode="recado" skin="porcelana" bg="noite" alpha={alpha} /></AbsoluteFill>;
+
+export const DZ_DUR = DZ.dur;
+export const Dezembro = ({ audio = true }) => <AbsoluteFill style={{ background: '#000' }}>{audio && <Audio src={staticFile('dz_mix.wav')} />}<Main mode="dez" skin="porcelana" bg="noite" /></AbsoluteFill>;
