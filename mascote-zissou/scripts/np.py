@@ -11,12 +11,14 @@ SEQ = [('m1', 'M', 'C', .6), ('l1', 'L', 'W', 1.75, .15), ('m2', 'M', 'W', .35),
        ('l6', 'L', 'W', 1.5), ('m7', 'M', 'C', .4), ('l7', 'L', 'W', 1.0, .12), ('j', 'J', 'W', .12),
        ('m8', 'M', 'C', 1.5), ('l8', 'L', 'W', .45)]
 TAIL = 6.5  # cartela final
+INTRO = 2.0  # abertura com gancho: plano aberto, o Little Blue chega aos pulinhos antes do "Olá, time!"
+INTRO_V1 = (107.0, 109.0)  # trecho do take aberto (v1) com o Marcio sorrindo para a cama, sem falar
 # Ritmo (v2, mais dinâmico): voz do Marcio 10% mais rápida, Little Blue 6%, pausas encurtadas.
 # Os takes do HeyGen não são refeitos: scripts/np_retake.py os reamostra pelo mapa 'retime' (lábios seguem a voz).
 SPEED = {'M': 1.10, 'L': 1.06, 'J': 1.08}
 GAP_K, GAP_MIN = .6, .1
-GAP_KEEP = {'l1', 'l7'}           # pausas com coreografia (entrada e plim) ficam como estão
-GAP_CARD = {'l5': 1.15, 'l6': 1.15, 'm8': 1.2}  # pausas das cartelas: tempo de leitura
+GAP_KEEP = {'l7'}                 # pausa com coreografia fica como está
+GAP_CARD = {'m1': INTRO + .35, 'l1': .45, 'l5': 1.15, 'l6': 1.15, 'm8': 1.2}  # pausas das cartelas: tempo de leitura
 JL = 1.5 / SPEED['J']  # duração-alvo da fala em coro
 def load(k):
     al = json.load(open(f'{A}/{k}.json')); return al
@@ -48,6 +50,7 @@ for i, L in enumerate(lines):
         if shots: shots[-1]['b'] = cut
         shots.append(dict(shot=L['shot'], a=cut)); cur = L['shot']
 shots[-1]['b'] = D
+shots[0]['a'] = INTRO; shots.insert(0, dict(shot='W', a=0.0, b=INTRO))
 # frases + palavras no formato do Mascote.jsx
 phrases, words = [], []
 for L in lines:
@@ -62,6 +65,13 @@ for L in lines:
             if w: words.append(dict(id=L['id'], raw=w, a=round(L['a'] + ws, 3), b=round(L['a'] + pe, 3))); w, ws = '', None
         else: w += c; pe = e
     if w: words.append(dict(id=L['id'], raw=w, a=round(L['a'] + ws, 3), b=round(L['a'] + pe, 3)))
+# cortes de reação do Little Blue ('L') no meio dos monólogos do close: voz do Marcio continua, câmera vai para ele
+CUTAWAYS = [('m7', 'Se', 'venda'), ('m7', 'especialmente', 'líderes'), ('m8', 'vai', 'produtos'), ('m8', 'constrói', 'excelência')]
+def wd(pid, raw): return next(w for w in words if w['id'] == pid and w['raw'].strip('.,!?:…') == raw)
+for pid, w0, w1 in CUTAWAYS:
+    a, b = round(wd(pid, w0)['a'] - .08, 3), round(wd(pid, w1)['b'] + .22, 3)
+    i = next(j for j, s in enumerate(shots) if s['shot'] == 'C' and s['a'] < a and b < s['b'])
+    s0 = shots[i]; shots[i:i + 1] = [dict(shot='C', a=s0['a'], b=a), dict(shot='L', a=a, b=b), dict(shot='C', a=b, b=s0['b'])]
 # trilhas
 N = int(D * SR) + SR
 mar, lb = np.zeros(N, np.float32), np.zeros(N, np.float32)
@@ -90,9 +100,18 @@ seq = []
 for L in lines:
     if L['id'] == 'jl': continue
     seq.append((L['a'], L['ph']['b'], OP[L['id']]['a'], OP[L['id']]['b']))
-retime, pn, po = [], 0.0, 0.0
+# abertura: o plano aberto usa um trecho em que o Marcio só observa; o close entra no tempo real antes do "Olá"
+m1a = seq[0][0]
+retime = [[0.0, INTRO, INTRO_V1[0], INTRO_V1[1]], [INTRO, round(m1a, 4), round(seq[0][2] - (m1a - INTRO), 4), seq[0][2]]]
+cuts = [s['a'] for s in shots[2:]]
+pn, po = None, None
 for na, nb, oa, ob in seq:
-    retime.append([round(pn, 4), round(na, 4), round(po, 4), round(oa, 4)]); retime.append([round(na, 4), round(nb, 4), round(oa, 4), round(ob, 4)]); pn, po = nb, ob
+    if pn is not None:
+        c = [x for x in cuts if pn < x < na]
+        if c:  # pausa com corte: cada lado em velocidade real, ancorado na fala vizinha (sem salto nem acelerado)
+            x = c[0]; retime.append([round(pn, 4), round(x, 4), round(po, 4), round(po + x - pn, 4)]); retime.append([round(x, 4), round(na, 4), round(oa - (na - x), 4), round(oa, 4)])
+        else: retime.append([round(pn, 4), round(na, 4), round(po, 4), round(oa, 4)])
+    retime.append([round(na, 4), round(nb, 4), round(oa, 4), round(ob, 4)]); pn, po = nb, ob
 retime.append([round(pn, 4), D, round(po, 4), V1['dur']])
 PAD = .5
 for kind in ():

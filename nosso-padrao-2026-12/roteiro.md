@@ -6,11 +6,12 @@
 
 **Elenco:**
 - **Marcio:** retrato fiel à foto, dentro de uma loja no padrão Zissou. Animado no HeyGen, com a voz clonada.
-- **Little Blue:** o mascote, feito em código, com crachá de **anfitrião da loja**. A cordinha passa pela quina do losango e o crachá fica pendurado. Ele toca um sininho de recepção a cada ideia importante.
+- **Little Blue:** o mascote, feito em código, com crachá de **anfitrião da loja**. A cordinha passa pela quina do losango e o crachá fica pendurado. A cada ideia importante ele dá um pulinho na cama.
 
 **Linguagem:** plano e contraplano de cinema, alternando dois planos:
 - **plano aberto:** Marcio à esquerda e o Little Blue em cima da cama, à direita;
 - **close:** Marcio falando com o time.
+- **reação:** close do Little Blue na cama, ouvindo o Marcio (a voz dele continua por cima). Quebra os monólogos longos.
 
 **Visual:** limpo e premium (Apple/Stripe), com ícones 3D, paleta e tipografia Zissou. Os textos na tela entram um de cada vez, centralizados e sem sobreposição.
 
@@ -18,10 +19,10 @@
 
 ## Cena 1 · Estamos construindo algo maior (0:00–0:17)
 
-**Visual:** abre no close do Marcio. Corta para o plano aberto: *plim!* O Little Blue surge em cima da cama.
+**Visual:** gancho. Abre no plano aberto: o Little Blue chega aos pulinhos em cima da cama e dá uma piscadinha para o time. Corta para o close do Marcio.
 
 - **MARCIO** (close, para o time): Olá, time! Tudo bem? Hoje eu trouxe uma companhia especial.
-- **LITTLE BLUE** (toca o sininho): Little Blue, anfitrião da Zissou, ao seu dispor!
+- **LITTLE BLUE** : Little Blue, anfitrião da Zissou, ao seu dispor!
 - **MARCIO** (plano aberto, para ele): A Zissou está crescendo. E quanto mais a gente cresce, mais importante é ter um padrão de excelência em todas as lojas.
 - **LITTLE BLUE:** O cliente precisa viver a mesma experiência, em qualquer loja que escolher!
 - **MARCIO:** Exatamente.
@@ -51,8 +52,10 @@
 **Visual:** um travesseiro com a etiqueta "indisponível" sai da exposição e é substituído por um disponível, com selo de check.
 
 - **LITTLE BLUE** (encantado, depois triste): Agora imagina: o cliente entra, experimenta, se encanta… e, na hora de comprar, não tem.
+**Visual:** dois cortes de reação do Little Blue: preocupado e concordando em "Se um produto saiu de linha…"; firme, olhando para o time, em "especialmente dos nossos líderes".
+
 - **MARCIO:** Isso a gente não pode permitir. Se um produto saiu de linha ou não está disponível para venda, ele sai da exposição. É responsabilidade de todos, especialmente dos nossos líderes: a loja precisa estar pronta para vender tudo o que apresenta.
-- **LITTLE BLUE** (*plim!*): Regra fácil de lembrar: se está exposto…
+- **LITTLE BLUE**: Regra fácil de lembrar: se está exposto…
 - **MARCIO e LITTLE BLUE:** …precisa estar à venda!
 
 **Texto na tela:** Se está exposto, precisa estar à venda.
@@ -61,8 +64,10 @@
 
 **Visual:** ícones 3D de confiança, qualidade e excelência.
 
+**Visual:** dois cortes de reação do Little Blue: olhos brilhando em "vai muito além de vender bons produtos"; pulinho e orgulho em "constrói junto, com uma cultura de excelência".
+
 - **MARCIO** (close, para o time): Construir uma grande marca vai muito além de vender bons produtos. É cuidar de cada detalhe, de cada palavra e de cada experiência. Queremos abrir mais lojas, conquistar mais clientes e crescer cada vez mais. E isso a gente constrói junto, com uma cultura de excelência. Conto com todos vocês!
-- **LITTLE BLUE** (plano aberto, toca o sininho): Pode contar comigo também!
+- **LITTLE BLUE** (plano aberto, com um pulinho): Pode contar comigo também!
 
 ## Encerramento (1:32–1:38)
 

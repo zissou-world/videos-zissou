@@ -400,7 +400,7 @@ const NP_D = NPJ.dur, NPP = Object.fromEntries(NPJ.phrases.map(p => [p.id, p]));
 const NA = id => NPP[id].a, NE = id => NPP[id].b;
 const NW = (id, raw, n = 1) => { const h = NPJ.words.filter(w => w.id === id && w.raw.replace(/[.,!?:…]/g, '') === raw); if (!h[n - 1]) throw new Error('np ' + id + ' ' + raw); return h[n - 1].a; };
 const NP_SP = NPJ.phrases.filter(p => p.who === 'L').map(mkSpeech);
-const NPB = { jx: 490, cy: 164, sink: 9, cz: .7, hat: 1, bell: 1 };
+const NPB = { jx: 490, cy: 164, sink: 9, cz: .7, hat: 1, bell: 0 };  // sem sininho na cama (bell: 0)
 const NP_S0 = BODY_W / 1.9076 * NPB.cz;                     // px por unidade do corpo no plano aberto
 // sininho fixo na cama, à esquerda dele. Para tocar, ele pula até o sininho e pousa a quina de baixo do losango da esquerda no botão
 // (a quina fica ~.16 acima do colchão; o botão, ~.27: ele pousa inclinado para a direita e o botão afunda)
@@ -409,25 +409,25 @@ const PRESS = { jx: NPB.jx + (BELL_X + .62) * NP_S0, rz: -.094, jy: 8, ry: 0 };
 const LM = { gx: -.58, gy: .15, ry: -.44 }, LC = { gx: -.1, gy: .02, ry: -.24 };   // olhar para o Marcio / para o time (câmera)
 const REST = { mw: .085, mc: .045, ba: 0, by: 0, lt: 0, ew: 1, u: 1, mo: 0 };
 const NP_DINGS = [];
+const NP_E0 = .15;  // entrada do Little Blue no plano de abertura (o mesmo valor está em scripts/np_mix.py)
 const NPT = { pA: NW('l5', 'produto') - .1, st: NW('l5', 'apresenta') - .15, ghost: NW('l6', 'não') + .05, out: NW('l7', 'exposto') - .1, pB: NW('jl', 'precisa') - .05, coin: NW('jl', 'venda') - .2 };
 const NP_KEYS = (() => { const K = [], k = (t, o, e) => K.push([t, o, e]);
-  // pulo até o sininho, toque, pulo de volta (t = instante do toque)
+  // pulinho alegre de ênfase (antes era o toque no sininho): sai de 'from', pico em t, pousa no lugar com o colchão afundando
   const ding = (t, from = NPB.jx) => { NP_DINGS.push(t);
-    k(t - .36, { jx: from, jy: 0, rz: 0, ry: LC.ry }); k(t - .18, { jy: 95 }, 'o'); k(t, { jx: PRESS.jx, jy: PRESS.jy, rz: PRESS.rz, ry: 0 }, 'i');
-    k(t - .03, { ding: 0 }); k(t + .02, { ding: 1 }, 'o'); k(t + .12, { ding: 1 }); k(t + .22, { ding: 0 }, 'o');
-    k(t - .1, { ew: 1, by: 0 }); k(t + .04, { ew: 1.12, by: .05, mc: .055 }, 'o');
-    k(t + .1, { jx: PRESS.jx, jy: PRESS.jy, rz: PRESS.rz }); k(t + .29, { jy: 70, rz: .05 }, 'o'); k(t + .47, { jx: NPB.jx, jy: 0, rz: 0, ry: LC.ry }, 'i');
-    k(t + .47, { sink: 9 }); k(t + .54, { sink: 14 }, 'o'); k(t + .74, { sink: 9 }, 'i'); k(t + .7, { rz: -.03 }, 'o'); k(t + .9, { rz: 0 }, 'i'); k(t + .6, { ew: 1, by: .02 }); };
+    k(t - .36, { jx: from, jy: 0, rz: 0 }); k(t - .12, { jy: 110, rz: from > NPB.jx ? .08 : -.05 }, 'o'); k(t + .12, { jx: NPB.jx, jy: 0, rz: 0 }, 'i');
+    k(t + .12, { sink: 9 }); k(t + .19, { sink: 15 }, 'o'); k(t + .4, { sink: 9 }, 'i'); k(t + .3, { rz: from > NPB.jx ? -.03 : .03 }, 'o'); k(t + .55, { rz: 0 }, 'i');
+    k(t - .32, { ew: 1, by: 0 }); k(t - .12, { ew: 1.12, by: .05, mc: .06 }, 'o'); k(t + .55, { ew: 1, by: .02 }); };
   const nod = (t, a = .09) => { k(t - .05, { rx: 0 }); k(t + .14, { rx: a }, 'o'); k(t + .42, { rx: 0 }); };
   const blinkTo = (t, look, d = .32) => { k(t, {}); k(t + d, look); };
   const look = (t, o, d = .3) => { const keys = Object.keys(o); k(t, Object.fromEntries(keys.map(p => [p, null]))); k(t + d, o); };
   k(0, { ...NPB, ...REST, ...LC, jx: 1250, rx: 0, rz: 0, jy: 0, ding: 0 });
-  // 1) entrada: dois pulos vindos da direita; o segundo pousa no sininho (plim!), volta ao lugar e se apresenta para o time
-  const e0 = NA('l1') - 1.513;
+  // 1) abertura com gancho (plano aberto antes do "Olá, time!"): chega aos pulinhos vindo da direita e dá uma piscadinha para o time
+  const e0 = NP_E0;
   k(e0, { jx: 1250, jy: 0, rz: 0 }); k(e0 + .2, { jy: 150, rz: .12 }, 'o'); k(e0 + .4, { jx: 830, jy: 0, rz: .04 }, 'l');
   k(e0 + .4, { sink: 9 }); k(e0 + .46, { sink: 15 }, 'o'); k(e0 + .62, { sink: 9 }, 'i');
   k(e0, { ew: 1.08, by: .04, mc: .055, mw: .09 });
   ding(e0 + .88, 830);
+  { const w = e0 + 1.15; k(w, { wr: 0 }); k(w + .15, { wr: 1, mc: .06, by: .045 }, 'o'); k(w + .5, { wr: 1 }); k(w + .65, { wr: 0, by: .02 }); }
   k(NA('l1') - .1, { ...LC, by: .03 }); k(NW('l1', 'anfitrião'), { rx: 0 }); k(NW('l1', 'anfitrião') + .25, { rx: -.06, by: .04 }, 'o'); k(NW('l1', 'Ziçu') + .2, { rx: 0 });
   k(NW('l1', 'ao') - .05, { rx: 0 }); k(NW('l1', 'dispor') + .05, { rx: .15, gy: -.1 }, 'o'); k(NE('l1') + .2, { rx: .15, gy: -.1 }); k(NE('l1') + .55, { rx: 0, gy: LC.gy }, 'i');
   // Marcio fala com ele: vira para o Marcio e escuta, concordando
@@ -462,12 +462,20 @@ const NP_KEYS = (() => { const K = [], k = (t, o, e) => K.push([t, o, e]);
   k(NW('l6', 'e') - .05, { u: .7, rz: -.05 }); k(NW('l6', 'e') + .25, { u: 1, by: .02, mc: .03, rz: 0 }, 'i');
   k(NW('l6', 'não') - .1, { ba: 0, mc: .03, mw: .08, rx: 0 }); k(NW('l6', 'não') + .25, { ba: -.32, mc: -.03, mw: .06, lt: -.05, rx: .1, by: 0 }, 'o'); look(NW('l6', 'não') - .05, { gx: -.1, gy: -.32 }, .35);
   k(NE('l6') + .2, { ba: -.32, rx: .1 });
+  // cortes de reação durante os monólogos do Marcio (planos 'L'): escuta, concorda, se emociona
+  look(NA('m7') + .2, LM, .6); k(NA('m7') + .8, { ba: -.18, rx: 0, mc: .02, lt: -.02, by: .01 });
+  nod(NW('m7', 'linha') + .05, .08); nod(NW('m7', 'venda') + .05, .1);
+  look(NW('m7', 'especialmente') - .02, LC, .35); k(NW('m7', 'especialmente'), { ba: -.18, mc: .02 }); k(NW('m7', 'líderes') - .1, { ba: .06, by: .045, mc: .055, lt: 0 }, 'o'); nod(NW('m7', 'líderes') + .12, .1);
   // 5) a regra: plim! e fala para o time; coro "precisa estar à venda!" com pulinho no "venda"
   const d2 = NA('l7') - .42; k(d2 - .6, { ba: 0, mc: .05, mw: .085, lt: 0, rx: 0, ...LC });
   ding(d2);
   k(NA('l7') + .05, { by: .04 }); k(NW('l7', 'lembrar') + .1, { wr: 0 }); k(NW('l7', 'lembrar') + .25, { wr: 1 }, 'o'); k(NW('l7', 'lembrar') + .55, { wr: 1 }); k(NW('l7', 'lembrar') + .7, { wr: 0 });
   k(NW('l7', 'exposto') - .1, { by: .04 }); k(NW('l7', 'exposto') + .2, { by: .06, ew: 1.06 }, 'o');
   k(NW('jl', 'venda') - .1, { jy: 0 }); k(NW('jl', 'venda') + .12, { jy: 44, mc: .06 }, 'o'); k(NW('jl', 'venda') + .36, { jy: 0 }, 'i'); k(NE('jl') + .4, { by: .03, ew: 1, mc: .058, mw: .092 });
+  look(NA('m8') + .3, LM, .5); k(NW('m8', 'vai') - .1, { ew: 1, pup: 1, by: .03 }); k(NW('m8', 'vai') + .35, { ew: 1.1, pup: 1.28, by: .05, mc: .06, mw: .09 }, 'o');
+  nod(NW('m8', 'além') + .05, .07); nod(NW('m8', 'produtos') + .05, .08); k(NW('m8', 'produtos') + 1.3, { ew: 1, pup: 1, by: .025, mc: .05 });
+  look(NW('m8', 'junto') - .15, LC, .3); k(NW('m8', 'junto') - .05, { jy: 0 }); k(NW('m8', 'junto') + .15, { jy: 30, by: .05 }, 'o'); k(NW('m8', 'junto') + .38, { jy: 0 }, 'i');
+  k(NW('m8', 'excelência') - .1, { rx: 0, ew: 1, pup: 1, mc: .05 }); k(NW('m8', 'excelência') + .3, { rx: -.07, ew: 1.1, pup: 1.28, mc: .065, mw: .092, by: .05 }, 'o'); k(NE('m8') + .3, { rx: 0, ew: 1, pup: 1 });
   // 6) "Pode contar comigo também!" + plim final + piscadinha
   k(NA('l8') - .3, { ...LC, by: .04, mc: .055 }); k(NA('l8') + .2, { rx: -.05 }, 'o'); k(NE('l8'), { rx: 0 });
   ding(NE('l8') + .55); const w8 = NE('l8') + 1.5; k(w8, { wr: 0 }); k(w8 + .15, { wr: 1, mc: .06 }, 'o'); k(w8 + .5, { wr: 1 }); k(w8 + .65, { wr: 0 });
@@ -1582,7 +1590,7 @@ const NP_SHOT = t => NPJ.shots.find(s => t >= s.a && t < s.b) || NPJ.shots[NPJ.s
 const NP_END = NE('l8') + 2.3;  // entra a cartela final
 const NP_CAMK = (() => { const K = [], add = (t, s, ox, oy) => K.push([t, s, ox, oy]);
   const LBF = [1.14, 1430, 790], MF = [1.05, 820, 560], ALL = [1, 960, 540];
-  add(0, ...ALL); add(NA('l1') - .133, ...ALL); add(NA('l1') + .767, ...LBF); add(NE('l1') + .2, ...LBF); add(NE('l1') + 1.2, ...MF);
+  add(0, ...ALL); add(NPJ.shots[0].b, 1.06, 1250, 720); add(NA('l1') - .133, ...ALL); add(NA('l1') + .767, ...LBF); add(NE('l1') + .2, ...LBF); add(NE('l1') + 1.2, ...MF);
   add(NA('l2') - .2, ...MF); add(NA('l2') + .8, ...LBF); add(NE('l2'), ...LBF); add(NA('m3') + .6, 1.06, 960, 600);
   add(NA('l3') - .4, 1.06, 960, 600); add(NA('l3') + .5, ...ALL); add(NW('m4', 'dentro'), ...ALL); add(NW('m4', 'dentro') + 1.2, ...MF);
   add(NA('l4') - .2, ...MF); add(NA('l4') + .7, ...LBF);
@@ -1590,7 +1598,9 @@ const NP_CAMK = (() => { const K = [], add = (t, s, ox, oy) => K.push([t, s, ox,
   add(NE('m6') - .5, 1.04, 900, 640); add(NA('l6') + .3, 1.12, 1380, 840); add(NW('l6', 'não') - .2, 1.12, 1380, 840); add(NW('l6', 'não') + .6, 1.2, 1360, 880);
   add(NA('l7') - .986, 1.1, 1400, 800); add(NA('jl') - .3, 1.1, 1400, 800); add(NA('jl') + .6, 1.06, 1280, 820);
   add(NA('l8') - .4, 1.1, 1430, 780); add(NP_D, 1.16, 1430, 780); return K; })();
+const NP_LOY = 900;
 function npCam(t, sh) {
+  if (sh.shot === 'L') { const k = eio(clamp((t - sh.a) / Math.max(1, sh.b - sh.a))); return { s: 1.94 + .08 * k, ox: 1920, oy: NP_LOY }; } // reação: close no Little Blue
   if (sh.shot === 'C') { const k = eio(clamp((t - sh.a) / Math.max(1, sh.b - sh.a))); return { s: 1 + .07 * k, ox: 1000, oy: 420 }; } // close: aproximação lenta
   const K = NP_CAMK; let i = K.findIndex(k => k[0] > t); if (i < 0) return { s: K[K.length - 1][1], ox: K[K.length - 1][2], oy: K[K.length - 1][3] }; if (i === 0) i = 1;
   const [t0, s0, x0, y0] = K[i - 1], [t1, s1, x1, y1] = K[i], k = eio(clamp((t - t0) / Math.max(.01, t1 - t0)));
@@ -1655,9 +1665,11 @@ function NPClosing({ t }) { const k = clamp((t - NP_END) / .7); if (k <= 0) retu
     <div style={{ width: 360, height: 360 * 454 / 1486, marginTop: 64, opacity: lg, transform: `translateY(${(1 - lg) * 14}px)`, background: '#22324A', WebkitMaskImage: `url(${staticFile('logo.png')})`, WebkitMaskSize: 'contain', WebkitMaskRepeat: 'no-repeat', WebkitMaskPosition: 'center' }} />
   </AbsoluteFill>);
 }
-function NPPlate({ kind, t }) {
+function NPViewCam({ cam }) { const { camera } = useThree();
+  camera.setViewOffset(1920, 1080, cam.ox - cam.ox / cam.s, cam.oy - cam.oy / cam.s, 1920 / cam.s, 1080 / cam.s); camera.updateProjectionMatrix(); return null; }
+function NPPlate({ kind, t, still }) {
   const plate = <Img src={staticFile(kind === 'W' ? 'np/wide.jpg' : 'np/close.jpg')} style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 1080 }} />;
-  if (!NP_HAS_TAKES) return plate;
+  if (!NP_HAS_TAKES || still) return plate;
   // No plano aberto o vídeo animado só vale na região do Marcio (gestos vão até x≈940); o resto é a foto fixa.
   // Assim nada que a IA invente na cama ou no fundo aparece em cena.
   const mask = kind === 'W' ? { WebkitMaskImage: 'linear-gradient(to right, #000 0px, #000 990px, transparent 1090px)', maskImage: 'linear-gradient(to right, #000 0px, #000 990px, transparent 1090px)' } : {};
@@ -1679,21 +1691,21 @@ const Main = ({ mode, skin = 'coral', bg = 'cream', alpha = false }) => {
   const { P, id, lt } = poseAt(t, mode);
   const DD = mode === 'fala' ? FALA.dur : mode === 'lb' ? LB.dur : mode === 'sirene' ? SI.dur : mode === 'recado' ? RD : mode === 'dez' ? DZ.dur : mode === 'fit' ? FD : mode === 'mv' ? MV_D : mode === 'np' ? NP_D : D, fadeIn = pr(t, 0, .35), fadeOut = 1 - pr(t, DD - .45, .45);
   const shH = clamp(1 - (P.hop + P.jy + Math.max(0, P.drop)) / 400), shW = 560 * (.55 + .45 * shH) * P.zoom * P.cz;
-  if (mode === 'np') { const sh = NP_SHOT(t), wide = sh.shot === 'W', cam = npCam(t, sh), ck = npCardK(t), cl = clamp((t - NP_END) / .7), fade = pr(t, 0, .5) * (1 - pr(t, NP_D - .5, .5));
+  if (mode === 'np') { const sh = NP_SHOT(t), wide = sh.shot === 'W', lbS = sh.shot === 'L', cam = npCam(t, sh), ck = npCardK(t), cl = clamp((t - NP_END) / .7), fade = pr(t, 0, .5) * (1 - pr(t, NP_D - .5, .5));
     const camS = { position: 'absolute', inset: 0, transformOrigin: `${cam.ox}px ${cam.oy}px`, transform: `scale(${cam.s})`, filter: ck > 0 ? `blur(${14 * ck}px) brightness(${1 - .3 * ck})` : 'none' };
     return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
-      <div style={{ ...camS, opacity: wide ? 1 : 0 }}>
-        {!alpha && <NPPlate kind="W" t={t} />}
+      <div style={{ ...camS, opacity: wide || lbS ? 1 : 0 }}>
+        {!alpha && <div style={{ position: 'absolute', inset: 0, filter: lbS ? 'blur(1.6px) saturate(.96)' : 'none' }}><NPPlate kind="W" t={t} still={lbS} /></div>}
         <div style={{ position: 'absolute', left: 960 + P.jx - shW * .45, top: BASE_Y - 26 + P.cy, width: shW * 1.1, height: 52, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(80,52,44,.55), rgba(80,52,44,0))', opacity: (.5 + .5 * shH) * P.sh }} />
         <div style={{ position: 'absolute', left: 960 + P.jx + shW * .05, top: BASE_Y - 12 + P.cy, width: shW * .4, height: 20, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(60,38,32,.6), rgba(60,38,32,0))', opacity: shH * P.sh, filter: 'blur(2px)' }} />
-        <AbsoluteFill>
-          <ThreeCanvas width={1920} height={1080} flat shadows camera={{ fov: 30, position: [0, 0, 10], near: .1, far: 100 }} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}>
-            <Scene3D M={M} P={P} t={t} />
-          </ThreeCanvas>
-        </AbsoluteFill>
       </div>
-      <div style={{ ...camS, opacity: wide ? 0 : 1 }}>{!alpha && <NPPlate kind="C" t={t} />}</div>
+      <AbsoluteFill style={{ opacity: wide || lbS ? 1 : 0, filter: camS.filter }}>
+        <ThreeCanvas width={1920} height={1080} flat shadows camera={{ fov: 30, position: [0, 0, 10], near: .1, far: 100 }} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}>
+          <NPViewCam cam={cam} /><Scene3D M={M} P={P} t={t} />
+        </ThreeCanvas>
+      </AbsoluteFill>
+      <div style={{ ...camS, opacity: wide || lbS ? 0 : 1 }}>{!alpha && <NPPlate kind="C" t={t} />}</div>
       {ck > 0 && <AbsoluteFill style={{ background: 'rgba(16,23,37,.28)', opacity: ck }} />}
       <NPBalloons t={t} />
       <NPIcons t={t} />
