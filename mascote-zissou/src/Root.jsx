@@ -1,5 +1,5 @@
 import { Composition } from 'remotion';
-import { Mascote, DURATION, Fala, FALA_DUR, LittleBlue, LB_DUR, Sirene, SI_DUR, Recado, RC_DUR, Dezembro, DZ_DUR } from './Mascote';
+import { Mascote, DURATION, Fala, FALA_DUR, LittleBlue, LB_DUR, Sirene, SI_DUR, Recado, RC_DUR, Dezembro, DZ_DUR, EmMovimento, FIT_DUR, Movimento, MV_DUR } from './Mascote';
 export const Root = () => (<>
   <Composition id="Mascote" component={Mascote} width={1920} height={1080} fps={30} durationInFrames={Math.round(DURATION * 30)} defaultProps={{ audio: true }} />
   <Composition id="MascoteMudo" component={Mascote} width={1920} height={1080} fps={30} durationInFrames={Math.round(DURATION * 30)} defaultProps={{ audio: false }} />
@@ -20,4 +20,7 @@ export const Root = () => (<>
   <Composition id="DezembroMudo" component={Dezembro} width={1920} height={1080} fps={30} durationInFrames={Math.round(DZ_DUR * 30)} defaultProps={{ audio: false }} />
   <Composition id="RecadoConceito" component={Recado} width={1920} height={1080} fps={30} durationInFrames={Math.round(RC_DUR * 30)} />
   <Composition id="SireneMudo" component={Sirene} width={1920} height={1080} fps={30} durationInFrames={Math.round(SI_DUR * 30)} defaultProps={{ audio: false }} />
+  <Composition id="EmMovimentoConceito" component={EmMovimento} width={1920} height={1080} fps={30} durationInFrames={Math.round(FIT_DUR * 30)} />
+  <Composition id="Movimento" component={Movimento} width={1920} height={1080} fps={30} durationInFrames={Math.round(MV_DUR * 30)} defaultProps={{ audio: true }} />
+  <Composition id="MovimentoMudo" component={Movimento} width={1920} height={1080} fps={30} durationInFrames={Math.round(MV_DUR * 30)} defaultProps={{ audio: false }} />
 </>);

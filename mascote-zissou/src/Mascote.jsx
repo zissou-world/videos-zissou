@@ -9,6 +9,7 @@ import FALA from './fala.json';
 import LB from './lb.json';
 import SI from './sirene.json';
 import DZ from './dz.json';
+import MV from './mv.json';
 
 // Protótipo do mascote Zissou: o ícone 3D ganha olhos, pálpebras, sobrancelhas, boca e bochechas,
 // com um "rig" de expressões controlado por parâmetros (pose) e quadros-chave por reação.
@@ -37,19 +38,19 @@ const N = {
   blush: .22, hop: 0, rz: 0, rx: 0, ry: 0, sx: 1, sy: 1, zoom: 1,
   // mãos flutuantes (coordenadas do corpo): posição, profundidade, giro para fora, tamanho
   hlx: -1.13, hly: -.3, hlz: .15, hlr: .25, hrx: 1.13, hry: -.18, hrz: .15, hrr: .25, hs: 1, hf: .15, hfl: .15, hp: 0,
-  drop: 0, cz: 1, cy: 0, jx: 0, jy: 0, q: 0, sir: 0, salert: 0, // sir: sirene na cabeça (0 = sem sirene), salert: pulso de alerta da sirene
+  drop: 0, cz: 1, cy: 0, jx: 0, jy: 0, q: 0, sir: 0, salert: 0, sh: 1, bjx: 0, bjy: 70, bcz: .9, // sir: sirene na cabeça (0 = sem sirene), salert: pulso de alerta da sirene
   // jx/jy: deslocamento e pulo (px), q: squash (+) e stretch (−) apoiado no chão; nenhum é amortecido no estilo adulto
   // entrada (px, sem amortecer) e câmera: aproximação e deslocamento vertical
 };
 const EASE = { i: eio, o: eo, b: backO, l: x => clamp(x) };
 // quadros-chave: [t, {param: valor}, easing do trecho que termina nesta chave]
-function track(keys, lt, len) {
+function track(keys, lt, len, holdEnd = false) {
   const P = { ...N };
   const params = new Set(keys.flatMap(k => Object.keys(k[1])));
   for (const p of params) {
     const ks = keys.filter(k => p in k[1]).map(k => [k[0], k[1][p], k[2] || 'i']);
     if (ks[0][0] > 0) ks.unshift([0, N[p], 'i']);
-    if (ks[ks.length - 1][0] < len) ks.push([len, N[p], 'i']);
+    if (!holdEnd && ks[ks.length - 1][0] < len) ks.push([len, N[p], 'i']);
     let v = ks[ks.length - 1][1];
     for (let i = 0; i < ks.length - 1; i++) { const [t0, v0] = ks[i], [t1, v1, e] = ks[i + 1]; if (lt <= t1) { v = v0 + (v1 - v0) * EASE[e]((lt - t0) / Math.max(1e-4, t1 - t0)); break; } }
     P[p] = v;
@@ -297,14 +298,115 @@ REACT.dez = { len: DD_, blinks: [5.6, 9.8, 16.2, 22.6, 28.9, 34.6, 44.2, 49.1, 5
   [DD_ - 2.4, { rx: 0 }], [DD_ - 2.0, { rx: .12 }], [DD_ - 1.3, { rx: 0 }],
 ] };
 REACT.dez.keys.sort((a, b) => a[0] - b[0]);
+// ---------- Little Blue em movimento (conceito): faixa, corrida e musculação ----------
+const FD = 12, FJX = -430;
+const fitHops = (a, b, n, h) => { const k = [], d = (b - a) / n; for (let i = 0; i < n; i++) { const t0 = a + i * d; k.push([t0, { jy: 0 }, 'i'], [t0 + d * .45, { jy: h }, 'o'], [t0 + d, { jy: 0 }, 'i']); } return k; };
+const RUN0 = 4.0, RUNP = .32, REP0 = 8.35, REPP = 1.75;
+REACT.fit = { len: FD, blinks: [1.5, 3.7, 6.3, 9.25, 11.05], keys: [
+  ...hold(0, FD, { zoom: .8, jx: FJX }),
+  // 1) aquecimento: alonga para a esquerda e para a direita, dois pulinhos no lugar e fica pronto
+  [0, { ...SMILE, ba: .08, ry: .12, rz: 0, gx: .1 }], [.7, { rz: 0 }], [1.15, { rz: .13 }, 'o'], [1.45, { rz: .13 }], [1.95, { rz: -.13 }], [2.25, { rz: -.13 }], [2.6, { rz: 0 }, 'o'],
+  [1.0, { gx: -.35, gy: .1 }], [1.55, { gx: -.35, gy: .1 }], [1.8, { gx: .45, gy: .1 }], [2.35, { gx: .45, gy: .1 }], [2.6, { gx: .1, gy: 0 }],
+  [2.65, { jy: 0 }], [2.85, { jy: 46 }, 'o'], [3.05, { jy: 0 }, 'i'], [3.25, { jy: 46 }, 'o'], [3.45, { jy: 0 }, 'i'],
+  [3.3, { ...SMILE, ba: .08 }], [3.55, { ...SMILE, mc: .045, ba: .14, lt: .08 }], [3.95, { ...SMILE, mc: .045, ba: .14, lt: .08, ry: .12, rz: 0, gx: .1, gy: 0 }],
+  // 2) corrida: de três quartos para a direita, inclinado, olhar firme à frente (o ciclo da passada é procedural, em fx)
+  [4.0, { ry: .45, rz: -.16, rx: .05, gx: .55, gy: .02, mw: .064, mc: .022, ba: .16, lt: .1 }], [7.95, { ry: .45, rz: -.16, rx: .05, gx: .55, gy: .02, mw: .064, mc: .022, ba: .16, lt: .1 }],
+  // 3) musculação: de frente, a barra apoiada no topo; repetições procedurais em fx
+  [8.0, { ry: .06, rz: 0, rx: 0, gx: 0, gy: .06, ...SMILE, ba: .12, lt: .06 }], [12, { ry: .06, rz: 0, rx: 0, gx: 0, gy: .06, ...SMILE, ba: .12, lt: .06 }],
+], fx: (lt, P) => {
+  if (lt >= RUN0 && lt < 8) { const ph = (lt - RUN0) / RUNP, s = Math.sin(Math.PI * ph), ramp = clamp((lt - RUN0) / .25) * (1 - clamp((lt - 7.85) / .15));
+    P.jy += ramp * 40 * Math.pow(Math.abs(s), .75);                    // um quique por passada
+    P.rz += ramp * .05 * s; P.ry += ramp * .06 * s;                      // balanço de um lado para o outro, como pé esquerdo e pé direito
+    P.rx += ramp * .03 * Math.cos(2 * Math.PI * ph);                     // leve "cabeceio" a cada pisada
+    P.mo = ramp * (.018 + .022 * Math.max(0, Math.cos(2 * Math.PI * ph / 2))); P.mp = .55; P.mup = .3;  // respiração no ritmo
+  }
+  if (lt >= REP0 && lt < 12) { const k = (lt - REP0) % REPP, up = eio(clamp(k / .8)), down = eio(clamp((k - 1.05) / .6)), y = up * (1 - down), push = k < .85 ? 1 : 0, top = k >= .8 && k < 1.15 ? 1 : 0;
+    P.jy += 50 * y;                                                        // empurra a barra para cima e desce controlado
+    const ef = clamp(k / .25) * (1 - clamp((k - .8) / .2));               // esforço durante a subida
+    P.ba += .18 * ef; P.lt += .14 * ef; P.u *= 1 - .22 * ef; P.mc += -.03 * ef; P.mw -= .008 * ef; P.by += -.01 * ef;
+    const ex = clamp((k - .8) / .12) * (1 - clamp((k - 1.2) / .25));      // solta o ar no alto
+    P.mo = Math.max(P.mo, .05 * ex); P.mw = P.mw * (1 - ex) + .045 * ex; P.mp = .5; P.mup = .45 * ex + P.mup * (1 - ex);
+    P.rz += .012 * Math.sin(lt * 9) * ef;                                  // tremidinha de força
+  }
+} };
+REACT.fit.keys.sort((a, b) => a[0] - b[0]);
+// ---------- Little Blue em movimento: o filme (30 a 45 s) ----------
+// 7 cenas: acorda (cama vista de cima) · a faixa · corrida · força (com a piada das anilhas gigantes) · respiro no pôr do sol · deita (noite) · cartela
+const MVC = MV.cues, MV_D = MV.dur, SP_MV = MV.phrases.map(p => mkSpeech(p));
+const mvScene = t => t < MVC.s2 ? 1 : t < MVC.s3 ? 2 : t < MVC.s4 ? 3 : t < MVC.s5 ? 4 : t < MVC.s6 ? 5 : t < MVC.s7 ? 6 : 7;
+const MV_REPS = [[MVC.s4 + .1, 1.45], [MVC.peso + 2.05, 1.45]], MV_GIANT = [MVC.peso - .06, MVC.peso + 1.5];
+const MVB = { // enquadramento de cada cena (o ponto de vista "de cima" da cama é o mesmo personagem de frente, sobre o colchão)
+  1: { jx: 0, jy: 70, zoom: .8, cz: .9, cy: 0, rx: 0, ry: 0, rz: -.05, sh: 0, bjx: 0, bjy: 70, bcz: .9 },
+  2: { jx: 0, jy: 0, zoom: .8, cz: 1.32, cy: 30, rx: 0, ry: .05, rz: 0, sh: 1 },
+  3: { jx: -380, jy: 0, zoom: .8, cz: 1.0, cy: 0, rx: .05, ry: .45, rz: -.16, sh: 1 },
+  4: { jx: -300, jy: 0, zoom: .8, cz: .95, cy: 0, rx: 0, ry: .06, rz: 0, sh: 1 },
+  5: { jx: -120, jy: 0, zoom: .8, cz: 1.0, cy: 0, rx: 0, ry: .1, rz: 0, sh: 1 },
+  6: { jx: 0, jy: 70, zoom: .8, cz: .9, cy: 0, rx: 0, ry: 0, rz: .05, sh: 0, bjx: 0, bjy: 70, bcz: .9 },
+};
+const MV_T0 = [0, 0, MVC.s2, MVC.s3, MVC.s4, MVC.s5, MVC.s6, MVC.s7, MV_D];
+const MV_SK = (() => { const S = {}; for (let n = 1; n <= 7; n++) S[n] = [];
+  const neutral = { ...SMILE, ba: 0, lt: 0, by: 0, u: 1, wl: 0, wr: 0, gx: 0, gy: 0, mo: 0, ew: 1 };
+  const add = (n, ...ks) => ks.forEach(([t, o, e]) => S[n].push([t - MV_T0[n], o, e]));
+  for (let n = 1; n <= 6; n++) add(n, [MV_T0[n] - .001, { ...MVB[n], ...neutral }]);
+  add(7, [MVC.s7 - .001, { ...MVB[6], ...neutral, u: 0, mc: .045, ba: -.04 }]);
+  // 1) acorda: olhos fechados, o celular toca, abre um olho, depois os dois; sorri e "pula da cama" para a câmera
+  add(1, [0, { ...neutral, u: 0, mc: .02, mw: .06 }], [.9, { u: 0, wl: 0 }], [1.15, { u: 1, wl: 1, gx: .45, gy: .35, ba: -.08 }, 'o'], [1.6, { u: 1, wl: 1 }], [1.85, { wl: 0, ba: .04 }, 'o'],
+    [MVC.escolha - .3, { gx: .45, gy: .35 }], [MVC.escolha, { gx: .05, gy: 0, ...SMILE, mc: .04, ba: .1 }], [4.9, { gx: .05, gy: 0, mc: .04, ba: .1, lt: .05 }],
+    [5.05, { cz: .9, jy: 70, rx: 0 }], [5.9 - .02, { cz: 1.9, jy: 40, rx: -.25 }, 'i']);
+  // 2) a faixa: corte para o close; a faixa cai e encaixa; cara de determinação; pulinho no "mexer!"
+  add(2, [MVC.s2, { ...neutral, gx: 0, gy: .35, ba: -.05 }], [MVC.s2 + .3, { gy: .35 }], [MVC.s2 + .45, { gy: 0, ba: .2, lt: .14, mc: .03, mw: .066 }, 'o'],
+    [MVC.mexer - .1, { jy: 0 }], [MVC.mexer + .15, { jy: 54 }, 'o'], [MVC.mexer + .4, { jy: 0 }, 'i'], [MVC.s3 - .1, { ba: .2, lt: .14, mc: .03 }],
+    [MVC.s2 + .9, { cz: 1.32 }], [MVC.s3 - .02, { cz: 1.42 }]);
+  // 3) corrida (ciclo da passada em fx); câmera aproxima de leve
+  add(3, [MVC.s3, { ...neutral, gx: .55, gy: .02, mw: .064, mc: .022, ba: .16, lt: .1 }], [MVC.s4 - .02, { gx: .55, gy: .02, ba: .16, lt: .1 }], [MVC.s3 + .1, { cz: 1.0 }], [MVC.s4 - .02, { cz: 1.08 }]);
+  // 4) força: repetição, anilhas gigantes (susto), elas somem (alívio), repetição tranquila e piscadinha no "amanhã"
+  const [g0, g1] = MV_GIANT;
+  add(4, [MVC.s4, { ...neutral, ba: .12, lt: .06, gy: .06 }], [g0, { gy: .06, ba: .12, ew: 1 }], [g0 + .25, { gy: .55, gx: -.1, ...WORRY, ba: -.34, ew: 1.12, mw: .05, mc: -.035 }, 'o'], [g1 - .15, { gy: .55, gx: .1, ba: -.34, ew: 1.12, mc: -.035 }],
+    [g1 + .2, { gy: 0, gx: 0, ...CALM, ew: 1, mw: .06, mc: .02 }, 'o'], [g1 + .45, { mo: .04, mw: .045 }], [g1 + .8, { mo: 0, ...SMILE }],
+    [MVC.amanha - .1, { wr: 0, mc: .03 }], [MVC.amanha + .1, { wr: 1, mc: .05 }, 'o'], [MVC.amanha + .55, { wr: 1 }], [MVC.amanha + .75, { wr: 0 }], [MVC.s5 - .02, { ...SMILE, mc: .045 }],
+    [MVC.s4 + .1, { cz: .95 }], [MVC.s5 - .02, { cz: 1.0 }]);
+  // 5) respiro: olha a garrafinha, alonga para os dois lados, respira fundo de olhos fechados
+  const r = MVC.resp;
+  add(5, [MVC.s5, { ...neutral, mc: .04 }], [MVC.agua + .1, { gx: 0 }], [MVC.agua + .35, { gx: .6, gy: -.1 }, 'o'], [MVC.along - .1, { gx: .6, gy: -.1 }], [MVC.along + .1, { gx: 0, gy: 0 }],
+    [MVC.along + .02, { rz: 0 }], [MVC.along + .42, { rz: .18 }, 'o'], [MVC.along + .58, { rz: .18 }], [MVC.along + .98, { rz: -.18 }, 'i'], [MVC.along + 1.12, { rz: -.18 }], [r + .02, { rz: 0 }, 'o'],
+    [r + .05, { u: 1, jy: 0, mc: .04 }], [r + .45, { u: .04, mc: .05, lt: -.05 }], [r + 1.1, { jy: 18 }, 'i'], [r + 1.25, { jy: 18 }], [r + 1.9, { jy: 0, u: .04 }, 'i'], [r + 2.2, { u: 1, lt: 0, mc: .045 }],
+    [MVC.s5 + .1, { cz: 1.0 }], [MVC.s6 - .02, { cz: 1.06 }]);
+  // 6) noite: cai na cama (vindo da câmera), a coberta sobe, os olhos pesam e fecham no "noite"
+  add(6, [MVC.s6, { ...neutral, cz: 1.55, jy: 40, rx: -.2, u: .75, mc: .04 }], [MVC.s6 + .72, { cz: .9, jy: 70, rx: 0 }, 'i'], [MVC.s6 + .86, { cz: .935 }, 'o'], [MVC.s6 + 1.05, { cz: .9 }, 'i'],
+    [MVC.dorme, { u: .75 }], [MVC.dorme + .5, { u: .4 }], [MVC.noite, { u: .3, mc: .04 }], [MVC.noite + .45, { u: 0, mc: .045, ba: -.04 }, 'o'], [MVC.s7, { u: 0, mc: .045 }]);
+  // 7) cartela: câmera recua e a cama vai para a esquerda; no "Se cuida, time!" ele abre um olho, sorri e volta a dormir
+  const c7 = { jx: -430, bjx: -430, cz: .72, bcz: .72, jy: 52, bjy: 52 };
+  add(7, [MVC.s7, { jx: 0, bjx: 0, cz: .9, bcz: .9, jy: 70, bjy: 70, sh: 0, rz: .05 }], [MVC.s7 + 1.9, c7], [MV_D, { ...c7, sh: 0, rz: .05 }],
+    [MVC.cuida - .15, { u: 0, wl: 0 }], [MVC.cuida + .15, { u: 1, wl: 1, gx: -.15, mc: .05, ba: .06 }, 'o'], [MVC.time + .5, { u: 1, wl: 1, mc: .055 }], [MVC.time + .9, { u: 0, wl: 0, mc: .045 }], [MV_D, { u: 0, mc: .045 }]);
+  for (let n = 1; n <= 7; n++) S[n].sort((a, b) => a[0] - b[0]); return S; })();
+
+const MV_FX = {}; MV_FX.blinks = [3.2, 7.8, 11.4, 14.9, 23.3, 25.1, 29.6]; MV_FX.fx = (lt, P) => {
+  const C = MVC;
+  if (lt >= C.s3 && lt < C.s4) { const ph = (lt - C.s3) / .32, s = Math.sin(Math.PI * ph), ramp = clamp((lt - C.s3) / .2);
+    P.jy += ramp * 40 * Math.pow(Math.abs(s), .75); P.rz += ramp * .05 * s; P.ry += ramp * .06 * s; P.rx += ramp * .03 * Math.cos(2 * Math.PI * ph);
+    P.mo = ramp * (.018 + .022 * Math.max(0, Math.cos(Math.PI * ph))); P.mp = .55; P.mup = .3; }
+  if (lt >= C.s4 && lt < C.s5) {
+    for (const [r0, rp] of MV_REPS) { const k = lt - r0; if (k < 0 || k > rp) continue; const up = eio(clamp(k / .7)), down = eio(clamp((k - .95) / .5)), y = up * (1 - down);
+      P.jy += 50 * y; const ef = clamp(k / .2) * (1 - clamp((k - .7) / .2)); P.ba += .18 * ef; P.lt += .14 * ef; P.u *= 1 - .2 * ef; P.mc += -.03 * ef;
+      const ex = clamp((k - .7) / .12) * (1 - clamp((k - 1.1) / .25)); P.mo = Math.max(P.mo, .045 * ex); P.mw = P.mw * (1 - ex) + .045 * ex; P.mp = .5; P.mup = .45 * ex + P.mup * (1 - ex);
+      P.rz += .012 * Math.sin(lt * 9) * ef; }
+    const [g0, g1] = MV_GIANT, gk = clamp((lt - g0) / .12) * (1 - clamp((lt - g1) / .15)); P.rz += .02 * Math.sin(lt * 31) * gk; P.jx += 3 * Math.sin(lt * 27) * gk; }
+  if (lt >= C.s6) { P.jy += 2.5 * Math.sin(lt * 1.3); }  // respiração de sono, lenta
+};
 // pose do quadro: qual cena, tempo local, piscadas, movimento de respiração por cima
 function poseAt(t, mode) {
   let id, lt, len;
+  if (mode === 'mv') { const n = mvScene(t), t0 = MV_T0[n], t1 = MV_T0[n + 1] ?? MV_D, P = track(MV_SK[n], t - t0, t1 - t0, true); MV_FX.fx(t, P);
+    for (const b of MV_FX.blinks) { const k = 1 - Math.abs(t - b) / .1; if (k > 0) P.u *= 1 - eio(k); }
+    P.jy += 3 * Math.sin(t * 2.4); adultize(P, t);
+    for (const S of SP_MV) if (t > S.speak[0] - .1 && t < S.speak[1] + .2) lipSync(t, P, S);
+    return { P, id: 'mv', lt: t }; }
   if (mode === 'fala') { id = 'fala'; lt = t; len = FALA.dur; }
   else if (mode === 'lb') { id = 'lb'; lt = t; len = LB.dur; }
   else if (mode === 'sirene') { id = 'sirene'; lt = t; len = SI.dur; }
   else if (mode === 'recado') { id = 'recado'; lt = t; len = RD; }
   else if (mode === 'dez') { id = 'dez'; lt = t; len = DZ.dur; }
+  else if (mode === 'fit') { id = 'fit'; lt = t; len = FD; }
   else if (t < R0) { id = 'intro'; lt = t; len = R0; }
   else if (t < OUT) { const i = Math.floor((t - R0) / SEG); id = TL.reactions[i].id; lt = t - R0 - i * SEG; len = SEG; }
   else { id = 'outro'; lt = t - OUT; len = TL.outro; }
@@ -516,13 +618,8 @@ function headPx(P) { const k = BODY_W / 1.9076 * P.zoom * P.cz, lx = -.2526, ly 
 // ---------- objetos 3D dos avisos (em px: o grupo é escalado por U) ----------
 function labelTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w * 2; c.height = h * 2; const x = c.getContext('2d'); x.scale(2, 2); draw(x, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
 const zfont = (x, size, w = 700) => { x.font = `${w} ${size}px Zona`; };
-function buildProps(M, shape) {
-  const g = new THREE.Group(); g.scale.setScalar(U); const it = {};
-  const gloss = c => new THREE.MeshPhysicalMaterial({ color: c, roughness: .22, clearcoat: 1, clearcoatRoughness: .08, sheen: .4, sheenColor: '#ffffff' });
-  const coral = gloss('#E4796F'), red = gloss('#E0574C'), white = new THREE.MeshPhysicalMaterial({ color: '#FBFAF8', roughness: .3, clearcoat: .8, clearcoatRoughness: .1 });
-  const mk = (name, x, y) => { const o = new THREE.Group(), inner = new THREE.Group(); o.position.set(x - 960, 540 - y, 0); o.add(inner); g.add(o); it[name] = { o, inner, x, y }; return inner; };
-  // travesseiro Zissou (referência: foto do produto): cetim branco liso, caixa com faixa lateral, vivo nas costuras, zíper e ícone bordado no topo
-  { const W = 520, D = 340, H = 112, PUFF = 42, P6 = 4.6, geo = new THREE.BoxGeometry(2, 2, 2, 72, 20, 52), pa = geo.attributes.position;
+function makePillow(shape) {
+  const W = 520, D = 340, H = 112, PUFF = 42, P6 = 4.6, geo = new THREE.BoxGeometry(2, 2, 2, 72, 20, 52), pa = geo.attributes.position;
     const foot = (u, w) => { const m = Math.max(Math.abs(u), Math.abs(w)); if (m < 1e-6) return [0, 0, 0]; const k = m / Math.pow(Math.pow(Math.abs(u), P6) + Math.pow(Math.abs(w), P6), 1 / P6); return [u * k, w * k, m]; };
     const bul = v => 1 + .06 * (1 - v * v);
     const topY = m => H / 2 + PUFF * Math.pow(Math.max(0, 1 - m * m), .45);
@@ -539,6 +636,15 @@ function buildProps(M, shape) {
     const sc = 40, cx = -60, cz = 70, ipts = shape.pts.filter((_, j) => j % 2 === 0).map(([x, y]) => { const X = cx + x * sc, Z = cz - y * sc, [, , m] = foot(X / (W / 2), Z / (D / 2)); return new THREE.Vector3(X, topY(m) - .5, Z); });
     const emb = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ipts, true), 400, 2, 6, true), new THREE.MeshPhysicalMaterial({ color: '#CDD4DF', roughness: .6, sheen: 1, sheenColor: '#fff' }));
     const pil = new THREE.Group(); pil.add(new THREE.Mesh(geo, satin), piping(H / 2), piping(-H / 2), zip, emb);
+    return pil;
+}
+function buildProps(M, shape) {
+  const g = new THREE.Group(); g.scale.setScalar(U); const it = {};
+  const gloss = c => new THREE.MeshPhysicalMaterial({ color: c, roughness: .22, clearcoat: 1, clearcoatRoughness: .08, sheen: .4, sheenColor: '#ffffff' });
+  const coral = gloss('#E4796F'), red = gloss('#E0574C'), white = new THREE.MeshPhysicalMaterial({ color: '#FBFAF8', roughness: .3, clearcoat: .8, clearcoatRoughness: .1 });
+  const mk = (name, x, y) => { const o = new THREE.Group(), inner = new THREE.Group(); o.position.set(x - 960, 540 - y, 0); o.add(inner); g.add(o); it[name] = { o, inner, x, y }; return inner; };
+  // travesseiro Zissou (referência: foto do produto): cetim branco liso, caixa com faixa lateral, vivo nas costuras, zíper e ícone bordado no topo
+  { const pil = makePillow(shape);
     const tilt = new THREE.Group(); tilt.rotation.x = .5; pil.rotation.y = -.5; tilt.add(pil); tilt.scale.setScalar(.95); mk('pillow', 1340, 300).add(tilt); }
   // etiqueta de preço: corpo coral com furo + rótulo em textura
   const tagShape = () => { const sh = new THREE.Shape(); sh.moveTo(-70, -62); sh.lineTo(108, -62); sh.quadraticCurveTo(122, -62, 122, -48); sh.lineTo(122, 48); sh.quadraticCurveTo(122, 62, 108, 62); sh.lineTo(-70, 62); sh.lineTo(-122, 6); sh.quadraticCurveTo(-126, 0, -122, -6); sh.closePath();
@@ -718,7 +824,195 @@ function applyDez(Dz, t, P) {
     o.inner.rotation.y = (1 - eo(clamp((t - a) / .8))) * (DZSPIN[k] || 1.1) + (still ? 0 : .14 * Math.sin(t * .9 + ph));
     o.inner.rotation.z = (DZROT[k] || 0) + (still ? 0 : .025 * Math.sin(t * 1.1 + ph)); });
 }
+// faixa de corrida: segue a superfície do corpo (contorno deslocado pelo chanfro 3D) numa fatia horizontal do pico da esquerda,
+// logo acima das sobrancelhas. Felpuda coral com dois filetes brancos e o ícone bordado na frente; as pontas do nó saem pela esquerda.
+function fitBand(shape) {
+  const pts = shape.pts, n = pts.length; let area = 0; for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n]; area += a[0] * b[1] - b[0] * a[1]; }
+  const sg = area > 0 ? 1 : -1, cache = new Map();
+  const offPoly = d => { const key = d.toFixed(4); if (cache.has(key)) return cache.get(key); const out = pts.map((p1, i) => { const p0 = pts[(i - 1 + n) % n], p2 = pts[(i + 1) % n];
+    const e1 = [p1[0] - p0[0], p1[1] - p0[1]], e2 = [p2[0] - p1[0], p2[1] - p1[1]], l1 = Math.hypot(...e1) || 1, l2 = Math.hypot(...e2) || 1;
+    const a = [sg * e1[1] / l1, -sg * e1[0] / l1], b = [sg * e2[1] / l2, -sg * e2[0] / l2], m = [a[0] + b[0], a[1] + b[1]], lm = Math.hypot(...m) || 1, u = [m[0] / lm, m[1] / lm], k = d / Math.max(.35, u[0] * a[0] + u[1] * a[1]);
+    return [p1[0] + u[0] * k, p1[1] + u[1] * k]; }); cache.set(key, out); return out; };
+  const XREF = -.2, ends = (y, d) => { const P = offPoly(d), xs = []; for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n]; if ((a[1] - y) * (b[1] - y) < 0) xs.push(a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1])); }
+    xs.sort((p, q) => p - q); for (let i = 0; i < xs.length - 1; i += 2) if (xs[i] <= XREF && xs[i + 1] >= XREF) return [xs[i], xs[i + 1]]; return [XREF - .1, XREF + .1]; };
+  const BS = .12, BT = .14, ZM = .25, FZ = ZM + BT, B = 10, K = 24;
+  // contorno da fatia (no plano XZ) para a altura y, com espessura extra g: frente, quina direita, lado, verso, quina esquerda, lado
+  const loop = (y, g) => { const L = []; const [l0, r0] = ends(y, 0);
+    for (let i = 0; i <= K; i++) { const s = i / K; L.push([l0 + (r0 - l0) * s, FZ + g]); }
+    for (let k = 1; k <= B; k++) { const a = k / B * Math.PI / 2, d = BS * Math.sin(a) + g * Math.sin(a), z = ZM + (BT + g) * Math.cos(a); L.push([ends(y, BS * Math.sin(a))[1] + g * Math.sin(a), z]); }
+    for (let k = 1; k <= B; k++) { const a = Math.PI / 2 + k / B * Math.PI / 2, z = -ZM + (BT + g) * Math.cos(a); L.push([ends(y, BS * Math.sin(a))[1] + g * Math.sin(a), k === 0 ? 0 : z]); }
+    for (let i = 1; i <= K; i++) { const s = i / K; L.push([r0 + (l0 - r0) * s, -FZ - g]); }
+    for (let k = 1; k <= B; k++) { const a = k / B * Math.PI / 2, z = -ZM - (BT + g) * Math.cos(a); L.push([ends(y, BS * Math.sin(a))[0] - g * Math.sin(a), z]); }
+    for (let k = 1; k < B; k++) { const a = Math.PI / 2 + k / B * Math.PI / 2, z = ZM - (BT + g) * Math.cos(a); L.push([ends(y, BS * Math.sin(a))[0] - g * Math.sin(a), z]); }
+    return L; };
+  const Y0 = .215, H = .11, TH = .04, R = 18, ring = [];
+  for (let j = 0; j < R; j++) { const th = j / R * Math.PI * 2, c = Math.cos(th), s = Math.sin(th); ring.push([TH * (.5 + .5 * Math.sign(c) * Math.pow(Math.abs(c), .5)) - .006, H * (.5 + .5 * Math.sign(s) * Math.pow(Math.abs(s), .3))]); }
+  const loops = ring.map(([g, dy]) => loop(Y0 + dy, g)), M = loops[0].length, pos = [], uv = [], idx = [];
+  for (let i = 0; i < M; i++) for (let j = 0; j < R; j++) { const [x, z] = loops[j][i]; pos.push(x, Y0 + ring[j][1], z); uv.push(i / M * 6, ring[j][1] / H); }
+  for (let i = 0; i < M; i++) for (let j = 0; j < R; j++) { const a = i * R + j, b = ((i + 1) % M) * R + j, c = ((i + 1) % M) * R + (j + 1) % R, d = i * R + (j + 1) % R; idx.push(a, b, d, b, c, d); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+  const tex = canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#E4796F'; x.fillRect(0, 0, w, h); x.fillStyle = '#FBF6F2'; x.fillRect(0, h * .12, w, h * .06); x.fillRect(0, h * .82, w, h * .06);
+    for (let i = 0; i < 2600; i++) { x.fillStyle = `rgba(${Math.random() < .5 ? '255,255,255' : '120,40,35'},${.05 + Math.random() * .07})`; x.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5); } });
+  tex.wrapS = THREE.RepeatWrapping;
+  const terry = canvasTex(256, 256, (x, w, h) => { const im = x.createImageData(w, h); for (let i = 0; i < w * h; i++) { const v = 128 + (Math.random() - .5) * 150 + 30 * Math.sin((i % w) / 2.2); im.data.set([v, v, v, 255], i * 4); } x.putImageData(im, 0, 0); });
+  terry.wrapS = terry.wrapT = THREE.RepeatWrapping; terry.repeat.set(3, 2);
+  const mat = new THREE.MeshPhysicalMaterial({ map: tex, roughness: .92, sheen: 1, sheenRoughness: .8, sheenColor: '#FFC2B8', bumpMap: terry, bumpScale: 1.2, side: THREE.DoubleSide });
+  const g = new THREE.Group(), band = new THREE.Mesh(geo, mat); band.castShadow = true; band.receiveShadow = true; g.add(band);
+  // ícone bordado na frente (branco), centrado na faixa
+  const [l0, r0] = ends(Y0 + H / 2, 0), isz = H * .62;
+  const ish = new THREE.Shape(shape.pts.map(([x, y]) => new THREE.Vector2(x * isz, y * isz)));
+  const ico = new THREE.Mesh(new THREE.ExtrudeGeometry(ish, { depth: .006, bevelEnabled: true, bevelThickness: .003, bevelSize: .003, bevelSegments: 2 }), new THREE.MeshPhysicalMaterial({ color: '#FBF6F2', roughness: .6, sheen: .6 }));
+  ico.position.set((l0 + r0) / 2 - .02, Y0 + H / 2, FZ + TH - .002); g.add(ico);
+  // pontas do nó: duas fitas que saem do lado esquerdo, por trás
+  const [lb] = ends(Y0 + H / 2, BS), tails = [0, 1].map(i => { const geoT = new THREE.PlaneGeometry(.42, H * .74, 24, 2); geoT.translate(-.21, 0, 0); const m = new THREE.Mesh(geoT, mat); m.castShadow = true;
+    const o = new THREE.Group(); o.position.set(lb + .02, Y0 + H * .5, -.05 - i * .07); o.add(m); g.add(o); return { o, m, base: geoT.attributes.position.array.slice() }; });
+  return { g, tails, H, offPoly, BS, BT, ZM, FZ };
+}
+function buildFit(M, shape) {
+  const band = fitBand(shape); M.bodyG.add(band.g);
+  const chrome = new THREE.MeshPhysicalMaterial({ color: '#DADFE7', metalness: 1, roughness: .18 }), coral = new THREE.MeshPhysicalMaterial({ color: '#E4796F', roughness: .38, clearcoat: .6, clearcoatRoughness: .2 }),
+    rub = new THREE.MeshPhysicalMaterial({ color: '#1B2130', roughness: .7, clearcoat: .2 }), white = new THREE.MeshPhysicalMaterial({ color: '#F4F1EC', roughness: .35, clearcoat: .6 });
+  // barra apoiada no topo do pico da esquerda (coordenadas do corpo, então acompanha cada movimento sem deformar nada)
+  const bar = new THREE.Group(); const BX = 0, BY = .655, BL = 2.36, halves = [];
+  for (const sd of [-1, 1]) { const hg = new THREE.Group(); bar.add(hg); halves.push(hg);
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, BL / 2, 32), chrome); rod.rotation.z = Math.PI / 2; rod.position.x = sd * BL / 4; rod.castShadow = true; hg.add(rod);
+    const grip = new THREE.Mesh(new THREE.CylinderGeometry(.036, .036, .5, 32), new THREE.MeshPhysicalMaterial({ color: '#B9C0CC', metalness: 1, roughness: .45 })); grip.rotation.z = Math.PI / 2; grip.position.x = sd * .45; hg.add(grip);
+    [[.92, .3, .075, coral], [1.005, .24, .06, coral], [1.08, .16, .05, white]].forEach(([x, r, w, m]) => { const p = new THREE.Mesh(new THREE.CylinderGeometry(r, r, w, 64), m); p.rotation.z = Math.PI / 2; p.position.x = sd * x; p.castShadow = true; hg.add(p);
+      const hub = new THREE.Mesh(new THREE.TorusGeometry(r * .78, .008, 8, 64), new THREE.MeshPhysicalMaterial({ color: '#FFFFFF', transparent: true, opacity: .35 })); hub.rotation.y = Math.PI / 2; hub.position.x = sd * (x + w / 2 + .001); hg.add(hub); });
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(.055, .055, .05, 32), chrome); col.rotation.z = Math.PI / 2; col.position.x = sd * 1.14; hg.add(col); }
+  bar.position.set(BX, BY, 0); bar.visible = false; M.bodyG.add(bar); bar.userData.halves = halves;
+  // número de peito da corrida, preso no losango de baixo à direita
+  const bibT = labelTex(260, 180, (x, w, h) => { x.fillStyle = '#FBFAF7'; x.beginPath(); x.roundRect(4, 4, w - 8, h - 8, 16); x.fill(); x.fillStyle = '#E4796F'; x.fillRect(4, 26, w - 8, 30);
+    x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; zfont(x, 18, 600); x.fillText('L I T T L E   B L U E', w / 2, 42); x.fillStyle = '#1D2A40'; zfont(x, 92); x.fillText('365', w / 2, 118);
+    x.fillStyle = '#9AA4B4'; for (const [px, py] of [[20, 18], [w - 20, 18], [20, h - 18], [w - 20, h - 18]]) { x.beginPath(); x.arc(px, py, 5, 0, Math.PI * 2); x.fill(); } });
+  const bibG = new THREE.PlaneGeometry(.27, .187, 16, 4); { const pa = bibG.attributes.position; for (let i = 0; i < pa.count; i++) pa.setZ(i, .006 * Math.cos(pa.getX(i) / .27 * Math.PI)); bibG.computeVertexNormals(); }
+  const bib = new THREE.Mesh(bibG, new THREE.MeshPhysicalMaterial({ map: bibT, roughness: .7, sheen: .3 })); bib.position.set(.25, -.27, M.FZ + .006); bib.rotation.z = -.06; bib.castShadow = true; bib.visible = false; M.bodyG.add(bib);
+  // toalha felpuda sobre o pico da direita: passa por cima da quina e cai na frente e atrás, seguindo a superfície
+  const towel = (() => { const { offPoly, BS, BT, ZM, FZ } = band, pts = shape.pts, n = pts.length;
+    const topAt = (x, d) => { const P = offPoly(d); let best = -9; for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n]; if ((a[0] - x) * (b[0] - x) < 0) { const y = a[1] + (x - a[0]) * (b[1] - a[1]) / (b[0] - a[0]); if (y > best && y < .6) best = y; } } return best; };
+    const XA = .46, XB = .7, YB = -.13, TT = .035, Bq = 12, Kf = 14, path = g => { const L = []; // (x) => lista de [y, z] da frente embaixo até o verso embaixo
+      return x => { const P = [], yt = topAt(x, 0); for (let i = 0; i <= Kf; i++) P.push([YB + (yt - YB) * i / Kf, FZ + g]);
+        for (let k = 1; k <= Bq; k++) { const a = k / Bq * Math.PI / 2; P.push([topAt(x, BS * Math.sin(a)) + g * Math.sin(a), ZM + (BT + g) * Math.cos(a)]); }
+        for (let k = 1; k <= Bq; k++) { const a = Math.PI / 2 + k / Bq * Math.PI / 2; P.push([topAt(x, BS * Math.sin(a)) + g * Math.sin(a), -ZM + (BT + g) * Math.cos(a)]); }
+        for (let i = 1; i <= Kf; i++) P.push([yt + (YB + .06 - yt) * i / Kf, -FZ - g]); return P; }; };
+    const R = 16, ring = []; for (let j = 0; j < R; j++) { const th = j / R * Math.PI * 2, c = Math.cos(th), sn = Math.sin(th); ring.push([(XA + XB) / 2 + (XB - XA) / 2 * Math.sign(c) * Math.pow(Math.abs(c), .25), TT * (.5 + .5 * Math.sign(sn) * Math.pow(Math.abs(sn), .5)) - .004]); }
+    const cols = ring.map(([x, g]) => path(g)(x)), Mq = cols[0].length, pos = [], uv = [], idx = [];
+    for (let i = 0; i < Mq; i++) for (let j = 0; j < R; j++) { const [y, z] = cols[j][i], x = ring[j][0]; const fr = i <= Kf ? (1 - i / Kf) : (i >= Mq - Kf - 1 ? (i - (Mq - Kf - 1)) / Kf : 0), wav = (.012 * Math.sin((x - XA) / (XB - XA) * Math.PI * 3) + .006 * Math.sin(x * 70)) * fr; pos.push(x, y, z + wav); uv.push((x - XA) / (XB - XA), i / (Mq - 1)); }
+    for (let i = 0; i < Mq - 1; i++) for (let j = 0; j < R; j++) { const a = i * R + j, b = (i + 1) * R + j, c = (i + 1) * R + (j + 1) % R, d = i * R + (j + 1) % R; idx.push(a, b, d, b, c, d); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+    const tt = canvasTex(128, 512, (x, w, h) => { x.fillStyle = '#F6F3EE'; x.fillRect(0, 0, w, h); x.fillStyle = '#E4796F'; x.fillRect(0, h * .07, w, h * .035); x.fillRect(0, h * .125, w, h * .012); x.fillRect(0, h * .875, w, h * .012); x.fillRect(0, h * .895, w, h * .035);
+      for (let i = 0; i < 4000; i++) { x.fillStyle = `rgba(${Math.random() < .5 ? '255,255,255' : '90,80,70'},${.06 + Math.random() * .08})`; x.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5); } });
+    tt.flipY = false;
+    const terry = canvasTex(128, 128, (x, w, h) => { const im = x.createImageData(w, h); for (let i = 0; i < w * h; i++) { const v = 128 + (Math.random() - .5) * 200; im.data.set([v, v, v, 255], i * 4); } x.putImageData(im, 0, 0); }); terry.wrapS = terry.wrapT = THREE.RepeatWrapping; terry.repeat.set(2, 6);
+    const m = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ map: tt, roughness: .95, sheen: 1, sheenRoughness: .9, sheenColor: '#FFFFFF', bumpMap: terry, bumpScale: 2.5, side: THREE.DoubleSide })); m.castShadow = m.receiveShadow = true; m.visible = false; M.bodyG.add(m); return m; })();
+
+  // gota de suor perto da têmpora direita
+  const drop = new THREE.Mesh(new THREE.SphereGeometry(.032, 32, 24), new THREE.MeshPhysicalMaterial({ color: '#CFE6FF', roughness: .05, transmission: .6, thickness: .05, clearcoat: 1, ior: 1.33 }));
+  drop.scale.set(1, 1.35, .8); drop.position.set(.31, .1, M.FZ + .02); drop.visible = false; M.bodyG.add(drop);
+  // cena 3: halteres no chão (o pequeno e o "pesado demais"), em px de tela
+  const g = new THREE.Group(); g.scale.setScalar(U);
+  const dumb = (r, L, col) => { const o = new THREE.Group(); const h = new THREE.Mesh(new THREE.CylinderGeometry(r * .28, r * .28, L, 24), chrome); h.rotation.z = Math.PI / 2; o.add(h);
+    for (const sd of [-1, 1]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(r, r, L * .34, 6), col); b.rotation.z = Math.PI / 2; b.rotation.x = Math.PI / 6; b.position.x = sd * L * .62; b.castShadow = true; o.add(b); } return o; };
+  const dbS = dumb(34, 120, coral); dbS.position.set(1340 - 960 - 250, 540 - BASE_Y + 34, 120); dbS.rotation.y = .5; g.add(dbS);
+  const dbB = dumb(78, 230, rub); dbB.position.set(1340 - 960 + 260, 540 - BASE_Y + 78, -40); dbB.rotation.y = -.35; g.add(dbB);
+  g.visible = false;
+  return { g, band, bar, drop, bib, towel };
+}
+function applyFit(F, t, P) {
+  const sc = Math.min(2, Math.floor(t / 4)), lt = t - sc * 4;
+  F.bar.visible = sc === 2; F.towel.visible = sc === 2; F.g.visible = sc === 2; F.bib.visible = sc === 1;
+  if (sc === 2) { const k = (t - REP0 + REPP * 10) % REPP, v = Math.sin(clamp(k / .8) * Math.PI) * (k < .8 ? 1 : 0) - .7 * Math.sin(clamp((k - 1.05) / .6) * Math.PI) * (k > 1.05 && k < 1.65 ? 1 : 0), ring = .5 * Math.exp(-3 * Math.max(0, k - .8)) * Math.sin(Math.max(0, k - .8) * 22) * (k > .8 ? 1 : 0);
+    F.bar.userData.halves.forEach((h, i) => { h.rotation.z = (i ? -1 : 1) * (.035 * v + .02 * ring); }); }
+  const dk = ((t - 8.6) / 1.4) % 1; F.drop.visible = sc === 2 && t > 8.6; F.drop.position.y = .12 - .1 * eio(dk); F.drop.material.opacity = 1;
+  // pontas do nó: ondulam (mais rápido na corrida, quando o vento pega)
+  const sp = sc === 1 ? 9 : 2.2, amp = sc === 1 ? .05 : .018;
+  F.band.tails.forEach((tl, i) => { tl.o.rotation.z = sc === 1 ? -.08 + i * .2 : .62 + i * .32; tl.o.rotation.y = -.45 - i * .25; const a = tl.m.geometry.attributes.position, b = tl.base;
+    for (let k = 0; k < a.count; k++) { const x = b[k * 3]; a.setZ(k, b[k * 3 + 2] + amp * Math.sin(-x * 14 - t * sp + i) * (-x / .42)); a.setY(k, b[k * 3 + 1] - (sc === 1 ? 0 : .3) * x * x); } a.needsUpdate = true; tl.m.geometry.computeVertexNormals(); });
+}
+// cenário da cama vista de cima (px, origem na base do personagem deitado), garrafinha e anilhas gigantes
+function buildMov(M, shape) {
+  const F = buildFit(M, shape), bed = new THREE.Group(); F.bedG = bed;
+  const TOP = -134; // tampo do colchão logo atrás das costas do personagem
+  // colchão Zissou (matelassê) com vivo nas bordas
+  { const W = 1560, Dp = 1080, H = 170, PU = 18, { geo, loop } = softBox(W, Dp, H, PU, 7, .03), quilt = M.bodyMat.clone();
+    ['map', 'bumpMap'].forEach(k => { if (quilt[k]) { quilt[k] = quilt[k].clone(); quilt[k].repeat.set(.0105, .0105); quilt[k].needsUpdate = true; } });
+    const pipe = new THREE.MeshPhysicalMaterial({ color: '#F4F2EE', roughness: .4, sheen: 1, sheenColor: '#fff' }), m = new THREE.Group(); m.add(new THREE.Mesh(geo, quilt));
+    [H / 2 - 8, -H / 2 + 8].forEach(y => m.add(new THREE.Mesh(new THREE.TubeGeometry(loop(y, 1), 400, 6, 8, true), pipe)));
+    m.rotation.x = Math.PI / 2; m.position.set(30, 150, TOP - H / 2 - PU); m.traverse(o => { if (o.isMesh) { o.receiveShadow = true; o.castShadow = true; } }); bed.add(m); }
+  // travesseiro Zissou (foto do produto) sob a cabeça
+  { const pil = makePillow(shape), g = new THREE.Group(); g.add(pil); g.rotation.x = Math.PI / 2; g.scale.setScalar(1.28); g.position.set(-40, 450, TOP + 56 * 1.28 + 2); pil.traverse(o => { if (o.isMesh) { o.receiveShadow = true; o.castShadow = true; } }); bed.add(g); }
+  // coberta de tricô ardósia com barra creme dobrada, que cobre o corpo do queixo para baixo e cai pelas laterais
+  { const BW = 1660, BH = 720, cx = 30, cy = -242, geo = new THREE.PlaneGeometry(BW, BH, 150, 64), pa = geo.attributes.position;
+    const sbox = (x, y) => { const qx = Math.abs(x) - 215, qy = Math.abs(y - 45) - 45; return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - 80; };
+    for (let i = 0; i < pa.count; i++) { const x = pa.getX(i) + cx, y = pa.getY(i) + cy, d = sbox(x, y), h = 1 - THREE.MathUtils.smoothstep(d, -10, 95);
+      let z = TOP + 12 + (150 - TOP - 12) * h + 7 * Math.sin(x * .021 + y * .011) + 12 * Math.sin((x + y * .6) * .014) * h * (1 - h) * 4;
+      const ex = Math.abs(x - 30) - 770; if (ex > 0) z -= ex * 1.6; pa.setZ(i, z); }
+    geo.computeVertexNormals();
+    const tex = canvasTex(512, 256, (x, w, h) => { x.fillStyle = '#56698A'; x.fillRect(0, 0, w, h); x.fillStyle = '#EEE8DF'; x.fillRect(0, 0, w, h * .13); x.fillStyle = '#E4796F'; x.fillRect(0, h * .13, w, h * .012); });
+    tex.flipY = true; const knit = knitTex().clone(); knit.repeat.set(13, 6); knit.needsUpdate = true;
+    const mat = new THREE.MeshPhysicalMaterial({ map: tex, roughness: .95, sheen: 1, sheenRoughness: .7, sheenColor: '#C9D5EA', bumpMap: knit, bumpScale: 1.4, side: THREE.DoubleSide });
+    const bl = new THREE.Mesh(geo, mat); bl.position.set(cx, cy, 0); bl.castShadow = bl.receiveShadow = true;
+    // borda superior enrolada (dá espessura à dobra)
+    const top = [], yT = BH / 2; for (let i = 0; i <= 120; i++) { const x = -BW / 2 + BW * i / 120, X = x + cx, Y = yT + cy, d = sbox(X, Y), h = 1 - THREE.MathUtils.smoothstep(d, -10, 95); let z = TOP + 12 + (150 - TOP - 12) * h + 7 * Math.sin(X * .021 + Y * .011); const ex = Math.abs(X - 30) - 770; if (ex > 0) z -= ex * 1.6; top.push(new THREE.Vector3(x, yT, z)); }
+    const roll = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(top), 300, 11, 10, false), new THREE.MeshPhysicalMaterial({ color: '#EEE8DF', roughness: .9, sheen: 1, sheenColor: '#fff', bumpMap: knit, bumpScale: 2 }));
+    roll.castShadow = true; const blG = new THREE.Group(); blG.add(bl); bl.add(roll); bed.add(blG); F.blanket = blG; }
+  // celular sobre o colchão, ao lado do travesseiro: tela de alarme (06:00) e, à noite, apagado
+  { const ph = new THREE.Group(), sh = new THREE.Shape(), w = 150, h = 300, r = 26; sh.moveTo(-w / 2 + r, -h / 2); sh.lineTo(w / 2 - r, -h / 2); sh.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r); sh.lineTo(w / 2, h / 2 - r); sh.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2); sh.lineTo(-w / 2 + r, h / 2); sh.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r); sh.lineTo(-w / 2, -h / 2 + r); sh.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
+    const body = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 14, bevelEnabled: true, bevelThickness: 3, bevelSize: 3, bevelSegments: 4 }), new THREE.MeshPhysicalMaterial({ color: '#1C212B', roughness: .3, metalness: .5, clearcoat: 1 })); body.castShadow = true; ph.add(body);
+    const scr = on => labelTex(136, 286, (x, W, H) => { const gr = x.createLinearGradient(0, 0, 0, H); if (on) { gr.addColorStop(0, '#F6B36F'); gr.addColorStop(.55, '#E4796F'); gr.addColorStop(1, '#5A7196'); } else { gr.addColorStop(0, '#07090E'); gr.addColorStop(1, '#0B0F17'); }
+      x.fillStyle = gr; x.beginPath(); x.roundRect(0, 0, W, H, 18); x.fill(); x.textAlign = 'center'; x.fillStyle = on ? '#fff' : 'rgba(160,175,205,.55)'; zfont(x, on ? 44 : 30); x.fillText(on ? '06:00' : '22:30', W / 2, on ? 92 : 80); zfont(x, 13, 600); x.fillText(on ? 'BOM DIA, LITTLE BLUE' : 'MODO DESCANSO', W / 2, on ? 118 : 104);
+      if (on) { x.fillStyle = 'rgba(255,255,255,.92)'; x.beginPath(); x.roundRect(18, H - 74, W - 36, 44, 22); x.fill(); x.fillStyle = '#E4796F'; zfont(x, 15); x.fillText('HORA DE SE MEXER', W / 2, H - 46); } });
+    const sOn = scr(true), sOff = scr(false), screen = new THREE.Mesh(new THREE.PlaneGeometry(136, 286), new THREE.MeshBasicMaterial({ map: sOn, toneMapped: false, transparent: true })); screen.position.z = 17.6; ph.add(screen);
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(520, 640), new THREE.MeshBasicMaterial({ map: radial([[0, 'rgba(255,170,120,.55)'], [1, 'rgba(255,170,120,0)']]), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); glow.position.z = -1; ph.add(glow);
+    ph.position.set(560, 360, TOP + 4); ph.rotation.z = .2; bed.add(ph); F.phone = { g: ph, screen, sOn, sOff, glow }; }
+  // a faixa, tirada e deixada sobre a cama (à noite)
+  { const fm = F.band.g.children[0].material, ring = new THREE.Mesh(new THREE.TorusGeometry(64, 12, 16, 64), fm); ring.scale.set(1, .72, .35); ring.position.set(-560, 330, TOP + 8); ring.rotation.z = .4; ring.castShadow = true; bed.add(ring); F.bandOff = ring; }
+  bed.visible = false; bed.scale.setScalar(U);
+  // garrafinha de água (cena do respiro), em px de tela
+  { const g = new THREE.Group(); g.scale.setScalar(U); const prof = [[0, 0], [44, 0], [52, 10], [52, 168], [47, 196], [31, 222], [27, 236], [27, 250]].map(([r, y]) => new THREE.Vector2(r, y));
+    const bodyB = new THREE.Mesh(new THREE.LatheGeometry(prof, 64), new THREE.MeshPhysicalMaterial({ color: '#E8F1FF', roughness: .08, transmission: .85, thickness: 30, ior: 1.4, clearcoat: 1, transparent: true, opacity: .9 }));
+    const water = new THREE.Mesh(new THREE.LatheGeometry(prof.slice(0, 4).map(v => new THREE.Vector2(Math.max(0, v.x - 4), Math.min(v.y, 140))), 48), new THREE.MeshPhysicalMaterial({ color: '#8EC1F2', roughness: .1, transmission: .5, thickness: 20, transparent: true, opacity: .75 }));
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(30, 30, 40, 48), new THREE.MeshPhysicalMaterial({ color: '#E4796F', roughness: .35, clearcoat: .6 })); cap.position.y = 268;
+    const lbl = new THREE.Mesh(new THREE.CylinderGeometry(53, 53, 70, 64, 1, true), new THREE.MeshPhysicalMaterial({ map: labelTex(256, 64, (x, w, h) => { x.fillStyle = '#F6F2EC'; x.fillRect(0, 0, w, h); x.fillStyle = '#5A7196'; x.textAlign = 'center'; x.textBaseline = 'middle'; zfont(x, 26); x.fillText('ZISSOU', w * .5, h / 2); }), roughness: .5 })); lbl.position.y = 95;
+    const bt = new THREE.Group(); [bodyB, water, cap, lbl].forEach(o => { o.castShadow = true; bt.add(o); }); bt.position.set(1310 - 960, 540 - BASE_Y, 60); g.add(bt); g.visible = false; F.bottle = { g, bt }; }
+  // anilhas gigantes (a piada do "peso")
+  F.giants = F.bar.userData.halves.map((hg, i) => { const sd = i ? 1 : -1, o = new THREE.Group(); o.position.x = sd * 1.3;
+    const ext = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .34, 24), new THREE.MeshPhysicalMaterial({ color: '#DADFE7', metalness: 1, roughness: .18 })); ext.rotation.z = Math.PI / 2; ext.position.x = -sd * .1; o.add(ext);
+    const pl = new THREE.Mesh(new THREE.CylinderGeometry(.6, .6, .17, 72), new THREE.MeshPhysicalMaterial({ color: '#1B2130', roughness: .7, clearcoat: .25 })); pl.rotation.z = Math.PI / 2; pl.castShadow = true; o.add(pl);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(.5, .018, 10, 72), new THREE.MeshPhysicalMaterial({ color: '#E4796F', roughness: .4 })); rim.rotation.y = Math.PI / 2; rim.position.x = sd * .09; o.add(rim);
+    const lab = new THREE.Mesh(new THREE.PlaneGeometry(.5, .25), new THREE.MeshBasicMaterial({ map: labelTex(200, 100, (x, w, h) => { x.fillStyle = '#F3F1EE'; x.textAlign = 'center'; x.textBaseline = 'middle'; zfont(x, 64); x.fillText('200', w / 2, h / 2 + 4); }), transparent: true, toneMapped: false }));
+    lab.position.set(sd * .088, .22, 0); lab.rotation.y = sd * Math.PI / 2; o.add(lab); o.visible = false; hg.add(o); return o; });
+  return F;
+}
+function applyMov(F, t, P) {
+  const n = mvScene(t), C = MVC;
+  // personagem: acessórios por cena
+  const bandOn = n >= 2 && n <= 5; F.band.g.visible = bandOn;
+  if (n === 2) { const k = clamp((t - C.s2 - .05) / .33); F.band.g.position.y = 1.5 * (1 - eo(k)) + (k >= 1 ? .03 * Math.exp(-(t - C.s2 - .38) * 9) * Math.sin((t - C.s2 - .38) * 30) : 0); F.band.g.rotation.z = .12 * (1 - eo(k)); } else { F.band.g.position.y = 0; F.band.g.rotation.z = 0; }
+  F.bib.visible = n === 3; F.bar.visible = n === 4; F.towel.visible = n === 4; F.g.visible = n === 4; F.bottle.g.visible = n === 5;
+  const sp = n === 3 ? 9 : 2.2, amp = n === 3 ? .05 : .018;
+  F.band.tails.forEach((tl, i) => { tl.o.rotation.z = n === 3 ? -.08 + i * .2 : .62 + i * .32; tl.o.rotation.y = -.45 - i * .25; const a = tl.m.geometry.attributes.position, b = tl.base;
+    for (let k = 0; k < a.count; k++) { const x = b[k * 3]; a.setZ(k, b[k * 3 + 2] + amp * Math.sin(-x * 14 - t * sp + i) * (-x / .42)); a.setY(k, b[k * 3 + 1] - (n === 3 ? 0 : .3) * x * x); } a.needsUpdate = true; tl.m.geometry.computeVertexNormals(); });
+  // força: flexão da barra a cada repetição; anilhas gigantes entram no "peso" e somem
+  if (n === 4) { let v = 0, ring = 0; for (const [r0, rp] of MV_REPS) { const k = t - r0; if (k < 0 || k > rp + 1) continue; v += (k < .7 ? Math.sin(k / .7 * Math.PI) : 0) - .7 * (k > .95 && k < 1.45 ? Math.sin((k - .95) / .5 * Math.PI) : 0); if (k > .7) ring += .5 * Math.exp(-3 * (k - .7)) * Math.sin((k - .7) * 22); }
+    const [g0, g1] = MV_GIANT, gin = backO(clamp((t - g0) / .25)), gout = clamp((t - g1) / .18), gs = gin * (1 - gout);
+    F.giants.forEach((o, i) => { o.visible = gs > .01; o.scale.setScalar(Math.max(.001, gs)); o.position.y = gout * .6; });
+    const heavy = clamp((t - g0) / .2) * (1 - eio(clamp((t - g1) / .2))), rel = t > g1 ? .9 * Math.exp(-4 * (t - g1)) * Math.sin((t - g1) * 26) : 0;
+    F.bar.userData.halves.forEach((h, i) => { h.rotation.z = (i ? -1 : 1) * (.035 * v + .02 * ring + .12 * heavy + .03 * rel + .006 * heavy * Math.sin(t * 30)); });
+    const dk = ((t - C.s4 - .9) / 1.3) % 1; F.drop.visible = t > C.s4 + .9; F.drop.position.y = .12 - .1 * eio(dk); }
+  else F.drop.visible = false;
+  if (n === 5) { const k = backO(clamp((t - C.agua + .05) / .45)); F.bottle.bt.scale.setScalar(Math.max(.001, k)); F.bottle.bt.rotation.z = .05 * Math.sin(t * 2) * (1 - clamp((t - C.agua - .6) / 1)); }
+  // cama vista de cima: acompanha a "câmera" (posição e escala), coberta sobe na noite
+  const bedOn = n === 1 || n >= 6; F.bedG.visible = bedOn;
+  if (bedOn) { const k = (P.bcz * P.zoom) / (.9 * .9); F.bedG.scale.setScalar(U * k); F.bedG.position.set(wx(960 + P.bjx), wy(BASE_Y - P.bjy + 2.5 * Math.sin(t * 1.3) * 0), 0);
+    F.blanket.position.y = n === 6 ? -820 * (1 - eio(clamp((t - C.s6 - 1.25) / .85))) : 0;
+    const on = n === 1; F.phone.screen.material.map = on ? F.phone.sOn : F.phone.sOff; F.phone.glow.visible = on;
+    const buzz = on && ((t > .55 && t < 1.25) || (t > 1.6 && t < 2.1)) ? 1 : 0; F.phone.g.position.x = 560 + buzz * 3 * Math.sin(t * 190); F.phone.g.rotation.z = .2 + buzz * .02 * Math.sin(t * 160);
+    F.phone.glow.material.opacity = on ? .6 + .4 * clamp(1 - t / 6) : 0; F.bandOff.visible = n >= 6; }
+}
 function applyPose(M, P, t) {
+  if (M.mv) applyMov(M.mv, t, P);
+  if (M.fit) applyFit(M.fit, t, P);
   if (M.props) applyProps(M.props, t);
   if (M.dez) applyDez(M.dez, t, P);
   if (M.recado) applyRecado(M.recado, t, P);
@@ -768,9 +1062,9 @@ function Scene3D({ M, P, t }) {
     <directionalLight position={[-6.5, 3.5, -5]} intensity={4.2} color="#FF8D7E" />
     <directionalLight position={[6.5, 4, -6]} intensity={2.6} color="#BFD2FF" />
     <directionalLight position={[0, -6, 3]} intensity={.22} color="#7C8FB8" />
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, GROUND_Y, 0]} receiveShadow><planeGeometry args={[20, 20]} /><shadowMaterial opacity={.35} /></mesh>
+    {!(M.mv && M.mv.bedG.visible) && <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, GROUND_Y, 0]} receiveShadow><planeGeometry args={[20, 20]} /><shadowMaterial opacity={.35} /></mesh>}
     {(M.dez || M.recado) && <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, GROUND_Y - .002, 0]} renderOrder={-1}><planeGeometry args={[60, 60]} /><meshBasicMaterial colorWrite={false} /></mesh>}
-    <primitive object={M.root} />{M.props && <primitive object={M.props.g} />}{M.recado && <primitive object={M.recado.g} />}{M.dez && <primitive object={M.dez.g} />}</>);
+    <primitive object={M.root} />{M.props && <primitive object={M.props.g} />}{M.recado && <primitive object={M.recado.g} />}{M.dez && <primitive object={M.dez.g} />}{M.fit && <primitive object={M.fit.g} />}{M.mv && <><primitive object={M.mv.g} /><primitive object={M.mv.bedG} /><primitive object={M.mv.bottle.g} /></>}</>);
   return (<><Env />
     <primitive object={key} /><primitive object={key.target} />
     <ambientLight intensity={.18} />
@@ -829,7 +1123,7 @@ function Extras({ t, id, lt, P }) {
 }
 
 // legenda da reação (abaixo do mascote)
-function SpeechCaption({ t, F, fadeAt }) {
+function SpeechCaption({ t, F, fadeAt, top = 952, size = 60 }) {
   let words = []; let cur = null; const show = F.show || {};
   if (F.words) words = F.words.map(w => ({ ...w }));
   else F.chars.forEach((ch, i) => { if (ch === ' ') { cur = null; return; } if (!cur) { cur = { txt: '', a: F.t0 + F.start[i] }; words.push(cur); } cur.txt += ch; cur.b = F.t0 + F.end[i]; });
@@ -837,7 +1131,7 @@ function SpeechCaption({ t, F, fadeAt }) {
   words.forEach(w => { w.txt = show[w.txt] || w.txt; ph.push(w); n += w.txt.length + 1; if (/[.!?:]$/.test(w.txt) || (/,$/.test(w.txt) && n >= 28) || n >= 50) { phrases.push(ph); ph = []; n = 0; } }); if (ph.length) phrases.push(ph);
   return <>{phrases.map((p, j) => { const a = p[0].a - .12, b = j < phrases.length - 1 ? phrases[j + 1][0].a - .15 : Math.min(fadeAt, p[p.length - 1].b + .6);
     const ko = eio(pr(t, b - .2, .25)); if (t < a - .3 || ko >= 1) return null;
-    return <Center key={j} top={952} style={font(60, 700, { color: TH.title })}>{p.map((w, i) => { const k = eo5(pr(t, w.a - .06, .25)), on = t >= w.a - .03 && t <= w.b + .1;
+    return <Center key={j} top={top} style={font(size, 700, { color: TH.title })}>{p.map((w, i) => { const k = eo5(pr(t, w.a - .06, .25)), on = t >= w.a - .03 && t <= w.b + .1;
       return <span key={i} style={{ display: 'inline-block', marginRight: '.24em', opacity: clamp(k * 1.3) * (1 - ko), transform: `translateY(${(1 - k) * 20}px)`, color: on ? TH.hi : TH.title, filter: `blur(${(1 - k) * 8 + ko * 6}px)` }}>{w.txt}</span>; })}</Center>; })}</>;
 }
 // fundo da apresentação: malha do colchão (pontos em "Z") no azul da marca, acende com a luz
@@ -910,6 +1204,91 @@ const DZRow = ({ t, t0, t1 = 1e9, y, label, value, sub, subAt, warn }) => { cons
     {sub && <div style={font(28, 600, { color: '#F6A39A', marginTop: 6, opacity: ks, transform: `translateY(${(1 - ks) * 10}px)` })}>{sub}</div>}</div></Rise>; };
 const Pill = ({ t, t0, t1, x, txt }) => <Rise t={t} t0={t0} t1={t1} d={.5} dy={14}><div style={{ position: 'absolute', left: x - 200, width: 400, top: 120, display: 'flex', justifyContent: 'center' }}>
   <div style={{ padding: '14px 30px', borderRadius: 50, border: '2px solid rgba(240,138,128,.65)', background: 'rgba(228,121,111,.12)', ...font(34, 700, { color: '#F6C2BB', whiteSpace: 'nowrap' }) }}>{txt}</div></div></Rise>;
+// em movimento: cenários 2D (pista de corrida em perspectiva e piso de academia) e textos da direita
+const FitTrack = ({ t, k }) => { if (k <= 0) return null; const off = (t * 1400) % 360;
+  return <div style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, opacity: k }}>
+    {/* arquibancada e refletores ao fundo, desfocados */}
+    {[300, 760, 1220, 1680].map((x, i) => <div key={i} style={{ position: 'absolute', left: x - 90, top: 40, width: 180, height: 180, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(255,246,230,.55), rgba(255,246,230,0))', filter: 'blur(6px)' }} />)}
+    <div style={{ position: 'absolute', left: 0, top: 330, width: 1920, height: 300, background: `repeating-linear-gradient(90deg, rgba(60,80,120,.35) 0 22px, rgba(30,42,66,.35) 22px 44px)`, backgroundPosition: `${-(t * 260) % 44}px 0`, filter: 'blur(5px)', WebkitMaskImage: 'linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.9) 45%, rgba(0,0,0,0))' }} />
+    <div style={{ position: 'absolute', left: 0, top: BASE_Y - 120, width: 1920, height: 1080 - BASE_Y + 120, perspective: 700, perspectiveOrigin: '50% 0%', overflow: 'hidden', WebkitMaskImage: 'linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,1) 22%)' }}>
+      <div style={{ position: 'absolute', left: -1500, top: 0, width: 4920, height: 1400, transformOrigin: '50% 0%', transform: 'rotateX(74deg)',
+        background: `repeating-linear-gradient(90deg, rgba(255,255,255,0) 0 300px, rgba(255,255,255,.5) 300px 312px, rgba(255,255,255,0) 312px 360px), repeating-linear-gradient(180deg, #B8564A 0 230px, #F3EDE6 230px 242px), #B8564A`,
+        backgroundPosition: `${-off}px 0, 0 0` }} />
+      <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(11,17,29,.85), rgba(11,17,29,.15) 40%, rgba(11,17,29,.55))' }} />
+    </div>
+    {/* linhas de velocidade atrás do personagem */}
+    {Array.from({ length: 9 }, (_, i) => { const y = 330 + i * 46, ph = (t * 2.2 + i * .37) % 1, x = 960 + FJX - 260 - ph * 520;
+      return <div key={i} style={{ position: 'absolute', left: x - 220, top: y, width: 220 + 80 * (i % 3), height: 4, borderRadius: 2, background: 'linear-gradient(90deg, rgba(220,230,250,0), rgba(220,230,250,.55))', opacity: 1 - ph }} />; })}
+  </div>; };
+const FitGym = ({ k }) => { if (k <= 0) return null;
+  return <div style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, opacity: k }}>
+    <div style={{ position: 'absolute', left: 0, top: BASE_Y - 30, width: 1920, height: 1080 - BASE_Y + 30, background: 'linear-gradient(180deg, #1A2232, #0D1320)' }} />
+    <div style={{ position: 'absolute', left: 0, top: BASE_Y - 30, width: 1920, height: 1080 - BASE_Y + 30, background: 'repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 2px, rgba(255,255,255,0) 2px 240px)' }} />
+    <div style={{ position: 'absolute', left: 960 + FJX - 600, top: BASE_Y - 60, width: 1200, height: 170, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(228,121,111,.16), rgba(228,121,111,0))' }} />
+    {[0, 1, 2].map(i => <div key={i} style={{ position: 'absolute', left: 1180 + i * 230, top: 120, width: 6, height: 360, borderRadius: 3, background: 'linear-gradient(180deg, rgba(200,215,245,0), rgba(200,215,245,.14), rgba(200,215,245,0))' }} />)}
+  </div>; };
+function FitFront({ t }) {
+  return <>
+    <Rise t={t} t0={.4} d={.9} dy={16}><Img src={staticFile('logo.png')} style={{ position: 'absolute', left: 96, top: 58, width: 200, opacity: .8 }} /></Rise>
+    <InfoText t={t} a={.2} b={3.8} eyebrow="MODO TREINO" title="Little Blue em movimento" big={62} top={470} sub="cuidar do corpo de dia, dormir melhor à noite" subAt={.9} />
+    <InfoText t={t} a={4.2} b={7.8} eyebrow="CORRIDA" title="30 min por dia" big={76} top={250} sub="sono mais fácil e mais profundo" subAt={4.9} />
+    <InfoText t={t} a={8.2} b={12.5} eyebrow="MUSCULAÇÃO" title="Força é cuidado" big={72} top={250} sub="sempre no seu ritmo" subAt={8.9} />
+  </>;
+}
+// ---------- em movimento (filme): cenários 2D, luz de cada cena, transições, legenda e cartela ----------
+const MvBack = ({ t, P }) => { const n = mvScene(t), C = MVC;
+  if (n === 1 || n >= 6) { const k = (P.bcz * P.zoom) / .81, ax = 960 + P.bjx, ay = BASE_Y - P.bjy;
+    return <AbsoluteFill style={{ background: '#2A1E19' }}>
+      <div style={{ position: 'absolute', left: ax - 1400 * k, top: ay - 900 * k, width: 2800 * k, height: 1800 * k, background: `repeating-linear-gradient(90deg, #3A2A22 0 ${138 * k}px, #2F221C ${138 * k}px ${140 * k}px, #36271F ${140 * k}px ${278 * k}px, #2C201A ${278 * k}px ${280 * k}px)` }} />
+      <div style={{ position: 'absolute', left: ax - 1400 * k, top: ay - 900 * k, width: 2800 * k, height: 1800 * k, background: `repeating-linear-gradient(0deg, rgba(0,0,0,.08) 0 ${2 * k}px, rgba(0,0,0,0) ${2 * k}px ${310 * k}px)` }} />
+      {/* cabeceira da cama, acima do travesseiro */}
+      <div style={{ position: 'absolute', left: ax + (30 - 800) * k, top: ay - (150 + 540 + 90) * k, width: 1600 * k, height: 110 * k, borderRadius: 18 * k, background: 'linear-gradient(180deg, #1B2638, #24324A)', boxShadow: `0 ${18 * k}px ${40 * k}px rgba(0,0,0,.45)` }} />
+    </AbsoluteFill>; }
+  if (n === 2) return <AbsoluteFill style={{ background: '#0B111D' }}>
+    <div style={{ position: 'absolute', left: 0, top: 380, width: 1920, height: 700, background: 'radial-gradient(900px 420px at 50% 100%, rgba(242,170,110,.42), rgba(228,121,111,.12) 55%, rgba(0,0,0,0) 80%)' }} />
+    <div style={{ position: 'absolute', left: 960 - 700, top: -140, width: 1400, height: 1100, background: 'conic-gradient(from 180deg at 50% 0%, rgba(205,220,250,0) 166deg, rgba(225,232,250,.16) 180deg, rgba(205,220,250,0) 194deg)', filter: 'blur(18px)' }} />
+    <div style={{ position: 'absolute', left: 0, top: BASE_Y + 30, width: 1920, height: 300, background: 'linear-gradient(180deg, rgba(60,70,100,.35), rgba(11,17,29,0))' }} /></AbsoluteFill>;
+  if (n === 3) return <AbsoluteFill style={{ background: 'linear-gradient(180deg, #0F1830 0%, #26385C 55%, #3C4F78 70%)' }}><FitTrack t={t} k={1} /></AbsoluteFill>;
+  if (n === 4) return <AbsoluteFill style={{ background: 'radial-gradient(1200px 800px at 40% 30%, #1C2740, #0B111D 70%)' }}><FitGym k={1} /></AbsoluteFill>;
+  // pôr do sol
+  return <AbsoluteFill style={{ background: 'linear-gradient(180deg, #1B2546 0%, #4A3A62 28%, #C9655E 55%, #F2A665 68%, #F6C27E 72%)' }}>
+    <div style={{ position: 'absolute', left: 1430 - 110, top: 600 - 110, width: 220, height: 220, borderRadius: '50%', background: 'radial-gradient(closest-side, #FFF1D6, #FFD39A 60%, rgba(255,200,140,0))', filter: 'blur(2px)', transform: `translateY(${(t - C.s5) * 6}px)` }} />
+    <div style={{ position: 'absolute', left: 1430 - 520, top: 600 - 300, width: 1040, height: 600, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(255,214,160,.45), rgba(255,214,160,0))' }} />
+    <svg width={1920} height={1080} style={{ position: 'absolute', left: 0, top: 0 }}><path d="M0 660 C 240 600 420 640 640 610 C 880 575 1080 640 1300 615 C 1520 590 1700 630 1920 600 L1920 1080 L0 1080 Z" fill="#3B2C45" opacity=".85" />
+      <path d="M0 700 C 300 670 560 705 900 690 C 1240 675 1560 705 1920 680 L1920 1080 L0 1080 Z" fill="#2A2034" /></svg>
+    <div style={{ position: 'absolute', left: 0, top: BASE_Y - 40, width: 1920, height: 1080 - BASE_Y + 40, background: 'linear-gradient(180deg, #2A2034, #15111D)' }} />
+    <div style={{ position: 'absolute', left: 960 - 700, top: BASE_Y - 50, width: 1400, height: 150, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(246,178,107,.22), rgba(246,178,107,0))' }} />
+  </AbsoluteFill>; };
+// luz por cima do 3D: amanhecer quente pela janela (cena 1), pôr do sol (cena 5), luar frio (cenas 6 e 7)
+const MvLight = ({ t, P }) => { const n = mvScene(t), C = MVC;
+  if (n === 1) { const dawn = eio(clamp((t - .3) / 2.2)); return <>
+    <AbsoluteFill style={{ background: '#05070C', opacity: .62 * (1 - dawn) + .08 }} />
+    <div style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, mixBlendMode: 'soft-light', opacity: .75 * dawn, filter: 'blur(26px)', background: 'linear-gradient(115deg, rgba(255,190,120,0) 16%, rgba(255,190,120,.85) 29%, rgba(255,190,120,.85) 40%, rgba(255,190,120,.25) 42.5%, rgba(255,190,120,.85) 45%, rgba(255,190,120,.85) 56%, rgba(255,190,120,0) 70%)' }} />
+    <AbsoluteFill style={{ mixBlendMode: 'multiply', background: 'rgba(255,214,180,1)', opacity: .18 * dawn }} /></>; }
+  if (n === 5) return <><AbsoluteFill style={{ mixBlendMode: 'soft-light', background: 'radial-gradient(1200px 900px at 75% 60%, rgba(255,170,90,.9), rgba(255,140,90,.2) 60%, rgba(60,40,90,.4))' }} /></>;
+  if (n >= 6) { const fin = n === 6 ? clamp((t - C.s6) / .45) : 1; return <>
+    <AbsoluteFill style={{ mixBlendMode: 'multiply', background: '#7088BE', opacity: .55 }} />
+    <div style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, mixBlendMode: 'screen', opacity: .22, filter: 'blur(26px)', background: 'linear-gradient(115deg, rgba(170,195,255,0) 20%, rgba(170,195,255,.55) 31%, rgba(170,195,255,.55) 41%, rgba(170,195,255,.15) 43.5%, rgba(170,195,255,.55) 46%, rgba(170,195,255,.55) 56%, rgba(170,195,255,0) 67%)' }} />
+    <AbsoluteFill style={{ background: '#03050A', opacity: .25 + .75 * (1 - fin) }} /></>; }
+  return null; };
+// transições: clarão no salto da cama, "chicote" (desfoque + brilho) nos cortes de ação, escuro do pôr do sol para a noite
+const mvWhip = t => { let w = 0; for (const c of [MVC.s3, MVC.s4, MVC.s5]) w = Math.max(w, 1 - Math.abs(t - c) / .13); return clamp(w); };
+const MvTrans = ({ t }) => { const C = MVC, fl = clamp(1 - Math.abs(t - (C.s2 - .03)) / .12), dk = clamp((t - (C.s6 - .45)) / .45) * (t < C.s6 ? 1 : 0);
+  return <>{fl > 0 && <AbsoluteFill style={{ background: '#FFF6EC', opacity: fl * .85 }} />}{dk > 0 && <AbsoluteFill style={{ background: '#000', opacity: dk }} />}</>; };
+function MvFront({ t }) { const C = MVC, words = MV.words.filter(w => w.a < C.s7 - .2), bars = 104;
+  const card = t >= C.s7;
+  return <>
+    {/* cartela final: lado direito, sobre o piso escuro */}
+    {card && <AbsoluteFill style={{ background: 'linear-gradient(90deg, rgba(5,8,14,0) 52%, rgba(5,8,14,.6) 70%, rgba(5,8,14,.75))', opacity: eio(clamp((t - C.s7 - .4) / 1.2)) }} />}
+    <Rise t={t} t0={C.cuida - .1} d={.7} dy={14}><div style={{ position: 'absolute', left: 1530 - 380, width: 760, top: 350, textAlign: 'center', ...font(28, 600, { color: TH.label, letterSpacing: 9 }) }}>SE CUIDA, TIME.</div></Rise>
+    <Rise t={t} t0={C.dormir - .05} d={.8} dy={22}><div style={{ position: 'absolute', left: 1530 - 380, width: 760, top: 405, textAlign: 'center', ...font(74, 700, { color: TH.title, whiteSpace: 'nowrap' }) }}>Dormir 365 noites.</div></Rise>
+    <Rise t={t} t0={C.viver - .05} d={.8} dy={22}><div style={{ position: 'absolute', left: 1530 - 380, width: 760, top: 500, textAlign: 'center', ...font(74, 700, { color: TH.hi, whiteSpace: 'nowrap' }) }}>Viver 365 dias.</div></Rise>
+    <Rise t={t} t0={C.viver + 1.1} d={.9} dy={14}><div style={{ position: 'absolute', left: 1530 - 120, width: 240, top: 640, display: 'flex', justifyContent: 'center' }}><Img src={staticFile('logo.png')} style={{ width: 210, opacity: .9 }} /></div></Rise>
+    {/* faixas de cinema e legenda dentro da faixa de baixo */}
+    <div style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: bars, background: '#000' }} />
+    <div style={{ position: 'absolute', left: 0, top: 1080 - bars, width: 1920, height: bars, background: '#000' }} />
+    {t < C.s7 && <SpeechCaption t={t} F={{ words }} fadeAt={C.s7 - .3} top={1080 - bars + 24} size={46} />}
+  </>; }
 function DZFront({ t }) {
   const C = DC, out = C.venda - .2;
   return <>
@@ -1018,14 +1397,14 @@ const Main = ({ mode, skin = 'coral', bg = 'cream', alpha = false }) => {
   useEffect(() => { (async () => {
     const f1 = new FontFace('Zona', `url(${staticFile('ZonaPro-Bold.woff2')})`, { weight: '700' }), f2 = new FontFace('Zona', `url(${staticFile('ZonaPro-SemiBold.woff2')})`, { weight: '600' });
     document.fonts.add(await f1.load()); document.fonts.add(await f2.load());
-    const shp = await (await fetch(staticFile('icon_shape.json'))).json(), m = buildMascot(shp, skin); if (mode === 'sirene') m.props = buildProps(m, shp); if (mode === 'recado') m.recado = buildRecado(m, shp); if (mode === 'dez') m.dez = buildDez(m, shp); setM(m); continueRender(handle);
+    const shp = await (await fetch(staticFile('icon_shape.json'))).json(), m = buildMascot(shp, skin); if (mode === 'sirene') m.props = buildProps(m, shp); if (mode === 'recado') m.recado = buildRecado(m, shp); if (mode === 'dez') m.dez = buildDez(m, shp); if (mode === 'fit') m.fit = buildFit(m, shp); if (mode === 'mv') m.mv = buildMov(m, shp); setM(m); continueRender(handle);
   })(); }, [handle]);
   if (!M) return null;
   const { P, id, lt } = poseAt(t, mode);
-  const DD = mode === 'fala' ? FALA.dur : mode === 'lb' ? LB.dur : mode === 'sirene' ? SI.dur : mode === 'recado' ? RD : mode === 'dez' ? DZ.dur : D, fadeIn = pr(t, 0, .35), fadeOut = 1 - pr(t, DD - .45, .45);
+  const DD = mode === 'fala' ? FALA.dur : mode === 'lb' ? LB.dur : mode === 'sirene' ? SI.dur : mode === 'recado' ? RD : mode === 'dez' ? DZ.dur : mode === 'fit' ? FD : mode === 'mv' ? MV_D : D, fadeIn = pr(t, 0, .35), fadeOut = 1 - pr(t, DD - .45, .45);
   const shH = clamp(1 - (P.hop + P.jy + Math.max(0, P.drop)) / 400), shW = 560 * (.55 + .45 * shH) * P.zoom * P.cz;
   return (
-    <AbsoluteFill style={{ background: alpha ? 'transparent' : TH.base, overflow: 'hidden' }}>
+    <AbsoluteFill style={{ background: alpha ? 'transparent' : TH.base, overflow: 'hidden', ...(mode === 'mv' && mvWhip(t) > 0 ? { filter: `blur(${10 * mvWhip(t)}px) brightness(${1 + .35 * mvWhip(t)})` } : {}) }}>
       {!alpha && <>
       <AbsoluteFill style={{ background: TH.wash }} />
       {TH.orbs && <Orbs t={t} />}
@@ -1033,9 +1412,11 @@ const Main = ({ mode, skin = 'coral', bg = 'cream', alpha = false }) => {
       {TH.cine && <AbsoluteFill style={{ opacity: mode === 'lb' || mode === 'sirene' || mode === 'dez' ? eo(pr(t, .25, 1.1)) : 1 }}><Cine t={t} /></AbsoluteFill>}
       {mode === 'sirene' && <SirenBeams t={t} P={P} />}
       {(mode === 'recado' || mode === 'dez') && <RecadoSpot t={t} P={P} />}
+      {mode === 'mv' && <MvBack t={t} P={P} />}
+      {mode === 'fit' && <><FitTrack t={t} k={t >= 4 && t < 8 ? 1 : 0} /><FitGym k={t >= 8 ? 1 : 0} />{t < 4 && <RecadoSpot t={t + 2} P={P} />}</>}
       <div style={{ position: 'absolute', left: 960 - 520, top: 140, width: 1040, height: 760, borderRadius: '50%', background: `radial-gradient(closest-side, ${TH.halo}, rgba(255,255,255,0))` }} />
       </>}
-      <div style={{ position: 'absolute', left: 960 + P.jx - shW / 2, top: BASE_Y - 24 + P.cy, width: shW, height: 50, borderRadius: '50%', background: `radial-gradient(closest-side, ${TH.sh}, rgba(0,0,0,0))`, opacity: .4 + .6 * shH }} />
+      <div style={{ position: 'absolute', left: 960 + P.jx - shW / 2, top: BASE_Y - 24 + P.cy, width: shW, height: 50, borderRadius: '50%', background: `radial-gradient(closest-side, ${TH.sh}, rgba(0,0,0,0))`, opacity: (.4 + .6 * shH) * P.sh }} />
       <AbsoluteFill>
         <ThreeCanvas width={1920} height={1080} flat shadows camera={{ fov: 30, position: [0, 0, 10], near: .1, far: 100 }} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}>
           <Scene3D M={M} P={P} t={t} />
@@ -1044,8 +1425,10 @@ const Main = ({ mode, skin = 'coral', bg = 'cream', alpha = false }) => {
       {!ADULT && <Extras t={t} id={id} lt={lt} P={P} />}
       {!ADULT && id === 'celebrando' && <Burst t={lt} t0={.95} />}
       {!alpha && <>
+      {mode === 'mv' && <MvLight t={t} P={P} />}
       {TH.cine && <AbsoluteFill style={{ background: 'radial-gradient(1400px 900px at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%)' }} />}
-      {mode === 'fala' ? <FalaCaption t={t} /> : mode === 'lb' ? <LBFront t={t} /> : mode === 'sirene' ? <SIFront t={t} P={P} /> : mode === 'recado' ? <RCFront t={t} /> : mode === 'dez' ? <DZFront t={t} /> : <Caption t={t} />}
+      {mode === 'mv' && <MvTrans t={t} />}
+      {mode === 'fala' ? <FalaCaption t={t} /> : mode === 'lb' ? <LBFront t={t} /> : mode === 'sirene' ? <SIFront t={t} P={P} /> : mode === 'recado' ? <RCFront t={t} /> : mode === 'dez' ? <DZFront t={t} /> : mode === 'fit' ? <FitFront t={t} /> : mode === 'mv' ? <MvFront t={t} /> : <Caption t={t} />}
       <Grain frame={frame} />
       <AbsoluteFill style={{ background: '#000', opacity: 1 - fadeIn * fadeOut }} />
       </>}
@@ -1069,3 +1452,9 @@ export const Recado = ({ alpha = false }) => <AbsoluteFill style={{ background: 
 
 export const DZ_DUR = DZ.dur;
 export const Dezembro = ({ audio = true }) => <AbsoluteFill style={{ background: '#000' }}>{audio && <Audio src={staticFile('dz_mix.wav')} />}<Main mode="dez" skin="porcelana" bg="noite" /></AbsoluteFill>;
+
+export const FIT_DUR = FD;
+export const EmMovimento = () => <AbsoluteFill style={{ background: '#000' }}><Main mode="fit" skin="porcelana" bg="noite" /></AbsoluteFill>;
+
+export const MV_DUR = MV_D;
+export const Movimento = ({ audio = true }) => <AbsoluteFill style={{ background: '#000' }}>{audio && <Audio src={staticFile('mv_mix.wav')} />}<Main mode="mv" skin="porcelana" bg="noite" /></AbsoluteFill>;
