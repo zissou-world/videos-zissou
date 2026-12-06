@@ -271,49 +271,30 @@ REACT.recado.keys.sort((a, b) => a[0] - b[0]);
 const DC = DZ.cues, DD_ = DZ.dur, DEND = DZ.t0 + DZ.end[DZ.end.length - 1];
 const DW = (raw, n = 1) => { const h = DZ.words.filter(w => w.raw.replace(/[.,!?:]/g, '') === raw); if (!h[n - 1]) throw new Error('dz ' + raw); return h[n - 1].a; };
 const DZ_DASH = 3.5, DZ_BRAKE = 4.15, DZCZ = 1.3, DZCYZ = 470 - (BASE_Y - DZCZ * 268) + 30;
-const DZM = { mesmo: DW('mesmo'), superior: DW('superior'), inferior: DW('inferior'), fiel: DW('fiel'), bem2: DW('bem', 2), unibes: DW('Uníbes'), comp: DW('compromete') };
-REACT.dez = { len: DD_, blinks: [5.2, 9.8, 16.2, 22.6, 28.9, 34.6, 44.2, 49.1, 56.2, 62.3, 69.5, 74.8, 80.6, 87.9, 93.1, DD_ - 1.6], keys: [
-  // entrada: arrancada pela esquerda, derrapada e virada para a câmera
-  [0, { jx: -1650 }], [DZ_DASH, { jx: -1650 }], [DZ_BRAKE - .2, { jx: 40 }, 'l'], [DZ_BRAKE, { jx: 140 }, 'o'], [DZ_BRAKE + .45, { jx: 0 }, 'b'],
-  ...runHops(DZ_DASH, DZ_BRAKE - .1, 44, 3),
-  [DZ_DASH, { ry: .55, rz: -.12 }], [DZ_BRAKE - .05, { ry: .55, rz: -.12 }], [DZ_BRAKE + .08, { rz: -.26 }], [DZ_BRAKE + .28, { rz: .12, ry: -.14 }], [DZ_BRAKE + .5, { rz: -.03, ry: .04 }], [DZ_BRAKE + .65, { rz: 0, ry: 0 }],
-  [DZ_DASH, { gx: .8 }], [DZ_BRAKE + .2, { gx: .8 }], [DZ_BRAKE + .4, { gx: 0 }],
-  // "Time!": pulinho e sorriso
-  [DZ.t0 - .3, { ...SMILE }], ...hold(DZ.t0 - .05, DC.atencao - .25, { mw: .088, mc: .05 }),
-  [DZ.t0 - .05, { jy: 0 }], [DZ.t0 + .15, { jy: 32 }, 'o'], [DZ.t0 + .34, { jy: 0 }, 'i'],
-  // dormir melhor (lua à direita) e fazer o bem (coração à esquerda)
-  [DC.melhor - .1, { gx: 0, gy: 0 }], [DC.melhor + .15, { gx: .75, gy: .1 }], [DC.melhor + 1.0, { gx: .75, gy: .1 }], [DC.bem - .15, { gx: -.75, gy: .1 }], [DC.bem + 1.1, { gx: -.75, gy: .1 }], [DC.bem + 1.4, { gx: 0, gy: 0 }],
-  [DC.bem - .1, { rz: 0 }], [DC.bem + .2, { rz: .07 }], [DC.bora, { rz: 0 }],
-  // "Bora entender?": pulo e vai para a esquerda
-  [DC.bora + .1, { jx: 0 }], [DC.bora + .95, { jx: SIDE }], ...runHops(DC.bora + .1, DC.bora + .95, 52, 2), ...hold(DC.bora + .95, DC.venda - .1, { jx: SIDE }),
-  [DC.bora + .1, { ry: 0 }], [DC.bora + .25, { ry: -.4 }], [DC.bora + .7, { ry: -.4 }], [DC.bora + 1.05, { ry: .1 }], [DC.bora + 1.25, { ry: 0 }],
-  // olhares para os objetos da direita
-  ...[DC.duas, DC.cA, DC.a15, DC.cB, DC.b50, DC.seis, DC.tres, DC.troca, DC.sp, DC.confianca, DC.carteiras].flatMap(a => [[a + .05, { gx: 0, gy: 0 }], [a + .25, { gx: .7, gy: .06 }], [a + .9, { gx: .7, gy: .06 }], [a + 1.15, { gx: 0, gy: 0 }]]),
-  // "Mas atenção": sério; "nunca": balança dizendo não
+const DZM = { oport: DW('oportunidade'), mesmo: DW('mesmo'), superior: DW('superior'), inferior: DW('inferior'), fiel: DW('fiel'), bem2: DW('bem', 2), unibes: DW('Uníbes'), comp: DW('compromete') };
+REACT.dez = { len: DD_, blinks: [5.6, 9.8, 16.2, 22.6, 28.9, 34.6, 44.2, 49.1, 56.2, 61.3, 67.5, 72.8, 79.6, 86.9, 91.1, 97.5], keys: [
+  // recado importante: luz de palco, sobe atrás da bancada e a câmera vai para a esquerda
+  ...hold(0, DD_, { zoom: .74 }), [0, { jy: -460 }], [.9, { jy: -460 }], [1.5, { jy: RJY + 18 }, 'o'], [1.8, { jy: RJY }, 'i'], ...hold(1.8, DD_, { jy: RJY }),
+  [0, { jx: 0 }], [1.9, { jx: 0 }], [2.7, { jx: RSIDE }], ...hold(2.7, DD_, { jx: RSIDE }),
+  [1.9, { ry: 0 }], [2.1, { ry: -.25 }], [2.55, { ry: -.1 }], [2.85, { ry: 0 }],
+  [1.4, { ...CALM }], [2.2, { ba: .1, lt: .06 }], [DC.recado + .5, { ba: .1, lt: .06 }], [DC.dezembro, { ...CALM }],
+  [1.6, { mw: .07, mc: .028 }], [2.2, { mw: .068, mc: .012 }], [DC.dezembro - .3, { mw: .068, mc: .012 }], [DC.dezembro, { ...SMILE }], ...hold(DC.dezembro + .05, DC.atencao - .25, { mw: .088, mc: .05 }),
+  [DC.recado - .05, { rx: 0 }], [DC.recado + .25, { rx: .08 }], [DC.dezembro, { rx: 0 }],
+  [DC.dezembro - .05, { hop: 0 }], [DC.dezembro + .15, { hop: 60 }, 'o'], [DC.dezembro + .36, { hop: 0 }, 'i'],
+  ...[DC.recado, DC.dezembro + 1.2, DC.melhor, DC.bem, DC.duas, DC.cA, DC.a15, DC.cB, DC.b50, DC.seis, DC.tres, DC.troca, DC.sp, DC.confianca, DC.carteiras, DC.card + .4].flatMap(a => [[a + .05, { gx: 0, gy: 0 }], [a + .25, { gx: .7, gy: .06 }], [a + .9, { gx: .7, gy: .06 }], [a + 1.15, { gx: 0, gy: 0 }]]),
+  [DC.bem - .1, { rz: 0 }], [DC.bem + .2, { rz: .06 }], [DC.bora, { rz: 0 }],
+  [DC.bora - .05, { hop: 0 }], [DC.bora + .15, { hop: 50 }, 'o'], [DC.bora + .36, { hop: 0 }, 'i'],
   [DC.atencao - .25, { ...CALM, mw: .088, mc: .05 }], [DC.atencao + .05, STERN], [DC.ex - .4, STERN], [DC.ex - .1, { ...CALM }], ...hold(DC.ex - .05, DC.ponto - .2, { mw: .085, mc: .045 }),
   [DC.nunca, { ry: 0 }], [DC.nunca + .15, { ry: .15 }], [DC.nunca + .32, { ry: -.15 }], [DC.nunca + .49, { ry: .1 }], [DC.nunca + .66, { ry: 0 }],
   [DC.atencao, { rx: 0 }], [DC.atencao + .3, { rx: .08 }], [DC.nunca + .8, { rx: .05 }], [DC.ex, { rx: 0 }],
-  // "ponto muito importante": sério de novo, inclina para frente
-  [DC.ponto - .2, { ...CALM, mw: .085, mc: .045 }], [DC.ponto + .1, STERN], [DC.logistica + 1.0, STERN], [DC.logistica + 1.3, { ...CALM }], ...hold(DC.logistica + 1.35, DC.exit, { mw: .088, mc: .05 }),
+  [DC.ponto - .2, { ...CALM, mw: .085, mc: .045 }], [DC.ponto + .1, STERN], [DC.logistica + 1.0, STERN], [DC.logistica + 1.3, { ...CALM }], ...hold(DC.logistica + 1.35, DD_, { mw: .088, mc: .05 }),
   [DC.ponto, { rx: 0 }], [DC.ponto + .35, { rx: .1 }], [DC.logistica + .9, { rx: .06 }], [DC.logistica + 1.3, { rx: 0 }],
   [DC.logistica, { ry: 0 }], [DC.logistica + .15, { ry: .12 }], [DC.logistica + .32, { ry: -.12 }], [DC.logistica + .5, { ry: 0 }],
-  // confiança: reverência suave
   [DC.palavra - .1, { rx: 0, by: .02 }], [DC.palavra + .25, { rx: .13, by: .05 }], [DC.palavra + .9, { rx: 0, by: .02 }],
-  // volta ao centro: "venda nova, cliente fiel, fazendo o bem"
-  [DC.venda - .1, { jx: SIDE }], [DC.venda + .8, { jx: 0 }], ...runHops(DC.venda - .1, DC.venda + .8, 50, 2), ...hold(DC.venda + .8, DC.exit - .3, { jx: 0 }),
-  [DC.venda - .1, { ry: 0 }], [DC.venda + .05, { ry: .4 }], [DC.venda + .5, { ry: .4 }], [DC.venda + .85, { ry: -.08 }], [DC.venda + 1.05, { ry: 0 }],
-  // "Conto com vocês": câmera aproxima; "Bora vender!": pulo, câmera abre e piscadinha
-  [DC.conto - .35, { cz: 1, cy: 0 }], [DC.conto + .35, { cz: DZCZ, cy: DZCYZ }], [DC.bora2 - .05, { cz: DZCZ, cy: DZCYZ }], [DC.bora2 + .45, { cz: 1, cy: 0 }],
   [DC.conto, { rx: 0 }], [DC.conto + .3, { rx: .1 }], [DC.bora2 - .1, { rx: .06 }], [DC.bora2 + .1, { rx: 0 }],
-  [DC.bora2, { jy: 0 }], [DC.bora2 + .2, { jy: 70 }, 'o'], [DC.bora2 + .45, { jy: 0 }, 'i'],
-  [DC.bora2 + .55, { wr: 0 }], [DC.bora2 + .72, { wr: 1 }], [DC.bora2 + 1.05, { wr: 1 }], [DC.bora2 + 1.2, { wr: 0 }], [DC.bora2 + .5, { rz: 0 }], [DC.bora2 + .7, { rz: .07 }], [DC.exit - .3, { rz: .04 }],
-  // saída correndo pela direita e espiada na cartela final
-  [DC.exit - .3, { jx: 0 }], [DC.exit, { jx: -60, rz: .12 }, 'o'], [DC.exit + .5, { jx: 1500 }, 'i'],
-  [DC.exit - .1, { ry: 0 }], [DC.exit + .1, { ry: .55 }], [DC.exit + .15, { rz: -.16 }], [DC.exit + .1, { gx: 0 }], [DC.exit + .25, { gx: .8 }],
-  [DC.card + 1.2, { jx: 1500 }], [DC.card + 1.6, { jx: 900, rz: .27 }, 'o'], ...hold(DC.card + 1.6, DD_, { jx: 900 }),
-  [DC.card + 1.2, { ry: 0, rz: .4, gx: -.85, gy: .05 }], [DC.card + 1.6, { gx: -.85 }], [DC.card + 2.8, { gx: -.85 }], [DC.card + 3.0, { gx: 0, gy: 0 }], [DD_ - .9, { rz: .2 }],
-  [DC.card + 3.1, { wr: 0 }], [DC.card + 3.25, { wr: 1 }], [DC.card + 3.55, { wr: 1 }], [DC.card + 3.7, { wr: 0 }],
-  ...hold(DC.exit, DD_, { mw: .088, mc: .05 }),
+  [DC.bora2, { hop: 0 }], [DC.bora2 + .2, { hop: 80 }, 'o'], [DC.bora2 + .45, { hop: 0 }, 'i'],
+  [DC.bora2 + .55, { wr: 0 }], [DC.bora2 + .72, { wr: 1 }], [DC.bora2 + 1.05, { wr: 1 }], [DC.bora2 + 1.2, { wr: 0 }], [DC.bora2 + .5, { rz: 0 }], [DC.bora2 + .7, { rz: .06 }], [DC.card + .3, { rz: 0 }],
+  [DD_ - 2.4, { rx: 0 }], [DD_ - 2.0, { rx: .12 }], [DD_ - 1.3, { rx: 0 }],
 ] };
 REACT.dez.keys.sort((a, b) => a[0] - b[0]);
 // pose do quadro: qual cena, tempo local, piscadas, movimento de respiração por cima
@@ -653,8 +634,14 @@ function buildDez(M, shape) {
   const plain = new THREE.MeshPhysicalMaterial({ color: '#B9B2A8', roughness: .85, sheen: .6, sheenColor: '#ffffff' }), pipeM = new THREE.MeshPhysicalMaterial({ color: '#F4F2EE', roughness: .4, sheen: 1, sheenColor: '#fff' });
   const mattress = (mat, pipe) => { const { geo, loop } = softBox(500, 360, 96, 16, 7, .05), grp = new THREE.Group(); grp.add(new THREE.Mesh(geo, mat));
     [48, -48].forEach(y => grp.add(new THREE.Mesh(new THREE.TubeGeometry(loop(y, 1), 320, 4, 8, true), pipe))); const tilt = new THREE.Group(); tilt.rotation.x = .46; grp.rotation.y = -.5; tilt.add(grp); return tilt; };
+  // bancada do recado (a mesma do conceito) e selos "!"
+  { const rc = buildRecado(M, shape), desk = rc.it.desk; rc.g.remove(desk); g.add(desk); it._desk = desk; }
+  const seloInto = inner => { const c = new THREE.Mesh(new THREE.CylinderGeometry(150, 150, 36, 96), coral); c.rotation.x = Math.PI / 2; inner.add(c);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(132, 5, 12, 96), new THREE.MeshPhysicalMaterial({ color: '#FFFFFF', transparent: true, opacity: .55, roughness: .3 })); rim.position.z = 19; inner.add(rim);
+    const bar = new THREE.Mesh(new THREE.CapsuleGeometry(20, 96, 8, 24), white); bar.position.set(0, 30, 24); inner.add(bar); const dot = new THREE.Mesh(new THREE.SphereGeometry(22, 24, 18), white); dot.position.set(0, -78, 24); inner.add(dot); };
+  seloInto(mk('selo0', 1340, 340)); seloInto(mk('seloC1', 1768, 112)); seloInto(mk('seloC2', 1768, 112));
   // calendário 365
-  { const inner = mk('cal', 960, 360), sh = new THREE.Shape(), Wc = 300, Hc = 320, r = 30; sh.moveTo(-Wc / 2 + r, -Hc / 2); sh.lineTo(Wc / 2 - r, -Hc / 2); sh.quadraticCurveTo(Wc / 2, -Hc / 2, Wc / 2, -Hc / 2 + r); sh.lineTo(Wc / 2, Hc / 2 - r); sh.quadraticCurveTo(Wc / 2, Hc / 2, Wc / 2 - r, Hc / 2); sh.lineTo(-Wc / 2 + r, Hc / 2); sh.quadraticCurveTo(-Wc / 2, Hc / 2, -Wc / 2, Hc / 2 - r); sh.lineTo(-Wc / 2, -Hc / 2 + r); sh.quadraticCurveTo(-Wc / 2, -Hc / 2, -Wc / 2 + r, -Hc / 2);
+  { const inner = mk('cal', 1340, 330), sh = new THREE.Shape(), Wc = 300, Hc = 320, r = 30; sh.moveTo(-Wc / 2 + r, -Hc / 2); sh.lineTo(Wc / 2 - r, -Hc / 2); sh.quadraticCurveTo(Wc / 2, -Hc / 2, Wc / 2, -Hc / 2 + r); sh.lineTo(Wc / 2, Hc / 2 - r); sh.quadraticCurveTo(Wc / 2, Hc / 2, Wc / 2 - r, Hc / 2); sh.lineTo(-Wc / 2 + r, Hc / 2); sh.quadraticCurveTo(-Wc / 2, Hc / 2, -Wc / 2, Hc / 2 - r); sh.lineTo(-Wc / 2, -Hc / 2 + r); sh.quadraticCurveTo(-Wc / 2, -Hc / 2, -Wc / 2 + r, -Hc / 2);
     const body = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 50, bevelEnabled: true, bevelThickness: 10, bevelSize: 8, bevelSegments: 5 }), white); body.position.z = -25; inner.add(body);
     inner.add(label(300, 320, 300, 320, (c, w, h) => { c.fillStyle = '#E4796F'; c.beginPath(); c.roundRect(0, 0, w, 86, [28, 28, 0, 0]); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; zfont(c, 26, 600); c.fillText('D E Z E M B R O', w / 2, 46);
       c.fillStyle = '#293C4D'; zfont(c, 120); c.fillText('365', w / 2, 188); c.fillStyle = '#7C8BA3'; zfont(c, 22, 600); c.fillText('noites e dias', w / 2, 270); }, 36));
@@ -663,10 +650,10 @@ function buildDez(M, shape) {
   { const sh = new THREE.Shape(); for (let a = 60; a <= 300; a += 4) { const r = a * Math.PI / 180, p = [80 * Math.cos(r), 80 * Math.sin(r)]; a === 60 ? sh.moveTo(...p) : sh.lineTo(...p); }
     for (let a = 278.2; a >= 81.8; a -= 4) { const r = a * Math.PI / 180; sh.lineTo(30 + 70 * Math.cos(r), 70 * Math.sin(r)); } sh.closePath();
     const moon = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 26, bevelEnabled: true, bevelThickness: 10, bevelSize: 8, bevelSegments: 6, curveSegments: 24 }), new THREE.MeshPhysicalMaterial({ color: '#F6E8C8', roughness: .3, clearcoat: 1, emissive: '#5A4A20', emissiveIntensity: .25 }));
-    moon.position.z = -13; moon.rotation.z = -.35; mk('moon', 1580, 360).add(moon); }
+    moon.position.z = -13; moon.rotation.z = -.35; mk('moon', 1190, 340).add(moon); }
   const heartGeo = (sc, depth) => { const h = new THREE.Shape(); h.moveTo(25, 25); h.bezierCurveTo(25, 25, 20, 0, 0, 0); h.bezierCurveTo(-30, 0, -30, 35, -30, 35); h.bezierCurveTo(-30, 55, -10, 77, 25, 95); h.bezierCurveTo(60, 77, 80, 55, 80, 35); h.bezierCurveTo(80, 35, 80, 0, 50, 0); h.bezierCurveTo(35, 0, 25, 25, 25, 25);
     const geo = new THREE.ExtrudeGeometry(h, { depth, bevelEnabled: true, bevelThickness: depth * .6, bevelSize: depth * .5, bevelSegments: 8, curveSegments: 32 }); geo.translate(-25, -47.5, -depth / 2); geo.rotateZ(Math.PI); geo.scale(sc, sc, sc); return geo; };
-  mk('heart0', 340, 360).add(new THREE.Mesh(heartGeo(1.5, 18), coral));
+  mk('heart0', 1490, 340).add(new THREE.Mesh(heartGeo(1.5, 18), coral));
   // colchões: prévia das duas condições, outra marca (liso) e Zissou (matelassê)
   mk('pvA', 1180, 380).add((() => { const m = mattress(plain, pipeM); m.scale.setScalar(.52); return m; })());
   mk('pvB', 1500, 380).add((() => { const m = mattress(quilt(), pipeM); m.scale.setScalar(.52); return m; })());
@@ -679,7 +666,7 @@ function buildDez(M, shape) {
     inner.add((() => { const pl = label(220, 120, 200, 109, (c, w, h) => { c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; zfont(c, 66); c.fillText(big, w / 2, h / 2 - 12); zfont(c, 17, 600); c.globalAlpha = .9; c.fillText(small.split('').join(String.fromCharCode(8202)), w / 2, h / 2 + 34); }, 10.5); pl.position.x = 14; return pl; })()); };
   tag('tag15', 1500, 450, '15%', 'DE DESCONTO'); tag('tag50', 1500, 450, '50%', 'EM CRÉDITO');
   // selo "!"
-  { const inner = mk('selo', 1340, 190); const c = new THREE.Mesh(new THREE.CylinderGeometry(150, 150, 36, 96), coral); c.rotation.x = Math.PI / 2; inner.add(c);
+  { const inner = mk('selo', 1340, 160); const c = new THREE.Mesh(new THREE.CylinderGeometry(150, 150, 36, 96), coral); c.rotation.x = Math.PI / 2; inner.add(c);
     const rim = new THREE.Mesh(new THREE.TorusGeometry(132, 5, 12, 96), new THREE.MeshPhysicalMaterial({ color: '#FFFFFF', transparent: true, opacity: .55, roughness: .3 })); rim.position.z = 19; inner.add(rim);
     const bar = new THREE.Mesh(new THREE.CapsuleGeometry(20, 96, 8, 24), white); bar.position.set(0, 30, 24); inner.add(bar); const dot = new THREE.Mesh(new THREE.SphereGeometry(22, 24, 18), white); dot.position.set(0, -78, 24); inner.add(dot); }
   // moedas com símbolo: check, X e números
@@ -710,20 +697,22 @@ function buildDez(M, shape) {
   // linhas com moedas numeradas: doação (1, 2, !) e chamada final (1, 2, 3)
   numCoin('d1', 1046, 452, '1'); numCoin('d2', 1046, 582, '2'); numCoin('d3', 1046, 712, '!', red);
   numCoin('c1', 1046, 452, '1'); numCoin('c2', 1046, 582, '2'); numCoin('c3', 1046, 712, '3');
+  numCoin('s1', 1046, 420, '1'); numCoin('s2', 1046, 560, '2'); numCoin('s3', 1046, 715, '3');
   // coração da confiança
   mk('heartBig', 1340, 320).add(new THREE.Mesh(heartGeo(2.6, 26), coral));
   return { g, it };
 }
-const DZW = () => { const C = DC; return { cal: [.6, 3.3], moon: [C.melhor - .1, C.bora + .3], heart0: [C.bem - .1, C.bora + .3], pvA: [C.duas + .1, C.cA - .25], pvB: [C.duas + .35, C.cA - .25],
+const DZW = () => { const C = DC; return { selo0: [C.recado - .15, DZM.oport - .3], seloC1: [DZM.oport, C.atencao - .3], seloC2: [C.ex, 1e9], cal: [DZM.oport - .15, C.ideia - .25], moon: [C.melhor - .1, C.duas - .25], heart0: [C.bem - .1, C.duas - .25], pvA: [C.duas + .1, C.cA - .25], pvB: [C.duas + .35, C.cA - .25],
   matA: [C.cA, C.cB - .25], tag15: [C.a15, C.cB - .25], matB: [C.cB, C.atencao - .25], tag50: [C.b50, C.atencao - .25], selo: [C.atencao, C.ex - .25],
   stI: [C.atencao + .5, C.ex - .25], stM: [C.atencao + .65, C.ex - .25], stS: [C.atencao + .8, C.ex - .25], ckM: [DZM.mesmo, C.ex - .25], ckS: [DZM.superior, C.ex - .25], xI: [DZM.inferior, C.ex - .25],
   pl6: [C.seis - .15, C.troca - .3], arr: [C.tres - .3, C.troca - .3], pl3: [C.tres, C.troca - .3], ckEx: [C.regra + .3, C.troca - .3],
   house: [C.troca, C.sp - .3], oldMat: [C.troca + .25, C.sp - .3], d1: [C.sp, C.confianca - .25], d2: [C.outras, C.confianca - .25], d3: [C.retirada, C.confianca - .25],
-  heartBig: [C.confianca, C.entao - .25], c1: [C.carteiras - .1, C.venda - .2], c2: [C.liguem - .1, C.venda - .2], c3: [C.apresentem - .1, C.venda - .2] }; };
-const DZSIZE = { selo: .52, pl6: .88, pl3: .88 }, DZWIN = DZW(), DZROT = { tag15: -.14, tag50: -.14, pl6: .04, pl3: -.04, house: 0 }, DZSPIN = { ckM: 3.4, ckS: 3.4, xI: 3.4, ckEx: 3.4, selo: 3.6, d1: 3.2, d2: 3.2, d3: 3.2, c1: 3.2, c2: 3.2, c3: 3.2, heart0: 2.4, heartBig: 3.0, cal: 1.4 };
-function applyDez(Dz, t) {
-  Object.entries(Dz.it).forEach(([k, o], i) => { const [a, b] = DZWIN[k] || [1e9, 1e9], kin = backO(clamp((t - a) / .55)), kout = eio(clamp((t - b) / .35)), sc = kin * (1 - kout);
-    o.o.visible = sc > .002; if (!o.o.visible) return; o.o.scale.setScalar(sc * (DZSIZE[k] || 1)); const ph = i * 1.7, still = k.startsWith('st') || k.startsWith('ck') && k !== 'ckEx' || k === 'xI';
+  heartBig: [C.confianca, C.entao - .25], c1: [C.carteiras - .1, C.venda - .2], c2: [C.liguem - .1, C.venda - .2], c3: [C.apresentem - .1, C.venda - .2], s1: [C.card + .5, 1e9], s2: [C.card + .9, 1e9], s3: [C.card + 1.3, 1e9] }; };
+const DZSIZE = { selo: .44, pl6: .88, pl3: .88, selo0: .9, seloC1: .28, seloC2: .28 }, DZWIN = DZW(), DZROT = { tag15: -.14, tag50: -.14, pl6: .04, pl3: -.04, house: 0 }, DZSPIN = { selo0: 3.6, seloC1: 0.001, seloC2: 0.001, s1: 3.2, s2: 3.2, s3: 3.2, ckM: 3.4, ckS: 3.4, xI: 3.4, ckEx: 3.4, selo: 3.6, d1: 3.2, d2: 3.2, d3: 3.2, c1: 3.2, c2: 3.2, c3: 3.2, heart0: 2.4, heartBig: 3.0, cal: 1.4 };
+function applyDez(Dz, t, P) {
+  Dz.it._desk.position.x = P.jx;
+  Object.entries(Dz.it).forEach(([k, o], i) => { if (k === '_desk') return; const [a, b] = DZWIN[k] || [1e9, 1e9], kin = backO(clamp((t - a) / .55)), kout = eio(clamp((t - b) / .35)), sc = kin * (1 - kout);
+    o.o.visible = sc > .002; if (!o.o.visible) return; o.o.scale.setScalar(sc * (DZSIZE[k] || 1)); const ph = i * 1.7, still = k.startsWith('seloC') || k.startsWith('st') || k.startsWith('ck') && k !== 'ckEx' || k === 'xI';
     o.o.position.y = 540 - o.y + (still ? 0 : 6 * Math.sin(t * 1.5 + ph));
     if (k === 'oldMat') o.o.position.x = o.x - 960 + 30 * eio(clamp((t - a - .6) / 1.6));
     o.inner.rotation.y = (1 - eo(clamp((t - a) / .8))) * (DZSPIN[k] || 1.1) + (still ? 0 : .14 * Math.sin(t * .9 + ph));
@@ -731,7 +720,7 @@ function applyDez(Dz, t) {
 }
 function applyPose(M, P, t) {
   if (M.props) applyProps(M.props, t);
-  if (M.dez) applyDez(M.dez, t);
+  if (M.dez) applyDez(M.dez, t, P);
   if (M.recado) applyRecado(M.recado, t, P);
   const S = BODY_W * U / 1.9076 * P.zoom * P.cz;
   M.root.position.set(wx(960 + P.jx), wy(BASE_Y - P.hop - P.drop - P.jy + P.cy), 0); M.root.scale.setScalar(S);
@@ -923,11 +912,11 @@ const Pill = ({ t, t0, t1, x, txt }) => <Rise t={t} t0={t0} t1={t1} d={.5} dy={1
 function DZFront({ t }) {
   const C = DC, out = C.venda - .2;
   return <>
-    {/* abertura */}
-    <Rise t={t} t0={1.1} t1={3.3} d={.8}><Center top={588} style={font(26, 600, { color: TH.label, letterSpacing: 12 })}>CAMPANHA DE DEZEMBRO</Center></Rise>
-    <Rise t={t} t0={1.35} t1={3.3} d={.9}><Center top={636} style={font(80, 700, { color: TH.title })}>Dormir 365 noites. Viver 365 dias.</Center></Rise>
-    <Rise t={t} t0={DZ.t0 + .3} t1={C.card - .5} d={.9} dy={16}><Img src={staticFile('logo.png')} style={{ position: 'absolute', left: 1920 - 96 - 200, top: 58, width: 200, opacity: .8 }} /></Rise>
-    {t > C.duas - .3 && t < out && <div style={{ position: 'absolute', left: 1340 - 420, top: 80, width: 840, height: 600, borderRadius: '50%', opacity: .5 * eo(pr(t, C.duas - .3, .6)) * (1 - eio(pr(t, out - .4, .4))), background: 'radial-gradient(closest-side, rgba(120,150,210,.26), rgba(0,0,0,0))' }} />}
+    <Rise t={t} t0={1.6} d={.9} dy={16}><Img src={staticFile('logo.png')} style={{ position: 'absolute', left: 96, top: 58, width: 200, opacity: .8 }} /></Rise>
+    {t > C.recado - .3 && t < out && <div style={{ position: 'absolute', left: 1340 - 420, top: 80, width: 840, height: 600, borderRadius: '50%', opacity: .5 * eo(pr(t, C.recado - .3, .6)) * (1 - eio(pr(t, out - .4, .4))), background: 'radial-gradient(closest-side, rgba(120,150,210,.26), rgba(0,0,0,0))' }} />}
+    <InfoText t={t} a={C.recado - .2} b={DZM.oport - .3} eyebrow="COMUNICADO OFICIAL" title="Recado importante" big={76} top={560} sub="campanha de dezembro" subAt={C.dezembro} />
+    <InfoText t={t} a={DZM.oport - .15} b={C.ideia - .25} eyebrow="CAMPANHA DE DEZEMBRO" title="Dormir 365 noites." sub="Viver 365 dias." subAt={DZM.oport + .5} />
+    <InfoText t={t} a={C.ideia} b={C.duas - .25} eyebrow="A IDEIA" title="Dormir melhor e fazer o bem" big={54} sub="doando o colchão antigo" subAt={C.doando} />
     <InfoText t={t} a={C.duas} b={C.cA - .25} eyebrow="DUAS CONDIÇÕES" title="Depende da marca" sub="do colchão que o cliente tem hoje" subAt={C.duas + 1.2} />
     <InfoText t={t} a={C.cA} b={C.cB - .25} eyebrow="COLCHÃO DE OUTRA MARCA" title="15% de desconto" sub="em qualquer modelo de colchão Zissou" subAt={C.a15 + .4} />
     <InfoText t={t} a={C.cB} b={C.atencao - .25} eyebrow="COLCHÃO ZISSOU" title="50% em crédito" sub="do valor pago no colchão antigo" subAt={C.b50 + .4} />
@@ -937,22 +926,24 @@ function DZFront({ t }) {
     <InfoText t={t} a={C.ex} b={C.troca - .3} eyebrow="EXEMPLO DE RENOVAÇÃO" title="Pagou R$ 6.000?" sub="ganha R$ 3.000 de crédito para o novo" subAt={C.tres + .2} />
     <InfoText t={t} a={C.troca} b={C.sp - .3} eyebrow="DOAÇÃO DO ANTIGO" title="O antigo ganha nova casa" sub="o cliente se compromete a doar" subAt={DZM.comp} />
     <Rise t={t} t0={C.sp - .1} t1={C.confianca - .25} d={.7}><div style={{ position: 'absolute', left: 1006, top: 300, ...font(26, 600, { color: TH.label, letterSpacing: 10 }) }}>PARA ONDE VAI O ANTIGO</div></Rise>
-    <DZRow t={t} t0={C.sp + .05} y={452} t1={C.confianca - .25} label="SÃO PAULO" value="Recomendamos a Unibes" />
-    <DZRow t={t} t0={C.outras + .05} y={582} t1={C.confianca - .25} label="DEMAIS LOCALIDADES" value="Instituição de confiança" />
-    <DZRow t={t} t0={C.retirada + .05} y={712} t1={C.confianca - .25} label="AGENDAMENTO E RETIRADA" warn value="Direto com a instituição" sub="sem envolver a logística Zissou" subAt={C.logistica} />
+    <DZRow t={t} t0={C.sp + .05} t1={C.confianca - .25} y={452} label="SÃO PAULO" value="Recomendamos a Unibes" />
+    <DZRow t={t} t0={C.outras + .05} t1={C.confianca - .25} y={582} label="DEMAIS LOCALIDADES" value="Instituição de confiança" />
+    <DZRow t={t} t0={C.retirada + .05} t1={C.confianca - .25} y={712} label="AGENDAMENTO E RETIRADA" warn value="Direto com a instituição" sub="sem envolver a logística Zissou" subAt={C.logistica} />
     <InfoText t={t} a={C.confianca} b={C.entao - .25} eyebrow="UMA RELAÇÃO DE CONFIANÇA" title="A palavra do cliente vale" sub="incentivar, orientar e facilitar" subAt={C.papel + .3} />
     <Rise t={t} t0={C.entao} t1={out} d={.7}><div style={{ position: 'absolute', left: 1006, top: 300, ...font(26, 600, { color: TH.label, letterSpacing: 10 }) }}>AGORA É COM VOCÊS</div></Rise>
-    <DZRow t={t} t0={C.carteiras} y={452} t1={out} label="PASSO 1" value="Trabalhe sua carteira" />
-    <DZRow t={t} t0={C.liguem} y={582} t1={out} label="PASSO 2" value="Ligue para clientes antigos" />
-    <DZRow t={t} t0={C.apresentem} y={712} t1={out} label="PASSO 3" value="Apresente a condição" />
-    <Pill t={t} t0={C.venda} t1={C.conto - .2} x={530} txt="Venda nova" /><Pill t={t} t0={DZM.fiel} t1={C.conto - .2} x={960} txt="Cliente fiel" /><Pill t={t} t0={DZM.bem2} t1={C.conto - .2} x={1390} txt="Fazendo o bem" />
-    <Rise t={t} t0={C.bora2} t1={C.exit} d={.5} dy={24}><Center top={96} style={font(110, 700, { color: TH.hi })}>Bora vender!</Center></Rise>
+    <DZRow t={t} t0={C.carteiras} t1={out} y={452} label="PASSO 1" value="Trabalhe sua carteira" />
+    <DZRow t={t} t0={C.liguem} t1={out} y={582} label="PASSO 2" value="Ligue para clientes antigos" />
+    <DZRow t={t} t0={C.apresentem} t1={out} y={712} label="PASSO 3" value="Apresente a condição" />
+    <InfoText t={t} a={C.venda} b={C.bora2 - .2} eyebrow="O RESULTADO" title="Venda nova e cliente fiel" sub="e ainda fazendo o bem" subAt={DZM.bem2} top={440} />
+    <Rise t={t} t0={C.bora2} t1={C.card - .1} d={.5} dy={24}><div style={{ position: 'absolute', left: 1340 - 440, width: 880, top: 430, textAlign: 'center', ...font(120, 700, { color: TH.hi }) }}>Bora vender!</div></Rise>
     {t < C.card && <SpeechCaption t={t} F={DZ} fadeAt={C.exit} />}
-    {/* cartela final */}
-    <Rise t={t} t0={C.card} d={.9}><Img src={staticFile('logo.png')} style={{ position: 'absolute', left: 760 - 150, top: 170, width: 300, opacity: .92 }} /></Rise>
-    <Rise t={t} t0={C.card + .2} d={.8}><div style={{ position: 'absolute', left: 760 - 600, width: 1200, top: 370, textAlign: 'center', ...font(28, 600, { color: TH.label, letterSpacing: 12 }) }}>CAMPANHA DE DEZEMBRO</div></Rise>
-    <Rise t={t} t0={C.card + .35} d={.9}><div style={{ position: 'absolute', left: 760 - 600, width: 1200, top: 420, textAlign: 'center', ...font(76, 700, { color: TH.title, lineHeight: 1.12 }) }}>Dormir 365 noites.<br />Viver 365 dias.</div></Rise>
-    <Rise t={t} t0={C.card + .9} d={.8}><div style={{ position: 'absolute', left: 760 - 600, width: 1200, top: 640, textAlign: 'center', ...font(32, 600, { color: TH.sub, lineHeight: 1.4 }) }}>Um novo ano. Um novo colchão.<br />Uma nova oportunidade de fazer o bem.</div></Rise>
+    {/* resumo do recado */}
+    <Rise t={t} t0={C.card + .2} d={.7}><div style={{ position: 'absolute', left: 1006, top: 260, ...font(26, 600, { color: TH.label, letterSpacing: 10 }) }}>RESUMO DO RECADO</div></Rise>
+    <DZRow t={t} t0={C.card + .55} y={420} label="COLCHÃO DE OUTRA MARCA" value="15% de desconto" />
+    <DZRow t={t} t0={C.card + .95} y={560} label="COLCHÃO ZISSOU" value="50% em crédito" sub="mesmo modelo ou superior" subAt={C.card + 1.3} />
+    <DZRow t={t} t0={C.card + 1.35} y={715} label="DOAÇÃO DO ANTIGO" value="Retirada com a instituição" />
+    <Rise t={t} t0={C.card + 2.0} d={.9}><Center top={905} style={font(46, 700, { color: TH.title })}>Dormir 365 noites. Viver 365 dias.</Center></Rise>
+    <Rise t={t} t0={C.card + 2.4} d={.9}><Center top={975} style={font(28, 600, { color: TH.sub })}>Um novo ano. Um novo colchão. Uma nova oportunidade de fazer o bem.</Center></Rise>
   </>;
 }
 function SIFront({ t, P }) {
@@ -1037,10 +1028,10 @@ const Main = ({ mode, skin = 'coral', bg = 'cream', alpha = false }) => {
       {!alpha && <>
       <AbsoluteFill style={{ background: TH.wash }} />
       {TH.orbs && <Orbs t={t} />}
-      {(mode === 'lb' || mode === 'sirene' || mode === 'recado' || mode === 'dez') && <AbsoluteFill style={{ opacity: eo(pr(t, .25, 1.1)) * (mode === 'recado' ? .55 : 1) }}><ZPat t={t} k={1} /></AbsoluteFill>}
+      {(mode === 'lb' || mode === 'sirene' || mode === 'recado' || mode === 'dez') && <AbsoluteFill style={{ opacity: eo(pr(t, .25, 1.1)) * (mode === 'recado' || mode === 'dez' ? .55 : 1) }}><ZPat t={t} k={1} /></AbsoluteFill>}
       {TH.cine && <AbsoluteFill style={{ opacity: mode === 'lb' || mode === 'sirene' || mode === 'dez' ? eo(pr(t, .25, 1.1)) : 1 }}><Cine t={t} /></AbsoluteFill>}
       {mode === 'sirene' && <SirenBeams t={t} P={P} />}
-      {mode === 'recado' && <RecadoSpot t={t} P={P} />}
+      {(mode === 'recado' || mode === 'dez') && <RecadoSpot t={t} P={P} />}
       <div style={{ position: 'absolute', left: 960 - 520, top: 140, width: 1040, height: 760, borderRadius: '50%', background: `radial-gradient(closest-side, ${TH.halo}, rgba(255,255,255,0))` }} />
       </>}
       <div style={{ position: 'absolute', left: 960 + P.jx - shW / 2, top: BASE_Y - 24 + P.cy, width: shW, height: 50, borderRadius: '50%', background: `radial-gradient(closest-side, ${TH.sh}, rgba(0,0,0,0))`, opacity: .4 + .6 * shH }} />

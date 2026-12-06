@@ -2,7 +2,7 @@
 Uso: python3 scripts/sirene_voz.py [nº da tomada]"""
 import json, os, sys, base64, urllib.request
 KEY = os.environ.get('ELEVENLABS_API_KEY', 'proxy-injected')
-TXT = ("Time, dezembro chegou, e com ele uma grande oportunidade de vendas! "
+TXT = ("Time, um recado importante! Dezembro chegou, e com ele uma grande oportunidade de vendas! "
        "A ideia é simples: ajudar o cliente a começar o ano novo dormindo melhor, e ainda fazer o bem, doando o colchão antigo. "
        "Bora entender como funciona? "
        "São duas condições, e tudo depende da marca do colchão que o cliente tem hoje. "
