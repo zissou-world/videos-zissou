@@ -12,7 +12,6 @@ FX += [('drop', NW('l5', 'produto') - .1 + .4, -10), ('drop', NW('l5', 'apresent
 FX += [('pop', NW('m6', 'Ziçu') + .1, -22)]
 FX += [('pop', t0 - .02, -15) for t0 in (NW('l3', 'ouvi') + .15, NW('l3', 'coisas') + .1, NE('l3') + .05)]
 FX += [('whoosh', NW('m4', 'resolve') - .15, -18)]
-FX += [('hop', NW('m8', 'junto') - .05, -19), ('land', NW('m8', 'junto') + .38, -18)]  # pulinho no corte de reação
 FX += [('pop', NW('l6', 'não') + .05 + .4, -13), ('sad', NW('l6', 'não') + .25, -16)]
 FX += [('slide', NW('l7', 'exposto') - .1, -13), ('drop', NW('jl', 'precisa') - .05 + .4, -11), ('check', NW('jl', 'venda') - .2 + .42, -9)]
 for a in (NE('m5') - .35, NE('m6') - .25, NE('jl') - .1): FX += [('whoosh', a - .2, -19)]

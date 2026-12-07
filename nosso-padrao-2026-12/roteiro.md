@@ -11,7 +11,9 @@
 **Linguagem:** plano e contraplano de cinema, alternando dois planos:
 - **plano aberto:** Marcio à esquerda e o Little Blue em cima da cama, à direita;
 - **close:** Marcio falando com o time.
-- **reação:** close do Little Blue na cama, ouvindo o Marcio (a voz dele continua por cima). Quebra os monólogos longos.
+- **plano médio:** Marcio da cabeça ao peito, olhando para o Little Blue (quando fala com ele).
+- **close do Little Blue:** ele inteiro na cama, com o ombro do Marcio desfocado na borda (quando ele fala).
+- **Regra de câmera:** a câmera está sempre em quem fala (plano e contraplano). O corte acontece na pausa, logo antes da próxima fala. O plano aberto com os dois fica só para a abertura e para a fala em coro.
 
 **Visual:** limpo e premium (Apple/Stripe), com ícones 3D, paleta e tipografia Zissou. Os textos na tela entram um de cada vez, centralizados e sem sobreposição.
 
@@ -52,8 +54,6 @@
 **Visual:** um travesseiro com a etiqueta "indisponível" sai da exposição e é substituído por um disponível, com selo de check.
 
 - **LITTLE BLUE** (encantado, depois triste): Agora imagina: o cliente entra, experimenta, se encanta… e, na hora de comprar, não tem.
-**Visual:** dois cortes de reação do Little Blue: preocupado e concordando em "Se um produto saiu de linha…"; firme, olhando para o time, em "especialmente dos nossos líderes".
-
 - **MARCIO:** Isso a gente não pode permitir. Se um produto saiu de linha ou não está disponível para venda, ele sai da exposição. É responsabilidade de todos, especialmente dos nossos líderes: a loja precisa estar pronta para vender tudo o que apresenta.
 - **LITTLE BLUE**: Regra fácil de lembrar: se está exposto…
 - **MARCIO e LITTLE BLUE:** …precisa estar à venda!
@@ -63,8 +63,6 @@
 ## Cena 5 · A excelência está nos detalhes (1:14–1:32)
 
 **Visual:** ícones 3D de confiança, qualidade e excelência.
-
-**Visual:** dois cortes de reação do Little Blue: olhos brilhando em "vai muito além de vender bons produtos"; pulinho e orgulho em "constrói junto, com uma cultura de excelência".
 
 - **MARCIO** (close, para o time): Construir uma grande marca vai muito além de vender bons produtos. É cuidar de cada detalhe, de cada palavra e de cada experiência. Queremos abrir mais lojas, conquistar mais clientes e crescer cada vez mais. E isso a gente constrói junto, com uma cultura de excelência. Conto com todos vocês!
 - **LITTLE BLUE** (plano aberto, com um pulinho): Pode contar comigo também!

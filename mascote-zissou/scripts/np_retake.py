@@ -15,7 +15,8 @@ for kind in ('W', 'C'):
     def src(ot):  # None quando o instante não está em nenhum trecho do take (ex.: folga de corte numa descontinuidade): segura o quadro
         best = next((s for s in segs if s['a'] - PAD <= ot <= s['b'] + PAD), None)
         return None if best is None else best['src'] + (ot - best['a'])
-    shots = [s for s in d['shots'] if s['shot'] == kind]
+    USE = {'W': ('W', 'M', 'L'), 'C': ('C',)}[kind]  # M e L são recortes do take aberto (Marcio de perfil para o Little Blue)
+    shots = [s for s in d['shots'] if s['shot'] in USE]
     inshot = lambda t: any(s['a'] - .3 <= t < s['b'] + .3 for s in shots)
     pr = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=r_frame_rate', '-of', 'csv=p=0', f'public/np/take_{kind}.mp4'], capture_output=True, text=True).stdout.strip()
     n_, d_ = map(int, pr.split('/')); SF = n_ / d_

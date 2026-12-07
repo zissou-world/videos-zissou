@@ -5,11 +5,14 @@ import numpy as np
 FPS, SR = 30, 44100
 A = 'audio/np'
 # (id, quem, plano, pausa antes)
-SEQ = [('m1', 'M', 'C', .6), ('l1', 'L', 'W', 1.75, .15), ('m2', 'M', 'W', .35), ('l2', 'L', 'W', .3), ('m3', 'M', 'W', .25),
-       ('l3', 'L', 'W', 1.0), ('m4', 'M', 'W', .45), ('l4', 'L', 'W', .3), ('m5', 'M', 'C', .2),
-       ('l5', 'L', 'W', 1.5), ('m6', 'M', 'W', .25),
-       ('l6', 'L', 'W', 1.5), ('m7', 'M', 'C', .4), ('l7', 'L', 'W', 1.0, .12), ('j', 'J', 'W', .12),
-       ('m8', 'M', 'C', 1.5), ('l8', 'L', 'W', .45)]
+# Planos (câmera sempre em quem fala, plano e contraplano):
+#   C = close do Marcio falando com o time; M = plano médio do Marcio falando com o Little Blue (recorte do take aberto, olhando para ele)
+#   L = close do Little Blue (o ombro do Marcio desfocado na borda); W = plano aberto com os dois (abertura e fala em coro)
+SEQ = [('m1', 'M', 'C', .6), ('l1', 'L', 'L', 1.75, .15), ('m2', 'M', 'M', .35), ('l2', 'L', 'L', .3), ('m3', 'M', 'M', .25),
+       ('l3', 'L', 'L', 1.0), ('m4', 'M', 'M', .45), ('l4', 'L', 'L', .3), ('m5', 'M', 'C', .2),
+       ('l5', 'L', 'L', 1.5), ('m6', 'M', 'M', .25),
+       ('l6', 'L', 'L', 1.5), ('m7', 'M', 'C', .4), ('l7', 'L', 'L', 1.0, .12), ('j', 'J', 'W', .12),
+       ('m8', 'M', 'C', 1.5), ('l8', 'L', 'L', .45)]
 TAIL = 6.5  # cartela final
 INTRO = 2.0  # abertura com gancho: plano aberto, o Little Blue chega aos pulinhos antes do "Olá, time!"
 INTRO_V1 = (107.0, 109.0)  # trecho do take aberto (v1) com o Marcio sorrindo para a cama, sem falar
@@ -48,9 +51,9 @@ for i, L in enumerate(lines):
         gap = L['a'] - (lines[i - 1]['a'] + lines[i - 1]['dur']) if i else L['a']
         cut = 0.0 if not i else round(L['a'] - gap + L['cl'] if L.get('cl') is not None else L['a'] - min(.22, gap * .55), 3)
         if shots: shots[-1]['b'] = cut
-        shots.append(dict(shot=L['shot'], a=cut)); cur = L['shot']
+        shots.append(dict(shot=L['shot'], a=cut, line=L['id'])); cur = L['shot']
 shots[-1]['b'] = D
-shots[0]['a'] = INTRO; shots.insert(0, dict(shot='W', a=0.0, b=INTRO))
+shots[0]['a'] = INTRO; shots.insert(0, dict(shot='W', a=0.0, b=INTRO, line='intro'))
 # frases + palavras no formato do Mascote.jsx
 phrases, words = [], []
 for L in lines:
@@ -65,13 +68,6 @@ for L in lines:
             if w: words.append(dict(id=L['id'], raw=w, a=round(L['a'] + ws, 3), b=round(L['a'] + pe, 3))); w, ws = '', None
         else: w += c; pe = e
     if w: words.append(dict(id=L['id'], raw=w, a=round(L['a'] + ws, 3), b=round(L['a'] + pe, 3)))
-# cortes de reação do Little Blue ('L') no meio dos monólogos do close: voz do Marcio continua, câmera vai para ele
-CUTAWAYS = [('m7', 'Se', 'venda'), ('m7', 'especialmente', 'líderes'), ('m8', 'vai', 'produtos'), ('m8', 'constrói', 'excelência')]
-def wd(pid, raw): return next(w for w in words if w['id'] == pid and w['raw'].strip('.,!?:…') == raw)
-for pid, w0, w1 in CUTAWAYS:
-    a, b = round(wd(pid, w0)['a'] - .08, 3), round(wd(pid, w1)['b'] + .22, 3)
-    i = next(j for j, s in enumerate(shots) if s['shot'] == 'C' and s['a'] < a and b < s['b'])
-    s0 = shots[i]; shots[i:i + 1] = [dict(shot='C', a=s0['a'], b=a), dict(shot='L', a=a, b=b), dict(shot='C', a=b, b=s0['b'])]
 # trilhas
 N = int(D * SR) + SR
 mar, lb = np.zeros(N, np.float32), np.zeros(N, np.float32)

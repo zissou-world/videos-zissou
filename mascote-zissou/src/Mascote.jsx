@@ -462,20 +462,12 @@ const NP_KEYS = (() => { const K = [], k = (t, o, e) => K.push([t, o, e]);
   k(NW('l6', 'e') - .05, { u: .7, rz: -.05 }); k(NW('l6', 'e') + .25, { u: 1, by: .02, mc: .03, rz: 0 }, 'i');
   k(NW('l6', 'não') - .1, { ba: 0, mc: .03, mw: .08, rx: 0 }); k(NW('l6', 'não') + .25, { ba: -.32, mc: -.03, mw: .06, lt: -.05, rx: .1, by: 0 }, 'o'); look(NW('l6', 'não') - .05, { gx: -.1, gy: -.32 }, .35);
   k(NE('l6') + .2, { ba: -.32, rx: .1 });
-  // cortes de reação durante os monólogos do Marcio (planos 'L'): escuta, concorda, se emociona
-  look(NA('m7') + .2, LM, .6); k(NA('m7') + .8, { ba: -.18, rx: 0, mc: .02, lt: -.02, by: .01 });
-  nod(NW('m7', 'linha') + .05, .08); nod(NW('m7', 'venda') + .05, .1);
-  look(NW('m7', 'especialmente') - .02, LC, .35); k(NW('m7', 'especialmente'), { ba: -.18, mc: .02 }); k(NW('m7', 'líderes') - .1, { ba: .06, by: .045, mc: .055, lt: 0 }, 'o'); nod(NW('m7', 'líderes') + .12, .1);
   // 5) a regra: plim! e fala para o time; coro "precisa estar à venda!" com pulinho no "venda"
   const d2 = NA('l7') - .42; k(d2 - .6, { ba: 0, mc: .05, mw: .085, lt: 0, rx: 0, ...LC });
   ding(d2);
   k(NA('l7') + .05, { by: .04 }); k(NW('l7', 'lembrar') + .1, { wr: 0 }); k(NW('l7', 'lembrar') + .25, { wr: 1 }, 'o'); k(NW('l7', 'lembrar') + .55, { wr: 1 }); k(NW('l7', 'lembrar') + .7, { wr: 0 });
   k(NW('l7', 'exposto') - .1, { by: .04 }); k(NW('l7', 'exposto') + .2, { by: .06, ew: 1.06 }, 'o');
   k(NW('jl', 'venda') - .1, { jy: 0 }); k(NW('jl', 'venda') + .12, { jy: 44, mc: .06 }, 'o'); k(NW('jl', 'venda') + .36, { jy: 0 }, 'i'); k(NE('jl') + .4, { by: .03, ew: 1, mc: .058, mw: .092 });
-  look(NA('m8') + .3, LM, .5); k(NW('m8', 'vai') - .1, { ew: 1, pup: 1, by: .03 }); k(NW('m8', 'vai') + .35, { ew: 1.1, pup: 1.28, by: .05, mc: .06, mw: .09 }, 'o');
-  nod(NW('m8', 'além') + .05, .07); nod(NW('m8', 'produtos') + .05, .08); k(NW('m8', 'produtos') + 1.3, { ew: 1, pup: 1, by: .025, mc: .05 });
-  look(NW('m8', 'junto') - .15, LC, .3); k(NW('m8', 'junto') - .05, { jy: 0 }); k(NW('m8', 'junto') + .15, { jy: 30, by: .05 }, 'o'); k(NW('m8', 'junto') + .38, { jy: 0 }, 'i');
-  k(NW('m8', 'excelência') - .1, { rx: 0, ew: 1, pup: 1, mc: .05 }); k(NW('m8', 'excelência') + .3, { rx: -.07, ew: 1.1, pup: 1.28, mc: .065, mw: .092, by: .05 }, 'o'); k(NE('m8') + .3, { rx: 0, ew: 1, pup: 1 });
   // 6) "Pode contar comigo também!" + plim final + piscadinha
   k(NA('l8') - .3, { ...LC, by: .04, mc: .055 }); k(NA('l8') + .2, { rx: -.05 }, 'o'); k(NE('l8'), { rx: 0 });
   ding(NE('l8') + .55); const w8 = NE('l8') + 1.5; k(w8, { wr: 0 }); k(w8 + .15, { wr: 1, mc: .06 }, 'o'); k(w8 + .5, { wr: 1 }); k(w8 + .65, { wr: 0 });
@@ -1588,23 +1580,21 @@ const Cine = ({ t }) => <>
 const NP_HAS_TAKES = true; // vira true quando os takes do Marcio (public/np/take_W.mp4 e take_C.mp4) existirem
 const NP_SHOT = t => NPJ.shots.find(s => t >= s.a && t < s.b) || NPJ.shots[NPJ.shots.length - 1];
 const NP_END = NE('l8') + 2.3;  // entra a cartela final
-const NP_CAMK = (() => { const K = [], add = (t, s, ox, oy) => K.push([t, s, ox, oy]);
-  const LBF = [1.14, 1430, 790], MF = [1.05, 820, 560], ALL = [1, 960, 540];
-  add(0, ...ALL); add(NPJ.shots[0].b, 1.06, 1250, 720); add(NA('l1') - .133, ...ALL); add(NA('l1') + .767, ...LBF); add(NE('l1') + .2, ...LBF); add(NE('l1') + 1.2, ...MF);
-  add(NA('l2') - .2, ...MF); add(NA('l2') + .8, ...LBF); add(NE('l2'), ...LBF); add(NA('m3') + .6, 1.06, 960, 600);
-  add(NA('l3') - .4, 1.06, 960, 600); add(NA('l3') + .5, ...ALL); add(NW('m4', 'dentro'), ...ALL); add(NW('m4', 'dentro') + 1.2, ...MF);
-  add(NA('l4') - .2, ...MF); add(NA('l4') + .7, ...LBF);
-  add(NA('l5') - .6, 1.05, 1350, 860); add(NE('l5') + .2, 1.1, 1350, 860); add(NA('m6') + 1, 1.04, 900, 640);
-  add(NE('m6') - .5, 1.04, 900, 640); add(NA('l6') + .3, 1.12, 1380, 840); add(NW('l6', 'não') - .2, 1.12, 1380, 840); add(NW('l6', 'não') + .6, 1.2, 1360, 880);
-  add(NA('l7') - .986, 1.1, 1400, 800); add(NA('jl') - .3, 1.1, 1400, 800); add(NA('jl') + .6, 1.06, 1280, 820);
-  add(NA('l8') - .4, 1.1, 1430, 780); add(NP_D, 1.16, 1430, 780); return K; })();
-const NP_LOY = 900;
+const NP_CAMK = (() => { const K = [], add = (t, s, ox, oy) => K.push([t, s, ox, oy]), J = NPJ.shots.find(x => x.line === 'jm');
+  add(0, 1, 960, 540); add(NPJ.shots[0].b, 1.06, 1250, 720);            // abertura: leve aproximação enquanto ele chega
+  add(J.a, 1.02, 1000, 620); add(J.b, 1.07, 1000, 620); return K; })();  // coro: os dois em quadro
+// enquadramentos (s = escala, ox/oy = origem da escala no plano aberto):
+//   M: Marcio da cabeça ao peito, olhando para a direita (para o Little Blue); L: Little Blue inteiro, o ombro do Marcio desfocado na borda
+//   'bal': mais aberto em cima para os balões; 'prod': aberto embaixo para os produtos na cama
+const NP_FR = { M: [1.6, 480, 80], L: [1.8, 1920, 900], bal: [1.7, 1920, 900], prod: [1.6, 1920, 1080] };
+const NP_FRL = { l3: 'bal', l5: 'prod', l6: 'prod', l7: 'prod' };
 function npCam(t, sh) {
-  if (sh.shot === 'L') { const k = eio(clamp((t - sh.a) / Math.max(1, sh.b - sh.a))); return { s: 1.94 + .08 * k, ox: 1920, oy: NP_LOY }; } // reação: close no Little Blue
-  if (sh.shot === 'C') { const k = eio(clamp((t - sh.a) / Math.max(1, sh.b - sh.a))); return { s: 1 + .07 * k, ox: 1000, oy: 420 }; } // close: aproximação lenta
-  const K = NP_CAMK; let i = K.findIndex(k => k[0] > t); if (i < 0) return { s: K[K.length - 1][1], ox: K[K.length - 1][2], oy: K[K.length - 1][3] }; if (i === 0) i = 1;
-  const [t0, s0, x0, y0] = K[i - 1], [t1, s1, x1, y1] = K[i], k = eio(clamp((t - t0) / Math.max(.01, t1 - t0)));
-  return { s: s0 + (s1 - s0) * k, ox: x0 + (x1 - x0) * k, oy: y0 + (y1 - y0) * k }; }
+  const k = eio(clamp((t - sh.a) / Math.max(1, sh.b - sh.a)));
+  if (sh.shot === 'C') return { s: 1 + .07 * k, ox: 1000, oy: 420 };  // close: aproximação lenta
+  if (sh.shot === 'M' || sh.shot === 'L') { const [s0, ox, oy] = NP_FR[sh.shot === 'M' ? 'M' : NP_FRL[sh.line] || 'L']; return { s: s0 * (1 + .035 * k), ox, oy }; }
+  const K = NP_CAMK; let i = K.findIndex(q => q[0] > t); if (i < 0) return { s: K[K.length - 1][1], ox: K[K.length - 1][2], oy: K[K.length - 1][3] }; if (i === 0) i = 1;
+  const [t0, s0, x0, y0] = K[i - 1], [t1, s1, x1, y1] = K[i], q = eio(clamp((t - t0) / Math.max(.01, t1 - t0)));
+  return { s: s0 + (s1 - s0) * q, ox: x0 + (x1 - x0) * q, oy: y0 + (y1 - y0) * q }; }
 const NP_CARDS = [
   { a: NE('m5') - .35, b: NA('l5') + .25, lines: [['Menos questões internas.', '#FFFFFF'], ['Mais soluções.', '#F4A79F']] },
   { a: NE('m6') - .25, b: NA('l6') + .2, lines: [['Uma marca.', '#FFFFFF'], ['Uma identidade.', '#FFFFFF'], ['Um compromisso.', '#F4A79F']] },
@@ -1612,14 +1602,16 @@ const NP_CARDS = [
 ];
 const npCardK = t => { let v = 0; for (const c of NP_CARDS) v = Math.max(v, eio(clamp((t - c.a) / .35)) * (1 - eio(clamp((t - c.b + .4) / .4)))); return v; };
 const NP_BAL = [['Trocamos de fornecedor…', 1135, 175, NW('l3', 'ouvi') + .15], ['Esse está em falta no estoque…', 1520, 300, NW('l3', 'coisas') + .1], ['Esse a gente não vende mais…', 1175, 430, NE('l3') + .05]];
+const NP_BAL_POS = { L: [[520, 100], [1420, 100], [980, 228]], M: [[1490, 180], [1490, 305], [1490, 430]] };  // no close dele: em cima; no plano do Marcio: coluna à direita
 const NP_BAL_OUT = NW('m4', 'resolve') - .1;
 function NPBalloons({ t }) {
-  return NP_BAL.map(([txt, x, y, t0], i) => { const tin = clamp((t - t0) / .35), tout = clamp((t - NP_BAL_OUT - i * .12) / .35); if (tin <= 0 || tout >= 1) return null;
+  const pos = NP_BAL_POS[NP_SHOT(t).shot];
+  return NP_BAL.map(([txt, x0, y0, t0], i) => { const [x, y] = pos ? pos[i] : [x0, y0]; const tin = clamp((t - t0) / .35), tout = clamp((t - NP_BAL_OUT - i * .12) / .35); if (tin <= 0 || tout >= 1) return null;
     const sc = (.86 + .14 * backO(tin)) * (1 - .12 * eio(tout)), op = eio(tin) * (1 - eio(tout)), dy = 6 * Math.sin((t - t0) * 1.6 + i);
     return (<div key={i} style={{ position: 'absolute', left: x, top: y + dy, transform: `translate(-50%, -50%) scale(${sc})`, opacity: op, filter: `blur(${6 * eio(tout)}px)` }}>
       <div style={{ position: 'relative', padding: '22px 34px', borderRadius: 34, background: 'rgba(255,255,255,.86)', boxShadow: '0 18px 40px rgba(40,24,18,.22), inset 0 1px 0 rgba(255,255,255,.9)', border: '1.5px solid rgba(255,255,255,.95)', backdropFilter: 'blur(8px)', whiteSpace: 'nowrap', ...font(38, 600), color: '#22324A', letterSpacing: -.4 }}>
         <span style={{ color: '#E4796F', marginRight: 10 }}>“</span>{txt}<span style={{ color: '#E4796F', marginLeft: 6 }}>”</span>
-        <div style={{ position: 'absolute', left: i === 1 ? '24%' : '70%', bottom: -16, width: 34, height: 34, background: 'rgba(255,255,255,.86)', transform: 'rotate(45deg)', borderRadius: 6, boxShadow: '8px 8px 14px rgba(40,24,18,.08)' }} />
+        {pos !== NP_BAL_POS.M && <div style={{ position: 'absolute', left: i === 1 ? '24%' : '70%', bottom: -16, width: 34, height: 34, background: 'rgba(255,255,255,.86)', transform: 'rotate(45deg)', borderRadius: 6, boxShadow: '8px 8px 14px rgba(40,24,18,.08)' }} />}
       </div></div>); });
 }
 function NPCards({ t }) {
@@ -1691,16 +1683,16 @@ const Main = ({ mode, skin = 'coral', bg = 'cream', alpha = false }) => {
   const { P, id, lt } = poseAt(t, mode);
   const DD = mode === 'fala' ? FALA.dur : mode === 'lb' ? LB.dur : mode === 'sirene' ? SI.dur : mode === 'recado' ? RD : mode === 'dez' ? DZ.dur : mode === 'fit' ? FD : mode === 'mv' ? MV_D : mode === 'np' ? NP_D : D, fadeIn = pr(t, 0, .35), fadeOut = 1 - pr(t, DD - .45, .45);
   const shH = clamp(1 - (P.hop + P.jy + Math.max(0, P.drop)) / 400), shW = 560 * (.55 + .45 * shH) * P.zoom * P.cz;
-  if (mode === 'np') { const sh = NP_SHOT(t), wide = sh.shot === 'W', lbS = sh.shot === 'L', cam = npCam(t, sh), ck = npCardK(t), cl = clamp((t - NP_END) / .7), fade = pr(t, 0, .5) * (1 - pr(t, NP_D - .5, .5));
+  if (mode === 'np') { const sh = NP_SHOT(t), lbS = sh.shot === 'L', mS = sh.shot === 'M', wide = sh.shot === 'W' || mS, cam = npCam(t, sh), ck = npCardK(t), cl = clamp((t - NP_END) / .7), fade = pr(t, 0, .5) * (1 - pr(t, NP_D - .5, .5));
     const camS = { position: 'absolute', inset: 0, transformOrigin: `${cam.ox}px ${cam.oy}px`, transform: `scale(${cam.s})`, filter: ck > 0 ? `blur(${14 * ck}px) brightness(${1 - .3 * ck})` : 'none' };
     return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
       <div style={{ ...camS, opacity: wide || lbS ? 1 : 0 }}>
-        {!alpha && <div style={{ position: 'absolute', inset: 0, filter: lbS ? 'blur(1.6px) saturate(.96)' : 'none' }}><NPPlate kind="W" t={t} still={lbS} /></div>}
+        {!alpha && <div style={{ position: 'absolute', inset: 0, filter: lbS ? 'blur(1.6px) saturate(.96)' : 'none' }}><NPPlate kind="W" t={t} /></div>}
         <div style={{ position: 'absolute', left: 960 + P.jx - shW * .45, top: BASE_Y - 26 + P.cy, width: shW * 1.1, height: 52, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(80,52,44,.55), rgba(80,52,44,0))', opacity: (.5 + .5 * shH) * P.sh }} />
         <div style={{ position: 'absolute', left: 960 + P.jx + shW * .05, top: BASE_Y - 12 + P.cy, width: shW * .4, height: 20, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(60,38,32,.6), rgba(60,38,32,0))', opacity: shH * P.sh, filter: 'blur(2px)' }} />
       </div>
-      <AbsoluteFill style={{ opacity: wide || lbS ? 1 : 0, filter: camS.filter }}>
+      <AbsoluteFill style={{ opacity: wide || lbS ? 1 : 0, filter: [mS ? 'blur(2.2px)' : '', ck > 0 ? camS.filter : ''].join(' ').trim() || 'none' }}>
         <ThreeCanvas width={1920} height={1080} flat shadows camera={{ fov: 30, position: [0, 0, 10], near: .1, far: 100 }} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}>
           <NPViewCam cam={cam} /><Scene3D M={M} P={P} t={t} />
         </ThreeCanvas>
