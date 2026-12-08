@@ -1,6 +1,6 @@
 """Mixa narração, trilha e efeitos; a trilha abaixa sob cada fala (voz ~18 dB acima); −14 LUFS. Uso: python3 scripts/mix.py -> public/mix.wav"""
 import json, subprocess, numpy as np
-T = json.load(open('src/film.json')); DUR = T['duration']; Wd = T['words']; V = T['vo']; END = T['end']
+T = json.load(open('src/film.json')); DUR = T['duration']; Wd = T['words']; V = T['vo']; END = T['end']; TEMPO = T.get('tempo', 1.0)
 CH = {c['n']: c['t'] for c in T['chapters']}
 def w(line, word, n=1):
     k = 0
@@ -10,7 +10,7 @@ def w(line, word, n=1):
             if k == n: return x['t']
     raise SystemExit(f'{line} {word}')
 CS = {1: CH[1], 2: CH[2], 3: CH[3], 4: w('s18', 'ai') - .35, 5: CH[5]}
-LB0 = V['s27'] - .4  # clipe do mascote: luzes acendem em +0.35 s, pulo em +5.3 s
+LB0 = V['s28'] - 5.2  # clipe do mascote: luzes acendem em +0.35 s, pulo em +5.3 s
 LID = V['s25'] + 4.05  # a tampa assenta no clipe do embrulho (início do clipe em +0.4 s)
 F1E = w('s25', 'o', 2) - .3
 SFX = [('swell', .05, -19)]
@@ -51,8 +51,8 @@ rms = lambda a: 20 * np.log10(np.sqrt(np.mean(a ** 2)) + 1e-9)
 mus = pcm(['-i', 'audio/music.wav']) * 10 ** (mus_db / 20)
 inp, fc, idx, vo, segs = ['-i', 'audio/music.wav'], [], 1, [], []
 for k, at in V.items():
-    inp += ['-i', f'audio/vo/{k}.mp3']; x = pcm(['-i', f'audio/vo/{k}.mp3']); e = len(x) / 16000
-    fc.append(f"[{idx}:a]aresample=44100,aformat=channel_layouts=stereo,adelay={int(at * 1000)}|{int(at * 1000)}[v{idx}]"); vo.append(f'[v{idx}]'); idx += 1
+    inp += ['-i', f'audio/vo/{k}.mp3']; x = pcm(['-i', f'audio/vo/{k}.mp3']); e = len(x) / 16000 / TEMPO
+    fc.append(f"[{idx}:a]atempo={TEMPO},aresample=44100,aformat=channel_layouts=stereo,adelay={int(at * 1000)}|{int(at * 1000)}[v{idx}]"); vo.append(f'[v{idx}]'); idx += 1
     m = mus[int(at * 16000):int((at + e) * 16000)]; d = min(-4.0, (rms(x) - MARGIN) - rms(m)); segs.append((at, at + e, 1 - 10 ** (d / 20)))
 fc.append(''.join(vo) + f"amix=inputs={len(vo)}:normalize=0,highpass=f=75,equalizer=f=3200:t=q:w=1.2:g=2,acompressor=threshold=-20dB:ratio=3:attack=8:release=120:makeup=3dB,aecho=0.8:0.5:60:0.06,asplit=2[vo][vsc]")
 sx = []

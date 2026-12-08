@@ -355,49 +355,56 @@ function buildNatal(M, shape) {
   const r2 = Math.SQRT1_2, D = [r2, r2], Nn = [-r2, r2], O = .028, PW = 3.2;
   const coil = (x0, x1, off, turns, ph) => { const pts = [], n = 260;
     for (let i = 0; i <= n; i++) { const f = i / n, x = x0 + (x1 - x0) * f, c = [x, x + off], rp = Math.min(.26, reach(c, Nn)), rm = Math.min(.26, reach(c, [-Nn[0], -Nn[1]]));
-      const mid = [c[0] + Nn[0] * (rp - rm) / 2, c[1] + Nn[1] * (rp - rm) / 2], A = (rp + rm) / 2 + BEV * .55 + O, B = FZ + O, th = ph + f * turns * Math.PI * 2;
-      const slack = .007 * Math.sin(th * 2.7 + x * 9) + .004, cs = Math.cos(th), sn = Math.sin(th), u = (A + slack) * Math.sign(cs) * Math.pow(Math.abs(cs), 2 / PW), v = (B + slack) * Math.sign(sn) * Math.pow(Math.abs(sn), 2 / PW);
+      const mid = [c[0] + Nn[0] * (rp - rm) / 2, c[1] + Nn[1] * (rp - rm) / 2], A = (rp + rm) / 2 + BEV * .55 + O, B = FZ + O, th = ph + (f * turns + .09 * Math.sin(f * 9.1 + ph * 3) + .05 * Math.sin(f * 23.7)) * Math.PI * 2;  // voltas com espaçamento irregular, como enrolado à mão
+      const slack = .009 * Math.max(0, Math.sin(th * 2.7 + x * 9)) + .004, cs = Math.cos(th), sn = Math.sin(th), u = (A + slack) * Math.sign(cs) * Math.pow(Math.abs(cs), 2 / PW), v = (B + slack) * Math.sign(sn) * Math.pow(Math.abs(sn), 2 / PW);
       pts.push(new THREE.Vector3(mid[0] + Nn[0] * u, mid[1] + Nn[1] * u, v)); }
     return pts; };
   // duas espirais, uma em cada ponta do ícone (o rosto fica livre), ligadas por trás do corpo
-  const L = coil(-.67, -.43, .49, 2.5, Math.PI * .5), R = coil(.43, .67, -.49, 2.5, Math.PI * .5);
+  const L = coil(-.69, -.41, .49, 3.2, Math.PI * .5), R = coil(.41, .69, -.49, 3.2, Math.PI * .5);
   const back = [L[L.length - 1], new THREE.Vector3(-.1, .05, -FZ - O * 1.5), new THREE.Vector3(.1, -.05, -FZ - O * 1.5), R[0]];
   const path = [...L, ...back.slice(1, 3), ...R];
   // fio verde-escuro de dois condutores torcidos, como os pisca-piscas de verdade
   const curve = new THREE.CatmullRomCurve3(path), len = curve.getLength(), NS = 1400, fr = curve.computeFrenetFrames(NS, false);
-  const wireM = new THREE.MeshPhysicalMaterial({ color: '#17301F', roughness: .38, clearcoat: .8, clearcoatRoughness: .25, sheen: .3, sheenColor: '#3f6b50' });
-  for (const ph0 of [0, Math.PI]) { const pts = []; for (let i = 0; i <= NS; i++) { const f = i / NS, p = curve.getPointAt(f), ph = ph0 + f * len / .032 * Math.PI * 2, r = .0052;
+  const wireM = new THREE.MeshPhysicalMaterial({ color: '#0B2013', roughness: .34, clearcoat: .9, clearcoatRoughness: .2, sheen: .35, sheenColor: '#4f7d5f' });
+  // sombra de contato do fio no vinil: faixa escura e macia por baixo do fio (o fio aperta o corpo)
+  for (const [rr, op] of [[.0105, .26], [.0155, .13], [.021, .06]]) { const aoM = new THREE.MeshBasicMaterial({ color: '#05080F', transparent: true, opacity: op, depthWrite: false });
+    for (const seg of [L, R]) { const ao = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(seg), 520, rr, 10, false), aoM); ao.renderOrder = 1; g.add(ao); } }
+  for (const ph0 of [0, Math.PI]) { const pts = []; for (let i = 0; i <= NS; i++) { const f = i / NS, p = curve.getPointAt(f), ph = ph0 + f * len / .036 * Math.PI * 2, r = .0062;
       pts.push(p.clone().addScaledVector(fr.normals[i], Math.cos(ph) * r).addScaledVector(fr.binormals[i], Math.sin(ph) * r)); }
-    const w = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), NS * 2, .0047, 6, false), wireM); w.castShadow = true; g.add(w); }
+    const w = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), NS * 2, .0058, 7, false), wireM); w.castShadow = true; g.add(w); }
   // lâmpadas "mini" de vidro colorido com filamento, soquete verde e leve inclinação aleatória (nenhuma fica igual à outra)
   const COLS = ['#FFE2A6', '#FF3D2E', '#2FD27A', '#3F86FF', '#FFB01F'];
-  const prof = [[0, 0], [.0105, 0], [.0125, .006], [.0148, .018], [.0142, .03], [.0105, .043], [.0058, .053], [.0022, .059], [0, .0605]].map(([x, y]) => new THREE.Vector2(x, y));
+  const prof = [[0, 0], [.0112, 0], [.0145, .007], [.0172, .019], [.0176, .029], [.0158, .041], [.0116, .053], [.0062, .063], [.0022, .069], [0, .0705]].map(([x, y]) => new THREE.Vector2(x, y));
   const bulbG = new THREE.LatheGeometry(prof, 28), sockG = new THREE.CylinderGeometry(.0105, .0085, .02, 20), stemG = new THREE.CylinderGeometry(.0045, .0045, .016, 10), filG = new THREE.CapsuleGeometry(.0032, .016, 4, 10);
   const sockM = new THREE.MeshPhysicalMaterial({ color: '#1B3A26', roughness: .4, clearcoat: .7 });
-  const haloT = radial([[0, 'rgba(255,255,255,1)'], [.12, 'rgba(255,255,255,.75)'], [.35, 'rgba(255,255,255,.18)'], [1, 'rgba(255,255,255,0)']]);
-  const poolT = radial([[0, 'rgba(255,255,255,.9)'], [.3, 'rgba(255,255,255,.4)'], [.7, 'rgba(255,255,255,.08)'], [1, 'rgba(255,255,255,0)']]);
+  const haloT = radial([[0, 'rgba(255,255,255,1)'], [.06, 'rgba(255,255,255,.9)'], [.16, 'rgba(255,255,255,.42)'], [.38, 'rgba(255,255,255,.12)'], [.7, 'rgba(255,255,255,.03)'], [1, 'rgba(255,255,255,0)']]);
+  const coreT = radial([[0, 'rgba(255,255,255,1)'], [.25, 'rgba(255,255,255,.85)'], [.6, 'rgba(255,255,255,.15)'], [1, 'rgba(255,255,255,0)']]);
+  const poolT = radial([[0, 'rgba(255,255,255,.75)'], [.18, 'rgba(255,255,255,.45)'], [.45, 'rgba(255,255,255,.16)'], [.75, 'rgba(255,255,255,.04)'], [1, 'rgba(255,255,255,0)']]);
   const rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
-  const step = .112, bulbs = []; let k = 0;
+  const step = .088, bulbs = []; let k = 0;
   for (let s = step * .5; s < len; s += step) { const f = s / len, p = curve.getPointAt(f), tg = curve.getTangentAt(f);
     if (p.z < -FZ * .2 && Math.abs(p.x) < .38) continue;                  // trecho de ligação escondido atrás do corpo
     const out = new THREE.Vector3(p.x, p.y, p.z); const ax = Math.abs(p.x) > .3 ? (p.x < 0 ? [-.565, -.075] : [.565, .075]) : [0, 0]; out.x -= ax[0]; out.y -= ax[1]; if (ax[0]) { const dd = out.x * D[0] + out.y * D[1]; out.x -= dd * D[0]; out.y -= dd * D[1]; }
     out.sub(tg.clone().multiplyScalar(out.dot(tg))).normalize();
     // a lâmpada pende do fio: aponta para fora, tomba um pouco para o lado e para baixo (gravidade), sempre de um jeito diferente
     const dir = out.clone().addScaledVector(tg, (rnd(k, 1) - .5) * .9).add(new THREE.Vector3(0, -.25 - .2 * rnd(k, 2), 0)).normalize();
-    const col = COLS[k % COLS.length], o = new THREE.Group(); o.position.copy(p).addScaledVector(out, .004); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); o.scale.setScalar(1.2); g.add(o);
+    const col = COLS[k % COLS.length], o = new THREE.Group(); o.position.copy(p).addScaledVector(out, .004); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); o.scale.setScalar(1.15); g.add(o);
     const stem = new THREE.Mesh(stemG, sockM); stem.position.y = .006; o.add(stem);
     const sock = new THREE.Mesh(sockG, sockM); sock.position.y = .022; o.add(sock);
     const glass = new THREE.MeshPhysicalMaterial({ color: col, emissive: col, emissiveIntensity: .1, roughness: .08, metalness: 0, clearcoat: 1, clearcoatRoughness: .03, transparent: true, opacity: .82, toneMapped: false });
     const bulb = new THREE.Mesh(bulbG, glass); bulb.position.y = .031; o.add(bulb);
     const filM = new THREE.MeshBasicMaterial({ color: '#FFF6E0', transparent: true, opacity: 0, toneMapped: false }); const fil = new THREE.Mesh(filG, filM); fil.position.y = .05; o.add(fil);
-    [stem, sock, bulb].forEach(m => { m.castShadow = true; });
-    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloT, color: col, transparent: true, depthWrite: false, opacity: 0, toneMapped: false })); halo.position.y = .05; o.add(halo);
+    [stem, sock].forEach(m => { m.castShadow = true; });
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloT, color: col, transparent: true, depthWrite: false, opacity: 0, blending: THREE.AdditiveBlending, toneMapped: false })); halo.position.y = .045; o.add(halo);
+    // miolo incandescente: quase branco, o vidro colorido em volta
+    const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: coreT, color: new THREE.Color(col).lerp(new THREE.Color('#FFFFFF'), .7), transparent: true, depthWrite: false, opacity: 0, blending: THREE.AdditiveBlending, toneMapped: false })); core.position.y = .045; o.add(core);
     // luz que a lâmpada joga no tecido logo abaixo dela
     const pool = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: poolT, color: col, transparent: true, depthWrite: false, opacity: 0, blending: THREE.AdditiveBlending, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -4 }));
-    pool.position.copy(p).addScaledVector(out, -.022).addScaledVector(dir, .02); pool.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), out); g.add(pool);
-    bulbs.push({ glass, filM, halo, pool, i: k, base: new THREE.Color(col), gain: .85 + .3 * rnd(k, 3), fl: rnd(k, 4) * 6.28 }); k++; }
-  const pl = [-1, 1].map(sd => { const l = new THREE.PointLight('#FFC27A', 0, 2.4, 1.5); l.position.set(sd * .62, sd * .08, FZ + .3); g.add(l); return l; });
-  return { g, bulbs, pl, n: bulbs.length };
+    pool.material.color.copy(new THREE.Color(col)).offsetHSL(0, .25, -.12); pool.position.copy(p).addScaledVector(out, -.022).addScaledVector(dir, .02); pool.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), out); g.add(pool);
+    bulbs.push({ glass, filM, halo, core, pool, i: k, base: new THREE.Color(col), gain: .85 + .3 * rnd(k, 3), fl: rnd(k, 4) * 6.28 }); k++; }
+  // luz colorida das lâmpadas no corpo: pontos de luz (vermelho, verde, azul, âmbar) presos às espirais
+  const pl = [['#FF4A3A', -.6, .1], ['#38D07E', -.5, -.1], ['#FFB347', .55, .12], ['#4A86FF', .62, -.08]].map(([c, x, y]) => { const l = new THREE.PointLight(c, 0, 1.1, 1.8); l.position.set(x, y, FZ + .16); g.add(l); return l; });
+  return { g, bulbs, pl, n: bulbs.length, on: 0 };
 }
 const ntLevel = (b, t, n) => {   // 0 apagada … 1 acesa; o fio acende em sequência, depois pisca em grupos (acendendo e apagando) com a inércia de lâmpada incandescente
   const on = NT_ON[0] + (NT_ON[1] - NT_ON[0]) * (b.i / n); if (t < on) return 0;
@@ -412,9 +419,10 @@ function applyNatal(Nt, t) { let sum = 0;
   for (const b of Nt.bulbs) { const v = ntLevel(b, t, Nt.n) * b.gain, c = Math.min(1, v); sum += c;
     b.glass.emissiveIntensity = .06 + 2.4 * v; b.glass.color.copy(b.base).multiplyScalar(.35 + .65 * c); b.glass.opacity = .78 + .2 * c;
     b.filM.opacity = Math.min(1, 1.1 * v);
-    b.halo.material.opacity = Math.min(.95, .8 * v); b.halo.scale.setScalar(.075 + .06 * Math.min(1.25, v));
-    b.pool.material.opacity = Math.min(.9, .75 * v); b.pool.scale.setScalar(.19 + .04 * c); }
-  const avg = sum / Nt.n; for (const l of Nt.pl) l.intensity = .7 * avg; }
+    b.halo.material.opacity = Math.min(1, .75 * v); b.halo.scale.setScalar(.17 + .11 * Math.min(1.25, v));
+    b.core.material.opacity = Math.min(1, 1.1 * v); b.core.scale.setScalar(.032 + .014 * Math.min(1.2, v));
+    b.pool.material.opacity = Math.min(.3, .24 * v); b.pool.scale.setScalar(.22 + .04 * c); }
+  const avg = sum / Nt.n; Nt.on = clamp((t - NT_ON[0]) / (NT_ON[1] - NT_ON[0] + .3)); Nt.pl.forEach((l, i) => { l.intensity = 2.4 * avg * (1 + .25 * Math.sin(t * 1.7 + i * 2)); }); }
 // ---------- Little Blue em movimento: o filme (30 a 45 s) ----------
 // 7 cenas: acorda (cama vista de cima) · a faixa · corrida · força (com a piada das anilhas gigantes) · respiro no pôr do sol · deita (noite) · cartela
 const MVC = MV.cues, MV_D = MV.dur, SP_MV = MV.phrases.map(p => mkSpeech(p));
@@ -1310,6 +1318,7 @@ function useKey() { return useMemo(() => { const l = new THREE.DirectionalLight(
 const GROUND_Y = wy(BASE_Y);
 function Scene3D({ M, P, t }) {
   applyPose(M, P, t);
+  const { scene: _sc } = useThree(); if (M.natal) _sc.environmentIntensity = .32 * (1 - .78 * M.natal.on);
   const key = useKey();
   if (ADULT) { key.position.set(-6.2, 5.2, 4.2); key.intensity = 2.9; key.color.set('#FFF6EE'); }
   if (M.np) { key.position.set(-6.5, 5.5, 5); key.intensity = 2.5; key.color.set('#FFE0C6'); return (<><Env />
@@ -1328,13 +1337,14 @@ function Scene3D({ M, P, t }) {
       for (const [k, it, w, d] of [['pa', M.np.prod.pA, 1.0, .62], ['pb', M.np.prod.pB, 1.0, .62], ['st', M.np.prod.st, .66, .46]]) { if (!it.o.visible) continue; const hgt = Math.max(0, it.o.position.y - it.base.y), a = clamp(1 - hgt / (300 * U)), op = 1;
         out.push(<mesh key={k} rotation={[-Math.PI / 2, 0, -it.o.rotation.y]} position={[it.o.position.x, ys, it.o.position.z]} scale={[it.s * U * 560 * w * (1.3 - .3 * a), it.s * U * 560 * d * (1.3 - .3 * a), 1]} renderOrder={2}><planeGeometry args={[1, 1]} /><meshBasicMaterial color="#3A241E" alphaMap={npBlob()} transparent depthWrite={false} opacity={.7 * a * op} /></mesh>); }
       return out; })()}</>); }
+  const dm = M.natal ? 1 - .8 * M.natal.on : 1; if (M.natal) key.intensity = 2.9 * (1 - .8 * M.natal.on);
   if (ADULT) return (<><Env />
     <primitive object={key} /><primitive object={key.target} />
-    <ambientLight intensity={.08} />
-    <directionalLight position={[6, .5, 6]} intensity={.32} color="#AFC2E6" />
-    <directionalLight position={[-6.5, 3.5, -5]} intensity={4.2} color="#FF8D7E" />
-    <directionalLight position={[6.5, 4, -6]} intensity={2.6} color="#BFD2FF" />
-    <directionalLight position={[0, -6, 3]} intensity={.22} color="#7C8FB8" />
+    <ambientLight intensity={.08 * dm} />
+    <directionalLight position={[6, .5, 6]} intensity={.32 * dm} color="#AFC2E6" />
+    <directionalLight position={[-6.5, 3.5, -5]} intensity={4.2 * dm} color="#FF8D7E" />
+    <directionalLight position={[6.5, 4, -6]} intensity={2.6 * dm} color="#BFD2FF" />
+    <directionalLight position={[0, -6, 3]} intensity={.22 * dm} color="#7C8FB8" />
     {!(M.mv && M.mv.bedG.visible) && <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, GROUND_Y, 0]} receiveShadow><planeGeometry args={[20, 20]} /><shadowMaterial opacity={.35} /></mesh>}
     {(M.dez || M.recado) && <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, GROUND_Y - .002, 0]} renderOrder={-1}><planeGeometry args={[60, 60]} /><meshBasicMaterial colorWrite={false} /></mesh>}
     <primitive object={M.root} />{M.props && <primitive object={M.props.g} />}{M.recado && <primitive object={M.recado.g} />}{M.dez && <primitive object={M.dez.g} />}{M.fit && <primitive object={M.fit.g} />}{M.mv && <><primitive object={M.mv.g} /><primitive object={M.mv.bedG} /><primitive object={M.mv.bottle.g} /></>}</>);

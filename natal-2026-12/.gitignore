@@ -5,3 +5,4 @@ audio/*.wav
 public/mix.wav
 referencias/descartadas/*.mp4
 entregas/*_master.mp4
+referencias/descartadas/**/*.mp4

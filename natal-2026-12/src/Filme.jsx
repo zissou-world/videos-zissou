@@ -28,10 +28,10 @@ const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const mix = (a, b, k) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * k)).join(',')})`; };
 const K = ({ t, at, base = '#ffffff', to = C.coral, children }) => { const k = eo(pr(t, at - .06, .2)), pop = Math.exp(-Math.pow((t - at - .1) * 5.5, 2));
   return <span style={{ display: 'inline-block', color: mix(base, to, k), transform: `translateY(${-9 * pop}px) scale(${1 + .04 * pop})`, textShadow: `0 0 ${34 * pop}px rgba(228,121,111,${.6 * pop})` }}>{children}</span>; };
-const camT = (t, a, b, dir = 1) => { const p = pr(t, a, b - a); return `perspective(2400px) rotateY(${(.5 - p) * 2.2 * dir}deg) rotateX(${(p - .5) * 1}deg) scale(${1.0 + .04 * eio(p)})`; };
+const camT = (t, a, b, dir = 1) => { const p = pr(t, a, b - a); return `perspective(2400px) rotateY(${(.5 - p) * 3.2 * dir}deg) rotateX(${(p - .5) * 1.4}deg) scale(${1.0 + .07 * eio(p)})`; };
 
 // ---------- blocos ----------
-const Rise = ({ t, t0, t1 = 1e9, children, style, d = .7, dy = 34 }) => {
+const Rise = ({ t, t0, t1 = 1e9, children, style, d = .55, dy = 40 }) => {
   const k = eo5(pr(t, t0, d)), ko = eio(pr(t, t1, .35));
   if (k <= 0 || ko >= 1) return null;
   return <div style={{ ...style, opacity: clamp(k * 1.25) * (1 - ko), transform: `translateY(${(1 - k) * dy - ko * 14}px)`, filter: `blur(${(1 - k) * 12 + ko * 6}px)` }}>{children}</div>;
@@ -47,7 +47,8 @@ const Clip = ({ src, from, dur, rate, start = 0, srcDur = 6.0, ...p }) => { cons
 const Grade = ({ a = .5 }) => <AbsoluteFill style={{ background: `radial-gradient(1300px 820px at 50% 50%, rgba(10,16,32,${a * .55}) 0%, rgba(10,16,32,${a}) 75%)` }} />;
 const Bottom = ({ a = .75, h = 520 }) => <div style={{ position: 'absolute', left: 0, bottom: 0, width: 1920, height: h, background: `linear-gradient(180deg, rgba(10,16,32,0), rgba(10,16,32,${a}))` }} />;
 const Top = ({ a = .7, h = 460 }) => <div style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: h, background: `linear-gradient(0deg, rgba(10,16,32,0), rgba(10,16,32,${a}))` }} />;
-const Letterbox = ({ k = 1 }) => k <= 0 ? null : <><div style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 96 * k, background: '#04060B' }} /><div style={{ position: 'absolute', left: 0, bottom: 0, width: 1920, height: 96 * k, background: '#04060B' }} /></>;
+const Letterbox = () => null;
+const Bars = ({ k = 1, h = 60 }) => k <= 0 ? null : <><div style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: h * k, background: '#000' }} /><div style={{ position: 'absolute', left: 0, bottom: 0, width: 1920, height: h * k, background: '#000' }} /></>;
 const Leak = ({ t, t0, side = 1 }) => { const k = pr(t, t0 - .35, 1.0); if (k <= 0 || k >= 1) return null; const a = Math.sin(k * Math.PI);
   return <AbsoluteFill style={{ pointerEvents: 'none', mixBlendMode: 'screen', opacity: a * .75, background: `radial-gradient(900px 700px at ${side > 0 ? 100 - k * 60 : k * 60}% 40%, rgba(255,190,120,.85), rgba(242,196,107,.3) 40%, rgba(242,196,107,0) 70%)` }} />; };
 const Sparks = ({ t, t0, cx = 960, cy = 520, n = 70, spread = 520 }) => { const k = t - t0; if (k < 0 || k > 2.2) return null; const cols = [C.gold, '#fff', C.blush, '#FFE2A6'];
@@ -88,7 +89,7 @@ const Prod = ({ n, cx, by, h, k = 1, rot = 0, sh = true, dy = 70, op = 1, glow =
     <Img src={staticFile(`p/${n}.png`)} style={{ position: 'absolute', left: cx - w / 2, top: by - h, width: w, height: h, opacity: clamp(k * 2) * op, transformOrigin: '50% 100%', transform: `translateY(${(1 - e) * dy}px) scale(${.82 + .18 * backO(k)}) rotate(${rot * (1 - e)}deg)`, filter: `blur(${(1 - clamp(k * 1.7)) * 10}px) drop-shadow(0 18px 26px rgba(16,26,46,.16))${glow ? ` drop-shadow(0 0 ${30 * glow}px rgba(242,196,107,${.8 * glow}))` : ''}` }} />
   </>; };
 // recorte de foto real (fundo removido), vista de cima, apoiado com sombra de contato
-const RSZ = { kit_varanda_cut: [944, 1206], caixa_aberta_cut: [708, 941], caixa_tampa_cut: [700, 913] };
+const RSZ = { kit_varanda_cut: [944, 1206], caixa_aberta_cut: [708, 941], caixa_tampa_cut: [700, 913], kit_toalhas_cut: [1022, 989], kit_banho_cut: [949, 955] };
 const Real = ({ n, cx, by, h, k = 1, rot = 0, t = 0, glow = 0 }) => { if (k <= 0) return null; const w = h * RSZ[n][0] / RSZ[n][1], e = eo5(k);
   return <div style={{ position: 'absolute', left: cx - w / 2, top: by - h, width: w, height: h, opacity: clamp(k * 2), transformOrigin: '50% 100%', transform: `translateY(${(1 - e) * 80}px) scale(${.9 + .1 * e}) rotate(${rot * (.6 + .4 * e) + Math.sin(t * .6 + cx) * .3}deg)` }}>
     <div style={{ position: 'absolute', left: '-35%', right: '-35%', top: '-25%', bottom: '-25%', borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(255,236,205,.30), rgba(255,226,190,.10) 55%, rgba(255,226,190,0))' }} />
@@ -172,7 +173,7 @@ function Scene3D({ t, icon }) {
 
 // ---------- janelas das cenas [entra, sai] ----------
 const B = n => CEND[n] - .05;
-const LB0 = V.s27 - .4; // mascote com as luzinhas (clipe de 15,4 s; o pulo cai no "bora")
+const LB0 = V.s28 - 5.2; // mascote com as luzinhas (clipe de 15,4 s; o pulo cai no "bora")
 const S = {
   A1: [0, V.s02 - .1], A2: [V.s02 - .12, V.s03 - .3], A3: [V.s03 - .32, T_ICON[1]], A4: [T_ICON[1] - .05, V.s04 - .3], A5: [V.s04 - .32, CSTART[1] + .1],
   B1: [B(1), V.s07 - .3], B2: [V.s07 - .32, V.s08 - .3], B3: [V.s08 - .32, V.s09 - .3], B4: [V.s09 - .32, CSTART[2] + .1],
@@ -183,8 +184,35 @@ const S = {
 };
 const LIGHT = ['A5', 'B1', 'B3', 'C1', 'D1', 'E2', 'E4', 'E5', 'F2'];
 const CAM = { A2: 1, A5: -1, B1: 1, B3: -1, B4: 1, C1: -1, D1: 1, D3: -1, E1: 1, E2: -1, E4: 1, E5: -1, F2: 1, F3: -1, H: 1 };
-const HITS = [W('s03', 'ritual'), W('s09', 'dez'), W('s22', 'dez')];
 export const SCENES = S;
+// transições de cinema: como cada cena ENTRA (a anterior sai do mesmo jeito)
+// push = zoom de passagem com desfoque · whip = chicote lateral com rastro · flash = estouro de luz quente · dip = respiro no preto
+const TR = { A2: 'push', A3: 'flash', A4: 'whip', A5: 'push', B2: 'whip', B3: 'push', B4: 'flash', C2: 'whip', C3: 'push', D2: 'whip', D3: 'push', E0: 'dip',
+  E2: 'push', E3: 'whip', E4: 'push', E5: 'whip', F2: 'push', F3: 'whip', G: 'dip', H: 'flash' };
+const ORDER = Object.keys(S), NEXT = Object.fromEntries(ORDER.map((k, i) => [k, ORDER[i + 1]]));
+const WDIR = Object.fromEntries(ORDER.filter(k => TR[k] === 'whip').map((k, i) => [k, i % 2 ? -1 : 1]));
+const FLASHES = ORDER.filter(k => TR[k] === 'flash').map(k => S[k][0] + .06);
+const PRE = .14, POST = .3; // a transição começa um pouco antes do corte e assenta logo depois
+const HITS = [[W('s03', 'ritual'), 8], [W('s09', 'dez'), 8], [W('s22', 'dez'), 8], ...[1, 2, 3, 4, 5].map(n => [CSTART[n], 6]), ...FLASHES.map(x => [x, 5])];
+function trStyle(t, k) {
+  const [a, b] = S[k]; if (t < a - PRE || t > b + PRE) return null;
+  const ti = TR[k] || 'push', to = TR[NEXT[k]] || 'push';
+  const pi = pr(t, a - PRE, PRE + POST), po = pr(t, b - POST, PRE + POST);
+  let op = 1, tf = '', bl = 0, hb = 0;
+  if (pi < 1) {
+    if (ti === 'push') { op = eio(pi * 1.4); tf += `scale(${1.22 - .22 * eo5(pi)}) `; bl += (1 - eo(pi)) * 16; }
+    if (ti === 'whip') { const d = WDIR[k]; op = clamp(pi * 3); tf += `translateX(${d * 900 * (1 - eo5(pi))}px) `; hb += (1 - eo(pi)) * 70; }
+    if (ti === 'flash') { op = clamp((pi - .3) * 4); tf += `scale(${1.08 - .08 * eo5(pi)}) `; }
+    if (ti === 'dip') { op = eio(clamp((pi - .45) * 1.8)); tf += `scale(${1.05 - .05 * eo(pi)}) `; }
+  }
+  if (po > 0) {
+    if (to === 'push') { tf += `scale(${1 + .3 * eio(po)}) `; bl += eio(po) * 18; op *= 1 - clamp((po - .55) * 2.2); }
+    if (to === 'whip') { const d = WDIR[NEXT[k]]; tf += `translateX(${-d * 900 * eio(po)}px) `; hb += eio(po) * 70; op *= 1 - clamp((po - .7) * 3); }
+    if (to === 'flash') { tf += `scale(${1 + .06 * eio(po)}) `; op *= 1 - clamp((po - .55) * 4); }
+    if (to === 'dip') { op *= 1 - eio(clamp(po * 1.8)); tf += `scale(${1 + .04 * po}) `; }
+  }
+  return { op, tf, bl, hb };
+}
 
 const Main = () => {
   const frame = useCurrentFrame(); const t = frame / 30;
@@ -197,10 +225,13 @@ const Main = () => {
   })(); }, [handle]);
   if (!icon) return null;
   const e = Object.fromEntries(Object.entries(S).map(([k, [a, b]]) => [k, env(t, a, b, .3, .3)]));
-  const lightBg = Math.max(...LIGHT.map(k => e[k]));
-  const shake = (() => { for (const t0 of HITS) { const k = t - t0; if (k >= 0 && k < .5) { const a = 8 * Math.exp(-k * 8); return `translate(${Math.sin(k * 90) * a}px, ${Math.cos(k * 73) * a * .7}px)`; } } return ''; })();
+  const shake = (() => { for (const [t0, amp] of HITS) { const k = t - t0; if (k >= 0 && k < .5) { const a = amp * Math.exp(-k * 8); return `translate(${Math.sin(k * 90) * a}px, ${Math.cos(k * 73) * a * .7}px)`; } } return ''; })();
   const cam = k => CAM[k] ? camT(t, S[k][0], S[k][1], CAM[k]) : undefined;
-  const Lr = (k, children) => e[k] > 0 ? <AbsoluteFill style={{ opacity: e[k], transform: cam(k) }}>{children}</AbsoluteFill> : null;
+  const Lr = (k, children) => { const s2 = trStyle(t, k); if (!s2 || s2.op <= .001) return null; const id = `wb_${k}`;
+    const filt = [s2.hb > .5 ? `url(#${id})` : '', s2.bl > .3 ? `blur(${s2.bl.toFixed(1)}px)` : ''].join(' ').trim() || 'none';
+    return <AbsoluteFill style={{ opacity: s2.op, transform: `${s2.tf}${cam(k) || ''}`, filter: filt, overflow: 'hidden' }}>
+      {s2.hb > .5 && <svg width="0" height="0" style={{ position: 'absolute' }}><filter id={id} x="-20%" y="0" width="140%" height="100%"><feGaussianBlur stdDeviation={`${s2.hb.toFixed(1)} 0`} /></filter></svg>}
+      {LIGHT.includes(k) && <Light t={t} />}{children}</AbsoluteFill>; };
   const at = (l, w, n) => W(l, w, n);
 
   // B3: os três itens do Chá na varanda entram na caixa M
@@ -219,7 +250,6 @@ const Main = () => {
 
   return (
     <AbsoluteFill style={{ background: C.dark, overflow: 'hidden' }}>
-      {lightBg > 0 && <AbsoluteFill style={{ opacity: lightBg }}><Light t={t} /></AbsoluteFill>}
       <AbsoluteFill style={{ transform: shake }}>
 
       {/* A1 · aquele presente que mostra que alguém pensou em você */}
@@ -407,6 +437,8 @@ const Main = () => {
         <Rise t={t} t0={at('s17', 'nao') - .2}><Center top={700} style={font(46, 600, { color: C.blush })}>por isso, não recebem os</Center></Rise>
         <Rise t={t} t0={at('s17', 'dez') - .2}><Center top={770} style={font(120, 700, { color: '#fff' })}>10% adicionais</Center></Rise>
         <Strike t={t} t0={at('s17', 'adicionais') + .25} top={836} w={940} />
+        <Real n="caixa_aberta_cut" cx={275} by={890} h={420} rot={-3} t={t} k={pr(t, at('s17', 'tarde') - .15, .6)} />
+        <Real n="kit_banho_cut" cx={1645} by={880} h={360} rot={3} t={t} k={pr(t, at('s17', 'banho') - .15, .6)} />
       </Dark>)}
 
       {/* E0 · e se o cliente quiser escolher? */}
@@ -513,8 +545,7 @@ const Main = () => {
         <Punch t={t} t0={at('s26', 'apresentem') - .06} top={240} style={font(76, 700, { color: '#fff' })}>Apresentem os produtos.</Punch>
         <Punch t={t} t0={at('s26', 'ajudem') - .06} top={350} style={font(76, 700, { color: C.blush })}>Ajudem a imaginar</Punch>
         <Rise t={t} t0={at('s26', 'quem') - .2}><Center top={460} style={font(64, 700, { color: '#fff' })}>quem vai abrir aquela <K t={t} at={at('s26', 'caixa')} to={C.gold}>caixa.</K></Center></Rise>
-        <Prod n="caixa_G" cx={960} by={960} h={300} k={pr(t, at('s26', 'abrir') - .1, .7)} sh={false} glow={.5} />
-        <div style={{ position: 'absolute', left: 960 - 260, top: 946, width: 520, height: 36, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(0,0,0,.6), rgba(0,0,0,0))', opacity: eo(pr(t, at('s26', 'abrir'), .5)) }} />
+        <Real n="kit_toalhas_cut" cx={960} by={945} h={370} rot={-2} t={t} k={pr(t, at('s26', 'abrir') - .15, .7)} glow={.4} />
       </Dark>)}
 
       {/* G · o mascote enrolado nas luzinhas de Natal (momento especial) */}
@@ -550,7 +581,10 @@ const Main = () => {
       </AbsoluteFill>
       {[T_ICON[0] + .9, W('s03', 'ritual'), END + .6].map((t0, i) => <Flare key={'fl' + i} t={t} t0={t0} y={i === 0 ? 270 : i === 1 ? 800 : 300} />)}
       <AbsoluteFill style={{ background: 'radial-gradient(ellipse at center, rgba(0,0,0,0) 60%, rgba(0,0,0,.2) 100%)', pointerEvents: 'none' }} />
+      {FLASHES.map((t0, i) => { const a = Math.exp(-Math.pow((t - t0) / .11, 2)); return a > .01 && <AbsoluteFill key={'fx' + i} style={{ background: 'radial-gradient(1400px 900px at 50% 50%, #FFF6E8 0%, #FFD9A8 60%, #F2A86B 100%)', mixBlendMode: 'screen', opacity: a * .95, pointerEvents: 'none' }} />; })}
+      {FLASHES.map((t0, i) => <Flare key={'ff' + i} t={t} t0={t0} y={540} />)}
       <Grain frame={frame} />
+      <Bars k={eo(pr(t, .1, .9))} />
       <AbsoluteFill style={{ background: '#000', opacity: Math.max(1 - eo(pr(t, 0, .8)), eio(pr(t, D - 1.2, 1.2))), pointerEvents: 'none' }} />
     </AbsoluteFill>
   );

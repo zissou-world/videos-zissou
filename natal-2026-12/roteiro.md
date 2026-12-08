@@ -42,3 +42,10 @@
 4. Mascote: no projeto `mascote-zissou`, `npx remotion render LBNatalAlpha out/lb_natal_alpha.webm --codec=vp8 --image-format=png --pixel-format=yuva420p` e copie para `public/lb/`
 5. `python3 scripts/mix.py` (grava `public/mix.wav`)
 6. `npx remotion render Filme out/filme_master.mp4` (quadros soltos: `COMP=FilmeMudo node scripts/stills.mjs out/stills 300,900`)
+
+## Versão 2 (ritmo de cinema)
+- Locução 7% mais rápida (atempo, sem mudar o tom) e pausas menores: `scripts/cues.py` (TEMPO, TIGHT, FIXED) e `scripts/mix.py`. Duração 2m34s.
+- Transições por cena em `TR` (Filme.jsx): zoom de passagem com desfoque (push), chicote lateral com rastro (whip), estouro de luz quente com flare (flash) e respiro no preto (dip). Barras de cinema em todo o filme, câmera mais viva e tremida nos impactos.
+- Logo oficial nas caixas: as letras desenhadas pela IA foram trocadas pelo `public/logo.png` nas imagens (`public/p/caixa_*.png`) e, quadro a quadro, nos clipes `v1_caixa` e `v6_embrulho` (`scripts/logo_clipe.py`). Originais em `referencias/descartadas/logo_ia/`.
+- Kits reais recortados: `kit_banho_cut` (toalhas com onda + home spray) e `caixa_aberta_cut` na regra dos brindes; `kit_toalhas_cut` em "quem vai abrir aquela caixa". Recorte pela caixa azul: `scripts/recorte_caixa.py`.
+- Mascote: luzinhas refeitas (lâmpadas C7 com miolo incandescente e brilho, luz colorida no corpo, voltas irregulares, sombra de contato do fio, luz da sala baixa quando acendem). Clipe `lb/lb_natal_alpha.webm` vem de `mascote-zissou` (composição `LBNatalAlpha`).
