@@ -20,7 +20,7 @@
 | 0:09 | A sensação | Fotos reais da caixa de presente Zissou sobre luzes de Natal. "…entregar neste Natal." | s02 |
 | 0:12 | Campanha | Ícone 3D, "Presentes que viram **ritual**." Depois a loja decorada: "ajudar cada cliente a encontrar o presente que combina com quem vai receber." | s03 |
 | 0:21 | Os kits | 3 cartões de kit + "Monte o seu" (personalizado). | s04 |
-| 0:28 | Kit 1 · Chá na varanda | Roupão Grid, Caneca London e Kit degustação de chás entram um por um. Cena da varanda. Os três itens entram na caixa M. "10% de desconto · Caixa M grátis". | s05–s09 |
+| 0:28 | Kit 1 · Chá na varanda | Roupão Grid, Caneca London e Kit degustação de chás entram um por um. Cena da varanda. Os três itens entram na caixa M. Na oferta aparece a foto real do kit montado (recorte). "10% de desconto · Caixa M grátis". | s05–s09 |
 | 0:52 | Kit 2 · Tarde no sofá | LEVA: Manta Siena + Manta Lile. GANHA: Home spray + Chá Pausar + Caixa G. Manta no sofá. As duas texturas lado a lado. "Kit com brindes, sem os 10% adicionais". | s10–s13 |
 | 1:12 | Kit 3 · Banho sem pressa | LEVA: Jogo de toalhas Zissou. GANHA: Home spray + Caixa G. Toalha macia: "banho tranquilo · toalha macia · ambiente acolhedor". Regra: os dois kits com brinde não recebem os 10% adicionais (riscado). | s14–s17 |
 | 1:36 | Monte o seu | "Quem você quer presentear?". Fórmula: peça de conforto (manta/roupão/toalha) + chá ou aroma. Consultora montando manta + chá. "2+ peças Zissou na mesma caixa = 10% de desconto". Tabela da caixa grátis: P a partir de R$ 500 · M a partir de R$ 750 · G a partir de R$ 1.100, cada faixa acende quando é falada. "Abaixo dessas faixas, a caixa é cobrada." | s18–s23 |
@@ -29,6 +29,8 @@
 
 ## Referências reais
 - Caixa de presente: `referencias/caixa_real/`. Fotos enviadas pelo Marcio: azul marinho fosco, fita de cetim prata com laço, logo branco na tampa, papel de seda cinza.
+- Kit Chá na varanda real: `referencias/caixa_real/kit_varanda_real.jpg` (roupão cinza, chá Zissou Acordar, caneca laranja).
+- Recortes sem fundo em `public/real/*_cut.png`, feitos por chave de cor sobre o fundo coral (`scripts/recorte.py`). O removedor automático apagava a caixa azul, por isso não foi usado. Entram na cena "É essa sensação…" (caixa com tampa e caixa aberta) e na oferta do Chá na varanda (kit real).
 - Loja e produtos: `referencias/shopify/` e fotos dos produtos na Shopify.
 - A Caneca London, o Kit degustação de chás e o Chá Pausar não tinham foto oficial e foram desenhados de forma neutra.
 - As pessoas das cenas são fictícias e não são apresentadas como funcionários.

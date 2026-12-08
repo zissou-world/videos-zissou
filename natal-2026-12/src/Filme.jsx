@@ -87,6 +87,14 @@ const Prod = ({ n, cx, by, h, k = 1, rot = 0, sh = true, dy = 70, op = 1, glow =
     {sh && <div style={{ position: 'absolute', left: cx - w * .44, top: by - 16, width: w * .88, height: 34, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(16,26,46,.32), rgba(16,26,46,0))', opacity: clamp(k * 1.5) * op }} />}
     <Img src={staticFile(`p/${n}.png`)} style={{ position: 'absolute', left: cx - w / 2, top: by - h, width: w, height: h, opacity: clamp(k * 2) * op, transformOrigin: '50% 100%', transform: `translateY(${(1 - e) * dy}px) scale(${.82 + .18 * backO(k)}) rotate(${rot * (1 - e)}deg)`, filter: `blur(${(1 - clamp(k * 1.7)) * 10}px) drop-shadow(0 18px 26px rgba(16,26,46,.16))${glow ? ` drop-shadow(0 0 ${30 * glow}px rgba(242,196,107,${.8 * glow}))` : ''}` }} />
   </>; };
+// recorte de foto real (fundo removido), vista de cima, apoiado com sombra de contato
+const RSZ = { kit_varanda_cut: [944, 1206], caixa_aberta_cut: [708, 941], caixa_tampa_cut: [700, 913] };
+const Real = ({ n, cx, by, h, k = 1, rot = 0, t = 0, glow = 0 }) => { if (k <= 0) return null; const w = h * RSZ[n][0] / RSZ[n][1], e = eo5(k);
+  return <div style={{ position: 'absolute', left: cx - w / 2, top: by - h, width: w, height: h, opacity: clamp(k * 2), transformOrigin: '50% 100%', transform: `translateY(${(1 - e) * 80}px) scale(${.9 + .1 * e}) rotate(${rot * (.6 + .4 * e) + Math.sin(t * .6 + cx) * .3}deg)` }}>
+    <div style={{ position: 'absolute', left: '-35%', right: '-35%', top: '-25%', bottom: '-25%', borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(255,236,205,.30), rgba(255,226,190,.10) 55%, rgba(255,226,190,0))' }} />
+    <div style={{ position: 'absolute', left: '4%', right: '4%', bottom: -22, height: 50, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(0,0,0,.65), rgba(0,0,0,0))' }} />
+    <Img src={staticFile(`real/${n}.png`)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', filter: `drop-shadow(0 0 1.5px rgba(255,240,220,.85)) drop-shadow(0 0 10px rgba(255,236,205,.35)) drop-shadow(0 26px 34px rgba(0,0,0,.55))${glow ? ` drop-shadow(0 0 ${36 * glow}px rgba(242,196,107,${.55 * glow}))` : ''}` }} />
+  </div>; };
 const Name = ({ t, t0, cx, top, children, col = C.navy, size = 34, sub }) => <Rise t={t} t0={t0} d={.5} dy={18}><div style={{ position: 'absolute', left: cx - 300, top, width: 600, textAlign: 'center', ...font(size, 700, { color: col }) }}>{children}{sub && <div style={{ marginTop: 6, ...font(size * .7, 600, { color: C.slate, letterSpacing: 0 }) }}>{sub}</div>}</div></Rise>;
 
 // caixa aberta (navy, logo na tampa): itens entram por trás da parede da frente
@@ -229,9 +237,7 @@ const Main = () => {
       {/* A2 · a sensação que queremos entregar neste Natal */}
       {Lr('A2', <Dark t={t} bokeh={.8}>
         <Glow y={430} r={520} a={.3} />
-        {[['real/caixa_real_tampa.jpg', 770, -6, 0], ['real/caixa_real_aberta.jpg', 1150, 5, .25]].map(([src, cx, rot, dl]) => { const k = pr(t, S.A2[0] + .05 + dl, .8), e = eo5(k), h = 470, w = h * .7;
-          return k > 0 && <div key={src} style={{ position: 'absolute', left: cx - w / 2 - 14, top: 130, width: w + 28, height: h + 28, background: '#FBF8F3', borderRadius: 6, boxShadow: '0 30px 70px rgba(0,0,0,.5)', opacity: clamp(k * 2), transform: `translateY(${(1 - e) * 80}px) rotate(${rot * (.6 + .4 * e) + Math.sin(t * .6 + cx) * .4}deg)` }}>
-            <Img src={staticFile(src)} style={{ position: 'absolute', left: 14, top: 14, width: w, height: h, objectFit: 'cover', borderRadius: 3 }} /></div>; })}
+        {[['caixa_tampa_cut', 730, -4, 0], ['caixa_aberta_cut', 1190, 4, .25]].map(([n, cx, rot, dl]) => <Real key={n} n={n} cx={cx} by={600} h={480} rot={rot} t={t} k={pr(t, S.A2[0] + .05 + dl, .8)} />)}
         <Rise t={t} t0={V.s02 - .05}><Center top={670} style={big(76)}>É essa sensação que queremos</Center></Rise>
         <Rise t={t} t0={at('s02', 'entregar') - .2}><Center top={770} style={big(92)}>entregar neste <K t={t} at={at('s02', 'natal')} to={C.gold}>Natal.</K></Center></Rise>
         <Sparks t={t} t0={at('s02', 'natal')} cx={960} cy={420} n={60} spread={460} />
@@ -318,8 +324,7 @@ const Main = () => {
       {Lr('B4', <Dark t={t} bokeh={.75}>
         <Glow y={420} r={560} a={.28} />
         <Label t={t} t0={V.s09 - .05} top={110} color={C.gold}>NESSE KIT, O CLIENTE TEM</Label>
-        <Prod n="caixa_M" cx={960} by={610} h={380} k={pr(t, V.s09, .7)} sh={false} glow={.4} />
-        <div style={{ position: 'absolute', left: 960 - 280, top: 596, width: 560, height: 40, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(0,0,0,.6), rgba(0,0,0,0))' }} />
+        <Real n="kit_varanda_cut" cx={960} by={655} h={485} rot={-2} t={t} k={pr(t, V.s09 - .1, .7)} glow={.35} />
         <Pill k={pr(t, at('s09', 'dez') - .1, .45)} size={64} style={{ position: 'absolute', top: 690, left: 160, width: 760, textAlign: 'center' }}>10% de desconto</Pill>
         {t > at('s09', 'dez') - .1 && <Center top={712} style={{ ...font(64, 700, { color: C.gold }), opacity: eo(pr(t, at('s09', 'caixa') - .2, .3)) }}>·</Center>}
         <Pill k={pr(t, at('s09', 'caixa') - .1, .45)} bg="#fff" fg={C.navy} size={64} style={{ position: 'absolute', top: 690, left: 1000, width: 760, textAlign: 'center' }}>Caixa M grátis</Pill>
