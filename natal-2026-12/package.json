@@ -1,0 +1,17 @@
+{
+  "name": "natal-2026-12",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render Filme out/filme.mp4"
+  },
+  "dependencies": {
+    "@react-three/fiber": "8.17.14",
+    "@remotion/cli": "4.0.540",
+    "@remotion/three": "4.0.540",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.540",
+    "three": "0.169.0"
+  }
+}

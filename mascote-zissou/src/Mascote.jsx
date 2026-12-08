@@ -331,6 +331,90 @@ REACT.fit = { len: FD, blinks: [1.5, 3.7, 6.3, 9.25, 11.05], keys: [
   }
 } };
 REACT.fit.keys.sort((a, b) => a[0] - b[0]);
+// ---------- Little Blue de Natal: enrolado num fio de luzinhas que acendem e piscam (filme "Presentes que viram ritual") ----------
+// t = 0 entra junto com "O presente fica mais especial..."; o pulinho de alegria cai no "Bora!" (NT_HOP)
+const NT_D = 15.4, NT_ON = [.35, 1.9], NT_HOP = 5.3;
+REACT.natal = { len: NT_D, blinks: [3.3, 8.2, 11.9, 14.3], keys: [
+  ...hold(0, NT_D, { zoom: 1, jx: 0 }),
+  // olha as luzinhas acendendo, uma a uma, e depois para a câmera, encantado
+  [0, { gx: -.25, gy: -.55, rz: .05, rx: .08, ...SMILE, mc: .04, by: .01 }], [1.5, { gx: .3, gy: -.5, rz: -.04, rx: .08 }],
+  [1.95, { gx: 0, gy: 0, rz: 0, rx: 0, ew: 1, by: .01 }], [2.2, { ew: 1.12, by: .05, mw: .092, mc: .06 }, 'o'], [3.0, { ew: 1.02, by: .02 }],
+  // pulinho de alegria no "Bora!" (sem deformar: só sobe e desce)
+  [NT_HOP - .12, { jy: 0, rz: 0 }], [NT_HOP + .14, { jy: 62, rz: .05 }, 'o'], [NT_HOP + .36, { jy: 0, rz: -.02 }, 'i'], [NT_HOP + .62, { rz: 0 }],
+  [NT_HOP - .1, { mo: 0 }], [NT_HOP + .05, { ...OPEN, by: .05 }], [NT_HOP + .9, { ...OPEN, by: .05 }], [NT_HOP + 1.3, { mo: 0, mw: .09, mc: .058, by: .02 }],
+  [NT_HOP + 1.4, { gx: 0, gy: 0 }], [NT_HOP + 2.2, { gx: -.3, gy: -.45 }], [NT_HOP + 3.4, { gx: -.3, gy: -.45 }], [NT_HOP + 3.8, { gx: 0, gy: 0 }],
+  ...hold(NT_HOP + 1.3, NT_D, { mw: .09, mc: .058, by: .02 }),
+], fx: (lt, P) => { const k = clamp((lt - 2.6) / 1); P.ry += k * .07 * Math.sin(lt * 1.1); P.rz += k * .018 * Math.sin(lt * .8 + 1); } };
+REACT.natal.keys.sort((a, b) => a[0] - b[0]);
+function buildNatal(M, shape) {
+  const g = new THREE.Group(); M.bodyG.add(g);
+  const poly = shape.pts, FZ = M.FZ, BEV = .12;
+  // distância do ponto c até o contorno, na direção d (o contorno do ícone; o chanfro acrescenta BEV)
+  const reach = (c, d) => { let best = 9; for (let k = 0; k < poly.length; k++) { const a = poly[k], b = poly[(k + 1) % poly.length], ex = b[0] - a[0], ey = b[1] - a[1], den = d[0] * ey - d[1] * ex; if (Math.abs(den) < 1e-9) continue;
+    const ax = a[0] - c[0], ay = a[1] - c[1], s = (ax * ey - ay * ex) / den, u = (ax * d[1] - ay * d[0]) / den; if (s > 0 && u >= 0 && u <= 1 && s < best) best = s; } return best; };
+  const r2 = Math.SQRT1_2, D = [r2, r2], Nn = [-r2, r2], O = .028, PW = 3.2;
+  const coil = (x0, x1, off, turns, ph) => { const pts = [], n = 260;
+    for (let i = 0; i <= n; i++) { const f = i / n, x = x0 + (x1 - x0) * f, c = [x, x + off], rp = Math.min(.26, reach(c, Nn)), rm = Math.min(.26, reach(c, [-Nn[0], -Nn[1]]));
+      const mid = [c[0] + Nn[0] * (rp - rm) / 2, c[1] + Nn[1] * (rp - rm) / 2], A = (rp + rm) / 2 + BEV * .55 + O, B = FZ + O, th = ph + f * turns * Math.PI * 2;
+      const slack = .007 * Math.sin(th * 2.7 + x * 9) + .004, cs = Math.cos(th), sn = Math.sin(th), u = (A + slack) * Math.sign(cs) * Math.pow(Math.abs(cs), 2 / PW), v = (B + slack) * Math.sign(sn) * Math.pow(Math.abs(sn), 2 / PW);
+      pts.push(new THREE.Vector3(mid[0] + Nn[0] * u, mid[1] + Nn[1] * u, v)); }
+    return pts; };
+  // duas espirais, uma em cada ponta do ícone (o rosto fica livre), ligadas por trás do corpo
+  const L = coil(-.67, -.43, .49, 2.5, Math.PI * .5), R = coil(.43, .67, -.49, 2.5, Math.PI * .5);
+  const back = [L[L.length - 1], new THREE.Vector3(-.1, .05, -FZ - O * 1.5), new THREE.Vector3(.1, -.05, -FZ - O * 1.5), R[0]];
+  const path = [...L, ...back.slice(1, 3), ...R];
+  // fio verde-escuro de dois condutores torcidos, como os pisca-piscas de verdade
+  const curve = new THREE.CatmullRomCurve3(path), len = curve.getLength(), NS = 1400, fr = curve.computeFrenetFrames(NS, false);
+  const wireM = new THREE.MeshPhysicalMaterial({ color: '#17301F', roughness: .38, clearcoat: .8, clearcoatRoughness: .25, sheen: .3, sheenColor: '#3f6b50' });
+  for (const ph0 of [0, Math.PI]) { const pts = []; for (let i = 0; i <= NS; i++) { const f = i / NS, p = curve.getPointAt(f), ph = ph0 + f * len / .032 * Math.PI * 2, r = .0052;
+      pts.push(p.clone().addScaledVector(fr.normals[i], Math.cos(ph) * r).addScaledVector(fr.binormals[i], Math.sin(ph) * r)); }
+    const w = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), NS * 2, .0047, 6, false), wireM); w.castShadow = true; g.add(w); }
+  // lâmpadas "mini" de vidro colorido com filamento, soquete verde e leve inclinação aleatória (nenhuma fica igual à outra)
+  const COLS = ['#FFE2A6', '#FF3D2E', '#2FD27A', '#3F86FF', '#FFB01F'];
+  const prof = [[0, 0], [.0105, 0], [.0125, .006], [.0148, .018], [.0142, .03], [.0105, .043], [.0058, .053], [.0022, .059], [0, .0605]].map(([x, y]) => new THREE.Vector2(x, y));
+  const bulbG = new THREE.LatheGeometry(prof, 28), sockG = new THREE.CylinderGeometry(.0105, .0085, .02, 20), stemG = new THREE.CylinderGeometry(.0045, .0045, .016, 10), filG = new THREE.CapsuleGeometry(.0032, .016, 4, 10);
+  const sockM = new THREE.MeshPhysicalMaterial({ color: '#1B3A26', roughness: .4, clearcoat: .7 });
+  const haloT = radial([[0, 'rgba(255,255,255,1)'], [.12, 'rgba(255,255,255,.75)'], [.35, 'rgba(255,255,255,.18)'], [1, 'rgba(255,255,255,0)']]);
+  const poolT = radial([[0, 'rgba(255,255,255,.9)'], [.3, 'rgba(255,255,255,.4)'], [.7, 'rgba(255,255,255,.08)'], [1, 'rgba(255,255,255,0)']]);
+  const rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+  const step = .112, bulbs = []; let k = 0;
+  for (let s = step * .5; s < len; s += step) { const f = s / len, p = curve.getPointAt(f), tg = curve.getTangentAt(f);
+    if (p.z < -FZ * .2 && Math.abs(p.x) < .38) continue;                  // trecho de ligação escondido atrás do corpo
+    const out = new THREE.Vector3(p.x, p.y, p.z); const ax = Math.abs(p.x) > .3 ? (p.x < 0 ? [-.565, -.075] : [.565, .075]) : [0, 0]; out.x -= ax[0]; out.y -= ax[1]; if (ax[0]) { const dd = out.x * D[0] + out.y * D[1]; out.x -= dd * D[0]; out.y -= dd * D[1]; }
+    out.sub(tg.clone().multiplyScalar(out.dot(tg))).normalize();
+    // a lâmpada pende do fio: aponta para fora, tomba um pouco para o lado e para baixo (gravidade), sempre de um jeito diferente
+    const dir = out.clone().addScaledVector(tg, (rnd(k, 1) - .5) * .9).add(new THREE.Vector3(0, -.25 - .2 * rnd(k, 2), 0)).normalize();
+    const col = COLS[k % COLS.length], o = new THREE.Group(); o.position.copy(p).addScaledVector(out, .004); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); o.scale.setScalar(1.2); g.add(o);
+    const stem = new THREE.Mesh(stemG, sockM); stem.position.y = .006; o.add(stem);
+    const sock = new THREE.Mesh(sockG, sockM); sock.position.y = .022; o.add(sock);
+    const glass = new THREE.MeshPhysicalMaterial({ color: col, emissive: col, emissiveIntensity: .1, roughness: .08, metalness: 0, clearcoat: 1, clearcoatRoughness: .03, transparent: true, opacity: .82, toneMapped: false });
+    const bulb = new THREE.Mesh(bulbG, glass); bulb.position.y = .031; o.add(bulb);
+    const filM = new THREE.MeshBasicMaterial({ color: '#FFF6E0', transparent: true, opacity: 0, toneMapped: false }); const fil = new THREE.Mesh(filG, filM); fil.position.y = .05; o.add(fil);
+    [stem, sock, bulb].forEach(m => { m.castShadow = true; });
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloT, color: col, transparent: true, depthWrite: false, opacity: 0, toneMapped: false })); halo.position.y = .05; o.add(halo);
+    // luz que a lâmpada joga no tecido logo abaixo dela
+    const pool = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: poolT, color: col, transparent: true, depthWrite: false, opacity: 0, blending: THREE.AdditiveBlending, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -4 }));
+    pool.position.copy(p).addScaledVector(out, -.022).addScaledVector(dir, .02); pool.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), out); g.add(pool);
+    bulbs.push({ glass, filM, halo, pool, i: k, base: new THREE.Color(col), gain: .85 + .3 * rnd(k, 3), fl: rnd(k, 4) * 6.28 }); k++; }
+  const pl = [-1, 1].map(sd => { const l = new THREE.PointLight('#FFC27A', 0, 2.4, 1.5); l.position.set(sd * .62, sd * .08, FZ + .3); g.add(l); return l; });
+  return { g, bulbs, pl, n: bulbs.length };
+}
+const ntLevel = (b, t, n) => {   // 0 apagada … 1 acesa; o fio acende em sequência, depois pisca em grupos (acendendo e apagando) com a inércia de lâmpada incandescente
+  const on = NT_ON[0] + (NT_ON[1] - NT_ON[0]) * (b.i / n); if (t < on) return 0;
+  const warm = clamp((t - on) / .12), pop = 1 + .35 * Math.max(0, 1 - (t - on) / .3);
+  if (t < NT_ON[1] + .4) return warm * pop;
+  const rate = t < NT_HOP + 2.5 ? 1.7 : 1.1, ph = t * rate + (b.i % 3) / 3, x = ph - Math.floor(ph);
+  const lit = x < .6 ? clamp(x / .08) * (1 - clamp((x - .52) / .08)) : 0, v = .1 + .9 * lit;
+  const flash = Math.max(0, 1 - Math.abs(t - NT_HOP - .2) / .55);
+  return Math.max(v, flash * 1.2) * (1 + .03 * Math.sin(t * 23 + b.fl));
+};
+function applyNatal(Nt, t) { let sum = 0;
+  for (const b of Nt.bulbs) { const v = ntLevel(b, t, Nt.n) * b.gain, c = Math.min(1, v); sum += c;
+    b.glass.emissiveIntensity = .06 + 2.4 * v; b.glass.color.copy(b.base).multiplyScalar(.35 + .65 * c); b.glass.opacity = .78 + .2 * c;
+    b.filM.opacity = Math.min(1, 1.1 * v);
+    b.halo.material.opacity = Math.min(.95, .8 * v); b.halo.scale.setScalar(.075 + .06 * Math.min(1.25, v));
+    b.pool.material.opacity = Math.min(.9, .75 * v); b.pool.scale.setScalar(.19 + .04 * c); }
+  const avg = sum / Nt.n; for (const l of Nt.pl) l.intensity = .7 * avg; }
 // ---------- Little Blue em movimento: o filme (30 a 45 s) ----------
 // 7 cenas: acorda (cama vista de cima) · a faixa · corrida · força (com a piada das anilhas gigantes) · respiro no pôr do sol · deita (noite) · cartela
 const MVC = MV.cues, MV_D = MV.dur, SP_MV = MV.phrases.map(p => mkSpeech(p));
@@ -492,6 +576,7 @@ function poseAt(t, mode) {
   else if (mode === 'recado') { id = 'recado'; lt = t; len = RD; }
   else if (mode === 'dez') { id = 'dez'; lt = t; len = DZ.dur; }
   else if (mode === 'fit') { id = 'fit'; lt = t; len = FD; }
+  else if (mode === 'natal') { id = 'natal'; lt = t; len = NT_D; }
   else if (t < R0) { id = 'intro'; lt = t; len = R0; }
   else if (t < OUT) { const i = Math.floor((t - R0) / SEG); id = TL.reactions[i].id; lt = t - R0 - i * SEG; len = SEG; }
   else { id = 'outro'; lt = t - OUT; len = TL.outro; }
@@ -1184,6 +1269,7 @@ function applyPose(M, P, t) {
   if (M.np) { applyNP(M.np, t, P); applyNPProducts(M.np.prod, t); }
   if (M.mv) applyMov(M.mv, t, P);
   if (M.fit) applyFit(M.fit, t, P);
+  if (M.natal) applyNatal(M.natal, t);
   if (M.props) applyProps(M.props, t);
   if (M.dez) applyDez(M.dez, t, P);
   if (M.recado) applyRecado(M.recado, t, P);
@@ -1677,11 +1763,11 @@ const Main = ({ mode, skin = 'coral', bg = 'cream', alpha = false }) => {
   useEffect(() => { (async () => {
     const f1 = new FontFace('Zona', `url(${staticFile('ZonaPro-Bold.woff2')})`, { weight: '700' }), f2 = new FontFace('Zona', `url(${staticFile('ZonaPro-SemiBold.woff2')})`, { weight: '600' });
     document.fonts.add(await f1.load()); document.fonts.add(await f2.load());
-    const shp = await (await fetch(staticFile('icon_shape.json'))).json(), m = buildMascot(shp, skin); if (mode === 'sirene') m.props = buildProps(m, shp); if (mode === 'recado') m.recado = buildRecado(m, shp); if (mode === 'dez') m.dez = buildDez(m, shp); if (mode === 'fit') m.fit = buildFit(m, shp); if (mode === 'mv') m.mv = buildMov(m, shp); if (mode === 'np') { m.np = buildNP(m, shp); m.np.prod = buildNPProducts(shp); } setM(m); continueRender(handle);
+    const shp = await (await fetch(staticFile('icon_shape.json'))).json(), m = buildMascot(shp, skin); if (mode === 'sirene') m.props = buildProps(m, shp); if (mode === 'recado') m.recado = buildRecado(m, shp); if (mode === 'dez') m.dez = buildDez(m, shp); if (mode === 'fit') m.fit = buildFit(m, shp); if (mode === 'mv') m.mv = buildMov(m, shp); if (mode === 'np') { m.np = buildNP(m, shp); m.np.prod = buildNPProducts(shp); } if (mode === 'natal') m.natal = buildNatal(m, shp); setM(m); continueRender(handle);
   })(); }, [handle]);
   if (!M) return null;
   const { P, id, lt } = poseAt(t, mode);
-  const DD = mode === 'fala' ? FALA.dur : mode === 'lb' ? LB.dur : mode === 'sirene' ? SI.dur : mode === 'recado' ? RD : mode === 'dez' ? DZ.dur : mode === 'fit' ? FD : mode === 'mv' ? MV_D : mode === 'np' ? NP_D : D, fadeIn = pr(t, 0, .35), fadeOut = 1 - pr(t, DD - .45, .45);
+  const DD = mode === 'fala' ? FALA.dur : mode === 'lb' ? LB.dur : mode === 'sirene' ? SI.dur : mode === 'recado' ? RD : mode === 'dez' ? DZ.dur : mode === 'fit' ? FD : mode === 'natal' ? NT_D : mode === 'mv' ? MV_D : mode === 'np' ? NP_D : D, fadeIn = pr(t, 0, .35), fadeOut = 1 - pr(t, DD - .45, .45);
   const shH = clamp(1 - (P.hop + P.jy + Math.max(0, P.drop)) / 400), shW = 560 * (.55 + .45 * shH) * P.zoom * P.cz;
   if (mode === 'np') { const sh = NP_SHOT(t), lbS = sh.shot === 'L', mS = sh.shot === 'M', wide = sh.shot === 'W' || mS, cam = npCam(t, sh), ck = npCardK(t), cl = clamp((t - NP_END) / .7), fade = pr(t, 0, .5) * (1 - pr(t, NP_D - .5, .5));
     const camS = { position: 'absolute', inset: 0, transformOrigin: `${cam.ox}px ${cam.oy}px`, transform: `scale(${cam.s})`, filter: ck > 0 ? `blur(${14 * ck}px) brightness(${1 - .3 * ck})` : 'none' };
@@ -1764,3 +1850,6 @@ export const Movimento = ({ audio = true }) => <AbsoluteFill style={{ background
 
 export const NP_DUR = NP_D;
 export const NossoPadrao = ({ alpha = false, audio = true }) => <AbsoluteFill style={{ background: alpha ? 'transparent' : '#000' }}>{audio && <Audio src={staticFile('np/np_mix.wav')} />}<Main mode="np" skin="porcelana" bg="noite" alpha={alpha} /></AbsoluteFill>;
+
+export const NATAL_DUR = NT_D;
+export const LBNatal = ({ alpha = false }) => <AbsoluteFill style={{ background: alpha ? 'transparent' : '#000' }}><Main mode="natal" skin="porcelana" bg="noite" alpha={alpha} /></AbsoluteFill>;
