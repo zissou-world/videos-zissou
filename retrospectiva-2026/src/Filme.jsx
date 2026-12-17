@@ -28,7 +28,7 @@ const FIELD_BG = { coral: 'radial-gradient(ellipse 75% 70% at 50% 45%, #F0948A, 
 const fieldAt = t => FIELDS.some(([a, b]) => t >= a && t < b);
 export const SCREENS = [
   { a: 2.5, b: 5.0, t: 'Todo grande sonho tem uma primeira noite.' },
-  { a: 5.0, b: 7.0, t: '14 de março de 2017.' },
+  { a: 5.0, b: 7.0, t: '17 de junho de 2017.' },
   { a: 7.0, b: 9.0, t: 'Nosso primeiro colchão vendido.' },
   { a: 9.0, b: 10.7, t: 'Naquele ano inteiro:' },
   { a: 10.7, b: 12.9, n: 47, label: 'pedidos' },
