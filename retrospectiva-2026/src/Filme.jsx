@@ -96,23 +96,26 @@ const Aurora = ({ t, k = 1 }) => <AbsoluteFill style={{ opacity: k }}>
     const cx = 1920 * x + Math.sin(t * .13 + i * 2) * 140, cy = 1080 * y + Math.cos(t * .11 + i) * 90;
     return <div key={i} style={{ position: 'absolute', left: cx - r, top: cy - r, width: r * 2, height: r * 2, borderRadius: '50%', background: `radial-gradient(closest-side, ${col}, rgba(0,0,0,0))`, opacity: a, filter: 'blur(40px)' }} />;
   })}</AbsoluteFill>;
-const Grain = ({ frame }) => <AbsoluteFill style={{ pointerEvents: 'none', mixBlendMode: 'overlay', opacity: .1, overflow: 'hidden' }}>
+const Grain = ({ frame }) => <AbsoluteFill style={{ pointerEvents: 'none', mixBlendMode: 'overlay', opacity: .05, overflow: 'hidden' }}>
   <Img src={staticFile(`fx/grain_${frame % 4}.png`)} style={{ position: 'absolute', left: -((frame * 37) % 60), top: -((frame * 53) % 60), width: 1980, height: 1140 }} /></AbsoluteFill>;
 const Vignette = () => <AbsoluteFill style={{ background: 'radial-gradient(ellipse 80% 75% at 50% 50%, rgba(0,0,0,0) 50%, rgba(0,0,0,.4) 100%)' }} />;
 
 // ---------- imagens reais/de apoio, escurecidas e puxadas para o azul ----------
 const Media = ({ t, m }) => {
   const x = m.cut ? (t >= m.a && t < m.b ? 1 : 0) : eio(pr(t, m.a - .25, .5)) * (1 - eio(pr(t, m.b - .25, .5))); if (t < m.a - .3 || t > m.b + .3 || x <= 0) return null;
-  const p = pr(t, m.a, m.b - m.a), sc = m.zin ? 1.02 + .3 * ei(p) : m.zout ? 1.04 + .24 * (1 - eo5(pr(t, m.a, 1.2))) + .04 * p : 1.04 + .06 * p, dim = m.dim ?? .82;
-  const st = { position: 'absolute', width: 1920, height: 1080, objectFit: 'cover', transform: `scale(${sc})`, filter: `brightness(${dim}) saturate(.95) contrast(1.08) sepia(.06)` };
+  const whip = m.cut && !m.zin && !m.zout ? 1 - eo5(pr(t, m.a, .32)) : 0, dir = Math.round(m.a * 10) % 2 ? 1 : -1;
+  const push = m.cut ? 1 : (1 + .1 * (1 - eo(pr(t, m.a - .25, .7)))) * (1 + .14 * ei(pr(t, m.b - .25, .5)));
+  const p = pr(t, m.a, m.b - m.a), sc0 = m.zin ? 1.02 + .3 * ei(p) : m.zout ? 1.04 + .24 * (1 - eo5(pr(t, m.a, 1.2))) + .04 * p : 1.04 + .06 * p, sc = sc0 * push * (1 + .06 * whip), dim = m.dim ?? .82;
+  const st = { position: 'absolute', width: 1920, height: 1080, objectFit: 'cover', transform: `translateX(${dir * whip * 160}px) scale(${sc})`, filter: `brightness(${dim}) saturate(.95) contrast(1.08) sepia(.06)${whip > .02 ? ` blur(${whip * 9}px)` : ''}` };
   return <AbsoluteFill style={{ opacity: x }}>
     {m.v ? <Sequence from={Math.round((m.a - .3) * 30)} layout="none"><OffthreadVideo src={staticFile(`v/${m.v}.mp4`)} muted playbackRate={m.rate || 1} startFrom={Math.round(Math.max(0, (m.from || 0) - .3 * (m.rate || 1)) * 30)} style={st} /></Sequence>
       : <Img src={staticFile(`img/${m.i}.jpg`)} style={st} />}
     <AbsoluteFill style={{ background: `linear-gradient(180deg, rgba(16,23,37,.3), rgba(16,23,37,.08) 40%, rgba(16,23,37,.55))`, mixBlendMode: 'multiply' }} />
     <AbsoluteFill style={{ background: 'rgba(40,70,140,.16)', mixBlendMode: 'soft-light' }} />
+    <AbsoluteFill style={{ background: 'radial-gradient(ellipse 62% 42% at 50% 48%, rgba(12,18,32,.5), rgba(12,18,32,.22) 60%, rgba(12,18,32,0) 100%)' }} />
     {/* cor de cinema: luzes quentes, sombras azuis, brilho nas luzes */}
     <AbsoluteFill style={{ background: 'radial-gradient(ellipse 70% 60% at 50% 40%, rgba(255,190,150,.16), rgba(255,170,140,.04) 70%)', mixBlendMode: 'overlay' }} />
-    <AbsoluteFill style={{ backdropFilter: 'blur(24px) brightness(1.05) contrast(2.6)', WebkitBackdropFilter: 'blur(24px) brightness(1.05) contrast(2.6)', mixBlendMode: 'screen', opacity: .3 }} />
+    <AbsoluteFill style={{ backdropFilter: 'blur(24px) brightness(1.05) contrast(2.6)', WebkitBackdropFilter: 'blur(24px) brightness(1.05) contrast(2.6)', mixBlendMode: 'screen', opacity: .16 }} />
     {(m.name || m.cap) && <div style={{ position: 'absolute', left: 90, bottom: 80, display: 'flex', alignItems: 'center', gap: 18, padding: '14px 26px 14px 22px', borderRadius: 40, background: 'rgba(16,23,37,.62)', opacity: eo(pr(t, m.a + .05, .35)) * (1 - pr(t, m.b - .15, .15)), transform: `translateX(${(1 - eo5(pr(t, m.a + .05, .5))) * -30}px)` }}>
       <div style={{ width: 14, height: 14, borderRadius: 7, background: C.coral, boxShadow: `0 0 16px ${C.coral}` }} />
       <div style={{ fontFamily: 'Zona', fontWeight: 700, fontSize: 36, letterSpacing: '.12em', color: '#fff', textTransform: 'uppercase' }}>{m.name ? <><span style={{ color: C.cream, fontWeight: 600 }}>Nova loja · </span>{m.name}</> : m.cap}</div></div>}
@@ -125,11 +128,11 @@ const gradTxt = { backgroundImage: grad, WebkitBackgroundClip: 'text', backgroun
 const fieldCol = t => (FIELDS.find(([a, b]) => t >= a && t < b) || [])[2];
 const EXT = { coral: ['#F6C4BE', '#D8796F', '#A9493F'], blue: ['#C4CFE4', '#7E92B8', '#43577F'], none: ['#C9D3E8', '#8C9CC0', '#4F6089'] };
 const extr = t => EXT[fieldCol(t) || 'none'];
-const dropX = c => `drop-shadow(0 2px 0 ${c[0]}) drop-shadow(0 2px 0 ${c[1]}) drop-shadow(0 3px 0 ${c[2]}) drop-shadow(0 22px 34px rgba(0,0,0,.4))`;
+const dropX = c => `drop-shadow(0 2px 0 ${c[0]}) drop-shadow(0 2px 0 ${c[1]}) drop-shadow(0 14px 26px rgba(0,0,0,.18))`;
 const shadowX = c => `0 1px 0 ${c[0]}, 0 2px 0 ${c[1]}, 0 3px 0 ${c[1]}, 0 4px 0 ${c[2]}, 0 5px 0 ${c[2]}, 0 12px 34px rgba(0,0,0,.55)`;
 function scrStyle(t, s) {
-  const ki = s.hard ? 1 : eo5(pr(t, s.a, .75)), ko = eio(pr(t, s.b - .32, .32));
-  return { ki, ko, wrap: { opacity: (s.hard ? 1 : clamp(ki * 1.6)) * (1 - ko), transform: `perspective(1500px) rotateX(${(1 - ki) * 16}deg) rotateY(${-2.5 + 5 * pr(t, s.a, s.b - s.a)}deg) scale(${(s.hard ? 1.06 - .06 * eo5(pr(t, s.a, .5)) : 1) + .05 * ko})`, filter: `blur(${(s.hard ? 0 : (1 - ki) * 10) + ko * 14}px)` } };
+  const ki = s.hard ? 1 : eo5(pr(t, s.a, .8)), ko = ei(pr(t, s.b - .3, .3));
+  return { ki, ko, wrap: { opacity: (s.hard ? 1 : clamp(ki * 1.6)) * (1 - ko), transform: `perspective(1500px) rotateX(${(1 - ki) * 16}deg) rotateY(${-2.5 + 5 * pr(t, s.a, s.b - s.a)}deg) scale(${(s.hard ? 1.06 - .06 * eo5(pr(t, s.a, .5)) : .86 + .14 * ki) + .5 * ko})`, filter: `blur(${(s.hard ? 0 : (1 - ki) * 12) + ko * 22}px)` } };
 }
 const Words = ({ t, s, size }) => { const w = s.t.split(' ');
   return <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', maxWidth: 1640, columnGap: size * .28, rowGap: size * .02 }}>
@@ -141,8 +144,8 @@ const Screen = ({ t, s }) => {
   if (s.t) {
     const size = s.up ? 84 : s.huge ? 280 : s.big ? 220 : s.t.length > 34 ? 96 : s.t.length > 22 ? 112 : 130;
     return <AbsoluteFill style={{ alignItems: 'center', justifyContent: s.up ? 'flex-start' : 'center', paddingTop: s.up ? 78 : 0, ...wrap }}>
-      {s.top && <div style={{ filter: dropX(extr(t)), marginBottom: 10 }}><div style={{ fontFamily: 'Zona', fontWeight: 700, fontSize: 150, letterSpacing: '-.02em', ...gradTxt }}>{s.top}</div></div>}
-      <div style={{ filter: s.huge ? dropX(extr(t)) : 'none' }}><div style={{ fontFamily: 'Zona', fontWeight: 700, fontSize: size, letterSpacing: s.huge || s.big ? '-.03em' : '-.015em', lineHeight: 1.08, color: s.huge ? '#F4F7FD' : '#fff', textAlign: 'center', ...(s.huge ? {} : { textShadow: shadowX(extr(t)) }) }}><Words t={t} s={s} size={size} /></div></div>
+      {s.top && <div style={{ filter: dropX(extr(t)), marginBottom: 10 }}><div style={{ fontFamily: 'Zona', fontWeight: 700, fontSize: 150, letterSpacing: '-.02em', ...gradTxt, padding: '0 .1em' }}>{s.top}</div></div>}
+      <div style={{ filter: s.huge ? dropX(extr(t)) : 'none' }}><div style={{ fontFamily: 'Zona', fontWeight: 700, fontSize: size, letterSpacing: s.huge || s.big ? '-.03em' : '-.015em', lineHeight: 1.08, color: s.huge ? '#F4F7FD' : '#fff', textAlign: 'center', }}><Words t={t} s={s} size={size} /></div></div>
       {s.sub && <div style={{ marginTop: 34, fontFamily: 'Zona', fontWeight: 600, fontSize: 34, letterSpacing: '.16em', textTransform: 'uppercase', color: C.cream, opacity: eo(pr(t, s.a + .6, .6)) }}>{s.sub}</div>}
     </AbsoluteFill>;
   }
@@ -153,8 +156,8 @@ const Screen = ({ t, s }) => {
   return <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', ...wrap }}>
     {s.pre && <div style={{ fontFamily: 'Zona', fontWeight: 600, fontSize: 64, letterSpacing: '.02em', color: '#fff', marginBottom: -10, opacity: eo(pr(t, s.a, .5)) }}>{s.pre}</div>}
     <div style={{ position: 'relative', height: size * 1.02, display: 'flex', alignItems: 'center', filter: dropX(extr(t)) }}><div style={{ position: 'relative', height: size * 1.02, overflow: s.odo ? 'hidden' : 'visible', display: 'flex', alignItems: 'center' }}>
-      {s.odo && <div style={{ position: 'absolute', left: 0, right: 0, textAlign: 'center', fontFamily: 'Zona', fontWeight: 700, fontSize: size, letterSpacing: '-.05em', lineHeight: 1, transform: `translateY(${-odo * 100}%)`, filter: `blur(${odo * (1 - odo) * 30}px)`, ...gradTxt }}>7</div>}
-      <div style={{ fontFamily: 'Zona', fontWeight: 700, fontSize: size, letterSpacing: '-.05em', lineHeight: 1, transform: s.odo ? `translateY(${(1 - odo) * 100}%)` : 'none', filter: s.odo ? `blur(${odo * (1 - odo) * 30}px)` : 'none', ...gradTxt, fontVariantNumeric: 'tabular-nums' }}>
+      {s.odo && <div style={{ position: 'absolute', left: 0, right: 0, textAlign: 'center', fontFamily: 'Zona', fontWeight: 700, fontSize: size, letterSpacing: '-.05em', lineHeight: 1, transform: `translateY(${-odo * 100}%)`, filter: `blur(${odo * (1 - odo) * 30}px)`, ...gradTxt, padding: '0 .1em' }}>7</div>}
+      <div style={{ fontFamily: 'Zona', fontWeight: 700, fontSize: size, letterSpacing: '-.05em', lineHeight: 1, transform: s.odo ? `translateY(${(1 - odo) * 100}%)` : 'none', filter: s.odo ? `blur(${odo * (1 - odo) * 30}px)` : 'none', ...gradTxt, fontVariantNumeric: 'tabular-nums', padding: '0 .1em' }}>
         {s.plus && <span style={acc}>{s.plus}</span>}{fmt(val)}{s.pct && <span style={acc}>{s.pct}</span>}</div>
     </div></div>
     {s.label && <div style={{ marginTop: 6, fontFamily: 'Zona', fontWeight: 600, fontSize: 64, letterSpacing: '.02em', color: onF ? '#fff' : C.cream, opacity: eo(pr(t, s.a + .25, .5)) }}>{s.label}</div>}
@@ -236,12 +239,20 @@ const iconSvg = shape => { const xs = shape.pts.map(p => p[0]), ys = shape.pts.m
   return { url: `url("data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${(w * 1000).toFixed(0)} ${(h * 1000).toFixed(0)}'><path d='${d}' fill='white'/></svg>`)}")`, ar: h / w }; };
 
 // ---------- filme ----------
+const LEAKS = [18.0, 27.0, 41.0, 46.0, 54.0, 64.6, 77.9, 80.0, 85.0];
+const Leaks = ({ t }) => <>{LEAKS.map((t0, i) => { const p = pr(t, t0 - .35, .9); if (p <= 0 || p >= 1) return null;
+  const k = Math.sin(Math.PI * p), x = -700 + 3300 * eio(p), d = i % 2 ? -1 : 1;
+  return <AbsoluteFill key={i} style={{ mixBlendMode: 'screen', pointerEvents: 'none' }}>
+    <div style={{ position: 'absolute', left: (d > 0 ? x : 1920 - x) - 700, top: -300, width: 1400, height: 1700, transform: 'rotate(18deg)', background: 'radial-gradient(closest-side, rgba(255,214,190,.75), rgba(228,121,111,.38) 45%, rgba(228,121,111,0))', filter: 'blur(30px)', opacity: .26 * k }} />
+    <div style={{ position: 'absolute', left: (d > 0 ? x : 1920 - x) - 120, top: -300, width: 240, height: 1700, transform: 'rotate(18deg)', background: 'linear-gradient(90deg, rgba(255,240,230,0), rgba(255,240,230,.5), rgba(255,240,230,0))', filter: 'blur(14px)', opacity: .24 * k }} />
+  </AbsoluteFill>; })}</>;
 const Stage = ({ t, keep, children }) => <>
   {M.filter(m => keep(m.a)).map((m, i) => <Media key={i} t={t} m={m} />)}
   {keep(DOTS[0]) && <Dots t={t} />}
   {keep(TEAM[0]) && <Team t={t} />}
   <Vignette />
   <Fields t={t} keep={keep} />
+  <Leaks t={t} />
   {children}
   {SCREENS.filter(s => keep(s.a)).map((s, i) => <Screen key={i} t={t} s={s} />)}
   {keep(36.4) && <Stores t={t} />}
