@@ -2,7 +2,9 @@
 import json, os, sys, urllib.request
 G = ['premium modern tech product film music, minimal and elegant', 'soft felt piano, warm synth pads, delicate plucks, subtle pulse', 'instrumental', 'calm, confident, clear, optimistic', '92 bpm']
 N = ['vocals', 'choir', 'singing', 'lyrics', 'guitar solo', 'dubstep', 'cheesy', 'distortion', 'aggressive', 'EDM', 'loud drums']
-B = [0, 7.3, 36.6, 39.6, 71.6, 74.6, 104.0, 122.4, 134.2]
+import json as _j
+_T = _j.load(open('src/timing.json'))
+B = [0, 7.3, 36.6, 39.6, 71.6, 74.6, _T['CHF'], _T['WEND'], round(_T['D'] + .6, 1)]
 S = [('Intro', ['shimmering airy intro, single piano notes, soft swell into a gentle lift at the end'], ['drums']),
      ('Part one', ['light steady pulse with soft plucks and warm pads, focused and calm'], ['big drums']),
      ('Lift', ['short airy transition swell'], ['drums']),

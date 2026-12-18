@@ -1,7 +1,7 @@
 """Mix da Caixinha da Loja: locução nas marcas do filme, trilha abaixada sob a voz (cerca de 18 dB), efeitos de interface nas palavras; −14 LUFS.
 Uso: python3 scripts/mix.py -> public/mix.wav"""
 import json, subprocess
-LS = {'s1': 7.6, 's2': 16.6, 's3': 26.7, 's4': 39.8, 's5': 50.7, 's6': 61.8, 's7': 74.8, 's8': 89.5, 'sf': 106.4, 's9': 123.2}
+TM = json.load(open('src/timing.json')); LS = TM['LS']
 VO = {k: json.load(open(f'src/vo/{k}.json')) for k in LS}
 dur = lambda k: VO[k]['character_end_times_seconds'][-1]
 def cue(k, ph, n=1, end=False):
@@ -9,7 +9,7 @@ def cue(k, ph, n=1, end=False):
     for _ in range(n): i = VO[k]['text'].index(ph, i + 1)
     return LS[k] + (VO[k]['character_end_times_seconds'][i + len(ph) - 1] if end else VO[k]['character_start_times_seconds'][i])
 TEND = LS['s9'] + dur('s9') + .35; D = TEND + 4.4
-CH_B = [7.3, 39.5, 74.5, 106.2]; WIPES = [36.8, 71.9, 103.9, 122.4]
+CH_B = [7.3, 39.5, 74.5, TM['CHF'] + 2.2]; WIPES = [36.8, 71.9, TM['CHF'] - .1, TM['WEND']]
 s2click = cue('s2', 'Registrar recebimento', 1, True); s6click = cue('s6', 'Registrar recebimento', 1, True); s7ver = cue('s7', 'Ver lançamentos', 1, True)
 s7nao = cue('s7', 'ainda não confirmou'); s8corr = cue('s8', 'clique em Corrigir', 1, True); s8aviso = cue('s8', 'Se aparecer'); sfdata = cue('sf', 'confirma com a data')
 TYPE = [(cue('s3', 'digite o número') + .55, 5 / 7), (cue('s4', 'Registre apenas') + .15, 6 / 9), (cue('s5', 'A observação') + 1.0, 37 / 20), (cue('s8', 'explique o motivo') + .4, 51 / 22)]

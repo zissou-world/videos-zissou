@@ -4,13 +4,16 @@ import { ThreeCanvas } from '@remotion/three';
 import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import TM from './timing.json';
 import s1 from './vo/s1.json'; import s2 from './vo/s2.json'; import s3 from './vo/s3.json'; import s4 from './vo/s4.json'; import s5 from './vo/s5.json';
 import s6 from './vo/s6.json'; import s7 from './vo/s7.json'; import s8 from './vo/s8.json'; import sf from './vo/sf.json'; import s9 from './vo/s9.json';
 
 // "Caixinha da Loja": treinamento dos líderes (16:9). Dois mundos: o escuro (abertura, capítulos, fechamento, com o ícone 3D)
 // e o claro (as telas do sistema, recriadas em código a partir das capturas de demonstração). O ícone é sempre a porta entre os dois.
 const VO = { s1, s2, s3, s4, s5, s6, s7, s8, sf, s9 };
-export const LS = { s1: 7.6, s2: 16.6, s3: 26.7, s4: 39.8, s5: 50.7, s6: 61.8, s7: 74.8, s8: 89.5, sf: 106.4, s9: 123.2 };
+export const LS = TM.LS;
+// tempos fixos escritos para a 1ª versão: o que vem depois da fala 7 anda junto com as falas novas
+const T = x => x < 88.8 ? x : x < 121.9 ? x + TM.SH1 : x + TM.SH2;
 const dur = k => VO[k].character_end_times_seconds[VO[k].character_end_times_seconds.length - 1];
 const cue = (k, ph, n = 1, end = false) => { let i = -1; for (let j = 0; j < n; j++) { i = VO[k].text.indexOf(ph, i + 1); if (i < 0) throw new Error(`cue ${k} ${ph}`); }
   return LS[k] + (end ? VO[k].character_end_times_seconds[i + ph.length - 1] : VO[k].character_start_times_seconds[i]); };
@@ -21,10 +24,10 @@ export const K = {
   s4mil: cue('s4', 'mil e quinhentos'), s4seis: cue('s4', 'seiscentos em dinheiro'), s4reg: cue('s4', 'Registre apenas'), s4nao: cue('s4', 'não o total'),
   s5data: cue('s5', 'Confira a data'), s5hoje: cue('s5', 'data de hoje'), s5dia: cue('s5', 'dia correto'), s5obs: cue('s5', 'A observação'),
   s6conf: cue('s6', 'confira tudo'), s6uma: cue('s6', 'clique uma vez'), s6click: cue('s6', 'Registrar recebimento', 1, true), s6agu: cue('s6', 'aguarde a confirmação'), s6not: cue('s6', 'O Financeiro é notificado'), s6pend: cue('s6', 'aguardando depósito'),
-  s7ver: cue('s7', 'Ver lançamentos', 1, true), s7agu: cue('s7', 'Aguardando depósito significa'), s7nao: cue('s7', 'ainda não confirmou'), s7prev: cue('s7', 'A previsão'), s7quando: cue('s7', 'Quando o Financeiro'), s7conf: cue('s7', 'Depósito confirmado'),
+  s7resp: cue('s7', 'responsabilidade do líder'), s7fin: cue('s7', 'O Financeiro só verifica'), s7em: cue('s7', 'Em Ver lançamentos'), s7ver: cue('s7', 'Ver lançamentos', 1, true), s7agu: cue('s7', 'Aguardando depósito significa'), s7nao: cue('s7', 'ainda não confirmou'), s7prev: cue('s7', 'A previsão'), s7quando: cue('s7', 'Quando o Financeiro'), s7conf: cue('s7', 'Depósito confirmado'),
   s8abra: cue('s8', 'Abra o lançamento'), s8corr: cue('s8', 'clique em Corrigir', 1, true), s8mot: cue('s8', 'explique o motivo'), s8aviso: cue('s8', 'Se aparecer'), s8confira: cue('s8', 'confira o lançamento'), s8nao: cue('s8', 'Não registre'),
-  sfprev: cue('sf', 'informar a previsão'), sfint: cue('sf', 'Quando o valor integral'), sfdata: cue('sf', 'confirma com a data'), sfcorr: cue('sf', 'Se houver correção'),
-  s9a: cue('s9', 'Recebeu'), s9b: cue('s9', 'registre'), s9c: cue('s9', 'Acompanhe'), s9d: cue('s9', 'deixe a confirmação'),
+  sfnao: cue('sf', 'Ele não faz'), sfprev: cue('sf', 'informar a previsão'), sfint: cue('sf', 'Quando o valor integral'), sfdata: cue('sf', 'confirma com a data'), sfcorr: cue('sf', 'Se houver correção'),
+  s9a: cue('s9', 'Recebeu'), s9b: cue('s9', 'Registre'), s9dep: cue('s9', 'faça o depósito'), s9c: cue('s9', 'Acompanhe'), s9d: cue('s9', 'o Financeiro verifica'),
 };
 const TEND = LS.s9 + dur('s9') + .35; // fim da última fala
 export const D = TEND + 4.4;
@@ -49,13 +52,13 @@ const CH = [
   { a: 4.4, b: 7.3, eye: 'Parte 1', title: 'Abrir e preencher' },
   { a: 36.9, b: 39.5, eye: 'Parte 2', title: 'Registrar sem erro' },
   { a: 72.0, b: 74.5, eye: 'Parte 3', title: 'Acompanhar e corrigir' },
-  { a: 104.0, b: 106.2, eye: 'Etapa do Financeiro', title: 'Quem confirma o depósito' },
+  { a: TM.CHF, b: TM.CHF + 2.2, eye: 'Etapa do Financeiro', title: 'Quem confirma o depósito' },
 ];
 // win: o ícone 3D voa até a câmera e vira janela para as telas · wipe: a tela some para dentro do ícone e revela o mundo escuro
 const TR = [
   ...CH.map(c => ({ k: 'win', t0: c.b - 1.05, tm: c.b - .5, t1: c.b + .1, to: 'light' })),
   ...CH.slice(1).map(c => ({ k: 'wipe', tm: c.a - .1, t1: c.a + .55, to: 'dark' })),
-  { k: 'wipe', tm: 122.4, t1: 123.05, to: 'dark' },
+  { k: 'wipe', tm: TM.WEND, t1: TM.WEND + .65, to: 'dark' },
 ].sort((a, b) => a.tm - b.tm);
 function worldAt(t) { let base = 'dark';
   for (const tr of TR) { if (t >= tr.t1) base = tr.to; else if (t >= tr.tm) return { base, over: tr.to, pm: pr(t, tr.tm, tr.t1 - tr.tm), tr }; else break; }
@@ -85,7 +88,8 @@ const CAM = [
   { t: K.s6conf - .1, d: 1.2, z: 1.2, cx: 720, cy: 410, ry: -7, rx: 3 },
   { t: K.s6click - .3, d: 1.0, z: 1.38, cx: 760, cy: 560, ry: -7, rx: 3 },
   { t: K.s6agu + .2, d: 1.0, z: 1.08, cx: 720, cy: 370, ry: -7, rx: 3 },
-  { t: 73.6, d: 0, z: 1.6, cx: 900, cy: 345, ry: -9, rx: 3 },
+  { t: 73.6, d: 0, z: 1.45, cx: 650, cy: 410, ry: -9, rx: 3 },
+  { t: K.s7em + .5, d: .9, z: 1.6, cx: 900, cy: 345, ry: -9, rx: 3 },
   { t: K.s7ver + .95, d: .65, z: .9, cx: 800, cy: 370, ry: -8, rx: 3 },
   { t: K.s7nao + 1.0, d: 1.0, z: 1.28, cx: 1170, cy: 330, ry: -7, rx: 3 },
   { t: K.s7prev + .6, d: 1.0, z: 1.45, cx: 1210, cy: 480, ry: -7, rx: 3 },
@@ -93,7 +97,7 @@ const CAM = [
   { t: K.s8corr + 1.1, d: 1.0, z: 1.12, cx: 720, cy: 400, ry: -6, rx: 3 },
   { t: K.s8mot + .6, d: 1.0, z: 1.55, cx: 720, cy: 560, ry: -7, rx: 3 },
   { t: K.s8aviso + .45, d: .55, z: 1.55, cx: 720, cy: 360, ry: -8, rx: 3 },
-  { t: 105.3, d: 0, z: 1.18, cx: 230, cy: 300, ry: -9, rx: 3 },
+  { t: T(105.3), d: 0, z: 1.18, cx: 230, cy: 300, ry: -9, rx: 3 },
   { t: K.sfprev + .5, d: 1.1, z: 1.32, cx: 230, cy: 450, ry: -8, rx: 3 },
   { t: K.sfint + .5, d: 1.2, z: 1.32, cx: 230, cy: 690, ry: -8, rx: 3 },
   { t: K.sfcorr + .5, d: 1.2, z: 1.38, cx: 230, cy: 900, ry: -8, rx: 3 },
@@ -101,22 +105,22 @@ const CAM = [
 function camAt(t) { let v = { ...CAM[0] };
   for (const k of CAM.slice(1)) { const p = eio(pr(t, k.t - k.d, k.d)); if (p <= 0) break; for (const f of ['z', 'cx', 'cy', 'ry', 'rx']) v[f] = lerp(v[f], k[f], p); }
   v.ry += Math.sin(t * .23) * .8; v.rx += Math.cos(t * .19) * .5; return v; }
-const BASES = [[-1, 'dash'], [K.s7ver + .25, 'list'], [K.s8aviso, 'dash'], [105.5, 'fin']];
+const BASES = [[-1, 'dash'], [K.s7ver + .25, 'list'], [K.s8aviso, 'dash'], [T(105.5), 'fin']];
 const WHIPS = [K.s7ver + .25, K.s8aviso];
 const RINGS = [
   [K.s1card, K.s1acomp, 'card'], [K.s1acomp, K.s2clq - .2, 'stats'], [K.s2clq - .2, K.s2click + .1, 'btn'],
   [K.s2loja, K.s2ped, 'loja'], [K.s2ped, K.s2val, 'pedido'], [K.s2val, K.s2data, 'valor'], [K.s2data, LS.s3 - .3, 'data'],
   [K.s3loja, K.s3dig, 'loja'], [K.s3dig, 37.0, 'pedido'],
   [38.9, 50.3, 'valor'], [K.s5data, K.s5obs, 'data'], [K.s5obs, 61.5, 'obs'], [K.s6uma, K.s6click + .35, 'save'],
-  [73.6, K.s7ver + .2, 'link'], [K.s7agu, K.s7nao + .1, 'status1'], [K.s7nao + .6, K.s7prev, 'pill'], [K.s7prev, K.s7quando + 2.2, 'prevdep'],
-  [K.s8abra + .6, K.s8corr + .1, 'corrbtn'], [K.s8mot, K.s8aviso, 'motivo'], [K.s8aviso + .3, 104.6, 'alert'],
-  [K.sfprev, K.sfint, 'fprev'], [K.sfint, K.sfcorr, 'fbox'], [K.sfcorr, 122.5, 'fhist'],
+  [73.6, K.s7em, 'stats'], [K.s7em, K.s7ver + .2, 'link'], [K.s7agu, K.s7nao + .1, 'status1'], [K.s7nao + .6, K.s7prev, 'pill'], [K.s7prev, K.s7quando + 2.2, 'prevdep'],
+  [K.s8abra + .6, K.s8corr + .1, 'corrbtn'], [K.s8mot, K.s8aviso, 'motivo'], [K.s8aviso + .3, T(104.6), 'alert'],
+  [K.sfprev, K.sfint, 'fprev'], [K.sfint, K.sfcorr, 'fbox'], [K.sfcorr, T(122.5), 'fhist'],
 ];
 // cursor: trechos com pontos [tempo, x, y] e cliques
 const CUR = [
   { a: K.s2clq - .9, b: K.s2click + .9, pts: [[K.s2clq - .9, 760, 640], [K.s2click - .08, 399, 471]], clicks: [K.s2click - .02] },
   { a: K.s6uma - 1.0, b: K.s6click + 1.1, pts: [[K.s6uma - 1.0, 600, 590], [K.s6click - .08, 827, 666]], clicks: [K.s6click - .02] },
-  { a: 74.2, b: K.s7ver + .3, pts: [[74.2, 1010, 440], [K.s7ver - .12, 922, 330]], clicks: [K.s7ver - .06] },
+  { a: K.s7em + .1, b: K.s7ver + .3, pts: [[K.s7em + .1, 1010, 440], [K.s7ver - .12, 922, 330]], clicks: [K.s7ver - .06] },
   { a: K.s7ver + .5, b: K.s7nao + .7, pts: [[K.s7ver + .5, 900, 620], [K.s7nao - .08, 1372, 396]], clicks: [K.s7nao - .02] },
   { a: K.s8abra + .2, b: K.s8corr + .6, pts: [[K.s8abra + .2, 1260, 770], [K.s8corr - .1, 1118, 662]], clicks: [K.s8corr - .04] },
   { a: K.s8aviso + .6, b: K.s8nao + 1.0, pts: [[K.s8aviso + .6, 700, 560], [K.s8confira, 866, 428]], clicks: [] },
@@ -307,9 +311,9 @@ const Words = ({ t, t0, text, size, color = C.navy, w = 700 }) => { const ws = t
     return <span key={i} style={{ display: 'inline-block', overflow: 'hidden', paddingBottom: size * .14, marginBottom: -size * .14 }}><span style={{ display: 'inline-block', ...F(size, w), color, letterSpacing: '-.02em', lineHeight: 1.08, transform: `translateY(${(1 - k) * 135}%)` }}>{x}</span></span>; })}</div>; };
 const Icon = ({ k }) => { const m = { check: [ui.green, 'M5 10.5l3.4 3.4L15 7'], x: [C.coral, 'M6 6l8 8M14 6l-8 8'], bell: [C.blue, 'M10 3a4.5 4.5 0 0 0-4.5 4.5V11L4 13.5h12L14.5 11V7.5A4.5 4.5 0 0 0 10 3zM8.3 15.5a1.8 1.8 0 0 0 3.4 0'], dot: [C.blue, null], info: [C.blue, 'M10 9v5M10 6.3v.1'] }[k] || [C.blue, null];
   return <svg width="30" height="30" viewBox="0 0 20 20" style={{ flex: 'none', marginRight: 14 }}><circle cx="10" cy="10" r="9.2" fill={m[0]} opacity=".13" />{m[1] ? <path d={m[1]} fill="none" stroke={m[0]} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /> : <circle cx="10" cy="10" r="3.4" fill={m[0]} />}</svg>; };
-const Callout = ({ t, t0, text, icon = 'dot', strong }) => { const k = eo5(pr(t, t0, .6)); if (k <= 0) return null;
+const Callout = ({ t, t0, text, icon = 'dot', strong }) => { const k = eo5(pr(t, t0, .6));
   return <div style={{ display: 'flex', alignItems: 'center', marginTop: 18, opacity: k, transform: `translateX(${(1 - k) * -24}px)` }}><Icon k={icon} /><span style={{ ...F(27, strong ? 700 : 600), color: strong ? C.coralD : C.blueD, lineHeight: 1.25 }}>{text}</span></div>; };
-const Pill = ({ t, t0, children, bg = '#fff', fg = C.navy, bd = ui.line }) => { const k = backO(pr(t, t0, .5)); if (t < t0) return null;
+const Pill = ({ t, t0, children, bg = '#fff', fg = C.navy, bd = ui.line }) => { const k = backO(pr(t, t0, .5));
   return <span style={{ display: 'inline-flex', alignItems: 'center', ...F(23, 700), color: fg, background: bg, border: `1.5px solid ${bd}`, borderRadius: 40, padding: '10px 20px', marginRight: 12, marginTop: 12, transform: `scale(${clamp(k, 0, 1.2)})`, opacity: clamp(pr(t, t0, .25)), boxShadow: '0 8px 20px rgba(20,27,38,.08)' }}>{children}</span>; };
 const Col = ({ t, a, b, eye, lines, size = 64, children }) => { if (t < a - .05 || t > b + .05) return null; const ko = ei(pr(t, b - .35, .35));
   return <div style={{ position: 'absolute', left: 120, top: 0, width: 660, height: 1080, display: 'flex', flexDirection: 'column', justifyContent: 'center', opacity: 1 - ko, transform: `translateX(${-ko * 40}px) scale(${1 + .04 * ko})`, filter: ko > .01 ? `blur(${ko * 10}px)` : 'none' }}>
@@ -317,7 +321,7 @@ const Col = ({ t, a, b, eye, lines, size = 64, children }) => { if (t < a - .05 
     {lines.map(([tt, s], i) => <Words key={i} t={t} t0={tt ?? a + .1 + i * .12} text={s} size={size} />)}
     <div style={{ marginTop: 18 }}>{children}</div></div>; };
 // exemplo: compra de R$ 1.500,00, R$ 600,00 em dinheiro
-const Example = ({ t }) => { const k1 = eo5(pr(t, K.s4mil - .2, .6)), sp = eio(pr(t, K.s4seis, .9)), k3 = pr(t, K.s4reg, .55), st = eo(pr(t, K.s4nao, .5)); if (k1 <= 0) return null; const W = 600;
+const Example = ({ t }) => { const k1 = eo5(pr(t, K.s4mil - .2, .6)), sp = eio(pr(t, K.s4seis, .9)), k3 = pr(t, K.s4reg, .55), st = eo(pr(t, K.s4nao, .5)); const W = 600;
   return <div style={{ marginTop: 26, width: W, opacity: k1, transform: `translateY(${(1 - k1) * 20}px)` }}>
     <div style={{ display: 'flex', justifyContent: 'space-between', ...F(26, 700), color: C.navy }}><span>Compra</span>
       <span style={{ position: 'relative' }}>R$ 1.500,00<span style={{ position: 'absolute', left: -6, right: -6, top: '52%', height: 4, borderRadius: 2, background: C.coral, transform: `scaleX(${st})`, transformOrigin: '0 50%' }} /></span></div>
@@ -327,8 +331,8 @@ const Example = ({ t }) => { const k1 = eo5(pr(t, K.s4mil - .2, .6)), sp = eio(p
     <div style={{ display: 'flex', marginTop: 12, opacity: sp }}>
       <div style={{ width: '40%' }}><div style={{ ...F(18, 600), color: C.coralD }}>Dinheiro</div><div style={{ ...F(26, 700), color: C.coralD }}>R$ 600,00</div></div>
       <div style={{ width: '60%', textAlign: 'right' }}><div style={{ ...F(18, 600), color: '#8A93A3' }}>Outro meio</div><div style={{ ...F(26, 700), color: '#8A93A3' }}>R$ 900,00</div></div></div>
-    {k3 > 0 && <div style={{ display: 'inline-flex', alignItems: 'center', marginTop: 26, background: C.coral, color: '#fff', ...F(30, 700), borderRadius: 50, padding: '14px 28px', transform: `scale(${backO(k3)})`, transformOrigin: '0 50%', boxShadow: '0 14px 34px rgba(228,121,111,.4)' }}>
-      <svg width="26" height="26" viewBox="0 0 20 20" style={{ marginRight: 12 }}><path d="M4.5 10.5l3.6 3.6L15.5 6.5" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>Registre R$ 600,00</div>}
+    <div style={{ opacity: k3 > 0 ? 1 : 0, display: 'inline-flex', alignItems: 'center', marginTop: 26, background: C.coral, color: '#fff', ...F(30, 700), borderRadius: 50, padding: '14px 28px', transform: `scale(${backO(k3)})`, transformOrigin: '0 50%', boxShadow: '0 14px 34px rgba(228,121,111,.4)' }}>
+      <svg width="26" height="26" viewBox="0 0 20 20" style={{ marginRight: 12 }}><path d="M4.5 10.5l3.6 3.6L15.5 6.5" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>Registre R$ 600,00</div>
   </div>; };
 const DATES = [['Data do pedido', 'dia da compra'], ['Data do pagamento', 'dia em que a loja recebeu o dinheiro'], ['Previsão do depósito', 'dia planejado, informado pelo Financeiro'], ['Data do depósito realizado', 'dia em que o dinheiro entrou na conta']];
 const Dates = ({ t }) => { const act = t < K.sfprev ? -1 : t < K.sfint ? 2 : t < K.sfcorr ? 3 : -1;
@@ -337,12 +341,18 @@ const Dates = ({ t }) => { const act = t < K.sfprev ? -1 : t < K.sfint ? 2 : t <
       <div style={{ width: 46, height: 46, borderRadius: 14, background: on ? C.coral : C.blueL, display: 'flex', alignItems: 'center', justifyContent: 'center', marginRight: 16, flex: 'none' }}>
         <svg width="24" height="24" viewBox="0 0 16 16"><rect x="1.5" y="3" width="13" height="11.5" rx="2" fill="none" stroke={on ? '#fff' : C.blue} strokeWidth="1.4" /><path d="M1.5 6.5h13M5 1.5v3M11 1.5v3" stroke={on ? '#fff' : C.blue} strokeWidth="1.4" /></svg></div>
       <div><div style={{ ...F(25, 700), color: C.navy }}>{a}</div><div style={{ ...F(19, 600), color: '#6B7688', marginTop: 2 }}>{b}</div></div></div>; })}</div>; };
-const Flow = ({ t }) => { const k1 = eo5(pr(t, K.s7agu, .6)), k2 = eo5(pr(t, K.s7conf - .3, .7)); if (k1 <= 0) return null;
+const Roles = ({ t }) => <div style={{ marginTop: 16 }}>{[[K.s7resp, 'Líder da loja', 'Registra e faz o depósito na conta da empresa', C.coral, 'M3 8.5L10 3l7 5.5V17H3z M8 17v-5h4v5'], [K.s7fin, 'Financeiro', 'Verifica e confirma o depósito', C.blue, 'M5 10.5l3.4 3.4L15 7']].map(([t0, a, b, c, d]) => {
+  const k = eo5(pr(t, t0 - .1, .6));
+  return <div key={a} style={{ display: 'flex', alignItems: 'center', marginTop: 16, width: 620, padding: '18px 22px', boxSizing: 'border-box', borderRadius: 20, background: '#fff', boxShadow: '0 16px 36px rgba(20,27,38,.10)', borderLeft: `7px solid ${c}`, opacity: k, transform: `translateX(${(1 - k) * -30}px)` }}>
+    <div style={{ width: 54, height: 54, borderRadius: 16, background: c, display: 'flex', alignItems: 'center', justifyContent: 'center', marginRight: 18, flex: 'none' }}>
+      <svg width="28" height="28" viewBox="0 0 20 20"><path d={d} fill="none" stroke="#fff" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /></svg></div>
+    <div><div style={{ ...F(28, 700), color: C.navy }}>{a}</div><div style={{ ...F(21, 600), color: '#5F6B7E', marginTop: 3 }}>{b}</div></div></div>; })}</div>;
+const Flow = ({ t }) => { const k1 = eo5(pr(t, K.s7agu, .6)), k2 = eo5(pr(t, K.s7conf - .3, .7));
   return <div style={{ display: 'flex', alignItems: 'center', marginTop: 26, opacity: k1 }}>
     <span style={{ ...F(24, 700), color: ui.amber, background: ui.amberL, borderRadius: 40, padding: '12px 20px', whiteSpace: 'nowrap' }}><Dot c={ui.amber} s={10} />Aguardando depósito</span>
     <svg width="60" height="24" viewBox="0 0 60 24" style={{ margin: '0 10px', opacity: k2 }}><path d={`M4 12h${44 * k2}`} stroke={C.blue} strokeWidth="2.5" strokeLinecap="round" /><path d="M42 5l8 7-8 7" fill="none" stroke={C.blue} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" opacity={k2} /></svg>
     <span style={{ ...F(24, 700), color: ui.green, background: ui.greenL, borderRadius: 40, padding: '12px 20px', whiteSpace: 'nowrap', opacity: k2, transform: `scale(${.8 + .2 * backO(k2)})` }}><Check s={20} />Depósito confirmado</span></div>; };
-const Twice = ({ t }) => { const k = pr(t, K.s8nao - .1, .5); if (k <= 0) return null;
+const Twice = ({ t }) => { const k = pr(t, K.s8nao - .1, .5);
   return <div style={{ display: 'flex', alignItems: 'center', marginTop: 28, opacity: clamp(k * 2) }}>
     <div style={{ position: 'relative', width: 76, height: 76, borderRadius: 22, background: C.coral, display: 'flex', alignItems: 'center', justifyContent: 'center', ...F(34, 700), color: '#fff', transform: `scale(${backO(k)})`, boxShadow: '0 14px 30px rgba(228,121,111,.4)' }}>2x
       <div style={{ position: 'absolute', left: 10, top: 36, width: 56, height: 5, borderRadius: 3, background: '#fff', transform: `rotate(-35deg) scaleX(${eo(pr(t, K.s8nao + .3, .4))})` }} /></div>
@@ -359,11 +369,12 @@ const LeftCols = ({ t }) => <>
     <Callout t={t} t0={K.s5hoje} text="O campo começa com a data de hoje" icon="info" /><Callout t={t} t0={K.s5dia} text="Informe o dia correto" icon="x" strong /><Callout t={t} t0={K.s5obs} text="Observação: opcional" icon="dot" /></Col>
   <Col t={t} a={61.55} b={72.05} eye="Passo 5" lines={[[61.7, 'Revise.'], [K.s6uma - .2, 'Registre uma vez.'], [K.s6agu - .2, 'Aguarde a confirmação.']]}>
     <Callout t={t} t0={K.s6not} text="O Financeiro é notificado" icon="bell" /></Col>
-  <Col t={t} a={74.3} b={89.2} eye="Passo 6" size={60} lines={[[null, 'O líder registra.'], [null, 'Só o Financeiro'], [null, 'confirma o depósito.']]}>
+  <Col t={t} a={74.3} b={K.s7em - .05} eye="Atenção" size={60} lines={[[null, 'O depósito é'], [null, 'responsabilidade'], [null, 'do líder da loja.']]}><Roles t={t} /></Col>
+  <Col t={t} a={K.s7em - .05} b={T(89.2)} eye="Passo 6" size={60} lines={[[null, 'O líder deposita.'], [null, 'Só o Financeiro'], [null, 'confirma o depósito.']]}>
     <Flow t={t} /><Callout t={t} t0={K.s7prev} text="Previsão não é confirmação" icon="x" strong /></Col>
-  <Col t={t} a={89.3} b={K.s8aviso + .15} eye="Passo 7" lines={[[null, 'Erro?'], [null, 'Corrija com motivo.']]}><Callout t={t} t0={K.s8mot} text="A correção fica no histórico" icon="check" /></Col>
-  <Col t={t} a={K.s8aviso} b={104.1} eye="Passo 7" size={58} lines={[[null, 'Aviso de duplicidade?'], [null, 'Confira o registro.']]}><Twice t={t} /></Col>
-  <Col t={t} a={105.9} b={122.45} eye="Financeiro" size={58} lines={[[null, 'Quatro datas,'], [null, 'quatro significados.']]}><Dates t={t} /></Col>
+  <Col t={t} a={T(89.3)} b={K.s8aviso + .15} eye="Passo 7" lines={[[null, 'Erro?'], [null, 'Corrija com motivo.']]}><Callout t={t} t0={K.s8mot} text="A correção fica no histórico" icon="check" /></Col>
+  <Col t={t} a={K.s8aviso} b={T(104.1)} eye="Passo 7" size={58} lines={[[null, 'Aviso de duplicidade?'], [null, 'Confira o registro.']]}><Twice t={t} /></Col>
+  <Col t={t} a={T(105.9)} b={T(122.45)} eye="Financeiro" size={58} lines={[[null, 'Quatro datas,'], [null, 'quatro significados.']]}><Callout t={t} t0={K.sfnao} text="Não faz o depósito: verifica e confirma" icon="check" strong /><Dates t={t} /></Col>
 </>;
 
 // ---------- mundo claro ----------
@@ -389,10 +400,10 @@ const DarkTexts = ({ t }) => <>
   {CH.map((c, i) => <div key={i}>
     <At y={548}><DWords t={t} t0={c.a + .45} t1={c.b - .75} text={c.eye.toUpperCase()} size={24} color={C.coral} ls=".24em" /></At>
     <At y={592}><DWords t={t} t0={c.a + .6} t1={c.b - .75} text={c.title} size={104} /></At></div>)}
-  <At y={560}><div style={{ display: 'flex', justifyContent: 'center', gap: 38 }}>{[[K.s9a, 'Recebeu.'], [K.s9b, 'Registrou.'], [K.s9c, 'Acompanhou.']].map(([t0, w], i) => {
+  <At y={560}><div style={{ display: 'flex', justifyContent: 'center', gap: 32 }}>{[[K.s9a, 'Recebeu.'], [K.s9b, 'Registrou.'], [K.s9dep, 'Depositou.'], [K.s9c, 'Acompanhou.']].map(([t0, w], i) => {
     if (t < t0 - .1 || t > TEND + .05) return null; const k = eo5(pr(t, t0 - .1, .7)), ko = ei(pr(t, TEND - .4, .4));
-    return <span key={w} style={{ ...F(92, 700), color: i === 2 ? C.coral : '#fff', letterSpacing: '-.02em', opacity: k * (1 - ko), transform: `translateY(${(1 - k) * 40}px) scale(${1 + .3 * ko})`, filter: `blur(${(1 - k) * 10 + ko * 14}px)` }}>{w}</span>; })}</div></At>
-  <At y={730}><DWords t={t} t0={K.s9d} t1={TEND} text="A confirmação do depósito fica com o Financeiro." size={36} color={C.blueL} w={600} ls="0" /></At>
+    return <span key={w} style={{ ...F(74, 700), color: i === 2 ? C.coral : '#fff', letterSpacing: '-.02em', opacity: k * (1 - ko), transform: `translateY(${(1 - k) * 40}px) scale(${1 + .3 * ko})`, filter: `blur(${(1 - k) * 10 + ko * 14}px)` }}>{w}</span>; })}</div></At>
+  <At y={730}><DWords t={t} t0={K.s9d} t1={TEND} text="Você deposita. O Financeiro verifica e confirma." size={36} color={C.blueL} w={600} ls="0" /></At>
 </>;
 // ícone 3D branco acetinado e moedas da abertura
 function Env() { const { gl, scene } = useThree(); useMemo(() => { const pm = new THREE.PMREMGenerator(gl); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = .55; }, [gl, scene]); return null; }
@@ -418,7 +429,7 @@ function iconState(t) {
     if (c !== CH[0] && t >= c.a + .2 && t < c.b - 1.05) { const k = eo5(pr(t, c.a + .2, .8)); return { x: 960, y: 330 + 30 * (1 - k), z: -4 * (1 - k), w: 200, ry: (1 - k) * -1 + Math.sin(t * .5) * .1, rx: .1, op: k, key: 1 }; }
     if (t >= c.b - 1.05 && t < c.b - .5) { const p = pr(t, c.b - 1.05, .55), e = eio(p); return { x: 960, y: lerp(330, 540, e), z: 0, w: lerp(200, 300, e), ry: Math.PI * 2 * e, rx: .1 * (1 - e), op: 1, key: 1, still: 1 }; }
   }
-  if (t >= 123.0) { const k = eo5(pr(t, 123.0, .9)), e = eio(pr(t, TEND, 1.2));
+  if (t >= T(123.0)) { const k = eo5(pr(t, 123.0, .9)), e = eio(pr(t, TEND, 1.2));
     return { x: 960, y: lerp(330, 400, e), z: -4 * (1 - k), w: lerp(210, 190, e), ry: (1 - k) * -1.2 + Math.sin(t * .6) * .1, rx: .1, op: k, key: 1 }; }
   return null;
 }

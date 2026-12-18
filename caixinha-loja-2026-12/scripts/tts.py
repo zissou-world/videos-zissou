@@ -11,10 +11,10 @@ LINES = {
   's4': ('Aqui vai só o valor recebido em dinheiro. Por exemplo: a compra foi de mil e quinhentos reais, mas o cliente pagou seiscentos em dinheiro. Registre apenas seiscentos reais, não o total da compra.', WARM),
   's5': ('Confira a data em que o cliente entregou o dinheiro. O campo começa com a data de hoje, mas você deve informar o dia correto. A observação é opcional e pode ajudar a explicar o recebimento.', WARM),
   's6': ('Antes de salvar, confira tudo. Depois, clique uma vez em Registrar recebimento e aguarde a confirmação. O Financeiro é notificado e o lançamento fica aguardando depósito.', WARM),
-  's7': ('Em Ver lançamentos, você acompanha o registro. Aguardando depósito significa que o Financeiro ainda não confirmou a entrada na conta. A previsão de depósito não é uma confirmação. Quando o Financeiro confirmar, a situação muda para Depósito confirmado.', WARM),
+  's7': ('Atenção: fazer o depósito na conta da empresa é responsabilidade do líder da loja. O Financeiro só verifica e confirma que o dinheiro entrou. Em Ver lançamentos, você acompanha o registro. Aguardando depósito significa que o Financeiro ainda não confirmou a entrada na conta. A previsão de depósito não é uma confirmação. Quando o Financeiro confirmar, a situação muda para Depósito confirmado.', WARM),
   's8': ('Digitou algo errado? Abra o lançamento pendente, clique em Corrigir e explique o motivo. Se aparecer um aviso de que esse pedido já tem registro, confira o lançamento existente antes de continuar. Não registre o mesmo recebimento duas vezes.', WARM),
-  'sf': ('O Financeiro acompanha os recebimentos de todas as lojas. Ele pode ajustar os dados e informar a previsão do depósito. Quando o valor integral entrar na conta, confirma com a data em que o depósito aconteceu. Se houver correção depois, o motivo e as alterações ficam no histórico.', WARM),
-  's9': ('Recebeu em dinheiro, registre na Caixinha. Acompanhe por aqui e deixe a confirmação do depósito com o Financeiro.', PEAK),
+  'sf': ('O Financeiro acompanha os recebimentos de todas as lojas. Ele não faz o depósito: verifica e confirma. Também pode ajustar os dados e informar a previsão do depósito. Quando o valor integral entrar na conta, confirma com a data em que o depósito aconteceu. Se houver correção depois, o motivo e as alterações ficam no histórico.', WARM),
+  's9': ('Recebeu em dinheiro? Registre na Caixinha e faça o depósito. Acompanhe por aqui: o Financeiro verifica e confirma.', PEAK),
 }
 only = sys.argv[1:] or list(LINES)
 os.makedirs('audio/vo', exist_ok=True)
