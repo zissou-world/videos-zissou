@@ -16,10 +16,8 @@ SFX = [('reveal', .25, -12), ('sparkle', 1.9, -18), ('whoosh', 3.6, -16)]
 for c in CH: b = c['b']; SFX += [('whoosh', b - .95, -13), ('soft_hit', b - .5, -12), ('reveal', b - .45, -19)]
 for w in [c['a'] - .1 for c in CH[1:]] + [WEND]: SFX += [('whoosh', w - .2, -13), ('soft_hit', w + .45, -17)]
 for t in [s1open + .28, s1click - .02, s2add, s3click - .02, s5plus - .02, s5sepc - .02]: SFX.append(('click', t - .02, -9))
-SFX += [('open', s1open + .35, -14), ('whoosh', s1click + .25, -15), ('whoosh', LS['s11'] - .45, -15),
+SFX += [('open', s1open + .35, -14), ('whoosh', s1click + .25, -15),
         ('pop', T_P1, -12), ('pop', T_P2, -12), ('soft_hit', T_P2 + .35, -19), ('pop', s3click + .7, -14), ('pop', s5sepc + .2, -11)]
-for ph in ['a parte da loja processada', 'a parte do CD pendente', 'A nota da loja']: SFX.append(('pop', cue('s10', ph), -15))
-SFX += [('open', cue('s10', 'Na Olist') - .2, -16), ('pop', cue('s10', 'Confira Shopify') + 1.2, -15)]
 SFX += [('pop', LS['s11'] + .4, -15), ('pop', cue('s11', 'solicitar Lalamuvi') - .2, -14)]
 for ph in ['Confirme endereço', 'disponibilidade', 'prazo']: SFX.append(('pop', cue('s11', ph) + .15, -16))
 for i in range(6): SFX.append(('pop', WEND + 1.3 + i * .45, -17))

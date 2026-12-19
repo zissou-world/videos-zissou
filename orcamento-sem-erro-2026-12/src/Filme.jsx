@@ -7,12 +7,12 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import TM from './timing.json';
 import s1 from './vo/s1.json'; import s2 from './vo/s2.json'; import s3 from './vo/s3.json'; import s4 from './vo/s4.json'; import s5 from './vo/s5.json';
-import s6 from './vo/s6.json'; import s7 from './vo/s7.json'; import s8 from './vo/s8.json'; import s9 from './vo/s9.json'; import s10 from './vo/s10.json';
+import s6 from './vo/s6.json'; import s7 from './vo/s7.json'; import s8 from './vo/s8.json'; import s9 from './vo/s9.json';
 import s11 from './vo/s11.json'; import s12 from './vo/s12.json'; import s13 from './vo/s13.json';
 
 // "Um orçamento. Cada produto no lugar certo." (treinamento de vendas, roteiro v4, 16:9). Mundo escuro: abertura, capítulos e o checklist final,
 // com o ícone 3D. Mundo claro: as telas do orçamento recriadas em código (dados de demonstração das capturas). O ícone é a porta entre os dois.
-const VO = { s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13 };
+const VO = { s1, s2, s3, s4, s5, s6, s7, s8, s9, s11, s12, s13 };
 export const LS = TM.LS;
 const dur = k => VO[k].character_end_times_seconds[VO[k].character_end_times_seconds.length - 1];
 const cue = (k, ph, n = 1, end = false) => { let i = -1; for (let j = 0; j < n; j++) { i = VO[k].text.indexOf(ph, i + 1); if (i < 0) throw new Error(`cue ${k} ${ph}`); }
@@ -29,8 +29,6 @@ export const K = {
   s8linha: cue('s8', 'na própria linha'), s8sep: cue('s8', 'Se você separou'), s8geral: cue('s8', 'O desconto geral'), s8pix: cue('s8', 'Você continua podendo'), s8ok: cue('s8', 'com OK ou Enter'), s8igual: cue('s8', 'Para igualar'), s8final: cue('s8', 'Confira a condição final'),
   s9conf: cue('s9', 'confira tudo'), s9cli: cue('s9', 'cliente,'), s9loja: cue('s9', 'loja,'), s9prod: cue('s9', 'produto,'), s9qtd: cue('s9', 'quantidade,'), s9orig: cue('s9', 'origem e valor'), s9val: cue('s9', 'valor.'),
   s9exp: cue('s9', 'Explique que o cliente'), s9comb: cue('s9', 'Combine a retirada'), s9nao: cue('s9', 'Não prometa'),
-  s10sep: cue('s10', 'acompanhe a separação'), s10shop: cue('s10', 'No Shopify'), s10lojap: cue('s10', 'a parte da loja processada'), s10cdp: cue('s10', 'a parte do CD pendente'), s10olist: cue('s10', 'Na Olist'),
-  s10itens: cue('s10', 'a loja fica com os itens'), s10cd: cue('s10', 'o CD com os demais'), s10nota: cue('s10', 'A nota da loja'), s10conf: cue('s10', 'Confira Shopify'),
   s11lala: cue('s11', 'solicitar Lalamuvi'), s11end: cue('s11', 'Confirme endereço'), s11disp: cue('s11', 'disponibilidade'), s11prazo: cue('s11', 'prazo'), s11comb: cue('s11', 'antes de combinar'),
   s12pag: cue('s12', 'depois que o cliente pagar'), s12sep: cue('s12', 'separe os produtos'), s12emb: cue('s12', 'Embale com cuidado'), s12cart: cue('s12', 'um cartão bonito'),
   s12lala: cue('s12', 'Na entrega por Lalamuvi'), s12nome: cue('s12', 'o nome do cliente'), s12end: cue('s12', 'o endereço completo'), s12port: cue('s12', 'na portaria'),
@@ -62,7 +60,7 @@ const CH = [
   { ...TM.CH[0], eye: 'Parte 1', title: 'Cliente e produtos' },
   { ...TM.CH[1], eye: 'Parte 2', title: 'Origem em cada item' },
   { ...TM.CH[2], eye: 'Parte 3', title: 'Resumo e valores' },
-  { ...TM.CH[3], eye: 'Parte 4', title: 'Depois do pagamento' },
+  { ...TM.CH[3], eye: 'Parte 4', title: 'Entrega pela loja' },
 ];
 // win: o ícone 3D voa até a câmera e vira janela para as telas · wipe: a tela some para dentro do ícone e revela o mundo escuro
 const TR = [
@@ -106,8 +104,6 @@ const R = {
   alert: () => [PNX + 16, PNY + 340, PNW - 32, 226], alert3: () => [PNX + 24, PNY + 340 + 150, PNW - 48, 68],
   ftotal: () => [241, H - FH + 52, 200, 70], fpay: () => [457, H - FH + 10, 612, 156], fok: () => [469, H - FH + 118, 276, 32], fok2: () => [781, H - FH + 80, 276, 32], figual: () => [469, H - FH + 50, 276, 30],
   fsend: () => [1251, H - FH + 62, 170, 50],
-  bshop: () => [300, 60, 1080, 224], bchipL: () => [330, 176, 500, 84], bchipC: () => [850, 176, 500, 84],
-  bloja: () => [300, 340, 520, 300], bcd: () => [860, 340, 520, 300], bnota: () => [310, 546, 500, 50], batt: () => [300, 676, 1080, 96],
   e1: () => [560, 452, 680, 58], e2: () => [560, 522, 680, 58], e3: () => [560, 592, 680, 58], eform: () => [560, 300, 680, 120],
 };
 const RINGS = [
@@ -123,7 +119,6 @@ const RINGS = [
   [K.s8linha - .3, K.s8sep, 'd1'], [K.s8sep, K.s8geral, 'd1'], [K.s8sep + .12, K.s8geral, 'd2'], [K.s8geral, K.s8pix, 'ftotal'], [K.s8pix, K.s8igual, 'fok'], [K.s8pix + .12, K.s8igual, 'fok2'], [K.s8igual, K.s8final, 'figual'], [K.s8final, LS.s9 - .3, 'fpay'],
   [LS.s9, K.s9cli - .1, 'fsend'], [K.s9cli, K.s9loja, 'cname'], [K.s9loja, K.s9prod, 'cloja'], [K.s9prod, K.s9qtd, 'pname'], [K.s9qtd, K.s9orig, 'pqty'],
   [K.s9orig, K.s9val, 't1'], [K.s9orig + .1, K.s9val, 't2'], [K.s9orig + .2, K.s9val, 'tc'], [K.s9val, K.s9exp + .5, 'ftotal'],
-  [K.s10shop, K.s10lojap, 'bshop'], [K.s10lojap, K.s10cdp, 'bchipL'], [K.s10cdp, K.s10olist, 'bchipC'], [K.s10itens, K.s10cd, 'bloja'], [K.s10cd, K.s10nota, 'bcd'], [K.s10nota, K.s10conf, 'bnota'], [K.s10conf + 1.4, LS.s11 - .7, 'batt'],
   [K.s11lala - .2, K.s11end, 'eform'], [K.s11end, K.s11disp, 'e1'], [K.s11disp, K.s11prazo, 'e2'], [K.s11prazo, WEND - .3, 'e3'],
 ];
 // câmera: pontos de vista no espaço da tela (janela 1440 de largura)
@@ -164,19 +159,15 @@ const CAM = [
   { t: LS.s9 + .1, d: 1.0, z: 1.25, cx: 1180, cy: 850 },
   { t: K.s9cli - .2, d: 1.1, z: .8, cx: 640, cy: 470 },
   { t: K.s9exp + .3, d: 2.4, z: .74, cx: 680, cy: 470 },
-  { t: CH[3].b - .2, d: 0, z: .8, cx: 660, cy: 415 },
-  { t: K.s10shop, d: 1.0, z: .84, cx: 640, cy: 380 },
-  { t: K.s10olist, d: 1.0, z: .84, cx: 640, cy: 450 },
-  { t: K.s10conf + .9, d: 1.3, z: .82, cx: 650, cy: 430 },
-  { t: LS.s11 - .45, d: 0, z: 1.0, cx: 820, cy: 430 },
+  { t: CH[3].b - .2, d: 0, z: 1.0, cx: 820, cy: 430 },
   { t: K.s11end, d: 1.0, z: 1.08, cx: 820, cy: 480 },
   { t: K.s11comb, d: 1.6, z: .98, cx: 820, cy: 440 },
 ].map(k => ({ ry: -8, rx: 3, ...k }));
 function camAt(t) { let v = { ...CAM[0] };
   for (const k of CAM.slice(1)) { const p = eio(pr(t, k.t - k.d, k.d)); if (p <= 0) break; for (const f of ['z', 'cx', 'cy', 'ry', 'rx']) v[f] = lerp(v[f], k[f], p); }
   v.ry += Math.sin(t * .23) * .8; v.rx += Math.cos(t * .19) * .5; return v; }
-const BASES = [[-1, 'home'], [K.s1click + .25, 'quote'], [CH[3].a + .3, 'board'], [LS.s11 - .45, 'entrega']];
-const WHIPS = [K.s1click + .25, LS.s11 - .45];
+const BASES = [[-1, 'home'], [K.s1click + .25, 'quote'], [CH[3].a + .3, 'entrega']];
+const WHIPS = [K.s1click + .25];
 // cursor: trechos com pontos [tempo, x, y] e cliques
 const CUR = [
   { a: K.s1open - 1.2, b: K.s1click + .7, pts: [[K.s1open - 1.2, 1000, 330], [K.s1open + .22, 1290, 75], [K.s1click - .9, 1290, 75], [K.s1click - .08, 720, 421]], clicks: [K.s1open + .28, K.s1click - .02] },
@@ -357,30 +348,7 @@ const QuotePage = ({ t }) => { const s = S(t);
     <Footer s={s} />
   </>; };
 // quadro explicativo: depois do pagamento (não é tela do sistema)
-const BCard = ({ x, y, w, h, eye, title, k, children, hl = 0 }) => <Abs x={x} y={y} w={w} h={h} style={{ borderRadius: 24, background: '#fff', boxShadow: `0 ${24 + 10 * hl}px ${60 + 20 * hl}px rgba(20,27,38,${.12 + .06 * hl}), 0 0 0 1px rgba(20,27,38,.05)`, opacity: k, transform: `translateY(${(1 - k) * 30}px)`, padding: '26px 30px', boxSizing: 'border-box' }}>
-  <div style={{ ...F(15, 700), color: C.coral, letterSpacing: '.16em' }}>{eye}</div>
-  {title && <div style={{ ...F(30, 700), color: C.navy, marginTop: 6 }}>{title}</div>}{children}</Abs>;
-const Bullet = ({ k, icon = 'check', children, hl }) => <div style={{ display: 'flex', alignItems: 'center', marginTop: 16, opacity: k, transform: `translateX(${(1 - k) * -16}px)`, ...F(21, 600), color: C.blueD, background: hl ? '#F3FBF7' : 'transparent', borderRadius: 12, padding: hl ? '6px 10px' : 0, marginLeft: hl ? -10 : 0 }}><Icon k={icon} />{children}</div>;
-const Status = ({ c, bg, children }) => <span style={{ ...F(15, 700), color: c, background: bg, borderRadius: 20, padding: '5px 12px', marginLeft: 'auto', whiteSpace: 'nowrap' }}>{children}</span>;
-const Board = ({ t }) => { const k0 = up(t, CH[3].a + .3, .1), kl = up(t, K.s10lojap, .5), kc = up(t, K.s10cdp, .5), kb = up(t, K.s10olist - .2, .7), kn = up(t, K.s10nota, .5), ka = up(t, K.s10conf + 1.2, .7);
-  const Chip = ({ x, icon, label, st, k }) => <Abs x={x} y={116} w={500} h={84} style={{ borderRadius: 16, background: '#F6F7F9', display: 'flex', alignItems: 'center', gap: 14, padding: '0 20px', boxSizing: 'border-box', ...F(21, 700), color: C.navy }}>
-    <span style={{ width: 44, height: 44, borderRadius: 12, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Ico d={icon} s={22} c={C.blueD} /></span>{label}<span style={{ marginLeft: 'auto', opacity: k, transform: `scale(${.8 + .2 * backO(k)})` }}>{st}</span></Abs>;
-  return <>
-    <BCard x={300} y={60} w={1080} h={224} eye="SHOPIFY" title="Um pedido" k={k0}>
-      <Chip x={30} icon={I.store} label="Parte da loja" k={kl} st={<Status c="#1F7A52" bg="#E3F4EC">Processada</Status>} />
-      <Chip x={550} icon={I.truck} label="Parte do CD" k={kc} st={<Status c="#9A6512" bg="#FCF1DC">Pendente · fluxo normal</Status>} /></BCard>
-    <svg width="1440" height="80" style={{ position: 'absolute', left: 0, top: 284, opacity: kb }}><path d="M840 0 V28 M560 28 H1120 M560 28 V56 M1120 28 V56" stroke="#C3CCDA" strokeWidth="3" fill="none" strokeLinecap="round" /></svg>
-    <BCard x={300} y={340} w={520} h={300} eye="OLIST" title="Pedido da loja" k={kb}>
-      <Bullet k={kb}>Somente os itens da loja</Bullet><Bullet k={kb}>Nota da própria filial</Bullet>
-      <Bullet k={kn} hl={kn > .5}>Nota autorizada <span style={{ margin: '0 8px', color: C.coral }}>→</span><Status c="#1F7A52" bg="#E3F4EC">Entregue</Status></Bullet></BCard>
-    <BCard x={860} y={340} w={520} h={300} eye="OLIST" title="Pedido do CD" k={kb}>
-      <Bullet k={kb}>Somente os itens do CD</Bullet><Bullet k={kb}>Frete e volumes da parte do CD</Bullet><Bullet k={kb} icon="x">Não contar o que saiu pela loja</Bullet></BCard>
-    <Abs x={300} y={676} w={1080} h={96} style={{ borderRadius: 18, background: '#FFF8E6', border: '1.5px solid #F0D98C', display: 'flex', alignItems: 'center', gap: 18, padding: '0 26px', boxSizing: 'border-box', opacity: ka, transform: `translateY(${(1 - ka) * 20}px)` }}>
-      <Ico d={I.warn} s={30} c="#9A6512" />
-      <div><div style={{ ...F(22, 700), color: '#7A4A12' }}>Pode levar alguns minutos. Erro ou demora? Procure o responsável.</div>
-        <div style={{ ...F(19, 600), color: '#8A5A22', marginTop: 4 }}>Não crie outro pedido, outra nota ou outra baixa para tentar resolver.</div></div></Abs>
-  </>; };
-const Entrega = ({ t }) => { const k0 = up(t, LS.s11 - .45, .5), kf = up(t, LS.s11 + .4, .6), kf2 = up(t, K.s11lala - .2, .6), c = [K.s11end, K.s11disp, K.s11prazo].map(x => up(t, x + .15, .45));
+const Entrega = ({ t }) => { const k0 = up(t, CH[3].a + .3, .1), kf = up(t, LS.s11 + .4, .6), kf2 = up(t, K.s11lala - .2, .6), c = [K.s11end, K.s11disp, K.s11prazo].map(x => up(t, x + .15, .45));
   return <Abs x={520} y={150} w={760} h={600} style={{ borderRadius: 28, background: '#fff', boxShadow: '0 40px 90px rgba(20,27,38,.18), 0 0 0 1px rgba(20,27,38,.05)', opacity: k0, transform: `scale(${.96 + .04 * k0})` }}>
     <Abs x={40} y={36} w={56} h={56} style={{ borderRadius: 16, background: C.coralL, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Ico d={I.truck} s={28} c={C.coralD} /></Abs>
     <Abs x={112} y={36} w={600} style={{ ...F(30, 700), color: C.navy }}>Entrega pela loja</Abs>
@@ -409,7 +377,6 @@ const Cursor = ({ t, z }) => <>{CUR.map((c, i) => { if (t < c.a || t > c.b) retu
 // ---------- palco das telas ----------
 const Screen = ({ name, t }) => {
   if (name === 'quote') return <AppWindow><QuotePage t={t} /></AppWindow>;
-  if (name === 'board') return <Board t={t} />;
   if (name === 'entrega') return <Entrega t={t} />;
   const mk = t >= K.s1open + .35 ? eo5(pr(t, K.s1open + .35, .5)) * (1 - eo5(pr(t, K.s1click + .2, .3))) : 0;
   return <AppWindow><HomePage t={t} />{mk > 0 && <><div style={{ position: 'absolute', inset: 0, background: `rgba(20,27,38,${.26 * mk})` }} /><LeadModal t={t} k={mk} /></>}</AppWindow>;
@@ -474,10 +441,7 @@ const LeftCols = ({ t }) => <>
   <Col t={t} a={LS.s9 - .3} b={CH[3].a + .05} eye="Passo 8 · Envio" size={58} lines={[[null, 'Um link.'], [null, 'Um pagamento.'], [null, 'Saídas combinadas.']]}>
     <div style={{ display: 'flex', flexWrap: 'wrap', maxWidth: 640 }}>{[['Cliente', K.s9cli], ['Loja', K.s9loja], ['Produto', K.s9prod], ['Quantidade', K.s9qtd], ['Origem', K.s9orig + .25], ['Valor', K.s9val]].map(([x, t0]) => <Pill key={x} t={t} t0={t0}>{x}</Pill>)}</div>
     <Callout t={t} t0={K.s9comb} text="Combine a retirada ou entrega de cada parte" icon="check" /><Callout t={t} t0={K.s9nao} text="Não prometa que tudo chega junto" icon="x" strong /></Col>
-  <Col t={t} a={CH[3].b - .1} b={LS.s11 - .35} eye="Passo 9 · Depois do pagamento" size={60} lines={[[null, 'Um pedido.'], [null, 'Duas saídas.']]}>
-    <Callout t={t} t0={K.s10lojap} text="Loja: processada" icon="check" /><Callout t={t} t0={K.s10cdp} text="CD: pendente, segue o fluxo normal" icon="dot" />
-    <Callout t={t} t0={K.s10nota} text="Nota da loja autorizada: Entregue" icon="check" /><Callout t={t} t0={K.s10conf} text="Confira cada etapa separadamente" icon="info" strong /></Col>
-  <Col t={t} a={LS.s11 - .3} b={WEND + .05} eye="Passo 10 · Entrega pela loja" size={60} lines={[[null, 'A loja pode'], [null, 'entregar.']]}>
+  <Col t={t} a={CH[3].b - .1} b={WEND + .05} eye="Passo 9 · Entrega pela loja" size={60} lines={[[null, 'A loja pode'], [null, 'entregar.']]}>
     <Callout t={t} t0={K.s11lala} text="Lalamove ou outro transporte habilitado" icon="check" /><Callout t={t} t0={K.s11end} text="Endereço, disponibilidade e prazo" icon="check" />
     <Callout t={t} t0={K.s11comb} text="Combine só depois de conferir" icon="x" strong /></Col>
 </>;
