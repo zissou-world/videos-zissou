@@ -7,28 +7,34 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import TM from './timing.json';
 import s1 from './vo/s1.json'; import s2 from './vo/s2.json'; import s3 from './vo/s3.json'; import s4 from './vo/s4.json'; import s5 from './vo/s5.json';
-import s6 from './vo/s6.json'; import s7 from './vo/s7.json'; import s8 from './vo/s8.json'; import s9 from './vo/s9.json';
+import s6 from './vo/s6.json'; import s7 from './vo/s7.json'; import s8 from './vo/s8.json'; import s9 from './vo/s9.json'; import s10 from './vo/s10.json';
+import s11 from './vo/s11.json'; import s12 from './vo/s12.json';
 
-// "Orçamento sem erro: do pedido à entrega" (treinamento de vendas, 16:9). Mundo escuro: abertura, capítulos e as três perguntas finais,
+// "Um orçamento. Cada produto no lugar certo." (treinamento de vendas, roteiro v4, 16:9). Mundo escuro: abertura, capítulos e o checklist final,
 // com o ícone 3D. Mundo claro: as telas do orçamento recriadas em código (dados de demonstração das capturas). O ícone é a porta entre os dois.
-const VO = { s1, s2, s3, s4, s5, s6, s7, s8, s9 };
+const VO = { s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12 };
 export const LS = TM.LS;
 const dur = k => VO[k].character_end_times_seconds[VO[k].character_end_times_seconds.length - 1];
 const cue = (k, ph, n = 1, end = false) => { let i = -1; for (let j = 0; j < n; j++) { i = VO[k].text.indexOf(ph, i + 1); if (i < 0) throw new Error(`cue ${k} ${ph}`); }
   return LS[k] + (end ? VO[k].character_end_times_seconds[i + ph.length - 1] : VO[k].character_start_times_seconds[i]); };
 export const K = {
-  s1open: cue('s1', 'abra Novo Orçamento'), s1esc: cue('s1', 'escolha o atendimento'), s1click: cue('s1', 'atendimento certo', 1, true), s1nome: cue('s1', 'o nome do cliente'), s1loja: cue('s1', 'e a loja'),
-  s2conf: cue('s2', 'de onde sai'), s2marq: cue('s2', 'Marque Envio'), s2click: cue('s2', 'Envio pelo CD', 1, true), s2centro: cue('s2', 'centro de distribuição'), s2colch: cue('s2', 'Colchões e bases'), s2bloq: cue('s2', 'o sistema bloqueia'),
-  s3esc: cue('s3', 'escolha Retirada'), s3click: cue('s3', 'Envio pela Loja', 1, true), s3busc: cue('s3', 'vier buscar'), s3entr: cue('s3', 'a loja fizer a entrega'), s3conf: cue('s3', 'Confira a loja de saída'),
-  s4add: cue('s4', 'adicione os produtos'), s4mod: cue('s4', 'o modelo'), s4var: cue('s4', 'a variação'), s4qtd: cue('s4', 'a quantidade'), s4pre: cue('s4', 'o preço'), s4orig: cue('s4', 'A escolha da origem'),
-  s5bloq: cue('s5', 'o sistema bloqueia'), s5out: cue('s5', 'Se outros produtos'), s5dois: cue('s5', 'faça dois orçamentos'), s5prim: cue('s5', 'No primeiro'), s5seg: cue('s5', 'No segundo'), s5links: cue('s5', 'dois links'),
-  s6nao: cue('s6', 'O aviso não impede'), s6transf: cue('s6', 'uma transferência'), s6prom: cue('s6', 'não prometa'), s6regra: cue('s6', 'Isso não muda'),
-  s7lala: cue('s7', 'solicitar Lalamuvi'), s7end: cue('s7', 'Confirme o endereço'), s7comb: cue('s7', 'combine a entrega'), s7transp: cue('s7', 'escolha um transporte'), s7acomp: cue('s7', 'acompanhe o recebimento'),
-  s7rap: cue('s7', 'receber mais rápido'), s7cust: cue('s7', 'reduzir etapas'), s7hora: cue('s7', 'Só prometa o horário'),
-  s8cli: cue('s8', 'cliente,'), s8loja: cue('s8', 'loja de saída'), s8prod: cue('s8', 'produtos,'), s8qtd: cue('s8', 'quantidades'), s8val: cue('s8', 'valores'), s8cond: cue('s8', 'condição de entrega'),
-  s8salvar: cue('s8', 'use Salvar e enviar'), s8dois: cue('s8', 'Se você fez dois'), s8apos: cue('s8', 'Após o pagamento'), s8shop: cue('s8', 'Shopify processado'), s8nota: cue('s8', 'nota emitida'), s8est: cue('s8', 'estoque baixado'), s8naosig: cue('s8', 'Nota emitida não'),
-  s9c1: cue('s9', 'escolha a origem'), s9c2: cue('s9', 'separe os orçamentos'), s9c3: cue('s9', 'combine a entrega'), s9big: cue('s9', 'Produto da loja'), s9big2: cue('s9', 'Colchão e base'), s9fim: cue('s9', 'Assim'),
+  s1prim: cue('s1', 'Primeiro'), s1esc: cue('s1', 'escolha o cliente'), s1click: cue('s1', 'escolha o cliente', 1, true), s1topo: cue('s1', 'confira a loja no topo'), s1usa: cue('s1', 'A opção Loja usa'), s1err: cue('s1', 'Se ela estiver errada'),
+  s2add: cue('s2', 'Adicione os produtos'), s2mod: cue('s2', 'modelo'), s2var: cue('s2', 'variação'), s2qtd: cue('s2', 'quantidade'), s2cd: cue('s2', 'Eles começam pelo CD'), s2perg: cue('s2', 'pergunte ao cliente'), s2marc: cue('s2', 'Você vai marcar'),
+  s3cd: cue('s3', 'Marque CD'), s3loja: cue('s3', 'Marque Loja'), s3ret: cue('s3', 'seja para retirada'), s3ex: cue('s3', 'Neste exemplo'), s3click: cue('s3', 'sai da loja'), s3colch: cue('s3', 'o colchão vem do CD'), s3tudo: cue('s3', 'Tudo fica no mesmo'),
+  s4bloq: cue('s4', 'A opção Loja fica bloqueada'), s4mas: cue('s4', 'Mas isso não impede'), s4nova: cue('s4', 'Nesta nova função'), s4dois: cue('s4', 'dois orçamentos'),
+  s5col: cue('s5', 'Coloque quantidade dois'), s5plus: cue('s5', 'Coloque quantidade dois', 1, true), s5linha: cue('s5', 'Se a linha estiver em Loja'), s5sepc: cue('s5', 'clique em Separar 1 para o CD', 1, true), s5se: cue('s5', 'Se estiver em CD'),
+  s5cria: cue('s5', 'O sistema cria duas linhas'), s5conf: cue('s5', 'Confira uma unidade'), s5nao: cue('s5', 'Não adicione'),
+  s6res: cue('s6', 'No resumo à direita'), s6cd: cue('s6', 'o que sai pelo CD'), s6loja: cue('s6', 'o que sai da loja'), s6tcd: cue('s6', 'Tudo pelo CD coloca'), s6tloja: cue('s6', 'Tudo que pode pela loja'), s6mant: cue('s6', 'mantém colchões'), s6cuid: cue('s6', 'Use os atalhos'), s6rev: cue('s6', 'revise cada linha'),
+  s7conf: cue('s7', 'confira a disponibilidade'), s7nao: cue('s7', 'O aviso não impede'), s7transf: cue('s7', 'Você pode organizar'), s7marc: cue('s7', 'Marcar Loja não significa'),
+  s8linha: cue('s8', 'na própria linha'), s8sep: cue('s8', 'Se você separou'), s8geral: cue('s8', 'O desconto geral'), s8pix: cue('s8', 'Você continua podendo'), s8ok: cue('s8', 'com OK ou Enter'), s8igual: cue('s8', 'Para igualar'), s8final: cue('s8', 'Confira a condição final'),
+  s9conf: cue('s9', 'confira tudo'), s9cli: cue('s9', 'cliente,'), s9loja: cue('s9', 'loja,'), s9prod: cue('s9', 'produto,'), s9qtd: cue('s9', 'quantidade,'), s9orig: cue('s9', 'origem e valor'), s9val: cue('s9', 'valor.'),
+  s9exp: cue('s9', 'Explique que o cliente'), s9comb: cue('s9', 'Combine a retirada'), s9nao: cue('s9', 'Não prometa'),
+  s10sep: cue('s10', 'acompanhe a separação'), s10shop: cue('s10', 'No Shopify'), s10lojap: cue('s10', 'a parte da loja processada'), s10cdp: cue('s10', 'a parte do CD pendente'), s10olist: cue('s10', 'Na Olist'),
+  s10itens: cue('s10', 'a loja fica com os itens'), s10cd: cue('s10', 'o CD com os demais'), s10nota: cue('s10', 'A nota da loja'), s10conf: cue('s10', 'Confira Shopify'),
+  s11lala: cue('s11', 'solicitar Lalamuvi'), s11end: cue('s11', 'Confirme endereço'), s11disp: cue('s11', 'disponibilidade'), s11prazo: cue('s11', 'prazo'), s11comb: cue('s11', 'antes de combinar'),
+  s12simp: cue('s12', 'É simples'), s12cada: cue('s12', 'cada produto'), s12um: cue('s12', 'um orçamento'), s12conf: cue('s12', 'Confira as duas'),
 };
+K.s1open = K.s1prim - .58;
 const TEND = TM.TEND, WEND = TM.WEND;
 export const D = TM.D;
 
@@ -50,9 +56,10 @@ const wx = px => (px - 960) * U, wy = py => (540 - py) * U;
 
 // ---------- capítulos e passagens entre os mundos ----------
 const CH = [
-  { ...TM.CH[0], eye: 'Parte 1', title: 'Cliente e origem' },
-  { ...TM.CH[1], eye: 'Parte 2', title: 'Produtos e regras' },
-  { ...TM.CH[2], eye: 'Parte 3', title: 'Entrega e revisão' },
+  { ...TM.CH[0], eye: 'Parte 1', title: 'Cliente e produtos' },
+  { ...TM.CH[1], eye: 'Parte 2', title: 'Origem em cada item' },
+  { ...TM.CH[2], eye: 'Parte 3', title: 'Resumo e valores' },
+  { ...TM.CH[3], eye: 'Parte 4', title: 'Depois do pagamento' },
 ];
 // win: o ícone 3D voa até a câmera e vira janela para as telas · wipe: a tela some para dentro do ícone e revela o mundo escuro
 const TR = [
@@ -64,86 +71,118 @@ function worldAt(t) { let base = 'dark';
   for (const tr of TR) { if (t >= tr.t1) base = tr.to; else if (t >= tr.tm) return { base, over: tr.to, pm: pr(t, tr.tm, tr.t1 - tr.tm), tr }; else break; }
   return { base }; }
 
-// ---------- estado da tela do orçamento ----------
-const H = 940, OY = 160, FH = 130;
-const T_PROD = K.s4add + .35 + 24 / 22 + .2;   // fim da digitação: o item entra na lista
+// ---------- estado da tela do orçamento (origem escolhida em cada produto) ----------
+const H = 940, FH = 176, PX = 252, PW = 748, LY0 = 236, LH = 138, LG = 10, CHH = 184, PNX = 1028, PNY = 136, PNW = 384;
+const T_P1 = K.s2add + .25 + 24 / 22 + .25;          // travesseiro entra na lista
+const T_C = T_P1 + .45, T_P2 = T_C + 4 / 8 + .25;     // digita a SKU C310: o colchão entra
+const fmt = v => v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 function S(t) {
-  const kb = up(t, LS.s5 + .8, .5) * (1 - up(t, LS.s6 - .7, .5));                  // colchão no orçamento: loja bloqueada
-  const wcd = clamp(up(t, K.s2click) - up(t, K.s3click) + up(t, LS.s5 + .8) - up(t, LS.s6 - .7));
-  const wloja = clamp(up(t, K.s3click) - up(t, LS.s5 + .8) + up(t, LS.s6 - .7));
-  const OH = 250 + 110 * kb;
-  const ak = t >= CH[2].a + .6 ? 0 : up(t, LS.s6 + .15, .5);                           // aviso de estoque
-  const AY = OY + OH + 18, ARY = AY + 110 * ak, PY = ARY + 22;
-  return { kb, wcd, wloja, OH, ak, AY, ARY, PY, pk: up(t, T_PROD, .5), fk: up(t, T_PROD + .25, .6) };
+  const p1 = up(t, T_P1, .5), p2 = up(t, T_P2, .5);
+  const lj = up(t, K.s3click, .3);                                  // travesseiro marcado em Loja
+  const q2 = t >= K.s5plus, sep = t >= K.s5sepc + .15;              // quantidade 2 · separou 1 para o CD
+  const sp = up(t, K.s5sepc + .15, .7);
+  const qty1 = q2 && !sep ? 2 : 1, units = q2 ? 2 : 1;
+  const sepK = q2 ? 1 - up(t, K.s5sepc + .05, .25) : 0;             // botão "Separar 1 para o CD"
+  const lojaN = lj > .5 ? qty1 : 0, cdN = (lj > .5 ? 0 : qty1) + (sep ? 1 : 0) + (p2 > .5 ? 1 : 0);
+  const ak = up(t, K.s3click + .7, .6);                             // aviso de estoque da loja
+  const total = 590 * units + 8990;
+  return { p1, p2, lj, q2, sp, qty1, sepK, lojaN, cdN, ak, total, y2: LY0 + LH + LG, yc: LY0 + (LH + LG) * (1 + sp), PH: 340 + 226 * ak + 16, fk: up(t, T_P2 + .3, .6) };
 }
-const CK = { x: 830, y: 500, w: 600 };
 const R = {
   newbtn: () => [1180, 52, 220, 46], lead: () => [484, 390, 472, 62],
   cname: () => [244, 22, 440, 72], cloja: () => [776, 22, 250, 66],
-  origin: s => [260, OY, 1140, s.OH], optcd: () => [284, OY + 62, 534, 62], optloja: () => [842, OY + 62, 534, 62],
-  info: () => [276, OY + 134, 600, 54], block: () => [284, OY + 136, 1092, 100],
-  search: s => [260, s.PY + 32, 1140, 48], pname: s => [334, s.PY + 110, 300, 30], pvar: s => [334, s.PY + 142, 268, 26],
-  pqty: s => [278, s.PY + 182, 262, 38], pprice: s => [1236, s.PY + 114, 146, 32],
-  alert: s => [260, s.AY, 1140, 92], alert3: s => [292, s.AY + 62, 760, 22],
-  ftotal: () => [241, H - FH + 28, 196, 76], fpay: () => [450, H - FH + 8, 672, 114], fsend: () => [1262, H - FH + 41, 164, 48],
-  ...Object.fromEntries([0, 1, 2, 3, 4].map(i => [`ck${i}`, () => [CK.x + 16, CK.y + 84 + i * 60, CK.w - 32, 52]])),
+  search: () => [PX, 170, PW, 48],
+  pname: () => [PX + 74, LY0 + 8, 300, 30], pvar: () => [PX + 74, LY0 + 40, 300, 26], pqty: () => [PX + 18, LY0 + 86, 250, 40],
+  t1: () => [PX + 284, LY0 + 88, 128, 36], t1c: () => [PX + 284, LY0 + 88, 64, 36], t1l: () => [PX + 348, LY0 + 88, 64, 36],
+  plus: () => [PX + 84, LY0 + 90, 34, 32], sep: () => [PX + 424, LY0 + 88, 158, 36],
+  t2: s => [PX + 284, s.y2 + 88, 128, 36], line2: s => [PX, s.y2, PW, LH],
+  tc: s => [PX + 284, s.yc + 134, 128, 36], cdis: s => [PX + 284, s.yc + 134, 236, 36], linec: s => [PX, s.yc, PW, CHH],
+  d1: () => [PX + 590, LY0 + 88, 140, 36], d2: s => [PX + 590, s.y2 + 88, 140, 36],
+  panel: s => [PNX, PNY, PNW, s.PH], prows: () => [PNX + 16, PNY + 104, PNW - 32, 100], pcd: () => [PNX + 16, PNY + 104, PNW - 32, 46], ploja: () => [PNX + 16, PNY + 158, PNW - 32, 46],
+  btcd: () => [PNX + 16, PNY + 290, 118, 34], btloja: () => [PNX + 142, PNY + 290, 210, 34],
+  alert: () => [PNX + 16, PNY + 340, PNW - 32, 226], alert3: () => [PNX + 24, PNY + 340 + 150, PNW - 48, 68],
+  ftotal: () => [241, H - FH + 52, 200, 70], fpay: () => [457, H - FH + 10, 612, 156], fok: () => [469, H - FH + 118, 276, 32], fok2: () => [781, H - FH + 80, 276, 32], figual: () => [469, H - FH + 50, 276, 30],
+  fsend: () => [1251, H - FH + 62, 170, 50],
+  bshop: () => [300, 60, 1080, 224], bchipL: () => [330, 176, 500, 84], bchipC: () => [850, 176, 500, 84],
+  bloja: () => [300, 340, 520, 300], bcd: () => [860, 340, 520, 300], bnota: () => [310, 546, 500, 50], batt: () => [300, 676, 1080, 96],
+  e1: () => [560, 452, 680, 58], e2: () => [560, 522, 680, 58], e3: () => [560, 592, 680, 58], eform: () => [560, 300, 680, 120],
 };
 const RINGS = [
-  [K.s1open - .2, K.s1open + .35, 'newbtn'], [K.s1esc, K.s1click + .1, 'lead'], [K.s1nome, K.s1loja, 'cname'], [K.s1loja, LS.s2 - .3, 'cloja'],
-  [K.s2conf, K.s2marq, 'origin'], [K.s2marq, K.s2centro, 'optcd'], [K.s2centro, K.s2bloq, 'info'], [K.s2bloq, LS.s3 - .3, 'optloja'],
-  [K.s3esc, K.s3conf, 'optloja'], [K.s3conf, CH[1].a - .2, 'info'],
-  [K.s4add, K.s4mod, 'search'], [K.s4mod, K.s4var, 'pname'], [K.s4var, K.s4qtd, 'pvar'], [K.s4qtd, K.s4pre, 'pqty'], [K.s4pre, K.s4orig, 'pprice'], [K.s4orig, LS.s5 - .3, 'origin'],
-  [LS.s5 + 1.0, K.s5dois, 'optloja'], [K.s5dois, K.s5prim, 'block'], [K.s5prim, K.s5seg, 'optcd'],
-  [LS.s6 + .4, K.s6transf, 'alert'], [K.s6transf, K.s6prom, 'alert3'], [K.s6prom, CH[2].a - .2, 'alert'],
-  [LS.s7 - .1, K.s7end - .3, 'optloja'],
-  [K.s8cli, K.s8salvar, 'cname'], [K.s8loja, K.s8salvar, 'info'], [K.s8prod, K.s8salvar, 'pname'], [K.s8qtd, K.s8salvar, 'pqty'], [K.s8val, K.s8salvar, 'ftotal'], [K.s8cond, K.s8salvar, 'optloja'],
-  [K.s8salvar, K.s8dois, 'fsend'], [K.s8dois, K.s8apos + .5, 'fpay'],
+  [K.s1open - .7, K.s1open + .35, 'newbtn'], [K.s1esc, K.s1click + .1, 'lead'], [K.s1click + .45, K.s1click + 1.5, 'cname'], [K.s1click + 1.4, LS.s2 - .3, 'cloja'],
+  [K.s2add - .2, T_P1, 'search'], [T_C - .2, T_P2, 'search'], [K.s2mod, K.s2var, 'pname'], [K.s2var, K.s2qtd, 'pvar'], [K.s2qtd, K.s2cd, 'pqty'],
+  [K.s2cd, K.s2perg, 't1'], [K.s2cd + .12, K.s2perg, 'tc'], [K.s2marc, CH[1].a - .2, 't1'], [K.s2marc + .12, CH[1].a - .2, 'tc'],
+  [K.s3cd, K.s3loja, 't1c'], [K.s3loja, K.s3click + .2, 't1l'], [K.s3click + .2, K.s3colch, 't1'], [K.s3colch, K.s3tudo, 'tc'], [K.s3tudo + .5, LS.s4 - .3, 'prows'],
+  [LS.s4 + .2, K.s4bloq, 'linec'], [K.s4bloq, K.s4mas, 'cdis'], [K.s4mas, K.s4nova, 't1'], [K.s4nova + .4, LS.s5 - .3, 'prows'],
+  [K.s5col, K.s5plus + .15, 'plus'], [K.s5linha, K.s5sepc + .1, 'sep'], [K.s5cria, K.s5conf, 'line2'], [K.s5conf, K.s5nao, 't1'], [K.s5conf + .12, K.s5nao, 't2'], [K.s5nao + .3, CH[2].a - .2, 'prows'],
+  [K.s6res, K.s6cd, 'panel'], [K.s6cd, K.s6loja, 'pcd'], [K.s6loja, K.s6tcd, 'ploja'], [K.s6tcd, K.s6tloja, 'btcd'], [K.s6tloja, K.s6cuid, 'btloja'],
+  [K.s6rev, LS.s7 - .3, 't1'], [K.s6rev + .12, LS.s7 - .3, 't2'], [K.s6rev + .24, LS.s7 - .3, 'tc'],
+  [LS.s7 + .2, K.s7transf, 'alert'], [K.s7transf, K.s7marc, 'alert3'], [K.s7marc, LS.s8 - .3, 't1l'],
+  [K.s8linha - .3, K.s8sep, 'd1'], [K.s8sep, K.s8geral, 'd1'], [K.s8sep + .12, K.s8geral, 'd2'], [K.s8geral, K.s8pix, 'ftotal'], [K.s8pix, K.s8igual, 'fok'], [K.s8pix + .12, K.s8igual, 'fok2'], [K.s8igual, K.s8final, 'figual'], [K.s8final, LS.s9 - .3, 'fpay'],
+  [LS.s9, K.s9cli - .1, 'fsend'], [K.s9cli, K.s9loja, 'cname'], [K.s9loja, K.s9prod, 'cloja'], [K.s9prod, K.s9qtd, 'pname'], [K.s9qtd, K.s9orig, 'pqty'],
+  [K.s9orig, K.s9val, 't1'], [K.s9orig + .1, K.s9val, 't2'], [K.s9orig + .2, K.s9val, 'tc'], [K.s9val, K.s9exp + .5, 'ftotal'],
+  [K.s10shop, K.s10lojap, 'bshop'], [K.s10lojap, K.s10cdp, 'bchipL'], [K.s10cdp, K.s10olist, 'bchipC'], [K.s10itens, K.s10cd, 'bloja'], [K.s10cd, K.s10nota, 'bcd'], [K.s10nota, K.s10conf, 'bnota'], [K.s10conf + 1.4, LS.s11 - .7, 'batt'],
+  [K.s11lala - .2, K.s11end, 'eform'], [K.s11end, K.s11disp, 'e1'], [K.s11disp, K.s11prazo, 'e2'], [K.s11prazo, WEND - .3, 'e3'],
 ];
-const CKT = [LS.s7 + .7, K.s7end + .2, K.s7transp + .2, K.s7hora + .3, K.s7acomp + .2];
-[0, 1, 2, 3, 4].forEach(i => { const order = [0, 1, 2, 4, 3]; const a = CKT[i], nx = [...CKT].sort((p, q) => p - q).find(x => x > a); RINGS.push([a - .25, nx ? nx - .25 : LS.s8 - .6, `ck${i}`]); void order; });
+// câmera: pontos de vista no espaço da tela (janela 1440 de largura)
 const CAM = [
   { t: 0, d: 0, z: .56, cx: 720, cy: 500, ry: -20, rx: 9 },
-  { t: K.s1open - .3, d: 2.2, z: .92, cx: 800, cy: 400, ry: -11, rx: 4 },
-  { t: K.s1open + .9, d: 1.0, z: 1.12, cx: 720, cy: 380, ry: -8, rx: 3 },
-  { t: K.s1click - .25, d: .9, z: 1.32, cx: 720, cy: 420, ry: -8, rx: 3 },
-  { t: K.s1nome + .3, d: 1.0, z: 1.3, cx: 700, cy: 80, ry: -8, rx: 3 },
-  { t: K.s1loja + .4, d: .8, z: 1.3, cx: 1000, cy: 80, ry: -7, rx: 3 },
-  { t: K.s2conf + .4, d: 1.2, z: 1.15, cx: 830, cy: 270, ry: -8, rx: 3 },
-  { t: K.s2click - .1, d: .9, z: 1.38, cx: 620, cy: 265, ry: -8, rx: 3 },
-  { t: K.s2bloq + .1, d: 1.0, z: 1.25, cx: 1000, cy: 265, ry: -7, rx: 3 },
-  { t: K.s3esc - .2, d: 1.0, z: 1.38, cx: 1060, cy: 265, ry: -7, rx: 3 },
-  { t: K.s3conf + .1, d: 1.0, z: 1.25, cx: 540, cy: 320, ry: -8, rx: 3 },
-  { t: CH[1].b - .2, d: 0, z: 1.1, cx: 830, cy: 520, ry: -9, rx: 3 },
-  { t: K.s4mod + .2, d: .9, z: 1.38, cx: 640, cy: 580, ry: -8, rx: 3 },
-  { t: K.s4pre + .2, d: .8, z: 1.38, cx: 1100, cy: 580, ry: -7, rx: 3 },
-  { t: K.s4orig + .3, d: 1.0, z: 1.0, cx: 830, cy: 400, ry: -8, rx: 3 },
-  { t: LS.s5 + .4, d: 1.0, z: 1.08, cx: 830, cy: 420, ry: -8, rx: 3 },
-  { t: K.s5bloq + .4, d: 1.0, z: 1.12, cx: 930, cy: 290, ry: -8, rx: 3 },
-  { t: K.s5dois + 1.5, d: 1.6, z: 1.0, cx: 830, cy: 390, ry: -8, rx: 3 },
-  { t: LS.s6 + .7, d: 1.0, z: 1.28, cx: 830, cy: 470, ry: -8, rx: 3 },
-  { t: K.s6prom + .2, d: 1.2, z: 1.12, cx: 830, cy: 450, ry: -8, rx: 3 },
-  { t: CH[2].b - .2, d: 0, z: 1.0, cx: 940, cy: 420, ry: -9, rx: 3 },
-  { t: K.s7lala + .2, d: 1.0, z: 1.12, cx: 1060, cy: 640, ry: -8, rx: 3 },
-  { t: K.s7transp, d: 1.0, z: 1.22, cx: 1080, cy: 720, ry: -7, rx: 3 },
-  { t: LS.s8 + .2, d: 1.3, z: .8, cx: 830, cy: 470, ry: -8, rx: 3 },
-  { t: K.s8salvar + .1, d: 1.0, z: 1.38, cx: 1200, cy: 875, ry: -7, rx: 3 },
-  { t: K.s8dois + .4, d: 1.0, z: 1.12, cx: 860, cy: 870, ry: -7, rx: 3 },
-  { t: K.s8apos + .6, d: 1.4, z: .86, cx: 830, cy: 470, ry: -8, rx: 3 },
-];
+  { t: K.s1open - .2, d: 2.6, z: .92, cx: 800, cy: 400, ry: -11, rx: 4 },
+  { t: K.s1open + .9, d: 1.0, z: 1.12, cx: 720, cy: 380 },
+  { t: K.s1click - .25, d: .9, z: 1.32, cx: 720, cy: 420 },
+  { t: K.s1click + 1.0, d: 1.0, z: 1.3, cx: 660, cy: 80 },
+  { t: K.s1usa + .3, d: .9, z: 1.35, cx: 780, cy: 70 },
+  { t: K.s1err + .3, d: 1.2, z: 1.15, cx: 700, cy: 100 },
+  { t: LS.s2 + .1, d: 1.0, z: 1.1, cx: 520, cy: 250 },
+  { t: T_P2 + .1, d: 1.0, z: 1.2, cx: 540, cy: 330 },
+  { t: K.s2cd + .1, d: 1.0, z: 1.12, cx: 560, cy: 430 },
+  { t: K.s2perg + .2, d: 1.4, z: .84, cx: 600, cy: 440 },
+  { t: CH[1].b - .2, d: 0, z: 1.05, cx: 560, cy: 400 },
+  { t: K.s3cd, d: 1.0, z: 1.35, cx: 560, cy: 330 },
+  { t: K.s3colch, d: 1.0, z: 1.25, cx: 560, cy: 520 },
+  { t: K.s3tudo, d: 1.3, z: .82, cx: 600, cy: 440 },
+  { t: LS.s4 + .3, d: 1.1, z: 1.3, cx: 620, cy: 540 },
+  { t: K.s4mas + .1, d: 1.0, z: 1.15, cx: 560, cy: 420 },
+  { t: K.s4nova + .2, d: 1.3, z: .84, cx: 600, cy: 440 },
+  { t: LS.s5 + .4, d: 1.0, z: 1.3, cx: 600, cy: 340 },
+  { t: K.s5cria + .2, d: 1.1, z: 1.0, cx: 580, cy: 460 },
+  { t: K.s5nao, d: 1.2, z: .84, cx: 600, cy: 460 },
+  { t: CH[2].b - .2, d: 0, z: 1.0, cx: 1000, cy: 380 },
+  { t: LS.s6 + .3, d: 1.0, z: 1.15, cx: 1080, cy: 330 },
+  { t: K.s6tcd, d: .9, z: 1.25, cx: 1080, cy: 420 },
+  { t: K.s6rev, d: 1.2, z: .84, cx: 600, cy: 450 },
+  { t: LS.s7 + .2, d: 1.1, z: 1.25, cx: 1110, cy: 560 },
+  { t: K.s7marc, d: 1.1, z: 1.05, cx: 700, cy: 360 },
+  { t: LS.s8 + .2, d: 1.0, z: 1.3, cx: 780, cy: 380 },
+  { t: K.s8sep + .1, d: 1.0, z: 1.15, cx: 760, cy: 420 },
+  { t: K.s8geral, d: 1.0, z: 1.2, cx: 470, cy: 850 },
+  { t: K.s8pix, d: 1.0, z: 1.1, cx: 720, cy: 850 },
+  { t: K.s8igual, d: .9, z: 1.3, cx: 620, cy: 830 },
+  { t: K.s8final, d: 1.1, z: 1.05, cx: 760, cy: 840 },
+  { t: LS.s9 + .1, d: 1.0, z: 1.25, cx: 1180, cy: 850 },
+  { t: K.s9cli - .2, d: 1.1, z: .8, cx: 640, cy: 470 },
+  { t: K.s9exp + .3, d: 2.4, z: .74, cx: 680, cy: 470 },
+  { t: CH[3].b - .2, d: 0, z: .8, cx: 660, cy: 415 },
+  { t: K.s10shop, d: 1.0, z: .84, cx: 640, cy: 380 },
+  { t: K.s10olist, d: 1.0, z: .84, cx: 640, cy: 450 },
+  { t: K.s10conf + .9, d: 1.3, z: .82, cx: 650, cy: 430 },
+  { t: LS.s11 - .45, d: 0, z: 1.0, cx: 820, cy: 430 },
+  { t: K.s11end, d: 1.0, z: 1.08, cx: 820, cy: 480 },
+  { t: K.s11comb, d: 1.6, z: .98, cx: 820, cy: 440 },
+].map(k => ({ ry: -8, rx: 3, ...k }));
 function camAt(t) { let v = { ...CAM[0] };
   for (const k of CAM.slice(1)) { const p = eio(pr(t, k.t - k.d, k.d)); if (p <= 0) break; for (const f of ['z', 'cx', 'cy', 'ry', 'rx']) v[f] = lerp(v[f], k[f], p); }
   v.ry += Math.sin(t * .23) * .8; v.rx += Math.cos(t * .19) * .5; return v; }
-const BASES = [[-1, 'home'], [K.s1click + .25, 'quote']];
-const WHIPS = [K.s1click + .25];
+const BASES = [[-1, 'home'], [K.s1click + .25, 'quote'], [CH[3].a + .3, 'board'], [LS.s11 - .45, 'entrega']];
+const WHIPS = [K.s1click + .25, LS.s11 - .45];
 // cursor: trechos com pontos [tempo, x, y] e cliques
 const CUR = [
-  { a: K.s1open - 1.1, b: K.s1click + .7, pts: [[K.s1open - 1.1, 1000, 330], [K.s1open + .22, 1290, 75], [K.s1click - .08, 720, 421]], clicks: [K.s1open + .28, K.s1click - .02] },
-  { a: K.s2marq - .9, b: K.s2click + .8, pts: [[K.s2marq - .9, 760, 520], [K.s2click - .08, 430, OY + 95]], clicks: [K.s2click - .02] },
-  { a: K.s3esc - .8, b: K.s3click + .8, pts: [[K.s3esc - .8, 560, 470], [K.s3click - .08, 1000, OY + 95]], clicks: [K.s3click - .02] },
-  { a: K.s4add - .7, b: K.s4add + .9, pts: [[K.s4add - .7, 900, 520], [K.s4add + .12, 560, 494]], clicks: [K.s4add + .18] },
-  { a: K.s8salvar - 1.0, b: K.s8dois + .4, pts: [[K.s8salvar - 1.0, 1000, 880], [K.s8salvar + .1, 1330, H - FH + 68]], clicks: [] },
+  { a: K.s1open - 1.2, b: K.s1click + .7, pts: [[K.s1open - 1.2, 1000, 330], [K.s1open + .22, 1290, 75], [K.s1click - .9, 1290, 75], [K.s1click - .08, 720, 421]], clicks: [K.s1open + .28, K.s1click - .02] },
+  { a: K.s2add - .9, b: K.s2add + .7, pts: [[K.s2add - .9, 800, 520], [K.s2add - .05, 470, 194]], clicks: [K.s2add] },
+  { a: K.s3click - 1.0, b: K.s3click + .8, pts: [[K.s3click - 1.0, 800, 520], [K.s3click - .08, PX + 376, LY0 + 108]], clicks: [K.s3click - .02] },
+  { a: K.s5plus - 1.0, b: K.s5sepc + .8, pts: [[K.s5plus - 1.0, 700, 520], [K.s5plus - .08, PX + 101, LY0 + 108], [K.s5sepc - .8, PX + 101, LY0 + 108], [K.s5sepc - .08, PX + 503, LY0 + 108]], clicks: [K.s5plus - .02, K.s5sepc - .02] },
+  { a: LS.s9 - .6, b: K.s9cli - .3, pts: [[LS.s9 - .6, 1000, 700], [LS.s9 + .5, 1336, H - FH + 90]], clicks: [] },
 ];
-const TYPE = { prod: [K.s4add + .35, 'Travesseiro Zissou Cloud', 22] };
+const TYPE = { prod: [K.s2add + .25, 'Travesseiro Zissou Cloud', 22], sku: [T_C, 'C310', 8] };
 const typed = (t, key) => { const [t0, s, cps] = TYPE[key]; return t < t0 ? '' : s.slice(0, Math.floor((t - t0) * cps) + 1); };
 const typing = (t, key) => { const [t0, s, cps] = TYPE[key]; return t >= t0 - .3 && t < t0 + s.length / cps + .3; };
 
@@ -173,6 +212,7 @@ const I = {
   phone: 'M4.5 3h3l1.2 3.4-1.8 1.2a9 9 0 0 0 4.5 4.5l1.2-1.8L16 11.5v3a1.5 1.5 0 0 1-1.5 1.5A12.5 12.5 0 0 1 3 4.5 1.5 1.5 0 0 1 4.5 3z',
   mail: 'M2.5 5h15v10h-15z M2.5 5.5l7.5 5.5 7.5-5.5',
   pen: 'M12.5 4l3.5 3.5L7.5 16H4v-3.5z M11 5.5l3.5 3.5',
+  trash: 'M4 5.5h12 M8 5.5V3.8h4v1.7 M5.5 5.5l.8 11h7.4l.8-11 M8.5 8.5v5.5 M11.5 8.5v5.5',
   info: 'M10 2.8a7.2 7.2 0 1 0 0 14.4a7.2 7.2 0 1 0 0-14.4 M10 9v4.5 M10 6.4v.1',
 };
 let ICON_PATH = null;
@@ -209,75 +249,91 @@ const LeadModal = ({ t, k }) => <div style={{ position: 'absolute', left: 460, t
       <Abs x={426} y={15} w={32} h={32} style={{ borderRadius: 16, background: '#EEF0F3', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Ico d={I.spark} s={16} /></Abs>
     </Abs>; })}
 </div>;
-// opção "De onde sai o produto?"
-const BR = { bg: '#F7EFEC', bd: '#C99787', ck: '#9C543D', ic: '#A8634F' };
-const Opt = ({ x, y, icon, title, sel, dis }) => <Abs x={x} y={y} w={534} h={62} style={{ borderRadius: 14, background: dis > .5 ? '#FAFAFB' : sel > 0 ? `rgba(247,239,236,${sel})` : '#fff', border: `1.5px solid ${dis > .5 ? '#E8EAED' : sel > .5 ? BR.bd : '#D9DCE1'}`, boxSizing: 'border-box' }}>
-  <Abs x={20} y={19} w={22}><Ico d={icon} c={dis > .5 ? '#A4A9B0' : sel > .5 ? BR.ic : ui.text} /></Abs>
-  <Abs x={56} y={18} w={420} style={{ ...F(16.5, 700), color: dis > .5 ? '#9AA0A8' : ui.text }}>{title}</Abs>
-  <Abs x={490} y={19} w={24} h={24} style={{ borderRadius: 12, border: `1.5px solid ${sel > .5 ? 'transparent' : dis > .5 ? '#D2D5DA' : '#A9AEB6'}`, boxSizing: 'border-box' }} />
-  {sel > 0 && <Abs x={490} y={19} w={24} h={24} style={{ borderRadius: 12, background: BR.ck, transform: `scale(${backO(sel)})`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-    <svg width="14" height="14" viewBox="0 0 14 14"><path d="M3.2 7.3l2.4 2.4 5.2-5.3" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></Abs>}
-</Abs>;
-const InfoLine = ({ b, s, o, y = 0 }) => <div style={{ position: 'absolute', left: 24, top: y, right: 24, opacity: o }}><div style={{ ...F(16, 700), color: ui.text }}>{b}</div><div style={{ ...F(15, 500), color: ui.sub, marginTop: 6 }}>{s}</div></div>;
-const Origin = ({ s }) => { const by = 136 + 110 * s.kb;
-  return <Abs x={260} y={OY} w={1140} h={s.OH} style={{ borderRadius: 18, background: '#fff', border: `1px solid ${ui.line}`, overflow: 'hidden' }}>
-    <Abs x={24} y={22} w={600} style={{ ...F(19, 700), color: ui.text }}>De onde sai o produto?</Abs>
-    <Opt x={24} y={62} icon={I.truck} title="Envio pelo CD" sel={s.wcd} dis={0} />
-    <Opt x={582} y={62} icon={I.store} title="Retirada na Loja ou Envio pela Loja" sel={s.wloja} dis={s.kb} />
-    <Abs x={24} y={136} w={1092} h={98} style={{ borderRadius: 12, background: '#F3F4F6', border: '1px solid #D5D8DE', opacity: s.kb, padding: '14px 18px', boxSizing: 'border-box' }}>
-      <div style={{ ...F(16, 700), color: ui.text }}>Colchões e bases precisam de Envio pelo CD</div>
-      <div style={{ ...F(14.5, 500), color: ui.sub, marginTop: 6, lineHeight: 1.4 }}>Este orçamento tem colchão ou base e não pode usar Retirada na Loja ou Envio pela Loja. Para entregar outros produtos pela loja, divida em dois orçamentos: colchões e bases com Envio pelo CD, demais produtos com saída pela loja.</div>
-    </Abs>
-    <InfoLine y={by} o={s.wcd} b="Origem selecionada: Centro de distribuição" s="O produto sai do CD, sem usar o estoque da loja." />
-    <InfoLine y={by} o={s.wloja} b="Loja de saída: Itaim Bibi" s="Produto, nota fiscal e baixa de estoque pela loja Itaim Bibi." />
-    <Abs x={24} y={by + 72} w={400} style={{ ...F(14.5, 500), color: ui.sub, display: 'flex', alignItems: 'center', gap: 8, opacity: Math.max(s.wcd, s.wloja) }}><span style={{ fontSize: 11, color: ui.text }}>▶</span>Saiba mais sobre a origem</Abs>
+// ---------- linhas de produto com CD | Loja ----------
+const BR = { bg: '#F7EFEC', bd: '#E3C3B8', ck: '#9C543D', seg: '#9E4F38' };
+const Seg = ({ on, dis, icon, label, w }) => <div style={{ width: w, height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, background: `rgba(158,79,56,${on})`, color: dis ? '#B9BEC5' : on > .5 ? '#fff' : ui.text, ...F(14.5, 500) }}>
+  <Ico d={icon} s={15} c={dis ? '#C3C7CD' : on > .5 ? '#fff' : ui.sub} />{label}</div>;
+const Toggle = ({ x, y, loja, dis }) => <Abs x={x} y={y} w={128} h={36} style={{ display: 'flex', borderRadius: 9, border: `1px solid ${dis ? '#E3E5E9' : '#D3D6DB'}`, overflow: 'hidden', background: '#fff', boxSizing: 'border-box' }}>
+  <Seg on={1 - loja} icon={I.truck} label="CD" w={64} /><div style={{ width: 1, background: '#D3D6DB' }} /><Seg on={loja} dis={dis} icon={I.store} label="Loja" w={63} /></Abs>;
+const Stepper = ({ x, y, q, each, pop = 0 }) => <Abs x={x} y={y} w={250} h={40} style={{ borderRadius: 20, border: `1px solid ${ui.line}`, display: 'flex', alignItems: 'center', padding: '0 8px', gap: 12, boxSizing: 'border-box', ...F(14, 600), color: ui.text, background: '#fff' }}>
+  <span style={{ width: 26, height: 26, borderRadius: 8, background: '#F1F2F4', display: 'flex', alignItems: 'center', justifyContent: 'center', color: ui.sub }}>−</span>
+  <span style={{ ...F(16, 700), width: 12, textAlign: 'center', display: 'inline-block', transform: `scale(${1 + .35 * pop})`, color: pop > .1 ? C.coralD : ui.text }}>{q}</span>
+  <span style={{ width: 26, height: 26, borderRadius: 8, background: '#F1F2F4', display: 'flex', alignItems: 'center', justifyContent: 'center', color: ui.sub }}>+</span>
+  <span style={{ width: 1, height: 18, background: ui.line }} /><span style={{ ...F(13, 700), whiteSpace: 'nowrap' }}>{each}</span></Abs>;
+const Disc = ({ x, y }) => <Abs x={x} y={y} w={140} h={32} style={{ display: 'flex', gap: 4 }}>
+  <span style={{ width: 28, height: 30, borderRadius: 6, background: ui.black, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', ...F(11, 700) }}>%</span>
+  <span style={{ width: 32, height: 30, borderRadius: 6, border: `1px solid ${ui.line}`, color: ui.sub, display: 'flex', alignItems: 'center', justifyContent: 'center', ...F(11, 600) }}>R$</span>
+  <span style={{ flex: 1, height: 30, borderRadius: 7, border: `1px solid ${ui.line}`, display: 'flex', alignItems: 'center', justifyContent: 'center', ...F(14, 500), color: ui.text }}>0</span></Abs>;
+const PLine = ({ y, name, chip, sku, price, q, each, loja, dis, colchao, trash, extra, op = 1, dy = 0, qpop = 0, sepK = 0 }) => { const by = colchao ? 130 : 84;
+  return <Abs x={PX} y={y} w={PW} h={colchao ? CHH : LH} style={{ opacity: op, transform: `translateY(${dy}px)` }}>
+    <Abs x={18} y={14} w={48} h={48} style={{ borderRadius: 12, background: '#F1F2F4', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Ico d={I.box} /></Abs>
+    <Abs x={80} y={12} w={420} style={{ ...F(19, 500), color: ui.text }}>{name}</Abs>
+    <Abs x={80} y={44} w={460} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+      <span style={{ ...F(12, 700), color: ui.text, border: `1.5px solid ${ui.text}`, borderRadius: 20, padding: '1px 9px' }}>{chip}</span>
+      <span style={{ ...F(12, 500), color: ui.sub, border: '1px dashed #C3C7CE', borderRadius: 6, padding: '1px 9px' }}>+ Cômodo ⌄</span>
+      <span style={{ ...F(12, 500), color: ui.muted }}>SKU: {sku}</span></Abs>
+    <Abs x={PW - 230} y={18} w={170} style={{ ...F(19, 700), color: ui.text, textAlign: 'right' }}>{price}</Abs>
+    {trash && <Abs x={PW - 46} y={20} w={20}><Ico d={I.trash} s={18} c="#A4A9B0" /></Abs>}
+    <div style={{ position: 'absolute', left: 0, right: 0, top: 76, borderTop: '1.5px dashed #DADDE2' }} />
+    {colchao && <><Abs x={0} y={88} w={560} style={{ display: 'flex', alignItems: 'center', gap: 8, ...F(15, 500), color: ui.text }}>
+      <span style={{ width: 16, height: 16, borderRadius: 4, border: '1.5px solid #8A9099' }} /><span style={{ color: ui.sub }}>✣</span>Medida personalizada<span style={{ ...F(12.5, 500), color: ui.muted }}>(+R$ 850,00 sob padrão)</span></Abs>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 122, borderTop: '1.5px dashed #DADDE2' }} /></>}
+    <Stepper x={18} y={by + 2} q={q} each={each} pop={qpop} />
+    <Toggle x={284} y={by + 4} loja={loja} dis={dis} />
+    {extra === 'cd' && <Abs x={426} y={by + 13} w={140} style={{ ...F(13, 500), color: ui.sub }}>Sai só pelo CD</Abs>}
+    {sepK > 0 && <Abs x={424} y={by + 4} w={158} h={36} style={{ borderRadius: 9, border: '1.5px dashed #C3C7CE', display: 'flex', alignItems: 'center', justifyContent: 'center', ...F(13, 500), color: ui.sub, opacity: sepK, transform: `scale(${.92 + .08 * sepK})` }}>Separar 1 para o CD</Abs>}
+    <Disc x={590} y={by + 6} />
   </Abs>; };
-const Alert = ({ s }) => s.ak <= 0 ? null : <Abs x={260} y={s.AY} w={1140} h={92} style={{ borderRadius: 14, background: '#FFFBEB', border: '1.5px solid #F0D98C', opacity: s.ak, transform: `translateY(${(1 - s.ak) * -10}px)` }}>
-  <Abs x={18} y={14} w={22}><Ico d={I.warn} s={18} c="#8A5A0E" /></Abs>
-  <Abs x={46} y={14} w={1060} style={{ ...F(14.5, 700), color: '#7A4A12' }}>Você selecionou Retirada na Loja ou Envio pela Loja, mas há itens sem estoque confirmado na loja Itaim Bibi.</Abs>
-  <Abs x={46} y={40} w={1060} style={{ ...F(13, 600), color: '#8A6A2E' }}><b style={{ fontWeight: 700, color: '#7A5210' }}>Travesseiro Zissou Cloud Padrão (T120):</b> Não foi possível confirmar o estoque nesta loja.</Abs>
-  <Abs x={46} y={64} w={1060} style={{ ...F(12.5, 600), color: '#9A7A3E' }}>É só um aviso. O cliente pode pagar normalmente e você pode pedir a transferência de outra unidade.</Abs>
-</Abs>;
-const Products = ({ t, s }) => { const q = typed(t, 'prod'), on = typing(t, 'prod') && s.pk < .5;
+const Products = ({ t, s }) => { const prodOn = typing(t, 'prod') && s.p1 < .5, skuOn = typing(t, 'sku') && s.p2 < .5;
+  const q = s.p1 < .5 ? typed(t, 'prod') : (t >= TYPE.sku[0] && s.p2 < .5 ? typed(t, 'sku') : ''), on = prodOn || skuOn;
+  const bottom = s.p2 > 0 ? s.yc + CHH : LY0 + LH, qpop = Math.exp(-Math.pow((t - K.s5plus - .15) / .18, 2));
   return <>
-    <Abs x={260} y={s.PY} w={1140} h={24} style={{ display: 'flex', alignItems: 'center', gap: 10, ...F(16, 700), color: ui.text }}><Ico d={I.box} s={18} />Produtos<div style={{ flex: 1, height: 1, background: ui.line, marginLeft: 10 }} /></Abs>
-    <Abs x={260} y={s.PY + 32} w={1140} h={48} style={{ borderRadius: 12, border: `1.5px solid ${on ? ui.black : ui.line}`, background: '#fff', display: 'flex', alignItems: 'center', padding: '0 14px', boxSizing: 'border-box', gap: 10, ...F(15, 600), color: on || (q && s.pk < .5) ? ui.text : '#9AA0A8' }}>
-      <Ico d={I.search} s={18} c={ui.sub} />{s.pk < .5 && q ? <>{q}{on && <Caret t={t} />}</> : 'Buscar produto ou digite a SKU...'}</Abs>
-    {s.pk > 0 && <Abs x={260} y={s.PY + 96} w={1140} h={132} style={{ borderRadius: 18, border: `1.5px solid #D6D9DE`, background: '#fff', opacity: s.pk, transform: `translateY(${(1 - s.pk) * 16}px)` }}>
-      <Abs x={18} y={18} w={48} h={48} style={{ borderRadius: 12, background: '#EEF0F3', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Ico d={I.box} /></Abs>
-      <Abs x={80} y={16} w={600} style={{ ...F(18, 500), color: ui.text }}>Travesseiro Zissou Cloud</Abs>
-      <Abs x={80} y={46} w={600} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <span style={{ ...F(12, 700), color: ui.text, border: `1.5px solid ${ui.text}`, borderRadius: 20, padding: '2px 9px' }}>Padrão</span>
-        <span style={{ ...F(12, 500), color: ui.sub, border: '1px dashed #C3C7CE', borderRadius: 6, padding: '2px 9px' }}>+ Cômodo ⌄</span>
-        <span style={{ ...F(12, 600), color: ui.muted }}>SKU: T120</span></Abs>
-      <Abs x={980} y={22} w={140} style={{ ...F(18, 700), color: ui.text, textAlign: 'right' }}>R$ 590,00</Abs>
-      <div style={{ position: 'absolute', left: 18, right: 18, top: 80, borderTop: '1.5px dashed #DADDE2' }} />
-      <Abs x={18} y={88} w={262} h={36} style={{ borderRadius: 20, border: `1px solid ${ui.line}`, display: 'flex', alignItems: 'center', padding: '0 10px', gap: 14, boxSizing: 'border-box', ...F(14, 600), color: ui.text }}>
-        <span style={{ width: 24, height: 24, borderRadius: 7, background: '#F1F2F4', display: 'flex', alignItems: 'center', justifyContent: 'center', color: ui.sub }}>−</span><span style={{ ...F(15, 700) }}>1</span><span style={{ width: 24, height: 24, borderRadius: 7, background: '#F1F2F4', display: 'flex', alignItems: 'center', justifyContent: 'center', color: ui.sub }}>+</span><span style={{ width: 1, height: 18, background: ui.line }} /><span style={{ ...F(12.5, 700), whiteSpace: 'nowrap' }}>R$ 590,00 cada</span></Abs>
-      <Abs x={918} y={92} w={204} h={28} style={{ display: 'flex', gap: 4 }}>
-        <span style={{ width: 26, height: 28, borderRadius: 6, background: ui.black, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', ...F(11, 700) }}>%</span>
-        <span style={{ width: 30, height: 28, borderRadius: 6, border: `1px solid ${ui.line}`, color: ui.sub, display: 'flex', alignItems: 'center', justifyContent: 'center', ...F(11, 600) }}>R$</span>
-        <span style={{ flex: 1, height: 28, borderRadius: 6, border: `1px solid ${ui.line}`, display: 'flex', alignItems: 'center', justifyContent: 'center', ...F(13, 600), color: ui.text }}>0</span></Abs>
-    </Abs>}
+    <Abs x={PX} y={136} w={PW} h={24} style={{ display: 'flex', alignItems: 'center', gap: 10, ...F(16, 700), color: ui.text }}><Ico d={I.box} s={18} />Produtos<div style={{ flex: 1, height: 1, background: ui.line, marginLeft: 10 }} /></Abs>
+    <Abs x={PX} y={170} w={PW} h={48} style={{ borderRadius: 12, border: `1.5px solid ${on ? ui.black : ui.line}`, background: '#fff', display: 'flex', alignItems: 'center', padding: '0 14px', boxSizing: 'border-box', gap: 10, ...F(15, 500), color: q ? ui.text : '#9AA0A8' }}>
+      <Ico d={I.search} s={18} c={ui.sub} />{q ? <>{q}{on && <Caret t={t} />}</> : 'Buscar produto ou digite a SKU...'}</Abs>
+    {s.p1 > 0 && <Abs x={PX - 1} y={LY0 - 8} w={PW + 2} h={bottom - LY0 + 16} style={{ borderRadius: 18, background: '#fff', border: `1px solid ${ui.line}`, opacity: s.p1 }} />}
+    {s.p1 > 0 && <PLine y={LY0} op={s.p1} dy={(1 - s.p1) * 16} name="Travesseiro Zissou Cloud" chip="Padrão" sku="T120" price={`R$ ${fmt(590 * s.qty1)}`} q={s.qty1} each="R$ 590,00 cada" loja={s.lj} trash qpop={qpop} sepK={s.sepK} />}
+    {s.sp > 0 && <><div style={{ position: 'absolute', left: PX, width: PW, top: s.y2 - 7, height: 4, borderTop: '1.5px solid #E2E4EA', borderBottom: '1.5px solid #E2E4EA', opacity: s.sp }} />
+      <PLine y={s.y2} op={s.sp} dy={(1 - s.sp) * -24} name="Travesseiro Zissou Cloud" chip="Padrão" sku="T120" price="R$ 590,00" q={1} each="R$ 590,00 cada" loja={0} /></>}
+    {s.p2 > 0 && <><div style={{ position: 'absolute', left: PX, width: PW, top: s.yc - 7, height: 4, borderTop: '1.5px solid #E2E4EA', borderBottom: '1.5px solid #E2E4EA', opacity: s.p2 }} />
+      <PLine y={s.yc} op={s.p2} dy={(1 - s.p2) * 16} name="Colchão Zissou Coral G3" chip="Queen 158x198" sku="C310" price="R$ 8.990,00" q={1} each="R$ 8.990,00 cada" loja={0} dis colchao extra="cd" /></>}
   </>; };
-const MiniOpts = ({ a, b, br, dimA }) => { const bd = br ? '#E6CABF' : ui.line, fg = br ? '#B0705C' : ui.sub;
-  return <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>{[a, b].map((v, i) => <span key={v} style={{ ...F(11, 500), color: i === 0 && dimA ? '#B4B9C0' : fg, border: `1px solid ${bd}`, background: '#fff', borderRadius: 6, padding: '4px 7px' }}>{v}</span>)}
-  <span style={{ flex: 1, ...F(13, 500), color: ui.sub, border: `1px solid ${bd}`, background: '#fff', borderRadius: 6, padding: '3px 8px', display: 'flex', justifyContent: 'space-between' }}>Outro<b style={{ ...F(10.5, 700), color: br ? BR.ck : ui.text }}>OK</b></span></div>; };
-const Footer = ({ s }) => s.fk <= 0 ? null : <div style={{ position: 'absolute', left: 221, top: H - FH, width: 1219, height: FH, background: '#FFFFFF', borderTop: `1px solid ${ui.line}`, transform: `translateY(${(1 - s.fk) * FH}px)` }}>
-  <Abs x={30} y={40} w={200} style={{ ...F(11, 700), color: ui.sub, letterSpacing: '.05em' }}>TOTAL DO ORÇAMENTO ⓘ</Abs>
-  <Abs x={30} y={60} w={200} style={{ ...F(28, 700), color: ui.text }}>R$ 590,00</Abs>
-  <div style={{ position: 'absolute', left: 222, top: 30, width: 1, height: 70, background: ui.line }} />
-  <Abs x={236} y={10} w={322} h={110} style={{ borderRadius: 12, border: `1px solid ${ui.line}`, background: '#fff', padding: '10px 12px', boxSizing: 'border-box' }}>
-    <div style={{ display: 'flex', alignItems: 'center', gap: 7, ...F(13, 600), color: ui.text }}><Ico d={I.card} s={15} />No cartão<b style={{ marginLeft: 'auto', ...F(16, 700) }}>R$ 590,00</b></div>
-    <div style={{ marginTop: 7, height: 26, borderRadius: 7, border: `1px solid ${ui.line}`, background: '#FAFAFB', display: 'flex', alignItems: 'center', justifyContent: 'center', ...F(12, 700), color: ui.text }}>Cartão igual ao valor do PIX</div>
-    <MiniOpts a="R$ 590,00" b="R$ 500,00" dimA /></Abs>
-  <Abs x={570} y={10} w={322} h={110} style={{ borderRadius: 12, border: `1px solid #E6CABF`, background: BR.bg, padding: '10px 12px', boxSizing: 'border-box' }}>
-    <div style={{ display: 'flex', alignItems: 'center', gap: 7, ...F(13, 600), color: ui.text }}><span style={{ width: 20, height: 20, borderRadius: 5, background: '#EBD6CE', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Ico d={I.pix} s={13} c={BR.ck} /></span>No PIX<span style={{ ...F(10.5, 700), color: '#fff', background: '#A0563F', borderRadius: 4, padding: '1px 5px' }}>-7%</span><b style={{ marginLeft: 'auto', ...F(16, 700) }}>R$ 548,70</b></div>
-    <MiniOpts a="R$ 540,00" b="R$ 500,00" br /></Abs>
-  <div style={{ position: 'absolute', left: 906, top: 30, width: 1, height: 70, background: ui.line }} />
-  <Abs x={914} y={54} w={124} style={{ ...F(14, 500), color: ui.text, textAlign: 'center', whiteSpace: 'nowrap' }}>Salvar rascunho</Abs>
-  <Btn x={1041} y={41} w={164} h={48} style={{ gap: 8 }}><Ico d={I.doc} s={16} c="#fff" />Salvar e enviar</Btn>
-</div>;
+// resumo à direita
+const PRow = ({ y, icon, label, n }) => <Abs x={16} y={y} w={PNW - 32} h={46} style={{ borderRadius: 10, background: n > 0 ? BR.bg : '#fff', border: `1.5px solid ${n > 0 ? '#C99787' : ui.line}`, display: 'flex', alignItems: 'center', gap: 10, padding: '0 14px', boxSizing: 'border-box', ...F(15, 700), color: ui.text }}>
+  <Ico d={icon} s={18} />{label}<span style={{ marginLeft: 'auto', ...F(14, 500), color: ui.sub }}>{n} produto{n === 1 ? '' : 's'}</span></Abs>;
+const Panel = ({ s }) => <Abs x={PNX} y={PNY} w={PNW} h={s.PH} style={{ borderRadius: 16, background: '#fff', border: `1px solid ${ui.line}`, overflow: 'hidden' }}>
+  <Abs x={16} y={18} w={PNW - 32} style={{ ...F(18, 700), color: ui.text }}>De onde sai o produto?</Abs>
+  <Abs x={16} y={50} w={PNW - 32} style={{ ...F(14.5, 500), color: ui.sub, lineHeight: 1.45 }}>Escolha em cada produto: CD ou Loja. Colchões e bases saem sempre pelo CD.</Abs>
+  <PRow y={104} icon={I.truck} label="Envio pelo CD" n={s.cdN} />
+  <PRow y={158} icon={I.store} label="Loja Itaim Bibi" n={s.lojaN} />
+  <Abs x={16} y={214} w={PNW - 32} style={{ ...F(14, 500), color: ui.sub, lineHeight: 1.5 }}>Um link e um pagamento só. A loja emite a nota e baixa o estoque dos produtos dela, e o CD entrega o restante.</Abs>
+  <Abs x={16} y={290} w={PNW - 32} h={34} style={{ display: 'flex', gap: 8 }}>{['Tudo pelo CD', 'Tudo que pode pela loja'].map(b => <span key={b} style={{ padding: '0 13px', height: 34, borderRadius: 8, border: '1px solid #D3D6DB', display: 'flex', alignItems: 'center', ...F(13.5, 500), color: ui.text, whiteSpace: 'nowrap' }}>{b}</span>)}</Abs>
+  {s.ak > 0 && <Abs x={16} y={340} w={PNW - 32} h={226} style={{ borderRadius: 12, background: '#FFFBEB', border: '1.5px solid #F0D98C', opacity: s.ak, transform: `translateY(${(1 - s.ak) * -10}px)`, padding: '14px 14px 0 44px', boxSizing: 'border-box' }}>
+    <Abs x={14} y={15} w={20}><Ico d={I.warn} s={19} c="#7A4A12" /></Abs>
+    <div style={{ ...F(14.5, 700), color: '#7A4A12', lineHeight: 1.38 }}>Você selecionou Retirada na Loja ou Envio pela Loja, mas há itens sem estoque confirmado na loja Itaim Bibi.</div>
+    <div style={{ ...F(13.5, 500), color: '#8A5A22', lineHeight: 1.4, marginTop: 8 }}><b style={{ fontWeight: 700, color: '#7A4A12' }}>Travesseiro Zissou Cloud Padrão (T120):</b> Não foi possível confirmar o estoque nesta loja.</div>
+    <div style={{ ...F(12.5, 500), color: '#9A7036', lineHeight: 1.4, marginTop: 7 }}>É só um aviso. O cliente pode pagar normalmente e você pode pedir a transferência de outra unidade.</div></Abs>}
+</Abs>;
+// rodapé com total, cartão e Pix (valores acompanham as linhas)
+const Opt2 = ({ a, b, br, dimA }) => { const bd = br ? '#E6CABF' : ui.line, fg = br ? '#B0705C' : ui.sub;
+  return <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>{[a, b].map((v, i) => <span key={v} style={{ ...F(11.5, 500), color: i === 0 && dimA ? '#B4B9C0' : fg, border: `1px solid ${bd}`, background: '#fff', borderRadius: 6, padding: '4px 8px' }}>{v}</span>)}</div>; };
+const OkRow = ({ br }) => <div style={{ marginTop: 8, height: 32, borderRadius: 7, border: `1px solid ${br ? '#E6CABF' : ui.line}`, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 10px', ...F(14, 500), color: ui.sub }}>Outro<b style={{ ...F(11.5, 700), color: br ? BR.ck : ui.text }}>OK</b></div>;
+const Footer = ({ s }) => { if (s.fk <= 0) return null; const tot = s.total, pix = tot * .93, pr50 = Math.floor(pix / 50) * 50;
+  return <div style={{ position: 'absolute', left: 221, top: H - FH, width: 1219, height: FH, background: '#FFFFFF', borderTop: `1px solid ${ui.line}`, transform: `translateY(${(1 - s.fk) * FH}px)` }}>
+    <Abs x={20} y={62} w={200} style={{ ...F(11, 700), color: ui.sub, letterSpacing: '.05em' }}>TOTAL DO ORÇAMENTO ⓘ</Abs>
+    <Abs x={20} y={82} w={210} style={{ ...F(27, 700), color: ui.text }}>R$ {fmt(tot)}</Abs>
+    <div style={{ position: 'absolute', left: 222, top: 40, width: 1, height: 96, background: ui.line }} />
+    <Abs x={236} y={10} w={300} h={156} style={{ borderRadius: 12, border: `1px solid ${ui.line}`, background: '#fff', padding: '10px 12px', boxSizing: 'border-box' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 7, ...F(13, 600), color: ui.text }}><Ico d={I.card} s={15} />No cartão<b style={{ marginLeft: 'auto', ...F(17, 700) }}>R$ {fmt(tot)}</b></div>
+      <div style={{ marginTop: 8, height: 30, borderRadius: 7, border: `1px solid ${ui.line}`, background: '#FAFAFB', display: 'flex', alignItems: 'center', justifyContent: 'center', ...F(12.5, 700), color: ui.text }}>Cartão igual ao valor do PIX</div>
+      <Opt2 a={`R$ ${fmt(tot)}`} b={`R$ ${fmt(tot - 70)}`} dimA /><OkRow /></Abs>
+    <Abs x={548} y={10} w={300} h={156} style={{ borderRadius: 12, border: '1px solid #E6CABF', background: BR.bg, padding: '10px 12px', boxSizing: 'border-box' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 7, ...F(13, 600), color: ui.text }}><span style={{ width: 20, height: 20, borderRadius: 5, background: '#EBD6CE', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Ico d={I.pix} s={13} c={BR.ck} /></span>No PIX<span style={{ ...F(10.5, 700), color: '#fff', background: '#A0563F', borderRadius: 4, padding: '1px 5px' }}>-7%</span><b style={{ marginLeft: 'auto', ...F(17, 700) }}>R$ {fmt(pix)}</b></div>
+      <Opt2 a={`R$ ${fmt(pr50)}`} b={`R$ ${fmt(pr50 - 50)}`} br /><OkRow br /></Abs>
+    <div style={{ position: 'absolute', left: 864, top: 40, width: 1, height: 96, background: ui.line }} />
+    <Abs x={874} y={76} w={150} style={{ ...F(14.5, 500), color: ui.text, textAlign: 'center', whiteSpace: 'nowrap' }}>Salvar rascunho</Abs>
+    <Btn x={1030} y={62} w={170} h={50} style={{ gap: 8 }}><Ico d={I.doc} s={16} c="#fff" />Salvar e enviar</Btn>
+  </div>; };
 const QuotePage = ({ t }) => { const s = S(t);
   return <>
     <div style={{ position: 'absolute', left: 221, top: 0, width: 1219, height: 112, background: '#fff', borderBottom: '1.5px solid #D9DCEB' }}>
@@ -291,28 +347,50 @@ const QuotePage = ({ t }) => { const s = S(t);
       <Abs x={676} y={54} w={160} style={{ ...F(17, 700), color: ui.text }}>Kevin Almeida</Abs>
       <Abs x={830} y={20} w={330} style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 7, ...F(14, 500), color: ui.text }}><Ico d={I.phone} s={15} />(11) 98812-4477<span style={{ width: 10 }} /><Ico d={I.mail} s={15} />marina@email.com</Abs>
       <Abs x={1176} y={16} w={20} style={{ ...F(22, 500), color: ui.sub }}>×</Abs>
-      <Abs x={950} y={52} w={208} h={42} style={{ borderRadius: 10, background: BR.bg, border: '1px solid #E3C3B8', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, ...F(15, 500), color: '#A0563F' }}><Ico d={I.user} s={18} c="#A0563F" />Adicionar arquiteto(a)</Abs>
+      <Abs x={950} y={52} w={208} h={42} style={{ borderRadius: 10, background: BR.bg, border: `1px solid ${BR.bd}`, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, ...F(15, 500), color: '#A0563F' }}><Ico d={I.user} s={18} c="#A0563F" />Adicionar arquiteto(a)</Abs>
     </div>
-    <Origin s={s} />
-    <Alert s={s} />
     <Products t={t} s={s} />
-    {/* colchão entra no orçamento (exemplo) */}
-    {(() => { const k = env(t, LS.s5 - .3, LS.s6 - .5, .5, .5); return k > 0 ? <Abs x={1150} y={s.PY - 8} w={250} h={40} style={{ opacity: k, transform: `translateY(${(1 - k) * 10}px)`, borderRadius: 20, background: C.coral, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, ...F(14, 700), color: '#fff', boxShadow: '0 10px 24px rgba(228,121,111,.35)' }}><Ico d={I.bed} s={18} c="#fff" />Colchão adicionado</Abs> : null; })()}
-    {(() => { const k = env(t, LS.s5 + 1.1, K.s5dois + .4, .5, .4); return k > 0 ? <Abs x={842} y={OY - 42} w={534} h={34} style={{ opacity: k, borderRadius: 18, background: ui.text, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, ...F(13.5, 700) }}><Ico d={I.lock} s={16} c="#fff" />Com colchão ou base, o sistema volta para Envio pelo CD</Abs> : null; })()}
+    <Panel s={s} />
     <Footer s={s} />
   </>; };
-const Checklist = ({ t }) => { const k = env(t, LS.s7 - .2, LS.s8 - .3, .6, .5); if (k <= 0) return null;
-  const items = ['Produto disponível, separado e protegido.', 'Endereço e contato conferidos com o cliente.', 'Aplicativo habilitado pela Zissou e veículo adequado.', 'Prazo e custo combinados, sem promessa não confirmada.', 'Acompanhar a entrega e guardar a confirmação do recebimento.'];
-  return <div style={{ position: 'absolute', left: CK.x, top: CK.y, width: CK.w, height: 84 + 5 * 60 + 14, borderRadius: 22, background: '#fff', boxShadow: '0 40px 90px rgba(20,27,38,.24), 0 0 0 1px rgba(20,27,38,.06)', opacity: k, transform: `translateX(${(1 - k) * 60}px)` }}>
-    <Abs x={22} y={20} w={44} h={44} style={{ borderRadius: 12, background: C.coralL, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Ico d={I.truck} s={22} c={C.coralD} /></Abs>
-    <Abs x={80} y={20} w={480} style={{ ...F(19, 700), color: ui.text }}>Antes de chamar o transporte</Abs>
-    <Abs x={80} y={46} w={480} style={{ ...F(13, 600), color: ui.muted }}>Entrega feita pela loja</Abs>
-    {items.map((it, i) => { const c = up(t, CKT[i], .45);
-      return <Abs key={i} x={16} y={84 + i * 60} w={CK.w - 32} h={52} style={{ borderRadius: 12, background: c > .5 ? '#F3FBF7' : ui.soft, display: 'flex', alignItems: 'center', padding: '0 14px', gap: 12, boxSizing: 'border-box' }}>
-        <span style={{ position: 'relative', width: 24, height: 24, flex: 'none', borderRadius: 12, border: `1.5px solid ${c > .5 ? 'transparent' : '#B9BEC6'}`, boxSizing: 'border-box' }}>
-          {c > 0 && <span style={{ position: 'absolute', inset: -1.5, borderRadius: 12, background: ui.green, transform: `scale(${backO(c)})`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="13" height="13" viewBox="0 0 14 14"><path d="M3.2 7.3l2.4 2.4 5.2-5.3" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg></span>}</span>
-        <span style={{ ...F(14.5, 600), color: c > .5 ? ui.text : ui.sub }}>{it}</span></Abs>; })}
-  </div>; };
+// quadro explicativo: depois do pagamento (não é tela do sistema)
+const BCard = ({ x, y, w, h, eye, title, k, children, hl = 0 }) => <Abs x={x} y={y} w={w} h={h} style={{ borderRadius: 24, background: '#fff', boxShadow: `0 ${24 + 10 * hl}px ${60 + 20 * hl}px rgba(20,27,38,${.12 + .06 * hl}), 0 0 0 1px rgba(20,27,38,.05)`, opacity: k, transform: `translateY(${(1 - k) * 30}px)`, padding: '26px 30px', boxSizing: 'border-box' }}>
+  <div style={{ ...F(15, 700), color: C.coral, letterSpacing: '.16em' }}>{eye}</div>
+  {title && <div style={{ ...F(30, 700), color: C.navy, marginTop: 6 }}>{title}</div>}{children}</Abs>;
+const Bullet = ({ k, icon = 'check', children, hl }) => <div style={{ display: 'flex', alignItems: 'center', marginTop: 16, opacity: k, transform: `translateX(${(1 - k) * -16}px)`, ...F(21, 600), color: C.blueD, background: hl ? '#F3FBF7' : 'transparent', borderRadius: 12, padding: hl ? '6px 10px' : 0, marginLeft: hl ? -10 : 0 }}><Icon k={icon} />{children}</div>;
+const Status = ({ c, bg, children }) => <span style={{ ...F(15, 700), color: c, background: bg, borderRadius: 20, padding: '5px 12px', marginLeft: 'auto', whiteSpace: 'nowrap' }}>{children}</span>;
+const Board = ({ t }) => { const k0 = up(t, CH[3].a + .3, .1), kl = up(t, K.s10lojap, .5), kc = up(t, K.s10cdp, .5), kb = up(t, K.s10olist - .2, .7), kn = up(t, K.s10nota, .5), ka = up(t, K.s10conf + 1.2, .7);
+  const Chip = ({ x, icon, label, st, k }) => <Abs x={x} y={116} w={500} h={84} style={{ borderRadius: 16, background: '#F6F7F9', display: 'flex', alignItems: 'center', gap: 14, padding: '0 20px', boxSizing: 'border-box', ...F(21, 700), color: C.navy }}>
+    <span style={{ width: 44, height: 44, borderRadius: 12, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Ico d={icon} s={22} c={C.blueD} /></span>{label}<span style={{ marginLeft: 'auto', opacity: k, transform: `scale(${.8 + .2 * backO(k)})` }}>{st}</span></Abs>;
+  return <>
+    <BCard x={300} y={60} w={1080} h={224} eye="SHOPIFY" title="Um pedido" k={k0}>
+      <Chip x={30} icon={I.store} label="Parte da loja" k={kl} st={<Status c="#1F7A52" bg="#E3F4EC">Processada</Status>} />
+      <Chip x={550} icon={I.truck} label="Parte do CD" k={kc} st={<Status c="#9A6512" bg="#FCF1DC">Pendente · fluxo normal</Status>} /></BCard>
+    <svg width="1440" height="80" style={{ position: 'absolute', left: 0, top: 284, opacity: kb }}><path d="M840 0 V28 M560 28 H1120 M560 28 V56 M1120 28 V56" stroke="#C3CCDA" strokeWidth="3" fill="none" strokeLinecap="round" /></svg>
+    <BCard x={300} y={340} w={520} h={300} eye="OLIST" title="Pedido da loja" k={kb}>
+      <Bullet k={kb}>Somente os itens da loja</Bullet><Bullet k={kb}>Nota da própria filial</Bullet>
+      <Bullet k={kn} hl={kn > .5}>Nota autorizada <span style={{ margin: '0 8px', color: C.coral }}>→</span><Status c="#1F7A52" bg="#E3F4EC">Entregue</Status></Bullet></BCard>
+    <BCard x={860} y={340} w={520} h={300} eye="OLIST" title="Pedido do CD" k={kb}>
+      <Bullet k={kb}>Somente os itens do CD</Bullet><Bullet k={kb}>Frete e volumes da parte do CD</Bullet><Bullet k={kb} icon="x">Não contar o que saiu pela loja</Bullet></BCard>
+    <Abs x={300} y={676} w={1080} h={96} style={{ borderRadius: 18, background: '#FFF8E6', border: '1.5px solid #F0D98C', display: 'flex', alignItems: 'center', gap: 18, padding: '0 26px', boxSizing: 'border-box', opacity: ka, transform: `translateY(${(1 - ka) * 20}px)` }}>
+      <Ico d={I.warn} s={30} c="#9A6512" />
+      <div><div style={{ ...F(22, 700), color: '#7A4A12' }}>Pode levar alguns minutos. Erro ou demora? Procure o responsável.</div>
+        <div style={{ ...F(19, 600), color: '#8A5A22', marginTop: 4 }}>Não crie outro pedido, outra nota ou outra baixa para tentar resolver.</div></div></Abs>
+  </>; };
+const Entrega = ({ t }) => { const k0 = up(t, LS.s11 - .45, .5), kf = up(t, LS.s11 + .4, .6), kf2 = up(t, K.s11lala - .2, .6), c = [K.s11end, K.s11disp, K.s11prazo].map(x => up(t, x + .15, .45));
+  return <Abs x={520} y={150} w={760} h={600} style={{ borderRadius: 28, background: '#fff', boxShadow: '0 40px 90px rgba(20,27,38,.18), 0 0 0 1px rgba(20,27,38,.05)', opacity: k0, transform: `scale(${.96 + .04 * k0})` }}>
+    <Abs x={40} y={36} w={56} h={56} style={{ borderRadius: 16, background: C.coralL, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Ico d={I.truck} s={28} c={C.coralD} /></Abs>
+    <Abs x={112} y={36} w={600} style={{ ...F(30, 700), color: C.navy }}>Entrega pela loja</Abs>
+    <Abs x={112} y={76} w={600} style={{ ...F(18, 600), color: '#6B7688' }}>Com o produto disponível na loja</Abs>
+    <Abs x={40} y={150} w={680} h={120} style={{ borderRadius: 18, background: '#F6F7F9', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14, opacity: kf, transform: `translateY(${(1 - kf) * 14}px)` }}>
+      <span style={{ ...F(20, 700), color: '#fff', background: C.navy, borderRadius: 30, padding: '12px 20px' }}>Produto disponível</span>
+      <span style={{ ...F(28, 700), color: C.coral, opacity: kf2 }}>+</span>
+      <span style={{ ...F(20, 700), color: '#fff', background: C.navy, borderRadius: 30, padding: '12px 20px', textAlign: 'center', lineHeight: 1.2, opacity: kf2, transform: `scale(${.9 + .1 * backO(kf2)})` }}>Lalamove ou transporte<br />habilitado pela Zissou</span></Abs>
+    {['Endereço confirmado', 'Disponibilidade conferida', 'Prazo combinado com o cliente'].map((x, i) => <Abs key={x} x={40} y={302 + i * 70} w={680} h={58} style={{ borderRadius: 14, background: c[i] > .5 ? '#F3FBF7' : '#F6F7F9', display: 'flex', alignItems: 'center', gap: 14, padding: '0 18px', boxSizing: 'border-box', ...F(20, 600), color: c[i] > .5 ? C.navy : '#6B7688' }}>
+      <span style={{ position: 'relative', width: 28, height: 28, flex: 'none', borderRadius: 14, border: `2px solid ${c[i] > .5 ? 'transparent' : '#B9BEC6'}`, boxSizing: 'border-box' }}>
+        {c[i] > 0 && <span style={{ position: 'absolute', inset: -2, borderRadius: 14, background: ui.green, transform: `scale(${backO(c[i])})`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="15" height="15" viewBox="0 0 14 14"><path d="M3.2 7.3l2.4 2.4 5.2-5.3" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg></span>}</span>{x}</Abs>)}
+    <Abs x={40} y={530} w={680} style={{ ...F(17, 600), color: C.coralD, textAlign: 'center', opacity: up(t, K.s11comb, .5) }}>Só combine com o cliente depois de conferir.</Abs>
+  </Abs>; };
 
 // destaque coral no elemento explicado
 const Ring = ({ t, a, b, r }) => { const k = env(t, a, b, .35, .3); if (k <= 0) return null; const [x, y, w, h] = R[r](S(t)), p = .5 + .5 * Math.sin((t - a) * 5), g = 8;
@@ -328,6 +406,8 @@ const Cursor = ({ t, z }) => <>{CUR.map((c, i) => { if (t < c.a || t > c.b) retu
 // ---------- palco das telas ----------
 const Screen = ({ name, t }) => {
   if (name === 'quote') return <AppWindow><QuotePage t={t} /></AppWindow>;
+  if (name === 'board') return <Board t={t} />;
+  if (name === 'entrega') return <Entrega t={t} />;
   const mk = t >= K.s1open + .35 ? eo5(pr(t, K.s1open + .35, .5)) * (1 - eo5(pr(t, K.s1click + .2, .3))) : 0;
   return <AppWindow><HomePage t={t} />{mk > 0 && <><div style={{ position: 'absolute', inset: 0, background: `rgba(20,27,38,${.26 * mk})` }} /><LeadModal t={t} k={mk} /></>}</AppWindow>;
 };
@@ -339,7 +419,6 @@ const UIStage = ({ t }) => { const cam = camAt(t); let cur = 0; for (let i = 0; 
     <div style={{ position: 'absolute', left: 0, top: 0, transformOrigin: '0 0', transform: `translate(${SX}px, ${SY + Math.sin(t * .5) * 4}px) rotateY(${cam.ry}deg) rotateX(${cam.rx}deg) scale(${cam.z}) translate(${-cam.cx}px, ${-cam.cy}px)`, filter: wb > .02 ? `blur(${wb * 10}px)` : 'none' }}>
       {prev >= 0 && <div style={{ position: 'absolute', left: 0, top: 0, opacity: 1 - xf }}><Screen name={BASES[prev][1]} t={t} /></div>}
       <div style={{ position: 'absolute', left: 0, top: 0, opacity: xf }}><Screen name={BASES[cur][1]} t={t} /></div>
-      <Checklist t={t} />
       {RINGS.map(([a, b, r], i) => <Ring key={i} t={t} a={a} b={b} r={r} />)}
       <Cursor t={t} z={cam.z} />
     </div></AbsoluteFill>; };
@@ -359,53 +438,41 @@ const Col = ({ t, a, b, eye, lines, size = 64, children }) => { if (t < a - .05 
     <div style={{ ...F(21, 700), color: C.coral, letterSpacing: '.2em', textTransform: 'uppercase', marginBottom: 22, opacity: eo(pr(t, a, .5)) }}>{eye}</div>
     {lines.map(([tt, s], i) => <Words key={i} t={t} t0={tt ?? a + .1 + i * .12} text={s} size={size} />)}
     <div style={{ marginTop: 16 }}>{children}</div></div>; };
-// compra mista: um colchão e dois travesseiros viram dois orçamentos
-const Split = ({ t }) => { const k0 = eo5(pr(t, K.s5out - .2, .6)), k1 = eo5(pr(t, K.s5dois + .2, .7)), h1 = env(t, K.s5prim, K.s5seg, .3, .3), h2 = env(t, K.s5seg, K.s5links, .3, .3), kl = eo5(pr(t, K.s5links, .6)), kn = eo5(pr(t, K.s5links + 2.4, .6));
-  const Card = ({ n, what, sub, icon, badge, col, colL, h, dx }) => <div style={{ width: 318, padding: '18px 20px', boxSizing: 'border-box', borderRadius: 22, background: '#fff', border: `2px solid ${h > .3 ? col : 'rgba(0,0,0,0)'}`, boxShadow: `0 ${16 + 14 * h}px ${36 + 20 * h}px rgba(20,27,38,${.08 + .08 * h})`, opacity: k1, transform: `translateX(${(1 - k1) * dx}px) scale(${1 + .04 * h})` }}>
-    <div style={{ ...F(15, 700), color: col, letterSpacing: '.12em' }}>ORÇAMENTO {n}</div>
-    <div style={{ ...F(24, 700), color: C.navy, marginTop: 8 }}>{what}</div>
-    <div style={{ ...F(17, 600), color: '#6B7688', marginTop: 2, minHeight: 22 }}>{sub}</div>
-    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, marginTop: 12, ...F(16, 700), color: col, background: colL, borderRadius: 12, padding: '9px 12px', lineHeight: 1.25 }}><Ico d={icon} s={20} c={col} />{badge}</div></div>;
-  return <div style={{ marginTop: 18 }}>
-    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10, opacity: k0, transform: `translateY(${(1 - k0) * 14}px)`, ...F(22, 700), color: C.navy, background: '#fff', borderRadius: 40, padding: '10px 20px', boxShadow: '0 8px 20px rgba(20,27,38,.08)' }}>
-      <Ico d={I.bed} s={22} c={C.coralD} />Exemplo: 1 colchão + 2 travesseiros</div>
-    <div style={{ display: 'flex', gap: 20, marginTop: 18 }}>
-      <Card n={1} what="Colchão ou base" sub="" icon={I.truck} badge="Envio pelo CD" col={C.blueD} colL={C.blueL} h={h1} dx={-30} />
-      <Card n={2} what="Demais produtos" sub="2 travesseiros" icon={I.store} badge="Retirada na Loja ou Envio pela Loja" col={C.coralD} colL={C.coralL} h={h2} dx={30} /></div>
-    <div style={{ display: 'flex', flexWrap: 'wrap', opacity: kl }}><Pill t={t} t0={K.s5links}>2 links de pagamento</Pill><Pill t={t} t0={K.s5links + .5}>Entregas combinadas à parte</Pill></div>
-    <div style={{ ...F(19, 600), color: '#6B7688', marginTop: 16, opacity: kn }}>Tudo sai pelo CD? Então é um orçamento só.</div>
-  </div>; };
-const Formula = ({ t }) => { const P = ({ t0, children }) => <Pill t={t} t0={t0} bg={C.navy} fg="#fff" bd={C.navy}>{children}</Pill>;
-  const Plus = ({ t0 }) => <span style={{ ...F(28, 700), color: C.coral, marginRight: 10, marginTop: 12, opacity: clamp(pr(t, t0, .3)) }}>+</span>;
-  return <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', marginTop: 6 }}><P t0={LS.s7 + .2}>Produto disponível</P><Plus t0={K.s7lala - .2} /><P t0={K.s7lala}>Transporte autorizado</P><Plus t0={K.s7comb - .2} /><P t0={K.s7comb}>Entrega combinada</P></div>; };
-const Tracker = ({ t }) => { const k0 = eo5(pr(t, K.s8apos - .1, .6)); const st = [['Shopify', 'processado', K.s8shop], ['Nota', 'emitida', K.s8nota], ['Estoque', 'baixado', K.s8est]];
-  return <div style={{ marginTop: 20, opacity: k0, transform: `translateY(${(1 - k0) * 16}px)` }}>
-    <div style={{ ...F(17, 700), color: '#6B7688', letterSpacing: '.08em' }}>APÓS O PAGAMENTO · SAÍDA PELA LOJA</div>
-    <div style={{ display: 'flex', alignItems: 'center', marginTop: 12 }}>{st.map(([a, b, tc], i) => { const c = up(t, tc, .5);
-      return <div key={a} style={{ display: 'flex', alignItems: 'center' }}>
-        {i > 0 && <div style={{ width: 34, height: 3, borderRadius: 2, background: `linear-gradient(90deg, ${ui.green} ${c * 100}%, #CBD2DC ${c * 100}%)`, margin: '0 8px' }} />}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px', borderRadius: 18, background: '#fff', boxShadow: `0 ${8 + 8 * c}px ${20 + 10 * c}px rgba(20,27,38,.08)`, border: `1.5px solid ${c > .5 ? '#A9E3C6' : 'rgba(0,0,0,0)'}` }}>
-          <span style={{ width: 30, height: 30, borderRadius: 15, background: c > .5 ? ui.green : '#E3E7ED', display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${.85 + .15 * backO(c)})` }}><svg width="15" height="15" viewBox="0 0 14 14"><path d="M3.2 7.3l2.4 2.4 5.2-5.3" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
-          <span style={{ ...F(18, 700), color: c > .5 ? C.navy : '#8A93A3', lineHeight: 1.1 }}>{a}<br />{b}</span></div></div>; })}</div></div>; };
 const LeftCols = ({ t }) => <>
   <Col t={t} a={7.2} b={LS.s2 - .35} eye="Passo 1 · Cliente" lines={[[null, 'Cliente certo.'], [null, 'Loja certa.']]}>
-    <Callout t={t} t0={K.s1open} text="Abra Novo Orçamento" icon="dot" /><Callout t={t} t0={K.s1esc} text="Escolha o atendimento certo" icon="check" /><Callout t={t} t0={K.s1nome} text="Confira o nome do cliente e a loja" icon="check" /></Col>
-  <Col t={t} a={LS.s2 - .3} b={LS.s3 - .35} eye="Passo 2 · Origem" lines={[[null, 'Colchão e base:'], [null, 'Envio pelo CD.']]}>
-    <Callout t={t} t0={K.s2centro} text="Sai do centro de distribuição" icon="dot" /><Callout t={t} t0={K.s2colch} text="Colchões e bases seguem por aqui" icon="check" /><Callout t={t} t0={K.s2bloq} text="Com esses itens, a loja fica bloqueada" icon="lock" strong /></Col>
-  <Col t={t} a={LS.s3 - .3} b={CH[1].a + .05} eye="Passo 3 · Origem" lines={[[null, 'O produto sai'], [null, 'da loja indicada.']]}>
-    <Callout t={t} t0={K.s3busc} text="Cliente busca na loja" icon="check" /><Callout t={t} t0={K.s3entr} text="Ou a loja faz a entrega" icon="check" /><Callout t={t} t0={K.s3conf} text="Loja de saída = unidade que entrega" icon="info" strong /></Col>
-  <Col t={t} a={CH[1].b - .1} b={LS.s5 - .35} eye="Passo 4 · Produtos" size={60} lines={[[null, 'Confira produto,'], [null, 'variação e quantidade.']]}>
-    <div style={{ display: 'flex', flexWrap: 'wrap' }}><Pill t={t} t0={K.s4mod}>Modelo</Pill><Pill t={t} t0={K.s4var}>Variação</Pill><Pill t={t} t0={K.s4qtd}>Quantidade</Pill><Pill t={t} t0={K.s4pre}>Preço</Pill></div>
-    <Callout t={t} t0={K.s4orig} text="A origem combina com os itens" icon="check" /></Col>
-  <Col t={t} a={LS.s5 - .3} b={LS.s6 - .35} eye="Regra do sistema" size={54} lines={[[null, 'Compra mista?'], [null, 'Faça dois orçamentos.']]}><Split t={t} /></Col>
-  <Col t={t} a={LS.s6 - .3} b={CH[2].a + .05} eye="Passo 5 · Estoque" size={58} lines={[[null, 'Aviso de estoque:'], [null, 'confira antes'], [null, 'de prometer.']]}>
-    <Callout t={t} t0={K.s6nao} text="Não impede o pagamento" icon="check" /><Callout t={t} t0={K.s6transf} text="Dá para pedir transferência de outra unidade" icon="info" />
-    <Callout t={t} t0={K.s6prom} text="Não prometa entrega rápida sem confirmar" icon="x" strong /><Callout t={t} t0={K.s6regra} text="Colchão e base continuam pelo CD" icon="dot" /></Col>
-  <Col t={t} a={CH[2].b - .1} b={LS.s8 - .35} eye="Passo 6 · Entrega pela loja" size={58} lines={[[null, 'A loja pode'], [null, 'entregar ao cliente.']]}>
-    <Formula t={t} /><Callout t={t} t0={K.s7rap} text="Cliente recebe mais rápido" icon="check" /><Callout t={t} t0={K.s7cust} text="Menos etapas e custos para a Zissou" icon="check" />
-    <Callout t={t} t0={K.s7hora} text="Horário só depois de conferir o transporte" icon="x" strong /></Col>
-  <Col t={t} a={LS.s8 - .3} b={WEND + .05} eye="Passo 7 · Revisão" size={54} lines={[[null, 'Revise a origem.'], [null, 'Confira os dois'], [null, 'pagamentos, se houver.']]}>
-    <Callout t={t} t0={K.s8dois} text="Dois orçamentos = dois links" icon="info" /><Callout t={t} t0={K.s8naosig} text="Nota emitida não é estoque conferido" icon="x" strong /></Col>
+    <Callout t={t} t0={K.s1esc} text="Escolha o cliente" icon="check" /><Callout t={t} t0={K.s1topo} text="Confira a loja no topo" icon="check" />
+    <Callout t={t} t0={K.s1usa} text="A opção Loja usa essa unidade" icon="info" /><Callout t={t} t0={K.s1err} text="Errada? Corrija antes de continuar" icon="x" strong /></Col>
+  <Col t={t} a={LS.s2 - .3} b={CH[1].a + .05} eye="Passo 2 · Produtos" size={60} lines={[[null, 'Confira produto,'], [null, 'variação e quantidade.']]}>
+    <div style={{ display: 'flex', flexWrap: 'wrap' }}><Pill t={t} t0={K.s2mod}>Modelo</Pill><Pill t={t} t0={K.s2var}>Variação</Pill><Pill t={t} t0={K.s2qtd}>Quantidade</Pill></div>
+    <Callout t={t} t0={K.s2cd} text="Todo item começa em CD" icon="info" /><Callout t={t} t0={K.s2perg} text="Pergunte: retirar ou receber em casa?" icon="dot" />
+    <Callout t={t} t0={K.s2marc} text="Marque a origem de cada item" icon="check" strong /></Col>
+  <Col t={t} a={CH[1].b - .1} b={LS.s4 - .35} eye="Passo 3 · Origem" size={56} lines={[[null, 'Loja: estoque'], [null, 'da unidade.'], [K.s3cd - .3, 'CD: centro de'], [K.s3cd - .18, 'distribuição.']]}>
+    <Callout t={t} t0={K.s3ret} text="Loja vale para retirada ou entrega pela loja" icon="check" /><Callout t={t} t0={K.s3tudo} text="Tudo no mesmo orçamento" icon="check" strong /></Col>
+  <Col t={t} a={LS.s4 - .3} b={LS.s5 - .35} eye="Regra do sistema" size={60} lines={[[null, 'Colchão e base:'], [null, 'sempre CD.']]}>
+    <Callout t={t} t0={K.s4bloq} text="Loja bloqueada nesses itens" icon="lock" /><Callout t={t} t0={K.s4mas} text="O travesseiro ainda pode sair da loja" icon="check" />
+    <Callout t={t} t0={K.s4nova} text="Sem dois orçamentos por causa da origem" icon="check" strong /></Col>
+  <Col t={t} a={LS.s5 - .3} b={CH[2].a + .05} eye="Passo 4 · Mesmo produto" size={58} lines={[[null, 'Duas unidades:'], [null, 'uma Loja, outra CD.']]}>
+    <div style={{ display: 'flex', flexWrap: 'wrap' }}><Pill t={t} t0={K.s5plus - .1} bg={C.navy} fg="#fff" bd={C.navy}>1 · Quantidade 2</Pill><Pill t={t} t0={K.s5sepc - .2} bg={C.navy} fg="#fff" bd={C.navy}>2 · Separar 1 para o CD</Pill></div>
+    <Callout t={t} t0={K.s5se} text="Em CD, o botão é Separar 1 para a loja" icon="info" /><Callout t={t} t0={K.s5cria} text="Duas linhas, uma em cada origem" icon="check" />
+    <Callout t={t} t0={K.s5nao} text="Não adicione uma terceira" icon="x" strong /></Col>
+  <Col t={t} a={CH[2].b - .1} b={LS.s7 - .35} eye="Passo 5 · Resumo" size={58} lines={[[null, 'Confira cada linha,'], [null, 'não apenas o resumo.']]}>
+    <Callout t={t} t0={K.s6tcd} text="Tudo pelo CD: todos os itens no CD" icon="dot" /><Callout t={t} t0={K.s6tloja} text="Tudo que pode pela loja: colchão e base seguem no CD" icon="dot" />
+    <Callout t={t} t0={K.s6cuid} text="Atalho com cuidado. Revise cada linha." icon="check" strong /></Col>
+  <Col t={t} a={LS.s7 - .3} b={LS.s8 - .35} eye="Passo 6 · Estoque" size={58} lines={[[null, 'Aviso de estoque'], [null, 'não bloqueia'], [null, 'pagamento.']]}>
+    <Callout t={t} t0={K.s7conf} text="Confira antes de prometer" icon="check" /><Callout t={t} t0={K.s7transf} text="Dá para pedir transferência de outra unidade" icon="info" />
+    <Callout t={t} t0={K.s7marc} text="Loja marcada não é produto separado" icon="x" strong /></Col>
+  <Col t={t} a={LS.s8 - .3} b={LS.s9 - .35} eye="Passo 7 · Valores" size={58} lines={[[null, 'Desconto por linha.'], [null, 'Confira o total'], [null, 'e o pagamento.']]}>
+    <Callout t={t} t0={K.s8sep} text="Separou? Revise o desconto das duas linhas" icon="check" /><Callout t={t} t0={K.s8geral} text="Desconto geral fica no total" icon="dot" />
+    <Callout t={t} t0={K.s8ok} text="Pix e cartão: ajuste com OK ou Enter" icon="dot" /><Callout t={t} t0={K.s8igual} text="Cartão igual ao Pix: leia a confirmação" icon="info" strong /></Col>
+  <Col t={t} a={LS.s9 - .3} b={CH[3].a + .05} eye="Passo 8 · Envio" size={58} lines={[[null, 'Um link.'], [null, 'Um pagamento.'], [null, 'Saídas combinadas.']]}>
+    <div style={{ display: 'flex', flexWrap: 'wrap', maxWidth: 640 }}>{[['Cliente', K.s9cli], ['Loja', K.s9loja], ['Produto', K.s9prod], ['Quantidade', K.s9qtd], ['Origem', K.s9orig + .25], ['Valor', K.s9val]].map(([x, t0]) => <Pill key={x} t={t} t0={t0}>{x}</Pill>)}</div>
+    <Callout t={t} t0={K.s9comb} text="Combine a retirada ou entrega de cada parte" icon="check" /><Callout t={t} t0={K.s9nao} text="Não prometa que tudo chega junto" icon="x" strong /></Col>
+  <Col t={t} a={CH[3].b - .1} b={LS.s11 - .35} eye="Passo 9 · Depois do pagamento" size={60} lines={[[null, 'Um pedido.'], [null, 'Duas saídas.']]}>
+    <Callout t={t} t0={K.s10lojap} text="Loja: processada" icon="check" /><Callout t={t} t0={K.s10cdp} text="CD: pendente, segue o fluxo normal" icon="dot" />
+    <Callout t={t} t0={K.s10nota} text="Nota da loja autorizada: Entregue" icon="check" /><Callout t={t} t0={K.s10conf} text="Confira cada etapa separadamente" icon="info" strong /></Col>
+  <Col t={t} a={LS.s11 - .3} b={WEND + .05} eye="Passo 10 · Entrega pela loja" size={60} lines={[[null, 'A loja pode'], [null, 'entregar.']]}>
+    <Callout t={t} t0={K.s11lala} text="Lalamove ou outro transporte habilitado" icon="check" /><Callout t={t} t0={K.s11end} text="Endereço, disponibilidade e prazo" icon="check" />
+    <Callout t={t} t0={K.s11comb} text="Combine só depois de conferir" icon="x" strong /></Col>
 </>;
 
 // ---------- mundo claro ----------
@@ -424,25 +491,26 @@ const DWords = ({ t, t0, t1, text, size, color = '#fff', w = 700, ls = '-.02em' 
   return <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', columnGap: size * .26, opacity: 1 - ko, transform: `scale(${1 + .4 * ko})`, filter: ko > .01 ? `blur(${ko * 16}px)` : 'none' }}>
     {text.split(' ').map((x, i) => { const k = eo5(pr(t, t0 + i * .07, .8)); return <span key={i} style={{ display: 'inline-block', overflow: 'hidden', paddingBottom: size * .14, marginBottom: -size * .14 }}><span style={{ display: 'inline-block', ...F(size, w), color, letterSpacing: ls, transform: `translateY(${(1 - k) * 135}%)` }}>{x}</span></span>; })}</div>; };
 const At = ({ y, children }) => <div style={{ position: 'absolute', left: 0, width: 1920, top: y }}>{children}</div>;
-const Q = [['De onde sai?', 'CD ou a loja indicada no orçamento.', K.s9c1], ['Tem colchão ou base?', 'Esses itens pelo CD. Se os outros saírem da loja, faça dois orçamentos.', K.s9c2], ['A entrega está combinada?', 'Confira estoque, endereço e transporte habilitado antes de prometer o horário.', K.s9c3]];
+const CK = [['Cliente e loja', 'Os dados estão corretos?'], ['Cada linha', 'CD ou Loja como o combinado?'], ['Mesmo produto', 'Quantidade total e origem de cada unidade?'],
+  ['Colchões e bases', 'Ficaram no CD?'], ['Valores', 'Desconto por item, total, Pix e cartão?'], ['Recebimento', 'Retirada ou entrega de cada parte combinada?']];
 const DarkTexts = ({ t }) => <>
   <At y={478}><DWords t={t} t0={1.5} t1={4.35} text="TREINAMENTO DE VENDAS" size={24} color={C.coral} ls=".24em" /></At>
-  <At y={522}><DWords t={t} t0={1.7} t1={4.35} text="Orçamento sem erro" size={120} /></At>
-  <At y={690}><DWords t={t} t0={2.4} t1={4.35} text="do pedido à entrega" size={50} color={C.coral} w={600} ls="0" /></At>
+  <At y={522}><DWords t={t} t0={1.7} t1={4.35} text="Um orçamento." size={120} /></At>
+  <At y={690}><DWords t={t} t0={2.4} t1={4.35} text="Cada produto no lugar certo." size={50} color={C.coral} w={600} ls="0" /></At>
   {CH.map((c, i) => <div key={i}>
     <At y={548}><DWords t={t} t0={c.a + .45} t1={c.b - .75} text={c.eye.toUpperCase()} size={24} color={C.coral} ls=".24em" /></At>
     <At y={592}><DWords t={t} t0={c.a + .6} t1={c.b - .75} text={c.title} size={104} /></At></div>)}
-  <At y={300}><DWords t={t} t0={WEND + .7} t1={K.s9big - .3} text="ENCERRAMENTO" size={22} color={C.coral} ls=".24em" /></At>
-  <At y={338}><DWords t={t} t0={WEND + .85} t1={K.s9big - .3} text="Três perguntas antes de enviar" size={68} /></At>
-  <div style={{ position: 'absolute', left: 170, top: 480, width: 1580, display: 'flex', gap: 40 }}>{Q.map(([q, a, t0], i) => {
-    const k = eo5(pr(t, t0 - .15, .7)), ko = ei(pr(t, K.s9big - .65, .4)); if (k <= 0 || ko >= 1) return <div key={i} style={{ width: 500 }} />;
-    return <div key={i} style={{ width: 500, height: 236, boxSizing: 'border-box', padding: '28px 30px', borderRadius: 28, background: 'rgba(255,255,255,.075)', border: '1.5px solid rgba(255,255,255,.16)', boxShadow: '0 30px 60px rgba(0,0,0,.25)', opacity: k * (1 - ko), transform: `translateY(${(1 - k) * 40 - ko * 20}px) scale(${1 + .05 * ko})`, filter: ko > .01 ? `blur(${ko * 10}px)` : 'none' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}><span style={{ width: 52, height: 52, borderRadius: 26, background: C.coral, display: 'flex', alignItems: 'center', justifyContent: 'center', ...F(26, 700), color: '#fff', flex: 'none' }}>{i + 1}</span>
-        <span style={{ ...F(32, 700), color: '#fff', lineHeight: 1.1 }}>{q}</span></div>
-      <div style={{ ...F(22, 600), color: '#C9D3E6', marginTop: 20, lineHeight: 1.35 }}>{a}</div></div>; })}</div>
-  <At y={430}><DWords t={t} t0={K.s9big - .1} t1={TEND} text="Produto da loja, loja certa." size={92} /></At>
-  <At y={556}><DWords t={t} t0={K.s9big2 - .1} t1={TEND} text="Colchão e base, CD." size={92} color={C.coral} /></At>
-  <At y={720}><DWords t={t} t0={K.s9fim} t1={TEND} text="Assim, o cliente entende a compra e a operação segue organizada." size={34} color={C.blueL} w={600} ls="0" /></At>
+  <At y={286}><DWords t={t} t0={WEND + .7} t1={K.s12cada - .5} text="ENCERRAMENTO" size={22} color={C.coral} ls=".24em" /></At>
+  <At y={322}><DWords t={t} t0={WEND + .85} t1={K.s12cada - .5} text="Checklist antes de enviar" size={64} /></At>
+  <div style={{ position: 'absolute', left: 170, top: 440, width: 1580, display: 'flex', flexWrap: 'wrap', columnGap: 40, rowGap: 30 }}>{CK.map(([q, a], i) => {
+    const k = eo5(pr(t, WEND + 1.3 + i * .45, .7)), ko = ei(pr(t, K.s12cada - .9, .4)); if (k <= 0 || ko >= 1) return <div key={i} style={{ width: 500, height: 180 }} />;
+    return <div key={i} style={{ width: 500, height: 180, boxSizing: 'border-box', padding: '26px 28px', borderRadius: 26, background: 'rgba(255,255,255,.075)', border: '1.5px solid rgba(255,255,255,.16)', boxShadow: '0 30px 60px rgba(0,0,0,.25)', opacity: k * (1 - ko), transform: `translateY(${(1 - k) * 40 - ko * 20}px) scale(${1 + .05 * ko})`, filter: ko > .01 ? `blur(${ko * 10}px)` : 'none' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}><span style={{ width: 46, height: 46, borderRadius: 23, background: C.coral, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', transform: `scale(${backO(pr(t, WEND + 1.5 + i * .45, .5))})` }}><svg width="22" height="22" viewBox="0 0 14 14"><path d="M3.2 7.3l2.4 2.4 5.2-5.3" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
+        <span style={{ ...F(30, 700), color: '#fff', lineHeight: 1.1 }}>{q}</span></div>
+      <div style={{ ...F(22, 600), color: '#C9D3E6', marginTop: 18, lineHeight: 1.35 }}>{a}</div></div>; })}</div>
+  <At y={430}><DWords t={t} t0={K.s12cada - .1} t1={TEND} text="Cada produto na origem certa." size={88} /></At>
+  <At y={556}><DWords t={t} t0={K.s12um - .1} t1={TEND} text="Um orçamento. Um pagamento." size={88} color={C.coral} /></At>
+  <At y={720}><DWords t={t} t0={K.s12conf} t1={TEND} text="Confira as duas partes e acompanhe a conclusão." size={34} color={C.blueL} w={600} ls="0" /></At>
 </>;
 // ícone 3D branco acetinado e caixas de entrega da abertura
 function Env() { const { gl, scene } = useThree(); useMemo(() => { const pm = new THREE.PMREMGenerator(gl); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = .55; }, [gl, scene]); return null; }

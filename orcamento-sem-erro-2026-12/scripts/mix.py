@@ -1,4 +1,4 @@
-"""Mix do "Orçamento sem erro": locução nas marcas do filme, trilha abaixada sob a voz (cerca de 18 dB), efeitos de interface nas ações; −14 LUFS.
+"""Mix do "Um orçamento. Cada produto no lugar certo.": locução nas marcas do filme, trilha abaixada sob a voz (cerca de 18 dB), efeitos de interface nas ações; −14 LUFS.
 Uso: python3 scripts/mix.py -> public/mix.wav"""
 import json, subprocess
 TM = json.load(open('src/timing.json')); LS = TM['LS']; CH = TM['CH']; WEND = TM['WEND']; TEND = TM['TEND']; D = TM['D']
@@ -8,22 +8,22 @@ def cue(k, ph, n=1, end=False):
     i = -1
     for _ in range(n): i = VO[k]['text'].index(ph, i + 1)
     return LS[k] + (VO[k]['character_end_times_seconds'][i + len(ph) - 1] if end else VO[k]['character_start_times_seconds'][i])
-s1open = cue('s1', 'abra Novo Orçamento'); s1click = cue('s1', 'atendimento certo', 1, True); s2click = cue('s2', 'Envio pelo CD', 1, True)
-s3click = cue('s3', 'Envio pela Loja', 1, True); s4add = cue('s4', 'adicione os produtos'); T_PROD = s4add + .35 + 24 / 22 + .2
-s5dois = cue('s5', 'faça dois orçamentos')
-CKT = [LS['s7'] + .7, cue('s7', 'Confirme o endereço') + .2, cue('s7', 'escolha um transporte') + .2, cue('s7', 'Só prometa o horário') + .3, cue('s7', 'acompanhe o recebimento') + .2]
-TYPE = [(s4add + .35, 24 / 22)]
+s1prim = cue('s1', 'Primeiro'); s1open = s1prim - .58; s1click = cue('s1', 'escolha o cliente', 1, True)
+s2add = cue('s2', 'Adicione os produtos'); T_P1 = s2add + .25 + 24 / 22 + .25; T_C = T_P1 + .45; T_P2 = T_C + 4 / 8 + .25
+s3click = cue('s3', 'sai da loja'); s5plus = cue('s5', 'Coloque quantidade dois', 1, True); s5sepc = cue('s5', 'clique em Separar 1 para o CD', 1, True)
+TYPE = [(s2add + .25, 24 / 22), (T_C, 4 / 8)]
 SFX = [('reveal', .25, -12), ('sparkle', 1.9, -18), ('whoosh', 3.6, -16)]
 for c in CH: b = c['b']; SFX += [('whoosh', b - .95, -13), ('soft_hit', b - .5, -12), ('reveal', b - .45, -19)]
-for w in [CH[1]['a'] - .1, CH[2]['a'] - .1, WEND]: SFX += [('whoosh', w - .2, -13), ('soft_hit', w + .45, -17)]
-for t in [s1open + .28, s1click, s2click, s3click, s4add + .18]: SFX.append(('click', t - .02, -9))
-SFX += [('open', s1open + .35, -14), ('whoosh', s1click + .25, -15), ('open', LS['s7'] + .1, -15),
-        ('pop', T_PROD, -12), ('pop', LS['s5'] - .3, -12), ('soft_hit', LS['s5'] + .8, -16), ('pop', LS['s6'] + .15, -11),
-        ('pop', s5dois + .2, -13), ('pop', s5dois + .45, -15)]
-for t in CKT: SFX.append(('pop', t, -17))
-SFX.append(('pop', cue('s8', 'Nota emitida não'), -14))
-for ph in ['escolha a origem', 'separe os orçamentos', 'combine a entrega']: SFX.append(('pop', cue('s9', ph) - .15, -14))
-SFX += [('soft_hit', cue('s9', 'Produto da loja') - .1, -14), ('soft_hit', cue('s9', 'Colchão e base') - .1, -13),
+for w in [c['a'] - .1 for c in CH[1:]] + [WEND]: SFX += [('whoosh', w - .2, -13), ('soft_hit', w + .45, -17)]
+for t in [s1open + .28, s1click - .02, s2add, s3click - .02, s5plus - .02, s5sepc - .02]: SFX.append(('click', t - .02, -9))
+SFX += [('open', s1open + .35, -14), ('whoosh', s1click + .25, -15), ('whoosh', LS['s11'] - .45, -15),
+        ('pop', T_P1, -12), ('pop', T_P2, -12), ('soft_hit', T_P2 + .35, -19), ('pop', s3click + .7, -14), ('pop', s5sepc + .2, -11)]
+for ph in ['a parte da loja processada', 'a parte do CD pendente', 'A nota da loja']: SFX.append(('pop', cue('s10', ph), -15))
+SFX += [('open', cue('s10', 'Na Olist') - .2, -16), ('pop', cue('s10', 'Confira Shopify') + 1.2, -15)]
+SFX += [('pop', LS['s11'] + .4, -15), ('pop', cue('s11', 'solicitar Lalamuvi') - .2, -14)]
+for ph in ['Confirme endereço', 'disponibilidade', 'prazo']: SFX.append(('pop', cue('s11', ph) + .15, -16))
+for i in range(6): SFX.append(('pop', WEND + 1.3 + i * .45, -17))
+SFX += [('soft_hit', cue('s12', 'cada produto') - .1, -14), ('soft_hit', cue('s12', 'um orçamento') - .1, -13),
         ('soft_hit', TEND + .5, -10), ('sparkle', TEND + .8, -14)]
 SFX = [s for s in SFX if s[2] > -90]
 # trilha: −6 dB nos respiros, −24 dB sob a voz (rampas suaves)

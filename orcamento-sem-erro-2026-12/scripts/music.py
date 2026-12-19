@@ -1,16 +1,20 @@
-"""Trilha do Orçamento sem erro (ElevenLabs Music), seções no tempo do roteiro. Uso: python3 scripts/music.py audio/music.mp3 [seed]"""
+"""Trilha do treinamento de orçamento por produto (ElevenLabs Music), seções no tempo do roteiro. Uso: python3 scripts/music.py audio/music.mp3 [seed]"""
 import json, os, sys, urllib.request
 G = ['premium modern tech product film music, minimal and elegant', 'soft felt piano, warm synth pads, delicate plucks, subtle pulse', 'instrumental', 'calm, confident, clear, optimistic', '92 bpm']
 N = ['vocals', 'choir', 'singing', 'lyrics', 'guitar solo', 'dubstep', 'cheesy', 'distortion', 'aggressive', 'EDM', 'loud drums']
 import json as _j
 _T = _j.load(open('src/timing.json')); _C = _T['CH']
-B = [0, _C[0]['b'], _C[1]['a'] - .3, _C[1]['a'] + 2.7, _C[2]['a'] - .3, _C[2]['a'] + 2.7, _T['WEND'], round(_T['D'] + .6, 1)]
+_L = _T['LS']
+B = [0, _C[0]['b'], _C[1]['a'] - .3, _C[1]['a'] + 2.7, _C[2]['a'] - .3, _C[2]['a'] + 2.7, _C[3]['a'] - .3, _C[3]['a'] + 2.7, _T['WEND'], _L['s12'] - .2, round(_T['D'] + .6, 1)]
 S = [('Intro', ['shimmering airy intro, single piano notes, soft swell into a gentle lift at the end'], ['drums']),
      ('Part one', ['light steady pulse with soft plucks and warm pads, focused and calm'], ['big drums']),
      ('Lift', ['short airy transition swell'], ['drums']),
      ('Part two', ['same groove, slightly fuller, soft kick and plucks, clear and positive'], ['big drums']),
      ('Lift 2', ['short airy transition swell'], ['drums']),
      ('Part three', ['steady pulse, warm and confident, a bit more movement'], ['big drums']),
+     ('Lift 3', ['short airy transition swell'], ['drums']),
+     ('Part four', ['steady pulse, calm and reassuring, gentle forward motion'], ['big drums']),
+     ('Recap', ['open reflective pads with soft piano motif, gradually building anticipation'], ['drums']),
      ('Outro', ['warm uplifting resolution, gentle build then final sustained chord that rings out'], ['abrupt ending'])]
 ms = [round((B[i + 1] - B[i]) * 1000) for i in range(len(S))]
 plan = {'positive_global_styles': G, 'negative_global_styles': N,
