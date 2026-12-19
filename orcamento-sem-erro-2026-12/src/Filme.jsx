@@ -23,7 +23,7 @@ export const K = {
   s4add: cue('s4', 'adicione os produtos'), s4mod: cue('s4', 'o modelo'), s4var: cue('s4', 'a variação'), s4qtd: cue('s4', 'a quantidade'), s4pre: cue('s4', 'o preço'), s4orig: cue('s4', 'A escolha da origem'),
   s5bloq: cue('s5', 'o sistema bloqueia'), s5out: cue('s5', 'Se outros produtos'), s5dois: cue('s5', 'faça dois orçamentos'), s5prim: cue('s5', 'No primeiro'), s5seg: cue('s5', 'No segundo'), s5links: cue('s5', 'dois links'),
   s6nao: cue('s6', 'O aviso não impede'), s6transf: cue('s6', 'uma transferência'), s6prom: cue('s6', 'não prometa'), s6regra: cue('s6', 'Isso não muda'),
-  s7lala: cue('s7', 'solicitar Lalamove'), s7end: cue('s7', 'Confirme o endereço'), s7comb: cue('s7', 'combine a entrega'), s7transp: cue('s7', 'escolha um transporte'), s7acomp: cue('s7', 'acompanhe o recebimento'),
+  s7lala: cue('s7', 'solicitar Lalamuvi'), s7end: cue('s7', 'Confirme o endereço'), s7comb: cue('s7', 'combine a entrega'), s7transp: cue('s7', 'escolha um transporte'), s7acomp: cue('s7', 'acompanhe o recebimento'),
   s7rap: cue('s7', 'receber mais rápido'), s7cust: cue('s7', 'reduzir etapas'), s7hora: cue('s7', 'Só prometa o horário'),
   s8cli: cue('s8', 'cliente,'), s8loja: cue('s8', 'loja de saída'), s8prod: cue('s8', 'produtos,'), s8qtd: cue('s8', 'quantidades'), s8val: cue('s8', 'valores'), s8cond: cue('s8', 'condição de entrega'),
   s8salvar: cue('s8', 'use Salvar e enviar'), s8dois: cue('s8', 'Se você fez dois'), s8apos: cue('s8', 'Após o pagamento'), s8shop: cue('s8', 'Shopify processado'), s8nota: cue('s8', 'nota emitida'), s8est: cue('s8', 'estoque baixado'), s8naosig: cue('s8', 'Nota emitida não'),
@@ -65,27 +65,27 @@ function worldAt(t) { let base = 'dark';
   return { base }; }
 
 // ---------- estado da tela do orçamento ----------
-const H = 1060, OY = 208;
+const H = 940, OY = 160, FH = 130;
 const T_PROD = K.s4add + .35 + 24 / 22 + .2;   // fim da digitação: o item entra na lista
 function S(t) {
   const kb = up(t, LS.s5 + .8, .5) * (1 - up(t, LS.s6 - .7, .5));                  // colchão no orçamento: loja bloqueada
   const wcd = clamp(up(t, K.s2click) - up(t, K.s3click) + up(t, LS.s5 + .8) - up(t, LS.s6 - .7));
   const wloja = clamp(up(t, K.s3click) - up(t, LS.s5 + .8) + up(t, LS.s6 - .7));
-  const OH = 268 + 96 * kb;
+  const OH = 250 + 110 * kb;
   const ak = t >= CH[2].a + .6 ? 0 : up(t, LS.s6 + .15, .5);                           // aviso de estoque
-  const AY = OY + OH + 18, ARY = AY + 110 * ak, PY = ARY + 62;
+  const AY = OY + OH + 18, ARY = AY + 110 * ak, PY = ARY + 22;
   return { kb, wcd, wloja, OH, ak, AY, ARY, PY, pk: up(t, T_PROD, .5), fk: up(t, T_PROD + .25, .6) };
 }
-const CK = { x: 800, y: 500, w: 590 };
+const CK = { x: 830, y: 500, w: 600 };
 const R = {
   newbtn: () => [1180, 52, 220, 46], lead: () => [484, 390, 472, 62],
-  cname: () => [324, 110, 330, 68], cloja: () => [1130, 124, 250, 40],
-  origin: s => [260, OY, 1140, s.OH], optcd: () => [284, OY + 84, 534, 76], optloja: () => [842, OY + 84, 534, 76],
-  info: () => [284, OY + 176, 1092, 68], block: () => [284, OY + 176, 1092, 118],
+  cname: () => [244, 22, 440, 72], cloja: () => [776, 22, 250, 66],
+  origin: s => [260, OY, 1140, s.OH], optcd: () => [284, OY + 62, 534, 62], optloja: () => [842, OY + 62, 534, 62],
+  info: () => [276, OY + 134, 600, 54], block: () => [284, OY + 136, 1092, 100],
   search: s => [260, s.PY + 32, 1140, 48], pname: s => [334, s.PY + 110, 300, 30], pvar: s => [334, s.PY + 142, 268, 26],
-  pqty: s => [278, s.PY + 182, 220, 38], pprice: s => [1236, s.PY + 114, 146, 32],
+  pqty: s => [278, s.PY + 182, 262, 38], pprice: s => [1236, s.PY + 114, 146, 32],
   alert: s => [260, s.AY, 1140, 92], alert3: s => [292, s.AY + 62, 760, 22],
-  ftotal: () => [246, H - 96, 176, 82], fpay: () => [436, H - 92, 690, 82], fsend: () => [1262, H - 75, 160, 46],
+  ftotal: () => [241, H - FH + 28, 196, 76], fpay: () => [450, H - FH + 8, 672, 114], fsend: () => [1262, H - FH + 41, 164, 48],
   ...Object.fromEntries([0, 1, 2, 3, 4].map(i => [`ck${i}`, () => [CK.x + 16, CK.y + 84 + i * 60, CK.w - 32, 52]])),
 };
 const RINGS = [
@@ -106,29 +106,29 @@ const CAM = [
   { t: K.s1open - .3, d: 2.2, z: .92, cx: 800, cy: 400, ry: -11, rx: 4 },
   { t: K.s1open + .9, d: 1.0, z: 1.12, cx: 720, cy: 380, ry: -8, rx: 3 },
   { t: K.s1click - .25, d: .9, z: 1.32, cx: 720, cy: 420, ry: -8, rx: 3 },
-  { t: K.s1nome + .3, d: 1.0, z: 1.3, cx: 720, cy: 150, ry: -8, rx: 3 },
-  { t: K.s1loja + .4, d: .8, z: 1.35, cx: 1080, cy: 150, ry: -7, rx: 3 },
-  { t: K.s2conf + .4, d: 1.2, z: 1.15, cx: 830, cy: 340, ry: -8, rx: 3 },
-  { t: K.s2click - .1, d: .9, z: 1.38, cx: 620, cy: 340, ry: -8, rx: 3 },
-  { t: K.s2bloq + .1, d: 1.0, z: 1.25, cx: 1000, cy: 340, ry: -7, rx: 3 },
-  { t: K.s3esc - .2, d: 1.0, z: 1.38, cx: 1060, cy: 340, ry: -7, rx: 3 },
-  { t: K.s3conf + .1, d: 1.0, z: 1.3, cx: 830, cy: 420, ry: -8, rx: 3 },
-  { t: CH[1].b - .2, d: 0, z: 1.1, cx: 830, cy: 640, ry: -9, rx: 3 },
-  { t: K.s4mod + .2, d: .9, z: 1.38, cx: 640, cy: 700, ry: -8, rx: 3 },
-  { t: K.s4pre + .2, d: .8, z: 1.38, cx: 1100, cy: 700, ry: -7, rx: 3 },
-  { t: K.s4orig + .3, d: 1.0, z: 1.0, cx: 830, cy: 480, ry: -8, rx: 3 },
-  { t: LS.s5 + .4, d: 1.0, z: 1.08, cx: 830, cy: 520, ry: -8, rx: 3 },
-  { t: K.s5bloq + .4, d: 1.0, z: 1.12, cx: 930, cy: 380, ry: -8, rx: 3 },
-  { t: K.s5dois + 1.5, d: 1.6, z: 1.0, cx: 830, cy: 470, ry: -8, rx: 3 },
-  { t: LS.s6 + .7, d: 1.0, z: 1.28, cx: 830, cy: 560, ry: -8, rx: 3 },
-  { t: K.s6prom + .2, d: 1.2, z: 1.12, cx: 830, cy: 530, ry: -8, rx: 3 },
-  { t: CH[2].b - .2, d: 0, z: 1.0, cx: 940, cy: 470, ry: -9, rx: 3 },
+  { t: K.s1nome + .3, d: 1.0, z: 1.3, cx: 700, cy: 80, ry: -8, rx: 3 },
+  { t: K.s1loja + .4, d: .8, z: 1.3, cx: 1000, cy: 80, ry: -7, rx: 3 },
+  { t: K.s2conf + .4, d: 1.2, z: 1.15, cx: 830, cy: 270, ry: -8, rx: 3 },
+  { t: K.s2click - .1, d: .9, z: 1.38, cx: 620, cy: 265, ry: -8, rx: 3 },
+  { t: K.s2bloq + .1, d: 1.0, z: 1.25, cx: 1000, cy: 265, ry: -7, rx: 3 },
+  { t: K.s3esc - .2, d: 1.0, z: 1.38, cx: 1060, cy: 265, ry: -7, rx: 3 },
+  { t: K.s3conf + .1, d: 1.0, z: 1.25, cx: 540, cy: 320, ry: -8, rx: 3 },
+  { t: CH[1].b - .2, d: 0, z: 1.1, cx: 830, cy: 520, ry: -9, rx: 3 },
+  { t: K.s4mod + .2, d: .9, z: 1.38, cx: 640, cy: 580, ry: -8, rx: 3 },
+  { t: K.s4pre + .2, d: .8, z: 1.38, cx: 1100, cy: 580, ry: -7, rx: 3 },
+  { t: K.s4orig + .3, d: 1.0, z: 1.0, cx: 830, cy: 400, ry: -8, rx: 3 },
+  { t: LS.s5 + .4, d: 1.0, z: 1.08, cx: 830, cy: 420, ry: -8, rx: 3 },
+  { t: K.s5bloq + .4, d: 1.0, z: 1.12, cx: 930, cy: 290, ry: -8, rx: 3 },
+  { t: K.s5dois + 1.5, d: 1.6, z: 1.0, cx: 830, cy: 390, ry: -8, rx: 3 },
+  { t: LS.s6 + .7, d: 1.0, z: 1.28, cx: 830, cy: 470, ry: -8, rx: 3 },
+  { t: K.s6prom + .2, d: 1.2, z: 1.12, cx: 830, cy: 450, ry: -8, rx: 3 },
+  { t: CH[2].b - .2, d: 0, z: 1.0, cx: 940, cy: 420, ry: -9, rx: 3 },
   { t: K.s7lala + .2, d: 1.0, z: 1.12, cx: 1060, cy: 640, ry: -8, rx: 3 },
   { t: K.s7transp, d: 1.0, z: 1.22, cx: 1080, cy: 720, ry: -7, rx: 3 },
-  { t: LS.s8 + .2, d: 1.3, z: .74, cx: 830, cy: 560, ry: -8, rx: 3 },
-  { t: K.s8salvar + .1, d: 1.0, z: 1.38, cx: 1220, cy: 990, ry: -7, rx: 3 },
-  { t: K.s8dois + .4, d: 1.0, z: 1.12, cx: 900, cy: 980, ry: -7, rx: 3 },
-  { t: K.s8apos + .6, d: 1.4, z: .9, cx: 900, cy: 760, ry: -8, rx: 3 },
+  { t: LS.s8 + .2, d: 1.3, z: .8, cx: 830, cy: 470, ry: -8, rx: 3 },
+  { t: K.s8salvar + .1, d: 1.0, z: 1.38, cx: 1200, cy: 875, ry: -7, rx: 3 },
+  { t: K.s8dois + .4, d: 1.0, z: 1.12, cx: 860, cy: 870, ry: -7, rx: 3 },
+  { t: K.s8apos + .6, d: 1.4, z: .86, cx: 830, cy: 470, ry: -8, rx: 3 },
 ];
 function camAt(t) { let v = { ...CAM[0] };
   for (const k of CAM.slice(1)) { const p = eio(pr(t, k.t - k.d, k.d)); if (p <= 0) break; for (const f of ['z', 'cx', 'cy', 'ry', 'rx']) v[f] = lerp(v[f], k[f], p); }
@@ -138,10 +138,10 @@ const WHIPS = [K.s1click + .25];
 // cursor: trechos com pontos [tempo, x, y] e cliques
 const CUR = [
   { a: K.s1open - 1.1, b: K.s1click + .7, pts: [[K.s1open - 1.1, 1000, 330], [K.s1open + .22, 1290, 75], [K.s1click - .08, 720, 421]], clicks: [K.s1open + .28, K.s1click - .02] },
-  { a: K.s2marq - .9, b: K.s2click + .8, pts: [[K.s2marq - .9, 760, 520], [K.s2click - .08, 430, OY + 120]], clicks: [K.s2click - .02] },
-  { a: K.s3esc - .8, b: K.s3click + .8, pts: [[K.s3esc - .8, 560, 470], [K.s3click - .08, 1000, OY + 120]], clicks: [K.s3click - .02] },
-  { a: K.s4add - .7, b: K.s4add + .9, pts: [[K.s4add - .7, 900, 520], [K.s4add + .12, 560, 616]], clicks: [K.s4add + .18] },
-  { a: K.s8salvar - 1.0, b: K.s8dois + .4, pts: [[K.s8salvar - 1.0, 1000, 880], [K.s8salvar + .1, 1330, H - 48]], clicks: [] },
+  { a: K.s2marq - .9, b: K.s2click + .8, pts: [[K.s2marq - .9, 760, 520], [K.s2click - .08, 430, OY + 95]], clicks: [K.s2click - .02] },
+  { a: K.s3esc - .8, b: K.s3click + .8, pts: [[K.s3esc - .8, 560, 470], [K.s3click - .08, 1000, OY + 95]], clicks: [K.s3click - .02] },
+  { a: K.s4add - .7, b: K.s4add + .9, pts: [[K.s4add - .7, 900, 520], [K.s4add + .12, 560, 494]], clicks: [K.s4add + .18] },
+  { a: K.s8salvar - 1.0, b: K.s8dois + .4, pts: [[K.s8salvar - 1.0, 1000, 880], [K.s8salvar + .1, 1330, H - FH + 68]], clicks: [] },
 ];
 const TYPE = { prod: [K.s4add + .35, 'Travesseiro Zissou Cloud', 22] };
 const typed = (t, key) => { const [t0, s, cps] = TYPE[key]; return t < t0 ? '' : s.slice(0, Math.floor((t - t0) * cps) + 1); };
@@ -170,6 +170,9 @@ const I = {
   lock: 'M5 9h10v8H5z M7 9V6.5a3 3 0 0 1 6 0V9',
   bed: 'M2.5 15V5 M2.5 11h15v4 M17.5 11V9a2 2 0 0 0-2-2H9v4 M5.5 9.2a1.2 1.2 0 1 0 0-.01',
   spark: 'M10 3l1.4 4.1L15.5 8.5l-4.1 1.4L10 14l-1.4-4.1L4.5 8.5l4.1-1.4z M15.5 13.5l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z',
+  phone: 'M4.5 3h3l1.2 3.4-1.8 1.2a9 9 0 0 0 4.5 4.5l1.2-1.8L16 11.5v3a1.5 1.5 0 0 1-1.5 1.5A12.5 12.5 0 0 1 3 4.5 1.5 1.5 0 0 1 4.5 3z',
+  mail: 'M2.5 5h15v10h-15z M2.5 5.5l7.5 5.5 7.5-5.5',
+  pen: 'M12.5 4l3.5 3.5L7.5 16H4v-3.5z M11 5.5l3.5 3.5',
   info: 'M10 2.8a7.2 7.2 0 1 0 0 14.4a7.2 7.2 0 1 0 0-14.4 M10 9v4.5 M10 6.4v.1',
 };
 let ICON_PATH = null;
@@ -201,96 +204,101 @@ const LeadModal = ({ t, k }) => <div style={{ position: 'absolute', left: 460, t
     return <Abs key={n} x={24} y={280 + i * 72} w={472} h={62} style={{ borderRadius: 14, border: `1px solid ${ui.line}`, background: i === 0 && t > K.s1esc ? '#F7F8FA' : '#fff', transform: `scale(${1 - .02 * press})` }}>
       <Abs x={12} y={11} w={40} h={40} style={{ borderRadius: 20, background: '#ECEEF1', display: 'flex', alignItems: 'center', justifyContent: 'center', ...F(12.5, 700), color: ui.sub }}>{ini}</Abs>
       <Abs x={64} y={10} w={260} style={{ ...F(15.5, 700), color: ui.text }}>{n}</Abs>
-      <Abs x={64} y={35} w={260} style={{ ...F(12, 600), color: ui.muted }}>{d}&nbsp;&nbsp;·&nbsp;&nbsp;{ph}</Abs>
+      <Abs x={64} y={35} w={260} style={{ ...F(12, 600), color: ui.muted }}>{d}&nbsp;&nbsp;&nbsp;&nbsp;{ph}</Abs>
       <Abs x={300} y={20} w={118} style={{ display: 'flex', justifyContent: 'flex-end' }}><span style={{ ...F(11.5, 600), color: fg, background: bg, border: `1px solid ${bd}`, borderRadius: 20, padding: '3px 9px' }}>{st}</span></Abs>
       <Abs x={426} y={15} w={32} h={32} style={{ borderRadius: 16, background: '#EEF0F3', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Ico d={I.spark} s={16} /></Abs>
     </Abs>; })}
 </div>;
 // opção "De onde sai o produto?"
-const Opt = ({ x, y, icon, title, desc, sel, dis, brick }) => <Abs x={x} y={y} w={534} h={76} style={{ borderRadius: 14, background: brick > 0 ? `rgba(251,237,234,${brick})` : sel > 0 ? `rgba(240,241,243,${sel})` : '#fff', border: `${1.5 + sel}px solid ${brick > .5 ? ui.brick : sel > .5 ? ui.black : '#D6D9DE'}`, opacity: 1 - .5 * dis, boxSizing: 'border-box' }}>
-  <Abs x={18} y={17} w={22}><Ico d={icon} c={dis > .5 ? '#9AA0A8' : ui.text} /></Abs>
-  <Abs x={52} y={15} w={420} style={{ ...F(15.5, 700), color: dis > .5 ? '#8A9099' : ui.text }}>{title}</Abs>
-  <Abs x={52} y={41} w={440} style={{ ...F(13, 600), color: ui.muted, opacity: 1 - dis }}>{desc}</Abs>
-  <Abs x={488} y={25} w={24} h={24} style={{ borderRadius: 12, border: `1.5px solid ${sel > .5 ? 'transparent' : '#B9BEC6'}`, boxSizing: 'border-box' }} />
-  {sel > 0 && <Abs x={488} y={25} w={24} h={24} style={{ borderRadius: 12, background: brick > .5 ? ui.brick : ui.black, transform: `scale(${backO(sel)})`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+const BR = { bg: '#F7EFEC', bd: '#C99787', ck: '#9C543D', ic: '#A8634F' };
+const Opt = ({ x, y, icon, title, sel, dis }) => <Abs x={x} y={y} w={534} h={62} style={{ borderRadius: 14, background: dis > .5 ? '#FAFAFB' : sel > 0 ? `rgba(247,239,236,${sel})` : '#fff', border: `1.5px solid ${dis > .5 ? '#E8EAED' : sel > .5 ? BR.bd : '#D9DCE1'}`, boxSizing: 'border-box' }}>
+  <Abs x={20} y={19} w={22}><Ico d={icon} c={dis > .5 ? '#A4A9B0' : sel > .5 ? BR.ic : ui.text} /></Abs>
+  <Abs x={56} y={18} w={420} style={{ ...F(16.5, 700), color: dis > .5 ? '#9AA0A8' : ui.text }}>{title}</Abs>
+  <Abs x={490} y={19} w={24} h={24} style={{ borderRadius: 12, border: `1.5px solid ${sel > .5 ? 'transparent' : dis > .5 ? '#D2D5DA' : '#A9AEB6'}`, boxSizing: 'border-box' }} />
+  {sel > 0 && <Abs x={490} y={19} w={24} h={24} style={{ borderRadius: 12, background: BR.ck, transform: `scale(${backO(sel)})`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
     <svg width="14" height="14" viewBox="0 0 14 14"><path d="M3.2 7.3l2.4 2.4 5.2-5.3" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></Abs>}
-  {dis > 0 && <Abs x={448} y={26} w={22} style={{ opacity: dis }}><Ico d={I.lock} s={20} c="#9AA0A8" /></Abs>}
 </Abs>;
-const InfoLine = ({ b, s, o }) => <div style={{ position: 'absolute', left: 18, top: 13, right: 18, opacity: o }}><div style={{ ...F(14, 700), color: ui.text }}>{b}</div><div style={{ ...F(13, 600), color: ui.sub, marginTop: 5, lineHeight: 1.4 }}>{s}</div></div>;
-const Origin = ({ s }) => { const ih = 68 + 50 * s.kb;
+const InfoLine = ({ b, s, o, y = 0 }) => <div style={{ position: 'absolute', left: 24, top: y, right: 24, opacity: o }}><div style={{ ...F(16, 700), color: ui.text }}>{b}</div><div style={{ ...F(15, 500), color: ui.sub, marginTop: 6 }}>{s}</div></div>;
+const Origin = ({ s }) => { const by = 136 + 110 * s.kb;
   return <Abs x={260} y={OY} w={1140} h={s.OH} style={{ borderRadius: 18, background: '#fff', border: `1px solid ${ui.line}`, overflow: 'hidden' }}>
-    <Abs x={24} y={22} w={600} style={{ ...F(17, 700), color: ui.text }}>De onde sai o produto?</Abs>
-    <Abs x={24} y={48} w={600} style={{ ...F(13.5, 600), color: ui.muted }}>Confira a origem antes de adicionar os produtos.</Abs>
-    <Opt x={24} y={84} icon={I.truck} title="Envio pelo CD" desc="O centro de distribuição entrega no endereço do cliente." sel={s.wcd} brick={s.kb} dis={0} />
-    <Opt x={582} y={84} icon={I.store} title="Retirada na Loja ou Envio pela Loja" desc="O cliente leva na loja ou a loja faz o envio." sel={s.wloja} dis={s.kb} />
-    <Abs x={24} y={176} w={1092} h={ih} style={{ borderRadius: 12, background: s.kb > .5 ? '#F1F2F4' : ui.soft, border: `1px solid ${s.kb > .5 ? '#DADDE2' : 'transparent'}`, opacity: Math.max(s.wcd, s.wloja), overflow: 'hidden' }}>
-      <InfoLine o={s.wcd * (1 - s.kb)} b="Origem selecionada: Centro de distribuição" s="O pedido segue o fluxo normal de envio pelo CD. Esta opção não usa o estoque da loja." />
-      <InfoLine o={s.wloja} b="Loja de saída: Itaim Bibi" s="Após o pagamento, a nota será emitida por essa loja e a baixa do estoque será conferida nela. Confira se é a loja que vai entregar o produto." />
-      <InfoLine o={s.kb} b="Colchões e bases precisam de Envio pelo CD" s="Este orçamento tem colchão ou base e não pode usar Retirada na Loja ou Envio pela Loja. Para entregar outros produtos pela loja, divida em dois orçamentos: colchões e bases com Envio pelo CD, demais produtos com saída pela loja." />
+    <Abs x={24} y={22} w={600} style={{ ...F(19, 700), color: ui.text }}>De onde sai o produto?</Abs>
+    <Opt x={24} y={62} icon={I.truck} title="Envio pelo CD" sel={s.wcd} dis={0} />
+    <Opt x={582} y={62} icon={I.store} title="Retirada na Loja ou Envio pela Loja" sel={s.wloja} dis={s.kb} />
+    <Abs x={24} y={136} w={1092} h={98} style={{ borderRadius: 12, background: '#F3F4F6', border: '1px solid #D5D8DE', opacity: s.kb, padding: '14px 18px', boxSizing: 'border-box' }}>
+      <div style={{ ...F(16, 700), color: ui.text }}>Colchões e bases precisam de Envio pelo CD</div>
+      <div style={{ ...F(14.5, 500), color: ui.sub, marginTop: 6, lineHeight: 1.4 }}>Este orçamento tem colchão ou base e não pode usar Retirada na Loja ou Envio pela Loja. Para entregar outros produtos pela loja, divida em dois orçamentos: colchões e bases com Envio pelo CD, demais produtos com saída pela loja.</div>
     </Abs>
-    <div style={{ position: 'absolute', left: 24, top: 306, opacity: s.kb }}><div style={{ ...F(14, 700), color: ui.text }}>Origem selecionada: Centro de distribuição</div><div style={{ ...F(13, 600), color: ui.sub, marginTop: 5 }}>O produto sai do CD, sem usar o estoque da loja.</div></div>
+    <InfoLine y={by} o={s.wcd} b="Origem selecionada: Centro de distribuição" s="O produto sai do CD, sem usar o estoque da loja." />
+    <InfoLine y={by} o={s.wloja} b="Loja de saída: Itaim Bibi" s="Produto, nota fiscal e baixa de estoque pela loja Itaim Bibi." />
+    <Abs x={24} y={by + 72} w={400} style={{ ...F(14.5, 500), color: ui.sub, display: 'flex', alignItems: 'center', gap: 8, opacity: Math.max(s.wcd, s.wloja) }}><span style={{ fontSize: 11, color: ui.text }}>▶</span>Saiba mais sobre a origem</Abs>
   </Abs>; };
-const Alert = ({ s }) => s.ak <= 0 ? null : <Abs x={260} y={s.AY} w={1140} h={92} style={{ borderRadius: 14, background: ui.amberL, border: '1.5px solid #F2D27A', opacity: s.ak, transform: `translateY(${(1 - s.ak) * -10}px)` }}>
+const Alert = ({ s }) => s.ak <= 0 ? null : <Abs x={260} y={s.AY} w={1140} h={92} style={{ borderRadius: 14, background: '#FFFBEB', border: '1.5px solid #F0D98C', opacity: s.ak, transform: `translateY(${(1 - s.ak) * -10}px)` }}>
   <Abs x={18} y={14} w={22}><Ico d={I.warn} s={18} c="#8A5A0E" /></Abs>
-  <Abs x={46} y={14} w={1060} style={{ ...F(14, 600), color: '#7A5210' }}>Você selecionou <b style={{ fontWeight: 700 }}>Retirada na Loja ou Envio pela Loja</b>, mas há itens <b style={{ fontWeight: 700 }}>sem estoque confirmado</b> na loja <b style={{ fontWeight: 700 }}>Itaim Bibi</b>.</Abs>
+  <Abs x={46} y={14} w={1060} style={{ ...F(14.5, 700), color: '#7A4A12' }}>Você selecionou Retirada na Loja ou Envio pela Loja, mas há itens sem estoque confirmado na loja Itaim Bibi.</Abs>
   <Abs x={46} y={40} w={1060} style={{ ...F(13, 600), color: '#8A6A2E' }}><b style={{ fontWeight: 700, color: '#7A5210' }}>Travesseiro Zissou Cloud Padrão (T120):</b> Não foi possível confirmar o estoque nesta loja.</Abs>
   <Abs x={46} y={64} w={1060} style={{ ...F(12.5, 600), color: '#9A7A3E' }}>É só um aviso. O cliente pode pagar normalmente e você pode pedir a transferência de outra unidade.</Abs>
 </Abs>;
 const Products = ({ t, s }) => { const q = typed(t, 'prod'), on = typing(t, 'prod') && s.pk < .5;
   return <>
-    <Abs x={260} y={s.ARY} w={1140} h={44} style={{ borderRadius: 12, border: '1.5px dashed #C9CDD3', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, ...F(14, 600), color: ui.sub }}><Ico d={I.user} s={18} c={ui.sub} />Adicionar arquiteto(a)</Abs>
     <Abs x={260} y={s.PY} w={1140} h={24} style={{ display: 'flex', alignItems: 'center', gap: 10, ...F(16, 700), color: ui.text }}><Ico d={I.box} s={18} />Produtos<div style={{ flex: 1, height: 1, background: ui.line, marginLeft: 10 }} /></Abs>
     <Abs x={260} y={s.PY + 32} w={1140} h={48} style={{ borderRadius: 12, border: `1.5px solid ${on ? ui.black : ui.line}`, background: '#fff', display: 'flex', alignItems: 'center', padding: '0 14px', boxSizing: 'border-box', gap: 10, ...F(15, 600), color: on || (q && s.pk < .5) ? ui.text : '#9AA0A8' }}>
       <Ico d={I.search} s={18} c={ui.sub} />{s.pk < .5 && q ? <>{q}{on && <Caret t={t} />}</> : 'Buscar produto ou digite a SKU...'}</Abs>
     {s.pk > 0 && <Abs x={260} y={s.PY + 96} w={1140} h={132} style={{ borderRadius: 18, border: `1.5px solid #D6D9DE`, background: '#fff', opacity: s.pk, transform: `translateY(${(1 - s.pk) * 16}px)` }}>
       <Abs x={18} y={18} w={48} h={48} style={{ borderRadius: 12, background: '#EEF0F3', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Ico d={I.box} /></Abs>
-      <Abs x={80} y={16} w={600} style={{ ...F(18, 600), color: ui.text }}>Travesseiro Zissou Cloud</Abs>
+      <Abs x={80} y={16} w={600} style={{ ...F(18, 500), color: ui.text }}>Travesseiro Zissou Cloud</Abs>
       <Abs x={80} y={46} w={600} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <span style={{ ...F(12, 700), color: ui.text, border: `1.5px solid ${ui.text}`, borderRadius: 20, padding: '2px 9px' }}>Padrão</span>
-        <span style={{ ...F(12, 600), color: ui.sub, border: `1px solid ${ui.line}`, borderRadius: 20, padding: '2px 9px' }}>+ Cômodo ⌄</span>
+        <span style={{ ...F(12, 500), color: ui.sub, border: '1px dashed #C3C7CE', borderRadius: 6, padding: '2px 9px' }}>+ Cômodo ⌄</span>
         <span style={{ ...F(12, 600), color: ui.muted }}>SKU: T120</span></Abs>
       <Abs x={980} y={22} w={140} style={{ ...F(18, 700), color: ui.text, textAlign: 'right' }}>R$ 590,00</Abs>
       <div style={{ position: 'absolute', left: 18, right: 18, top: 80, borderTop: '1.5px dashed #DADDE2' }} />
-      <Abs x={18} y={88} w={220} h={36} style={{ borderRadius: 20, border: `1px solid ${ui.line}`, display: 'flex', alignItems: 'center', padding: '0 10px', gap: 14, boxSizing: 'border-box', ...F(14, 600), color: ui.text }}>
-        <span style={{ color: ui.sub }}>−</span><span style={{ ...F(15, 700) }}>1</span><span style={{ color: ui.sub }}>+</span><span style={{ width: 1, height: 18, background: ui.line }} /><span style={{ ...F(12.5, 700) }}>R$ 590,00 cada</span></Abs>
+      <Abs x={18} y={88} w={262} h={36} style={{ borderRadius: 20, border: `1px solid ${ui.line}`, display: 'flex', alignItems: 'center', padding: '0 10px', gap: 14, boxSizing: 'border-box', ...F(14, 600), color: ui.text }}>
+        <span style={{ width: 24, height: 24, borderRadius: 7, background: '#F1F2F4', display: 'flex', alignItems: 'center', justifyContent: 'center', color: ui.sub }}>−</span><span style={{ ...F(15, 700) }}>1</span><span style={{ width: 24, height: 24, borderRadius: 7, background: '#F1F2F4', display: 'flex', alignItems: 'center', justifyContent: 'center', color: ui.sub }}>+</span><span style={{ width: 1, height: 18, background: ui.line }} /><span style={{ ...F(12.5, 700), whiteSpace: 'nowrap' }}>R$ 590,00 cada</span></Abs>
       <Abs x={918} y={92} w={204} h={28} style={{ display: 'flex', gap: 4 }}>
         <span style={{ width: 26, height: 28, borderRadius: 6, background: ui.black, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', ...F(11, 700) }}>%</span>
         <span style={{ width: 30, height: 28, borderRadius: 6, border: `1px solid ${ui.line}`, color: ui.sub, display: 'flex', alignItems: 'center', justifyContent: 'center', ...F(11, 600) }}>R$</span>
         <span style={{ flex: 1, height: 28, borderRadius: 6, border: `1px solid ${ui.line}`, display: 'flex', alignItems: 'center', justifyContent: 'center', ...F(13, 600), color: ui.text }}>0</span></Abs>
     </Abs>}
   </>; };
-const MiniOpts = ({ a, b, g }) => <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>{[a, b].map(v => <span key={v} style={{ ...F(10.5, 600), color: '#A3A9B1', border: `1px solid ${g ? '#BFE8D2' : ui.line}`, borderRadius: 6, padding: '4px 7px' }}>{v}</span>)}
-  <span style={{ flex: 1, ...F(12.5, 600), color: ui.sub, border: `1px solid ${g ? '#BFE8D2' : ui.line}`, borderRadius: 6, padding: '3px 8px', display: 'flex', justifyContent: 'space-between' }}>Outro<b style={{ ...F(10, 700), color: g ? ui.green : ui.text }}>OK</b></span></div>;
-const Footer = ({ s }) => s.fk <= 0 ? null : <div style={{ position: 'absolute', left: 221, top: H - 104, width: 1219, height: 104, background: '#FFFFFF', borderTop: `1px solid ${ui.line}`, transform: `translateY(${(1 - s.fk) * 104}px)` }}>
-  <Abs x={39} y={24} w={190} style={{ ...F(11, 700), color: ui.sub, letterSpacing: '.05em' }}>TOTAL DO ORÇAMENTO ⓘ</Abs>
-  <Abs x={39} y={44} w={190} style={{ ...F(26, 700), color: ui.text }}>R$ 590,00</Abs>
-  <div style={{ position: 'absolute', left: 205, top: 22, width: 1, height: 60, background: ui.line }} />
-  <Abs x={219} y={12} w={330} h={80} style={{ borderRadius: 12, border: `1px solid ${ui.line}`, background: '#FAFAFB', padding: '9px 12px', boxSizing: 'border-box' }}>
-    <div style={{ display: 'flex', alignItems: 'center', gap: 7, ...F(12.5, 600), color: ui.text }}><Ico d={I.card} s={15} />No cartão<b style={{ marginLeft: 'auto', ...F(15, 700) }}>R$ 590,00</b></div>
-    <MiniOpts a="R$ 590,00" b="R$ 500,00" /></Abs>
-  <Abs x={563} y={12} w={330} h={80} style={{ borderRadius: 12, border: '1px solid #A9E3C6', background: '#F3FBF7', padding: '9px 12px', boxSizing: 'border-box' }}>
-    <div style={{ display: 'flex', alignItems: 'center', gap: 7, ...F(12.5, 600), color: ui.text }}><Ico d={I.pix} s={15} c={ui.green} />No PIX<span style={{ ...F(10.5, 700), color: '#fff', background: ui.green, borderRadius: 4, padding: '1px 5px' }}>-7%</span><b style={{ marginLeft: 'auto', ...F(15, 700), color: '#1F7A52' }}>R$ 548,70</b></div>
-    <MiniOpts a="R$ 540,00" b="R$ 500,00" g /></Abs>
-  <div style={{ position: 'absolute', left: 909, top: 22, width: 1, height: 60, background: ui.line }} />
-  <Abs x={925} y={41} w={112} style={{ ...F(14, 600), color: ui.sub, textAlign: 'center' }}>Salvar rascunho</Abs>
-  <Btn x={1041} y={29} w={160} h={46} style={{ gap: 8 }}><Ico d={I.doc} s={16} c="#fff" />Salvar e enviar</Btn>
+const MiniOpts = ({ a, b, br, dimA }) => { const bd = br ? '#E6CABF' : ui.line, fg = br ? '#B0705C' : ui.sub;
+  return <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>{[a, b].map((v, i) => <span key={v} style={{ ...F(11, 500), color: i === 0 && dimA ? '#B4B9C0' : fg, border: `1px solid ${bd}`, background: '#fff', borderRadius: 6, padding: '4px 7px' }}>{v}</span>)}
+  <span style={{ flex: 1, ...F(13, 500), color: ui.sub, border: `1px solid ${bd}`, background: '#fff', borderRadius: 6, padding: '3px 8px', display: 'flex', justifyContent: 'space-between' }}>Outro<b style={{ ...F(10.5, 700), color: br ? BR.ck : ui.text }}>OK</b></span></div>; };
+const Footer = ({ s }) => s.fk <= 0 ? null : <div style={{ position: 'absolute', left: 221, top: H - FH, width: 1219, height: FH, background: '#FFFFFF', borderTop: `1px solid ${ui.line}`, transform: `translateY(${(1 - s.fk) * FH}px)` }}>
+  <Abs x={30} y={40} w={200} style={{ ...F(11, 700), color: ui.sub, letterSpacing: '.05em' }}>TOTAL DO ORÇAMENTO ⓘ</Abs>
+  <Abs x={30} y={60} w={200} style={{ ...F(28, 700), color: ui.text }}>R$ 590,00</Abs>
+  <div style={{ position: 'absolute', left: 222, top: 30, width: 1, height: 70, background: ui.line }} />
+  <Abs x={236} y={10} w={322} h={110} style={{ borderRadius: 12, border: `1px solid ${ui.line}`, background: '#fff', padding: '10px 12px', boxSizing: 'border-box' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 7, ...F(13, 600), color: ui.text }}><Ico d={I.card} s={15} />No cartão<b style={{ marginLeft: 'auto', ...F(16, 700) }}>R$ 590,00</b></div>
+    <div style={{ marginTop: 7, height: 26, borderRadius: 7, border: `1px solid ${ui.line}`, background: '#FAFAFB', display: 'flex', alignItems: 'center', justifyContent: 'center', ...F(12, 700), color: ui.text }}>Cartão igual ao valor do PIX</div>
+    <MiniOpts a="R$ 590,00" b="R$ 500,00" dimA /></Abs>
+  <Abs x={570} y={10} w={322} h={110} style={{ borderRadius: 12, border: `1px solid #E6CABF`, background: BR.bg, padding: '10px 12px', boxSizing: 'border-box' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 7, ...F(13, 600), color: ui.text }}><span style={{ width: 20, height: 20, borderRadius: 5, background: '#EBD6CE', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Ico d={I.pix} s={13} c={BR.ck} /></span>No PIX<span style={{ ...F(10.5, 700), color: '#fff', background: '#A0563F', borderRadius: 4, padding: '1px 5px' }}>-7%</span><b style={{ marginLeft: 'auto', ...F(16, 700) }}>R$ 548,70</b></div>
+    <MiniOpts a="R$ 540,00" b="R$ 500,00" br /></Abs>
+  <div style={{ position: 'absolute', left: 906, top: 30, width: 1, height: 70, background: ui.line }} />
+  <Abs x={914} y={54} w={124} style={{ ...F(14, 500), color: ui.text, textAlign: 'center', whiteSpace: 'nowrap' }}>Salvar rascunho</Abs>
+  <Btn x={1041} y={41} w={164} h={48} style={{ gap: 8 }}><Ico d={I.doc} s={16} c="#fff" />Salvar e enviar</Btn>
 </div>;
 const QuotePage = ({ t }) => { const s = S(t);
   return <>
-    <Abs x={260} y={50} w={600} style={{ ...F(28, 700), color: ui.text }}>Novo orçamento</Abs>
-    <Abs x={260} y={104} w={1140} h={80} style={{ borderRadius: 18, background: '#fff', border: `1px solid ${ui.line}` }}>
-      <Abs x={20} y={18} w={44} h={44} style={{ borderRadius: 22, background: '#ECEEF1', display: 'flex', alignItems: 'center', justifyContent: 'center', ...F(13.5, 700), color: ui.sub }}>MA</Abs>
-      <Abs x={80} y={15} w={400} style={{ ...F(19, 700), color: ui.text }}>Marina Alcântara</Abs>
-      <Abs x={80} y={45} w={400} style={{ ...F(13, 600), color: ui.muted }}>(11) 98812-4477</Abs>
-      <Abs x={560} y={28} w={200}><span style={{ ...F(12, 600), color: '#C9773A', background: '#FFF1E4', border: '1px solid #F6D2B2', borderRadius: 20, padding: '4px 10px' }}>Em negociação</span></Abs>
-      <Abs x={880} y={28} w={240} style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8, ...F(15, 600), color: ui.text }}><Ico d={I.store} s={18} />Loja: <b style={{ fontWeight: 700 }}>Itaim Bibi</b></Abs>
-    </Abs>
+    <div style={{ position: 'absolute', left: 221, top: 0, width: 1219, height: 112, background: '#fff', borderBottom: '1.5px solid #D9DCEB' }}>
+      <Abs x={30} y={30} w={52} h={52} style={{ borderRadius: 12, background: '#F1F2F4', display: 'flex', alignItems: 'center', justifyContent: 'center', ...F(16, 700), color: ui.text }}>MA</Abs>
+      <Abs x={100} y={26} w={300} style={{ ...F(15, 500), color: ui.sub }}>Novo Orçamento</Abs>
+      <Abs x={100} y={50} w={360} style={{ ...F(24, 700), color: ui.text, display: 'flex', alignItems: 'center', gap: 12 }}>Marina Alcântara<Ico d={I.pen} s={18} /></Abs>
+      <div style={{ position: 'absolute', left: 520, top: 28, width: 1, height: 58, background: ui.line }} />
+      <Abs x={556} y={30} w={120} style={{ ...F(14, 500), color: ui.sub }}>Loja</Abs>
+      <Abs x={556} y={54} w={120} style={{ ...F(17, 700), color: ui.text }}>Itaim Bibi</Abs>
+      <Abs x={676} y={30} w={160} style={{ ...F(14, 500), color: ui.sub }}>Vendedor</Abs>
+      <Abs x={676} y={54} w={160} style={{ ...F(17, 700), color: ui.text }}>Kevin Almeida</Abs>
+      <Abs x={830} y={20} w={330} style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 7, ...F(14, 500), color: ui.text }}><Ico d={I.phone} s={15} />(11) 98812-4477<span style={{ width: 10 }} /><Ico d={I.mail} s={15} />marina@email.com</Abs>
+      <Abs x={1176} y={16} w={20} style={{ ...F(22, 500), color: ui.sub }}>×</Abs>
+      <Abs x={950} y={52} w={208} h={42} style={{ borderRadius: 10, background: BR.bg, border: '1px solid #E3C3B8', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, ...F(15, 500), color: '#A0563F' }}><Ico d={I.user} s={18} c="#A0563F" />Adicionar arquiteto(a)</Abs>
+    </div>
     <Origin s={s} />
     <Alert s={s} />
     <Products t={t} s={s} />
     {/* colchão entra no orçamento (exemplo) */}
     {(() => { const k = env(t, LS.s5 - .3, LS.s6 - .5, .5, .5); return k > 0 ? <Abs x={1150} y={s.PY - 8} w={250} h={40} style={{ opacity: k, transform: `translateY(${(1 - k) * 10}px)`, borderRadius: 20, background: C.coral, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, ...F(14, 700), color: '#fff', boxShadow: '0 10px 24px rgba(228,121,111,.35)' }}><Ico d={I.bed} s={18} c="#fff" />Colchão adicionado</Abs> : null; })()}
-    {(() => { const k = env(t, LS.s5 + 1.1, K.s5dois + .4, .5, .4); return k > 0 ? <Abs x={842} y={OY - 46} w={534} h={36} style={{ opacity: k, borderRadius: 18, background: ui.text, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, ...F(13.5, 700) }}><Ico d={I.lock} s={16} c="#fff" />Com colchão ou base, o sistema volta para Envio pelo CD</Abs> : null; })()}
+    {(() => { const k = env(t, LS.s5 + 1.1, K.s5dois + .4, .5, .4); return k > 0 ? <Abs x={842} y={OY - 42} w={534} h={34} style={{ opacity: k, borderRadius: 18, background: ui.text, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, ...F(13.5, 700) }}><Ico d={I.lock} s={16} c="#fff" />Com colchão ou base, o sistema volta para Envio pelo CD</Abs> : null; })()}
     <Footer s={s} />
   </>; };
 const Checklist = ({ t }) => { const k = env(t, LS.s7 - .2, LS.s8 - .3, .6, .5); if (k <= 0) return null;
@@ -397,7 +405,7 @@ const LeftCols = ({ t }) => <>
     <Formula t={t} /><Callout t={t} t0={K.s7rap} text="Cliente recebe mais rápido" icon="check" /><Callout t={t} t0={K.s7cust} text="Menos etapas e custos para a Zissou" icon="check" />
     <Callout t={t} t0={K.s7hora} text="Horário só depois de conferir o transporte" icon="x" strong /></Col>
   <Col t={t} a={LS.s8 - .3} b={WEND + .05} eye="Passo 7 · Revisão" size={54} lines={[[null, 'Revise a origem.'], [null, 'Confira os dois'], [null, 'pagamentos, se houver.']]}>
-    <Callout t={t} t0={K.s8dois} text="Dois orçamentos = dois links" icon="info" /><Tracker t={t} /><Callout t={t} t0={K.s8naosig} text="Nota emitida não é estoque conferido" icon="x" strong /></Col>
+    <Callout t={t} t0={K.s8dois} text="Dois orçamentos = dois links" icon="info" /><Callout t={t} t0={K.s8naosig} text="Nota emitida não é estoque conferido" icon="x" strong /></Col>
 </>;
 
 // ---------- mundo claro ----------

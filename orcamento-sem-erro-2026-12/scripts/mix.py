@@ -21,7 +21,6 @@ SFX += [('open', s1open + .35, -14), ('whoosh', s1click + .25, -15), ('open', LS
         ('pop', T_PROD, -12), ('pop', LS['s5'] - .3, -12), ('soft_hit', LS['s5'] + .8, -16), ('pop', LS['s6'] + .15, -11),
         ('pop', s5dois + .2, -13), ('pop', s5dois + .45, -15)]
 for t in CKT: SFX.append(('pop', t, -17))
-for ph in ['Shopify processado', 'nota emitida', 'estoque baixado']: SFX.append(('pop', cue('s8', ph), -16))
 SFX.append(('pop', cue('s8', 'Nota emitida não'), -14))
 for ph in ['escolha a origem', 'separe os orçamentos', 'combine a entrega']: SFX.append(('pop', cue('s9', ph) - .15, -14))
 SFX += [('soft_hit', cue('s9', 'Produto da loja') - .1, -14), ('soft_hit', cue('s9', 'Colchão e base') - .1, -13),
