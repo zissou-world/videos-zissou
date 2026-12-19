@@ -8,11 +8,11 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import TM from './timing.json';
 import s1 from './vo/s1.json'; import s2 from './vo/s2.json'; import s3 from './vo/s3.json'; import s4 from './vo/s4.json'; import s5 from './vo/s5.json';
 import s6 from './vo/s6.json'; import s7 from './vo/s7.json'; import s8 from './vo/s8.json'; import s9 from './vo/s9.json'; import s10 from './vo/s10.json';
-import s11 from './vo/s11.json'; import s12 from './vo/s12.json';
+import s11 from './vo/s11.json'; import s12 from './vo/s12.json'; import s13 from './vo/s13.json';
 
 // "Um orçamento. Cada produto no lugar certo." (treinamento de vendas, roteiro v4, 16:9). Mundo escuro: abertura, capítulos e o checklist final,
 // com o ícone 3D. Mundo claro: as telas do orçamento recriadas em código (dados de demonstração das capturas). O ícone é a porta entre os dois.
-const VO = { s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12 };
+const VO = { s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13 };
 export const LS = TM.LS;
 const dur = k => VO[k].character_end_times_seconds[VO[k].character_end_times_seconds.length - 1];
 const cue = (k, ph, n = 1, end = false) => { let i = -1; for (let j = 0; j < n; j++) { i = VO[k].text.indexOf(ph, i + 1); if (i < 0) throw new Error(`cue ${k} ${ph}`); }
@@ -32,7 +32,10 @@ export const K = {
   s10sep: cue('s10', 'acompanhe a separação'), s10shop: cue('s10', 'No Shopify'), s10lojap: cue('s10', 'a parte da loja processada'), s10cdp: cue('s10', 'a parte do CD pendente'), s10olist: cue('s10', 'Na Olist'),
   s10itens: cue('s10', 'a loja fica com os itens'), s10cd: cue('s10', 'o CD com os demais'), s10nota: cue('s10', 'A nota da loja'), s10conf: cue('s10', 'Confira Shopify'),
   s11lala: cue('s11', 'solicitar Lalamuvi'), s11end: cue('s11', 'Confirme endereço'), s11disp: cue('s11', 'disponibilidade'), s11prazo: cue('s11', 'prazo'), s11comb: cue('s11', 'antes de combinar'),
-  s12simp: cue('s12', 'É simples'), s12cada: cue('s12', 'cada produto'), s12um: cue('s12', 'um orçamento'), s12conf: cue('s12', 'Confira as duas'),
+  s12pag: cue('s12', 'depois que o cliente pagar'), s12sep: cue('s12', 'separe os produtos'), s12emb: cue('s12', 'Embale com cuidado'), s12cart: cue('s12', 'um cartão bonito'),
+  s12lala: cue('s12', 'Na entrega por Lalamuvi'), s12nome: cue('s12', 'o nome do cliente'), s12end: cue('s12', 'o endereço completo'), s12port: cue('s12', 'na portaria'),
+  s12ret: cue('s12', 'Se o cliente for retirar'), s12dei: cue('s12', 'deixe tudo separado'), s12out: cue('s12', 'outro vendedor'), s12falt: cue('s12', 'falte estoque'),
+  s13simp: cue('s13', 'É simples'), s13cada: cue('s13', 'cada produto'), s13um: cue('s13', 'um orçamento'), s13conf: cue('s13', 'Confira as duas'),
 };
 K.s1open = K.s1prim - .58;
 const TEND = TM.TEND, WEND = TM.WEND;
@@ -415,10 +418,14 @@ const SX = 1235, SY = 540;
 const UIStage = ({ t }) => { const cam = camAt(t); let cur = 0; for (let i = 0; i < BASES.length; i++) if (t >= BASES[i][0]) cur = i;
   const prev = cur > 0 && t < BASES[cur][0] + .3 ? cur - 1 : -1, xf = prev >= 0 ? eio(pr(t, BASES[cur][0], .3)) : 1;
   const wb = Math.max(0, ...WHIPS.map(w => 1 - Math.abs(t - w) / .3));
+  const foc = RINGS.map(([a, b, r]) => [env(t, a, b, .35, .3), r]).filter(([k]) => k > .002), fk = Math.max(0, ...foc.map(f => f[0]));
+  const screens = <>{prev >= 0 && <div style={{ position: 'absolute', left: 0, top: 0, opacity: 1 - xf }}><Screen name={BASES[prev][1]} t={t} /></div>}
+    <div style={{ position: 'absolute', left: 0, top: 0, opacity: xf }}><Screen name={BASES[cur][1]} t={t} /></div></>;
   return <AbsoluteFill style={{ perspective: '2600px', perspectiveOrigin: `${SX}px ${SY}px` }}>
     <div style={{ position: 'absolute', left: 0, top: 0, transformOrigin: '0 0', transform: `translate(${SX}px, ${SY + Math.sin(t * .5) * 4}px) rotateY(${cam.ry}deg) rotateX(${cam.rx}deg) scale(${cam.z}) translate(${-cam.cx}px, ${-cam.cy}px)`, filter: wb > .02 ? `blur(${wb * 10}px)` : 'none' }}>
-      {prev >= 0 && <div style={{ position: 'absolute', left: 0, top: 0, opacity: 1 - xf }}><Screen name={BASES[prev][1]} t={t} /></div>}
-      <div style={{ position: 'absolute', left: 0, top: 0, opacity: xf }}><Screen name={BASES[cur][1]} t={t} /></div>
+      <div style={{ position: 'absolute', left: 0, top: 0, width: 1440, height: 1100, filter: fk > .01 ? `blur(${2.6 * fk}px) brightness(${1 - .14 * fk}) saturate(${1 - .3 * fk})` : 'none' }}>{screens}</div>
+      {foc.map(([k, r], i) => { const [x, y, w, h] = R[r](S(t)), g = 10;
+        return <div key={'f' + i} style={{ position: 'absolute', left: 0, top: 0, width: 1440, height: 1100, opacity: clamp(k * 1.6), clipPath: `inset(${y - g}px ${1440 - x - w - g}px ${1100 - y - h - g}px ${x - g}px round 16px)` }}>{screens}</div>; })}
       {RINGS.map(([a, b, r], i) => <Ring key={i} t={t} a={a} b={b} r={r} />)}
       <Cursor t={t} z={cam.z} />
     </div></AbsoluteFill>; };
@@ -500,21 +507,64 @@ const DarkTexts = ({ t }) => <>
   {CH.map((c, i) => <div key={i}>
     <At y={548}><DWords t={t} t0={c.a + .45} t1={c.b - .75} text={c.eye.toUpperCase()} size={24} color={C.coral} ls=".24em" /></At>
     <At y={592}><DWords t={t} t0={c.a + .6} t1={c.b - .75} text={c.title} size={104} /></At></div>)}
-  <At y={286}><DWords t={t} t0={WEND + .7} t1={K.s12cada - .5} text="ENCERRAMENTO" size={22} color={C.coral} ls=".24em" /></At>
-  <At y={322}><DWords t={t} t0={WEND + .85} t1={K.s12cada - .5} text="Checklist antes de enviar" size={64} /></At>
+  <At y={286}><DWords t={t} t0={WEND + .7} t1={LS.s12 - .7} text="ENCERRAMENTO" size={22} color={C.coral} ls=".24em" /></At>
+  <At y={322}><DWords t={t} t0={WEND + .85} t1={LS.s12 - .7} text="Checklist antes de enviar" size={64} /></At>
   <div style={{ position: 'absolute', left: 170, top: 440, width: 1580, display: 'flex', flexWrap: 'wrap', columnGap: 40, rowGap: 30 }}>{CK.map(([q, a], i) => {
-    const k = eo5(pr(t, WEND + 1.3 + i * .45, .7)), ko = ei(pr(t, K.s12cada - .9, .4)); if (k <= 0 || ko >= 1) return <div key={i} style={{ width: 500, height: 180 }} />;
+    const k = eo5(pr(t, WEND + 1.3 + i * .45, .7)), ko = ei(pr(t, LS.s12 - 1.1, .4)); if (k <= 0 || ko >= 1) return <div key={i} style={{ width: 500, height: 180 }} />;
     return <div key={i} style={{ width: 500, height: 180, boxSizing: 'border-box', padding: '26px 28px', borderRadius: 26, background: 'rgba(255,255,255,.075)', border: '1.5px solid rgba(255,255,255,.16)', boxShadow: '0 30px 60px rgba(0,0,0,.25)', opacity: k * (1 - ko), transform: `translateY(${(1 - k) * 40 - ko * 20}px) scale(${1 + .05 * ko})`, filter: ko > .01 ? `blur(${ko * 10}px)` : 'none' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}><span style={{ width: 46, height: 46, borderRadius: 23, background: C.coral, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', transform: `scale(${backO(pr(t, WEND + 1.5 + i * .45, .5))})` }}><svg width="22" height="22" viewBox="0 0 14 14"><path d="M3.2 7.3l2.4 2.4 5.2-5.3" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
         <span style={{ ...F(30, 700), color: '#fff', lineHeight: 1.1 }}>{q}</span></div>
       <div style={{ ...F(22, 600), color: '#C9D3E6', marginTop: 18, lineHeight: 1.35 }}>{a}</div></div>; })}</div>
-  <At y={430}><DWords t={t} t0={K.s12cada - .1} t1={TEND} text="Cada produto na origem certa." size={88} /></At>
-  <At y={556}><DWords t={t} t0={K.s12um - .1} t1={TEND} text="Um orçamento. Um pagamento." size={88} color={C.coral} /></At>
-  <At y={720}><DWords t={t} t0={K.s12conf} t1={TEND} text="Confira as duas partes e acompanhe a conclusão." size={34} color={C.blueL} w={600} ls="0" /></At>
+  <PosPag t={t} />
+  <At y={430}><DWords t={t} t0={K.s13cada - .1} t1={TEND} text="Cada produto na origem certa." size={88} /></At>
+  <At y={556}><DWords t={t} t0={K.s13um - .1} t1={TEND} text="Um orçamento. Um pagamento." size={88} color={C.coral} /></At>
+  <At y={720}><DWords t={t} t0={K.s13conf} t1={TEND} text="Confira as duas partes e acompanhe a conclusão." size={34} color={C.blueL} w={600} ls="0" /></At>
 </>;
+// depois do pagamento: separar, embalar, cartão; Lalamove com nome e endereço; retirada já separada (sacolas 3D à esquerda)
+const Phase = ({ t, a, b, children }) => { if (t < a - .05 || t > b + .05) return null; const k = eo5(pr(t, a, .7)), ko = ei(pr(t, b - .4, .4));
+  return <div style={{ position: 'absolute', inset: 0, opacity: k * (1 - ko), transform: `translateX(${(1 - k) * 40 - ko * 30}px)`, filter: ko > .01 || k < .99 ? `blur(${Math.max(ko, 1 - k) * 10}px)` : 'none' }}>{children}</div>; };
+const DLine = ({ t, t0, text, icon = 'check', strong }) => { const k = eo5(pr(t, t0, .6));
+  return <div style={{ display: 'flex', alignItems: 'center', marginTop: 16, opacity: k, transform: `translateX(${(1 - k) * -24}px)` }}><Icon k={icon} /><span style={{ ...F(28, strong ? 700 : 600), color: strong ? '#F3A59C' : '#DCE4F2', lineHeight: 1.25 }}>{text}</span></div>; };
+const PTitle = ({ t, a, b, text }) => <div style={{ position: 'absolute', left: 1000, top: 214, width: 860 }}><DWordsL t={t} t0={a} t1={b} text={text} size={58} /></div>;
+const DWordsL = ({ t, t0, t1, text, size, color = '#fff' }) => <div style={{ display: 'flex', flexWrap: 'wrap', columnGap: size * .26 }}>
+  {text.split(' ').map((x, i) => { const k = eo5(pr(t, t0 + i * .06, .75)); return <span key={i} style={{ display: 'inline-block', overflow: 'hidden', paddingBottom: size * .14, marginBottom: -size * .14 }}><span style={{ display: 'inline-block', ...F(size, 700), color, letterSpacing: '-.02em', transform: `translateY(${(1 - k) * 135}%)` }}>{x}</span></span>; })}</div>;
+const PosPag = ({ t }) => { const A = LS.s12 - .5, B = LS.s13 - .35; if (t < A - .1 || t > B + .1) return null;
+  const ke = eo(pr(t, A, .6)) * (1 - ei(pr(t, B - .4, .4))), pA = [LS.s12 - .2, K.s12lala - .15], pB = [K.s12lala - .25, K.s12ret - .15], pC = [K.s12ret - .25, B];
+  const Step = ({ n, t0, title, sub }) => { const k = eo5(pr(t, t0 - .15, .7));
+    return <div style={{ display: 'flex', alignItems: 'center', gap: 24, width: 760, height: 138, boxSizing: 'border-box', padding: '0 30px', marginBottom: 22, borderRadius: 26, background: 'rgba(255,255,255,.075)', border: '1.5px solid rgba(255,255,255,.16)', boxShadow: '0 30px 60px rgba(0,0,0,.25)', opacity: k, transform: `translateY(${(1 - k) * 36}px)` }}>
+      <span style={{ width: 60, height: 60, borderRadius: 30, background: C.coral, display: 'flex', alignItems: 'center', justifyContent: 'center', ...F(28, 700), color: '#fff', flex: 'none', transform: `scale(${backO(pr(t, t0, .5))})` }}>{n}</span>
+      <div><div style={{ ...F(34, 700), color: '#fff' }}>{title}</div><div style={{ ...F(23, 600), color: '#C9D3E6', marginTop: 6 }}>{sub}</div></div></div>; };
+  const kn = eo5(pr(t, K.s12nome - .1, .6)), ka = eo5(pr(t, K.s12end - .1, .6)), ks = pr(t, K.s12port - .05, .35), kd = eo5(pr(t, K.s12dei - .2, .6));
+  return <>
+    <div style={{ position: 'absolute', left: 1000, top: 172, ...F(22, 700), color: C.coral, letterSpacing: '.24em', opacity: ke }}>DEPOIS DO PAGAMENTO</div>
+    <Phase t={t} a={pA[0]} b={pA[1]}><PTitle t={t} a={pA[0]} b={pA[1]} text="Separe, embale e agradeça." />
+      <div style={{ position: 'absolute', left: 1000, top: 330 }}>
+        <Step n={1} t0={K.s12sep} title="Separe na hora" sub="Assim que o cliente pagar" />
+        <Step n={2} t0={K.s12emb} title="Embale com cuidado" sub="Papel de seda e sacola Zissou" />
+        <Step n={3} t0={K.s12cart} title="Cartão de agradecimento" sub="Um bilhete bonito, agradecendo a compra" /></div></Phase>
+    <Phase t={t} a={pB[0]} b={pB[1]}><PTitle t={t} a={pB[0]} b={pB[1]} text="Entrega via Lalamove" />
+      <div style={{ position: 'absolute', left: 1010, top: 338, width: 700, height: 430, boxSizing: 'border-box', padding: '34px 40px', borderRadius: 14, background: '#F7EEE6', boxShadow: '0 40px 80px rgba(0,0,0,.4)', transform: `rotate(-2deg) translateY(${(1 - eo5(pr(t, pB[0], .8))) * 60}px)` }}>
+        <div style={{ ...F(34, 700), color: C.coralD }}>Obrigado pela sua compra!</div>
+        <div style={{ ...F(19, 600), color: '#8A7A70', marginTop: 4 }}>Com carinho, equipe Zissou</div>
+        <div style={{ borderTop: '2px dashed #D9C6B8', margin: '22px 0 18px' }} />
+        <div style={{ ...F(15, 700), color: '#A08C7E', letterSpacing: '.18em', opacity: kn }}>PARA</div>
+        <div style={{ ...F(34, 700), color: C.navy, marginTop: 4, opacity: kn, transform: `translateY(${(1 - kn) * 12}px)` }}>Marina Alcântara</div>
+        <div style={{ ...F(23, 600), color: '#4A5568', marginTop: 10, lineHeight: 1.4, opacity: ka, transform: `translateY(${(1 - ka) * 12}px)` }}>Rua Exemplo, 123 · Apto 45<br />Itaim Bibi · São Paulo · SP · CEP 04500-000</div>
+        {ks > 0 && <div style={{ position: 'absolute', right: 30, bottom: 28, padding: '10px 18px', border: `4px solid ${C.coralD}`, borderRadius: 10, ...F(22, 700), color: C.coralD, letterSpacing: '.08em', opacity: clamp(ks * 3), transform: `rotate(8deg) scale(${lerp(1.8, 1, eo5(ks))})` }}>DEIXAR NA PORTARIA</div>}</div>
+      <div style={{ position: 'absolute', left: 1000, top: 800, width: 820 }}><DLine t={t} t0={K.s12nome} text="Nome e endereço completo no cartão" /><DLine t={t} t0={K.s12port} text="Muitas vezes o pedido fica na portaria" icon="info" /></div></Phase>
+    <Phase t={t} a={pC[0]} b={pC[1]}><PTitle t={t} a={pC[0]} b={pC[1]} text="Retirada na loja" />
+      <div style={{ position: 'absolute', left: 1010, top: 338, width: 640, height: 300, borderRadius: 20, background: '#fff', overflow: 'hidden', boxShadow: '0 40px 80px rgba(0,0,0,.4)', transform: `rotate(1.5deg) translateY(${(1 - eo5(pr(t, pC[0], .8))) * 60}px)` }}>
+        <div style={{ height: 70, background: C.coral, display: 'flex', alignItems: 'center', padding: '0 30px', ...F(22, 700), color: '#fff', letterSpacing: '.14em' }}>SEPARADO PARA RETIRADA<span style={{ marginLeft: 'auto', width: 26, height: 26, borderRadius: 13, background: C.night, opacity: .85 }} /></div>
+        <div style={{ padding: '24px 30px' }}><div style={{ ...F(34, 700), color: C.navy }}>Marina Alcântara</div>
+          <div style={{ ...F(23, 600), color: '#4A5568', marginTop: 12 }}>Travesseiro Zissou Cloud · 1 un.</div>
+          <div style={{ ...F(23, 600), color: '#4A5568', marginTop: 8 }}>Retirada: Loja Itaim Bibi</div></div>
+        <div style={{ position: 'absolute', right: 28, bottom: 26, width: 64, height: 64, borderRadius: 32, background: ui.green, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${backO(pr(t, K.s12dei, .5))})` }}><svg width="34" height="34" viewBox="0 0 14 14"><path d="M3.2 7.3l2.4 2.4 5.2-5.3" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></div></div>
+      <div style={{ position: 'absolute', left: 1000, top: 676, width: 860, opacity: kd }}><DLine t={t} t0={K.s12dei} text="Deixe separado assim que o cliente pagar" />
+        <DLine t={t} t0={K.s12out} text="Ninguém vende o mesmo item por engano" icon="x" strong /><DLine t={t} t0={K.s12falt} text="Sem falta de estoque na retirada" /></div></Phase>
+  </>; };
 // ícone 3D branco acetinado e caixas de entrega da abertura
 function Env() { const { gl, scene } = useThree(); useMemo(() => { const pm = new THREE.PMREMGenerator(gl); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = .55; }, [gl, scene]); return null; }
-function buildModels(shape) {
+function buildModels(shape, logoTex) {
   const mat = new THREE.MeshPhysicalMaterial({ color: '#F1F3F7', roughness: .42, metalness: 0, clearcoat: .35, clearcoatRoughness: .35, sheen: .8, sheenRoughness: .5, sheenColor: '#cfdaf2', transparent: true });
   const s = new THREE.Shape(shape.pts.map(p => new THREE.Vector2(p[0], p[1])));
   const g = new THREE.ExtrudeGeometry(s, { depth: .42, bevelEnabled: true, bevelThickness: .13, bevelSize: .11, bevelSegments: 14, curveSegments: 32 }); g.center();
@@ -527,19 +577,50 @@ function buildModels(shape) {
     const t2 = new THREE.Mesh(new THREE.BoxGeometry(.02, .4, .2), tm); t2.position.set(.556, .2, 0); grp.add(t2);
     const t3 = t2.clone(); t3.position.x = -.556; grp.add(t3);
     return grp; });
-  return { icon, boxes };
+  const rnd = (i) => { const x = Math.sin(i * 91.7 + 13.1) * 43758.5; return x - Math.floor(x); };
+  const paper = c => new THREE.MeshStandardMaterial({ color: c, roughness: .9, metalness: 0, envMapIntensity: .3 });
+  const puff = (r, sd) => { const g = new THREE.IcosahedronGeometry(r, 3), p = g.attributes.position, v = new THREE.Vector3();
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = 1 + .32 * Math.sin(v.x * 9 / r * .3 + sd) * Math.sin(v.y * 11 / r * .3 + sd * 2) * Math.sin(v.z * 7 / r * .3 + sd * 3) + .07 * Math.sin((v.x * 23 + v.y * 19) / r * .3 + sd); v.multiplyScalar(n); p.setXYZ(i, v.x, v.y, v.z); }
+    g.computeVertexNormals(); return g; };
+  const makeBag = (w, h, d, body, logo, n0) => { const g = new THREE.Group();
+    g.add(new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, .02), paper(body)));
+    if (logo) { const lw = w * .62; const pl = new THREE.Mesh(new THREE.PlaneGeometry(lw, lw * 454 / 1486), new THREE.MeshStandardMaterial({ map: logoTex, transparent: true, color: '#F4ECE9', roughness: .8 })); pl.position.set(0, -h * .06, d / 2 + .004); g.add(pl);
+      const hm = new THREE.MeshPhysicalMaterial({ color: '#EC8C7E', roughness: .55, sheen: .6 });
+      [d / 2 - .02, -d / 2 + .02].forEach(z => { const hd = new THREE.Mesh(new THREE.TorusGeometry(w * .19, .028, 12, 48, Math.PI), hm); hd.position.set(0, h / 2 - .03, z); hd.scale.y = 1.35; g.add(hd); }); }
+    const tm = new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: .95, emissive: '#262626', envMapIntensity: .6 });
+    [-.3, .02, .32].forEach((fx, i) => { const r = w * (.2 + .05 * rnd(n0 + i)); const sh = new THREE.Mesh(puff(r, n0 + i * 1.7), tm);
+      sh.position.set(fx * w, h / 2 + r * (.15 + .25 * rnd(n0 + i + 9)), (rnd(n0 + i + 40) - .5) * d * .3); sh.scale.set(.95, 1.15, d / (2 * r) * .9); sh.rotation.set(rnd(n0 + i + 60), rnd(n0 + i + 80) * 3, rnd(n0 + i + 100)); g.add(sh); });
+    return g; };
+  const bag = makeBag(1.7, 1.5, .6, '#1D2846', true, 1); bag.userData.w = 1.9;
+  const pair = new THREE.Group(); const b1 = makeBag(1.7, 1.5, .6, '#1D2846', true, 11), b2 = makeBag(1.2, 1.78, .52, '#E26E3F', false, 31), b3 = makeBag(1.5, 1.4, .55, '#1D2846', false, 51);
+  b1.position.set(.42, -.08, .45); b1.rotation.y = -.22; b2.position.set(-.62, .06, -.25); b2.rotation.y = .3; b3.position.set(-1.25, -.1, -.9); b3.rotation.y = .5;
+  pair.add(b3, b2, b1); pair.userData.w = 3.4;
+  const sw = new THREE.Group(); sw.add(new THREE.Mesh(new RoundedBoxGeometry(2.3, .95, .5, 8, .46), mat.clone()));
+  const knob = new THREE.Mesh(new RoundedBoxGeometry(1.0, .74, .56, 8, .36), new THREE.MeshPhysicalMaterial({ color: '#B4573F', roughness: .35, clearcoat: .7, clearcoatRoughness: .25 })); knob.position.z = .06; sw.add(knob);
+  sw.children[0].material.transparent = false; sw.userData = { w: 2.4, anim: p => { knob.position.x = lerp(-.56, .56, p); } };
+  const cardG = new THREE.Group(); cardG.add(new THREE.Mesh(new RoundedBoxGeometry(2.0, 1.26, .07, 4, .03), new THREE.MeshPhysicalMaterial({ color: '#F1F3F7', roughness: .4, clearcoat: .5, clearcoatRoughness: .3, sheen: .6, sheenColor: '#cfdaf2' })));
+  const chip = new THREE.Mesh(new RoundedBoxGeometry(.34, .26, .09, 2, .02), new THREE.MeshPhysicalMaterial({ color: '#E8C7A0', metalness: .7, roughness: .3 })); chip.position.set(-.6, .12, 0); cardG.add(chip);
+  const band = new THREE.Mesh(new THREE.BoxGeometry(.8, .09, .08), new THREE.MeshPhysicalMaterial({ color: C.coral, roughness: .4 })); band.position.set(-.5, -.36, 0); cardG.add(band);
+  const coinM = new THREE.MeshPhysicalMaterial({ color: '#EBCB9F', metalness: .75, roughness: .28, clearcoat: .4 });
+  const coins = [0, 1].map(i => { const cn = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, .1, 48), coinM); cn.rotation.x = Math.PI / 2 - .35; cn.position.set(.95 - i * .18, -.55 + i * .2, .4 + i * .14); cardG.add(cn); return cn; });
+  cardG.userData = { w: 2.6, anim: p => { coins.forEach((cn, i) => { cn.rotation.z = p * Math.PI * 2 * (i ? -1 : 1); }); } };
+  return { icon, boxes, objs: [null, sw, cardG, bag], pair };
 }
 function iconState(t) {
   if (t < CH[0].b - 1.05) { const k = eo5(pr(t, .3, 2.6)), upk = eio(pr(t, 1.2, 1.4)), ch = eio(pr(t, 4.0, 1.0));
     return { x: 960, y: lerp(540 - 220 * upk, 330, ch), z: 0, w: lerp(lerp(360, 210, upk), 200, ch), ry: -.6 * (1 - k) + Math.sin(t * .5) * .1, rx: .1, op: clamp(pr(t, .2, .6)), key: eo(pr(t, .2, 2.8)) }; }
   for (const c of CH) {
-    if (c !== CH[0] && t >= c.a + .2 && t < c.b - 1.05) { const k = eo5(pr(t, c.a + .2, .8)); return { x: 960, y: 330 + 30 * (1 - k), z: -4 * (1 - k), w: 200, ry: (1 - k) * -1 + Math.sin(t * .5) * .1, rx: .1, op: k, key: 1 }; }
+    if (c !== CH[0] && t >= c.a + .2 && t < c.b - 1.05) { if (t < c.b - 1.32) return { x: 960, y: 330, z: 0, w: 0, ry: 0, rx: .1, op: 0, key: eo5(pr(t, c.a + .2, .8)) }; const k = backO(pr(t, c.b - 1.32, .27)); return { x: 960, y: 330, z: 0, w: 200 * clamp(k, 0, 1.2), ry: (1 - clamp(k)) * 2.5, rx: .1, op: clamp(pr(t, c.b - 1.32, .08)), key: 1 }; }
     if (t >= c.b - 1.05 && t < c.b - .5) { const p = pr(t, c.b - 1.05, .55), e = eio(p); return { x: 960, y: lerp(330, 540, e), z: 0, w: lerp(200, 300, e), ry: Math.PI * 2 * e, rx: .1 * (1 - e), op: 1, key: 1, still: 1 }; }
   }
   if (t >= WEND + .2) { const k = eo5(pr(t, WEND + .2, .9)), e = eio(pr(t, TEND, 1.2));
-    return { x: 960, y: lerp(178, 400, e), z: -4 * (1 - k), w: lerp(140, 190, e), ry: (1 - k) * -1.2 + Math.sin(t * .6) * .1, rx: .1, op: k, key: 1 }; }
+    const hide = env(t, LS.s12 - 1.0, LS.s13 - .2, .5, .6); return { x: 960, y: lerp(178, 400, e), z: -4 * (1 - k), w: lerp(140, 190, e) * (1 - .6 * hide), ry: (1 - k) * -1.2 + Math.sin(t * .6) * .1 + hide * 2, rx: .1, op: k * (1 - hide), key: 1 }; }
   return null;
 }
+function objState(t) { for (let i = 1; i < CH.length; i++) { const c = CH[i]; if (t >= c.a + .15 && t < c.b - 1.05) { const ki = eo5(pr(t, c.a + .15, .9)), ko = eio(pr(t, c.b - 1.42, .3));
+    return { i, x: 960, y: 330 + 40 * (1 - ki), z: -3 * (1 - ki), w: 300 * (.4 + .6 * ki) * (1 - ko), ry: (1 - ki) * -1.4 + ko * 3 + Math.sin(t * .7) * .22, rx: .22 + Math.sin(t * .5) * .05, p: eio(pr(t, c.a + 1.0, .7)), op: ki * (1 - ko) }; } } return null; }
+function pairState(t) { const A = LS.s12 - .6, B = LS.s13 - .3; if (t < A || t > B) return null; const k = eo5(pr(t, A, 1.2)), ko = eio(pr(t, B - .6, .6));
+  return { x: 560 - 60 * ko, y: 600 + 60 * (1 - k), z: -2 * (1 - k), w: 640 * (.75 + .25 * k) * (1 - .5 * ko), ry: -.5 * (1 - k) + Math.sin(t * .35) * .2 + .05, rx: .12, op: k * (1 - ko) }; }
 function Scene3D({ t, m }) {
   const s = iconState(t), icon = m.icon;
   if (!s || s.op < .02) icon.visible = false;
@@ -547,9 +628,15 @@ function Scene3D({ t, m }) {
   [[-700, .9, -2, .85], [700, 1.4, 1.0, 1.05], [-930, 2.0, -5.5, .8]].forEach(([x0, t0, z, sp], i) => { const c = m.boxes[i], p = (t - t0) / 3.6;
     if (t > 4.6 || p < 0 || p > 1) { c.visible = false; return; } c.visible = true;
     c.position.set(wx(960 + x0 + Math.sin(p * 3 + i) * 40), wy(1260 - p * 1500 * sp), z); c.rotation.set(.5 + p * 1.6 * (i % 2 ? 1 : -1), .6 + p * 1.2, .2 + p * 1.1 * (i ? -1 : 1)); c.scale.setScalar(1.05); });
-  const k = s ? s.key : 1, kx = -6 + 9 * k;
+  const os = objState(t);
+  m.objs.forEach((o, i) => { if (!o) return; if (!os || os.i !== i || os.w < 2) { o.visible = false; return; } o.visible = true;
+    o.position.set(wx(os.x), wy(os.y + Math.sin(t * 1.1) * 5), os.z); o.rotation.set(os.rx, os.ry, 0); o.scale.setScalar(os.w * U / o.userData.w); o.userData.anim && o.userData.anim(os.p); });
+  const ps = pairState(t), pa = m.pair; if (!ps || ps.op < .01) pa.visible = false;
+  else { pa.visible = true; pa.position.set(wx(ps.x), wy(ps.y + Math.sin(t * .9) * 6), ps.z); pa.rotation.set(ps.rx, ps.ry, 0); pa.scale.setScalar(ps.w * U / pa.userData.w); }
+  const k = s ? s.key : (os || ps ? 1 : 1), kx = -6 + 9 * k;
   return (<><Env /><ambientLight intensity={.12 + .1 * k} /><directionalLight position={[kx, 4, 7]} intensity={2.6 * k} /><directionalLight position={[-7, 3, -6]} intensity={3.2 * k} color={C.blueB} /><directionalLight position={[7, -3, -5]} intensity={1.6 * k} color="#B9C8EA" />
-    <primitive object={icon} />{m.boxes.map((c, i) => <primitive key={i} object={c} />)}</>);
+    <primitive object={icon} />{m.boxes.map((c, i) => <primitive key={i} object={c} />)}
+    {m.objs.map((o, i) => o && <primitive key={'o' + i} object={o} />)}<primitive object={m.pair} /></>);
 }
 const Flare = ({ y = 540, k }) => k < .01 ? null : <AbsoluteFill style={{ mixBlendMode: 'screen', pointerEvents: 'none' }}>
   <div style={{ position: 'absolute', left: 0, width: 1920, top: y - 3, height: 6, background: 'linear-gradient(90deg, rgba(120,160,255,0), rgba(150,185,255,.95) 50%, rgba(120,160,255,0))', filter: 'blur(1.5px)', opacity: k, transform: `scaleX(${.3 + .7 * k})` }} />
@@ -578,7 +665,7 @@ export const Filme = ({ mudo = false }) => {
   useEffect(() => { (async () => {
     const f1 = new FontFace('Zona', `url(${staticFile('ZonaPro-Bold.woff2')})`, { weight: '700' }), f2 = new FontFace('Zona', `url(${staticFile('ZonaPro-SemiBold.woff2')})`, { weight: '600' });
     document.fonts.add(await f1.load()); document.fonts.add(await f2.load());
-    const shp = await (await fetch(staticFile('icon_shape.json'))).json(); ICON_PATH = iconSvg(shp); setM(buildModels(shp)); continueRender(h);
+    const shp = await (await fetch(staticFile('icon_shape.json'))).json(); ICON_PATH = iconSvg(shp); const tex = await new THREE.TextureLoader().loadAsync(staticFile('logo.png')); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; setM(buildModels(shp, tex)); continueRender(h);
   })(); }, [h]);
   if (!m) return null;
   const wd = worldAt(t);

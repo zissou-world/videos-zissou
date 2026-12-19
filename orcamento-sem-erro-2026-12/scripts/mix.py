@@ -23,8 +23,26 @@ SFX += [('open', cue('s10', 'Na Olist') - .2, -16), ('pop', cue('s10', 'Confira 
 SFX += [('pop', LS['s11'] + .4, -15), ('pop', cue('s11', 'solicitar Lalamuvi') - .2, -14)]
 for ph in ['Confirme endereço', 'disponibilidade', 'prazo']: SFX.append(('pop', cue('s11', ph) + .15, -16))
 for i in range(6): SFX.append(('pop', WEND + 1.3 + i * .45, -17))
-SFX += [('soft_hit', cue('s12', 'cada produto') - .1, -14), ('soft_hit', cue('s12', 'um orçamento') - .1, -13),
-        ('soft_hit', TEND + .5, -10), ('sparkle', TEND + .8, -14)]
+# depois do pagamento: sacolas, passos, cartão com carimbo, etiqueta de separado
+SFX += [('whoosh', LS['s12'] - .8, -14), ('soft_hit', LS['s12'] - .4, -15), ('reveal', LS['s12'] - .3, -19)]
+for ph in ['separe os produtos', 'Embale com cuidado', 'um cartão bonito']: SFX.append(('pop', cue('s12', ph) - .15, -14))
+SFX += [('whoosh', cue('s12', 'Na entrega por Lalamuvi') - .35, -17), ('open', cue('s12', 'Na entrega por Lalamuvi') - .2, -16),
+        ('soft_hit', cue('s12', 'na portaria') - .02, -12), ('whoosh', cue('s12', 'Se o cliente for retirar') - .35, -17), ('open', cue('s12', 'Se o cliente for retirar') - .2, -16),
+        ('pop', cue('s12', 'deixe tudo separado'), -13), ('pop', cue('s12', 'outro vendedor') - .1, -16), ('whoosh', LS['s13'] - .5, -16)]
+# desenho de som: subida antes de cada parte, grave no título, toques suaves nos destaques
+for c in CH[1:]: SFX += [('riser', c['a'] - 1.75, -17), ('boom', c['a'] + .45, -19)]
+SFX += [('riser', TEND - 1.75, -15)]
+import re as _re, types as _ty
+src = open('src/Filme.jsx').read(); kb = src[src.index('export const K = {'):src.index('K.s1open =')]
+KK = {m.group(1): cue(m.group(2), m.group(3), int(m.group(4) or 1), bool(m.group(4))) for m in _re.finditer(r"(s\d+\w+): cue\('(s\d+)', '([^']*)'(?:, (\d+), true)?\)", kb)}
+KK['s1open'] = KK['s1prim'] - .58
+NS = {'K': _ty.SimpleNamespace(**KK), 'LS': _ty.SimpleNamespace(**LS), 'CH': [_ty.SimpleNamespace(**c) for c in CH], 'WEND': WEND, 'T_P1': T_P1, 'T_C': T_C, 'T_P2': T_P2}
+rb = src[src.index('const RINGS = ['):src.index('// câmera:')]
+last = -9
+for a in sorted({round(eval(m.group(1), NS), 2) for m in _re.finditer(r"\[([^,\[\]]+?), [^\[\]]+?, '\w+'\]", rb)}):
+    if a - last > .45: SFX.append(('pop', a + .02, -27)); last = a
+SFX += [('soft_hit', cue('s13', 'cada produto') - .1, -14), ('soft_hit', cue('s13', 'um orçamento') - .1, -13),
+        ('soft_hit', TEND + .5, -11), ('boom', TEND + .45, -9), ('sparkle', TEND + .8, -14)]
 SFX = [s for s in SFX if s[2] > -90]
 # trilha: −6 dB nos respiros, −24 dB sob a voz (rampas suaves)
 iv = [(LS[k] - .35, LS[k] + dur(k) + .25) for k in LS]

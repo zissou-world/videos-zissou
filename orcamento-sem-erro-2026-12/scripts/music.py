@@ -5,7 +5,7 @@ N = ['vocals', 'choir', 'singing', 'lyrics', 'guitar solo', 'dubstep', 'cheesy',
 import json as _j
 _T = _j.load(open('src/timing.json')); _C = _T['CH']
 _L = _T['LS']
-B = [0, _C[0]['b'], _C[1]['a'] - .3, _C[1]['a'] + 2.7, _C[2]['a'] - .3, _C[2]['a'] + 2.7, _C[3]['a'] - .3, _C[3]['a'] + 2.7, _T['WEND'], _L['s12'] - .2, round(_T['D'] + .6, 1)]
+B = [0, _C[0]['b'], _C[1]['a'] - .3, _C[1]['a'] + 2.7, _C[2]['a'] - .3, _C[2]['a'] + 2.7, _C[3]['a'] - .3, _C[3]['a'] + 2.7, _T['WEND'], _L['s12'] - .4, _L['s13'] - .3, round(_T['D'] + .6, 1)]
 S = [('Intro', ['shimmering airy intro, single piano notes, soft swell into a gentle lift at the end'], ['drums']),
      ('Part one', ['light steady pulse with soft plucks and warm pads, focused and calm'], ['big drums']),
      ('Lift', ['short airy transition swell'], ['drums']),
@@ -15,6 +15,7 @@ S = [('Intro', ['shimmering airy intro, single piano notes, soft swell into a ge
      ('Lift 3', ['short airy transition swell'], ['drums']),
      ('Part four', ['steady pulse, calm and reassuring, gentle forward motion'], ['big drums']),
      ('Recap', ['open reflective pads with soft piano motif, gradually building anticipation'], ['drums']),
+     ('Care', ['warm heartfelt section, gentle piano melody over soft pads and light pulse, grateful and caring mood'], ['big drums']),
      ('Outro', ['warm uplifting resolution, gentle build then final sustained chord that rings out'], ['abrupt ending'])]
 ms = [round((B[i + 1] - B[i]) * 1000) for i in range(len(S))]
 plan = {'positive_global_styles': G, 'negative_global_styles': N,

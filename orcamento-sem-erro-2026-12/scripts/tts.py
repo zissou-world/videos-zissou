@@ -16,7 +16,8 @@ LINES = {
   's9': ('Antes de usar Salvar e enviar, confira tudo: cliente, loja, produto, quantidade, origem e valor. Explique que o cliente paga uma vez, mas recebe os produtos em saídas diferentes. Combine a retirada ou entrega de cada parte. Não prometa que tudo chega junto.', WARM),
   's10': ('Depois do pagamento, acompanhe a separação. No Shopify é um pedido, com a parte da loja processada e a parte do CD pendente. Na Olist, a loja fica com os itens dela e o CD com os demais. A nota da loja autorizada permite marcar Entregue. Confira Shopify processado, nota emitida e estoque baixado separadamente.', WARM),
   's11': ('Com o produto disponível na loja, vocês têm autonomia para solicitar Lalamuvi ou outro transporte habilitado pela Ziçu. Confirme endereço, disponibilidade e prazo antes de combinar com o cliente.', WARM),
-  's12': ('É simples: cada produto na origem certa, um orçamento e um pagamento. Confira as duas partes e acompanhe a conclusão.', PEAK),
+  's12': ('E atenção: depois que o cliente pagar, separe os produtos na hora. Embale com cuidado e faça um cartão bonito, agradecendo a compra. Na entrega por Lalamuvi, coloque no cartão o nome do cliente e o endereço completo, porque muitas vezes o pedido fica na portaria. Se o cliente for retirar na loja, deixe tudo separado, para que outro vendedor não venda o mesmo item e falte estoque na hora da retirada.', RISE),
+  's13': ('É simples: cada produto na origem certa, um orçamento e um pagamento. Confira as duas partes e acompanhe a conclusão.', PEAK),
 }
 only = sys.argv[1:] or list(LINES)
 os.makedirs('audio/vo', exist_ok=True)
