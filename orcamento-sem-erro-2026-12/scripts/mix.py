@@ -1,4 +1,5 @@
 """Mix do "Um orçamento. Cada produto no lugar certo.": locução nas marcas do filme, trilha abaixada sob a voz (cerca de 18 dB), efeitos de interface nas ações; −14 LUFS.
+Trilha em duas partes (audio/music_a.mp3 e audio/music_b.mp3).
 Uso: python3 scripts/mix.py -> public/mix.wav"""
 import json, subprocess
 TM = json.load(open('src/timing.json')); LS = TM['LS']; CH = TM['CH']; WEND = TM['WEND']; TEND = TM['TEND']; D = TM['D']
@@ -39,19 +40,39 @@ rb = src[src.index('const RINGS = ['):src.index('// câmera:')]
 last = -9
 for a in sorted({round(eval(m.group(1), NS), 2) for m in _re.finditer(r"\[([^,\[\]]+?), [^\[\]]+?, '\w+'\]", rb)}):
     if a - last > .45: SFX.append(('pop', a + .02, -27)); last = a
-SFX += [('soft_hit', cue('s13', 'cada produto') - .1, -14), ('soft_hit', cue('s13', 'um orçamento') - .1, -13),
+SFX += [('soft_hit', cue('s13', 'É simples') - .1, -14)] + [('pop', cue('s13', ph) - .15, -14) for ph in ['escolha CD ou Loja', 'envie o link', 'acompanhe em Retiradas', 'imprima a nota', 'registre a saída']]
+SFX += [
         ('soft_hit', TEND + .5, -11), ('boom', TEND + .45, -9), ('sparkle', TEND + .8, -14)]
+# Partes 5 e 6 (Retiradas): cliques, janelas, impressora, cartões que andam e saídas registradas
+eb = src[src.index('const EV = {'):]; eb = eb[:eb.index('};')]; EV = {}
+for m in _re.finditer(r"^\s+(\w+): ([^\n]+),$", eb, _re.M):
+    NS['EV'] = _ty.SimpleNamespace(**EV); EV[m.group(1)] = eval(m.group(2), NS)
+NS['EV'] = _ty.SimpleNamespace(**EV); E = EV
+for k in ['menu', 'prn', 'ent', 'entOk', 'env', 'envOk', 'hist', 'canc', 'mine', 'hist2', 'bob']: SFX.append(('click', E[k] - .04, -9))
+for k in ['typ1', 'typ2']: SFX.append(('click', E[k] - .49, -11))
+for k in ['prn', 'ent', 'env', 'bob']: SFX.append(('open', E[k] + .2, -14))
+SFX += [('print', E['prn'] + .4, -13), ('whoosh', E['menu'] + .05, -19), ('whoosh', E['toProc'], -17), ('whoosh', E['toReg'], -17), ('pop', E['toProc'] + .9, -14), ('pop', E['toReg'] + .9, -14),
+        ('soft_hit', E['entOk'] + .45, -14), ('pop', E['entOk'] + .5, -12), ('soft_hit', E['envOk'] + .45, -14), ('pop', E['envOk'] + .5, -12), ('whoosh', E['att'], -19), ('whoosh', E['canc'], -19)]
+for i in range(3): SFX.append(('pop', E['mine'] + .15 + i * .18, -17))
+TYPE += [(E['typ1'], 25 / 18), (E['typ2'], 8 / 10)]
+rb2 = src[src.index('const RINGS2 = ['):src.index('RINGS.push(')]
+for a in sorted({round(eval(m.group(1), NS), 2) for m in _re.finditer(r"\[([^,\[\]]+?), [^\[\]]+?, '\w+'\]", rb2)}):
+    if a - last > .45: SFX.append(('pop', a + .02, -27)); last = a
 SFX = [s for s in SFX if s[2] > -90]
 # trilha: −6 dB nos respiros, −24 dB sob a voz (rampas suaves)
 iv = [(LS[k] - .35, LS[k] + dur(k) + .25) for k in LS]
 duck = 'max(' * (len(iv) - 1) + ','.join([f'clip((t-{a:.2f})/0.35,0,1)*clip(({b + .7:.2f}-t)/0.7,0,1)' + (')' if i else '') for i, (a, b) in enumerate(iv)])
 gexpr = f"pow(10,(-6-18*({duck}))/20)"
-inp = ['-i', 'audio/music.mp3'] + sum([['-i', f'audio/vo/{k}.mp3'] for k in LS], []) + sum([['-i', f'audio/sfx/{k}.mp3'] for k, _, _ in SFX], [])
-fc = [f"[0:a]aresample=48000,aformat=channel_layouts=stereo,volume='{gexpr}':eval=frame,afade=t=out:st={D - 2.2:.2f}:d=2.2[m]"]
+T0 = CH[4]['a'] - 1.5          # trilha: music_a até a Parte 4, music_b a partir da Parte 5 (cruzamento de 1,5 s)
+inp = ['-i', 'audio/music_a.mp3', '-i', 'audio/music_b.mp3'] + sum([['-i', f'audio/vo/{k}.mp3'] for k in LS], []) + sum([['-i', f'audio/sfx/{k}.mp3'] for k, _, _ in SFX], [])
+mt = int(T0 * 1000)
+fc = [f"[0:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{T0 + 1.5:.3f},afade=t=out:st={T0:.3f}:d=1.5[ma]",
+      f"[1:a]aresample=48000,aformat=channel_layouts=stereo,volume=-1.8dB,afade=t=in:d=1.5,adelay={mt}|{mt}[mb]",
+      f"[ma][mb]amix=inputs=2:normalize=0:duration=longest,volume='{gexpr}':eval=frame,afade=t=out:st={D - 2.2:.2f}:d=2.2[m]"]
 v = []
 for j, k in enumerate(LS):
-    ms = int(LS[k] * 1000); fc.append(f"[{1 + j}:a]aresample=48000,aformat=channel_layouts=stereo,adelay={ms}|{ms}[v{j}]"); v.append(f'[v{j}]')
-n0 = 1 + len(LS); sx = []
+    ms = int(LS[k] * 1000); fc.append(f"[{2 + j}:a]aresample=48000,aformat=channel_layouts=stereo,adelay={ms}|{ms}[v{j}]"); v.append(f'[v{j}]')
+n0 = 2 + len(LS); sx = []
 for j, (k, t, g) in enumerate(SFX):
     ms = int(t * 1000); trim = ''
     fc.append(f"[{n0 + j}:a]aresample=48000,aformat=channel_layouts=stereo,volume={g}dB,adelay={ms}|{ms}[s{j}]"); sx.append(f'[s{j}]')

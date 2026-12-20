@@ -9,10 +9,12 @@ import TM from './timing.json';
 import s1 from './vo/s1.json'; import s2 from './vo/s2.json'; import s3 from './vo/s3.json'; import s4 from './vo/s4.json'; import s5 from './vo/s5.json';
 import s6 from './vo/s6.json'; import s7 from './vo/s7.json'; import s8 from './vo/s8.json'; import s9 from './vo/s9.json';
 import s11 from './vo/s11.json'; import s12 from './vo/s12.json'; import s13 from './vo/s13.json';
+import s14 from './vo/s14.json'; import s15 from './vo/s15.json'; import s16 from './vo/s16.json'; import s17 from './vo/s17.json'; import s18 from './vo/s18.json';
+import s19 from './vo/s19.json'; import s20 from './vo/s20.json'; import s21 from './vo/s21.json'; import s22 from './vo/s22.json'; import s23 from './vo/s23.json';
 
 // "Um orçamento. Cada produto no lugar certo." (treinamento de vendas, roteiro v4, 16:9). Mundo escuro: abertura, capítulos e o checklist final,
 // com o ícone 3D. Mundo claro: as telas do orçamento recriadas em código (dados de demonstração das capturas). O ícone é a porta entre os dois.
-const VO = { s1, s2, s3, s4, s5, s6, s7, s8, s9, s11, s12, s13 };
+const VO = { s1, s2, s3, s4, s5, s6, s7, s8, s9, s11, s12, s13, s14, s15, s16, s17, s18, s19, s20, s21, s22, s23 };
 export const LS = TM.LS;
 const dur = k => VO[k].character_end_times_seconds[VO[k].character_end_times_seconds.length - 1];
 const cue = (k, ph, n = 1, end = false) => { let i = -1; for (let j = 0; j < n; j++) { i = VO[k].text.indexOf(ph, i + 1); if (i < 0) throw new Error(`cue ${k} ${ph}`); }
@@ -33,7 +35,17 @@ export const K = {
   s12pag: cue('s12', 'depois que o cliente pagar'), s12sep: cue('s12', 'separe os produtos'), s12emb: cue('s12', 'Embale com cuidado'), s12cart: cue('s12', 'um cartão bonito'),
   s12lala: cue('s12', 'Na entrega por Lalamuvi'), s12nome: cue('s12', 'o nome do cliente'), s12end: cue('s12', 'o endereço completo'), s12port: cue('s12', 'na portaria'),
   s12ret: cue('s12', 'Se o cliente for retirar'), s12dei: cue('s12', 'deixe tudo separado'), s12out: cue('s12', 'outro vendedor'), s12falt: cue('s12', 'falte estoque'),
-  s13simp: cue('s13', 'É simples'), s13cada: cue('s13', 'cada produto'), s13um: cue('s13', 'um orçamento'), s13conf: cue('s13', 'Confira as duas'),
+  s14abra: cue('s14', 'abra o menu Retiradas'), s14ag: cue('s14', 'Aguardando pagamento'), s14selo: cue('s14', 'O selo'), s14parte: cue('s14', 'só uma parte'),
+  s15paga: cue('s15', 'Quando o cliente paga'), s15proc: cue('s15', 'Em processamento'), s15nao: cue('s15', 'Você não precisa'), s15aguarde: cue('s15', 'Aguarde a atualização'), s15avise: cue('s15', 'avise o líder'), s15ainda: cue('s15', 'Ainda não entregue'),
+  s16nota: cue('s16', 'Com a nota autorizada'), s16reg: cue('s16', 'Registrar saída'), s16conf: cue('s16', 'Confira a nota'), s16prod: cue('s16', 'os produtos e as quantidades'), s16fis: cue('s16', 'fisicamente disponíveis'), s16col: cue('s16', 'Estar nessa coluna'),
+  s17imp: cue('s17', 'toque em Imprimir'), s17impE: cue('s17', 'Imprimir ene efe cê é', 1, true), s17cup: cue('s17', 'O cupom abre'), s17esc: cue('s17', 'Escolha a impressora'), s17pap: cue('s17', 'o papel da loja'), s17val: cue('s17', 'Confira se valores'), s17chave: cue('s17', 'chave de acesso'), s17qr: cue('s17', 'QR Code'), s17nfe: cue('s17', 'Se a nota for'), s17cons: cue('s17', 'abra em Consultar NF'),
+  s18ret: cue('s18', 'O cliente retirou'), s18entE: cue('s18', 'Toque em Entregue ao cliente', 1, true), s18lista: cue('s18', 'confira a lista'), s18conf: cue('s18', 'confirme a saída'), s18anote: cue('s18', 'anote quem retirou'), s18vale: cue('s18', 'esse registro vale'), s18cd: cue('s18', 'A parte do CD'),
+  s19desp: cue('s19', 'Se a loja despachou'), s19useE: cue('s19', 'use Enviado pela loja', 1, true), s19anote: cue('s19', 'anote o transporte'), s19diz: cue('s19', 'Esse registro diz'), s19nao: cue('s19', 'não que já chegou'),
+  s20hist: cue('s20', 'vai para o Histórico'), s20tipo: cue('s20', 'o tipo de saída'), s20quem: cue('s20', 'quem registrou'), s20err: cue('s20', 'Se marcou errado'), s20nao: cue('s20', 'Não registre outra'),
+  s21ap: cue('s21', 'Apareceu'), s21leia: cue('s21', 'Leia o motivo'), s21canc: cue('s21', 'Pedido cancelado'), s21busca: cue('s21', 'use a busca'), s21per: cue('s21', 'o período'),
+  s22minha: cue('s22', 'acompanhe Minha loja'), s22ini: cue('s22', 'no início'), s22pend: cue('s22', 'Confira as pendências'), s22reg: cue('s22', 'peça o registro'), s22prod: cue('s22', 'Produto ainda na loja'),
+  s23corr: cue('s23', 'use Corrigir'), s23mot: cue('s23', 'salve o motivo'), s23bob: cue('s23', 'A bobina fica'), s23alt: cue('s23', 'Altere para'), s23prev: cue('s23', 'confira a prévia'),
+  s13simp: cue('s13', 'É simples'), s13esc: cue('s13', 'escolha CD ou Loja'), s13link: cue('s13', 'envie o link'), s13ret: cue('s13', 'acompanhe em Retiradas'), s13imp: cue('s13', 'imprima a nota'), s13reg: cue('s13', 'registre a saída'),
 };
 K.s1open = K.s1prim - .58;
 const TEND = TM.TEND, WEND = TM.WEND;
@@ -61,6 +73,8 @@ const CH = [
   { ...TM.CH[1], eye: 'Parte 2', title: 'Origem em cada item' },
   { ...TM.CH[2], eye: 'Parte 3', title: 'Resumo e valores' },
   { ...TM.CH[3], eye: 'Parte 4', title: 'Entrega pela loja' },
+  { ...TM.CH[4], eye: 'Parte 5', title: 'Retiradas' },
+  { ...TM.CH[5], eye: 'Parte 6', title: 'Liderança' },
 ];
 // win: o ícone 3D voa até a câmera e vira janela para as telas · wipe: a tela some para dentro do ícone e revela o mundo escuro
 const TR = [
@@ -119,7 +133,7 @@ const RINGS = [
   [K.s8linha - .3, K.s8sep, 'd1'], [K.s8sep, K.s8geral, 'd1'], [K.s8sep + .12, K.s8geral, 'd2'], [K.s8geral, K.s8pix, 'ftotal'], [K.s8pix, K.s8igual, 'fok'], [K.s8pix + .12, K.s8igual, 'fok2'], [K.s8igual, K.s8final, 'figual'], [K.s8final, LS.s9 - .3, 'fpay'],
   [LS.s9, K.s9cli - .1, 'fsend'], [K.s9cli, K.s9loja, 'cname'], [K.s9loja, K.s9prod, 'cloja'], [K.s9prod, K.s9qtd, 'pname'], [K.s9qtd, K.s9orig, 'pqty'],
   [K.s9orig, K.s9val, 't1'], [K.s9orig + .1, K.s9val, 't2'], [K.s9orig + .2, K.s9val, 'tc'], [K.s9val, K.s9exp + .5, 'ftotal'],
-  [K.s11lala - .2, K.s11end, 'eform'], [K.s11end, K.s11disp, 'e1'], [K.s11disp, K.s11prazo, 'e2'], [K.s11prazo, WEND - .3, 'e3'],
+  [K.s11lala - .2, K.s11end, 'eform'], [K.s11end, K.s11disp, 'e1'], [K.s11disp, K.s11prazo, 'e2'], [K.s11prazo, CH[4].a - .2, 'e3'],
 ];
 // câmera: pontos de vista no espaço da tela (janela 1440 de largura)
 const CAM = [
@@ -166,7 +180,7 @@ const CAM = [
 function camAt(t) { let v = { ...CAM[0] };
   for (const k of CAM.slice(1)) { const p = eio(pr(t, k.t - k.d, k.d)); if (p <= 0) break; for (const f of ['z', 'cx', 'cy', 'ry', 'rx']) v[f] = lerp(v[f], k[f], p); }
   v.ry += Math.sin(t * .23) * .8; v.rx += Math.cos(t * .19) * .5; return v; }
-const BASES = [[-1, 'home'], [K.s1click + .25, 'quote'], [CH[3].a + .3, 'entrega']];
+const BASES = [[-1, 'home'], [K.s1click + .25, 'quote'], [CH[3].a + .3, 'entrega'], [CH[4].a + .3, 'ret']];
 const WHIPS = [K.s1click + .25];
 // cursor: trechos com pontos [tempo, x, y] e cliques
 const CUR = [
@@ -211,10 +225,11 @@ const I = {
 };
 let ICON_PATH = null;
 const IconMark = ({ s = 26, c = C.blue }) => ICON_PATH ? <svg width={s} height={s * ICON_PATH.ar} viewBox={ICON_PATH.vb}><path d={ICON_PATH.d} fill={c} /></svg> : null;
-const AppWindow = ({ children, h = H }) => <div style={{ position: 'absolute', left: 0, top: 0, width: 1440, height: h, borderRadius: 22, background: '#FBFBFC', overflow: 'hidden', boxShadow: '0 60px 140px rgba(20,27,38,.22), 0 16px 40px rgba(20,27,38,.12), 0 0 0 1px rgba(20,27,38,.06)' }}>
+const AppWindow = ({ children, h = H, menu }) => <div style={{ position: 'absolute', left: 0, top: 0, width: 1440, height: h, borderRadius: 22, background: '#FBFBFC', overflow: 'hidden', boxShadow: '0 60px 140px rgba(20,27,38,.22), 0 16px 40px rgba(20,27,38,.12), 0 0 0 1px rgba(20,27,38,.06)' }}>
   <div style={{ position: 'absolute', left: 0, top: 0, width: 220, height: h, background: '#F3F5F8', borderRight: `1px solid ${ui.line}` }}>
     <div style={{ position: 'absolute', left: 28, top: 30 }}><IconMark s={34} /></div>
-    {[0, 1, 2, 3, 4, 5].map(i => <div key={i} style={{ position: 'absolute', left: 28, top: 104 + i * 44, width: i === 2 ? 140 : 110 - (i % 3) * 14, height: 12, borderRadius: 6, background: i === 2 ? '#D9DFE8' : '#E4E8EE' }} />)}
+    {menu == null ? [0, 1, 2, 3, 4, 5].map(i => <div key={i} style={{ position: 'absolute', left: 28, top: 104 + i * 44, width: i === 2 ? 140 : 110 - (i % 3) * 14, height: 12, borderRadius: 6, background: i === 2 ? '#D9DFE8' : '#E4E8EE' }} />)
+      : MENU.map(([l, ic], i) => <div key={l} style={{ position: 'absolute', left: 16, top: 100 + i * 48, width: 188, height: 40, borderRadius: 10, background: i === menu ? '#fff' : 'transparent', boxShadow: i === menu ? '0 1px 4px rgba(20,27,38,.1)' : 'none', display: 'flex', alignItems: 'center', gap: 10, padding: '0 12px', boxSizing: 'border-box', ...F(15, i === menu ? 700 : 500), color: i === menu ? ui.text : ui.sub }}><Ico d={ic} s={18} c={i === menu ? ui.text : ui.sub} />{l}</div>)}
   </div>{children}</div>;
 
 const HomePage = ({ t }) => <>
@@ -363,8 +378,318 @@ const Entrega = ({ t }) => { const k0 = up(t, CH[3].a + .3, .1), kf = up(t, LS.s
     <Abs x={40} y={530} w={680} style={{ ...F(17, 600), color: C.coralD, textAlign: 'center', opacity: up(t, K.s11comb, .5) }}>Só combine com o cliente depois de conferir.</Abs>
   </Abs>; };
 
+// ---------- Partes 5 e 6: menu Retiradas do portal (vendedor e líder). Dados de demonstração, cupom ilustrativo ----------
+const RH = 1240, CW = 370, COLX = [252, 646, 1040], CY = 486;
+const EV = {
+  menu: K.s14abra + .9,
+  toProc: K.s15paga + .6,
+  toReg: K.s16nota + .3,
+  prn: K.s17impE,
+  prnX: K.s17nfe - .45,
+  ent: K.s18entE,
+  typ1: K.s18anote + .45,
+  entOk: K.s18cd + .5,
+  env: K.s19useE,
+  typ2: K.s19anote + .9,
+  envOk: K.s19nao + 1.1,
+  hist: LS.s20 + .15,
+  att: LS.s21 - .3,
+  canc: K.s21canc + .25,
+  and2: CH[5].a + .3,
+  mine: K.s22minha + .75,
+  hist2: LS.s23 - .45,
+  bob: K.s23bob + .1,
+};
+I.printer = 'M5.5 7.5V3h9v4.5 M5.5 14H3.5V8.5h13V14h-2 M5.5 11.5h9V17h-9z';
+I.clock = 'M10 2.8a7.2 7.2 0 1 0 0 14.4a7.2 7.2 0 1 0 0-14.4 M10 6v4.2l2.8 1.8';
+I.spin = 'M10 2.8a7.2 7.2 0 1 0 7.2 7.2';
+I.home = 'M3 9.5L10 3.5l7 6 M5 8v8.5h10V8';
+I.users = 'M7.5 4a3 3 0 1 0 0 6a3 3 0 1 0 0-6 M2 17c.5-3 2.8-4.5 5.5-4.5s5 1.5 5.5 4.5 M13 4.3a3 3 0 0 1 0 5.6 M15 12.8c1.6.6 2.7 2 3 4.2';
+I.chart = 'M3 17h14 M5.5 14V9 M10 14V5 M14.5 14v-3';
+I.chev = 'M6 8l4 4 4-4';
+I.xc = 'M10 2.8a7.2 7.2 0 1 0 0 14.4a7.2 7.2 0 1 0 0-14.4 M7.5 7.5l5 5 M12.5 7.5l-5 5';
+const MENU = [['Início', I.home], ['Orçamentos', I.doc], ['Retiradas', I.box], ['Clientes', I.users], ['Produtos', I.bed], ['Relatórios', I.chart]];
+const MAR = { num: '#40111', date: '20/12 às 08:12', name: 'Marina Alcântara', val: 'R$ 548,70', pay: 'parte da loja · Pix', items: [['1×', 'Travesseiro Zissou Cloud', 'T120']] };
+const RAF = { num: '#40114', date: '20/12 às 07:20', name: 'Rafael Toledo', val: 'R$ 590,00', pay: 'parte da loja · Cartão', items: [['1×', 'Travesseiro Zissou Cloud', 'T120']] };
+const ST_REG = [['Pago', 'ok'], ['Nota', 'ok'], ['Estoque', 'ok'], ['Saída', 'wait']], ST_PROC = [['Orçam.', 'ok'], ['Pago', 'ok'], ['Nota', 'wait'], ['Estoque', 'wait']];
+const CARDS = {
+  orc: { num: 'Orçamento 6231', date: '20/12 às 08:02', name: 'Marina Alcântara', val: 'R$ 10.170,00', chips: [[['Parte sai pelo CD', 'line']]], items: [['1×', 'Colchão Zissou Coral G3, Queen', 'C310'], ['2×', 'Travesseiro Zissou Cloud', 'T120']], abrir: true },
+  proc: { ...MAR, chips: [[['Em processamento', 'fill'], ['Parte sai pelo CD', 'line']]], steps: ST_PROC, status: ['Nota enviada, aguardando a SEFAZ.'], ver: true },
+  reg: { ...MAR, chips: [[['Processamento concluído', 'fill'], ['Saída a registrar', 'line']], [['Parte sai pelo CD', 'line']]], steps: ST_REG, status: ['Nota autorizada e estoque baixado.', 'Pode entregar ao cliente.'], nf: 'NFC-e 000021', reg: true, ver: true },
+  hist: { ...MAR, chips: [[['Processamento concluído', 'fill'], ['Parte sai pelo CD', 'line']]], status: ['Nota autorizada e estoque confirmado.'], nf: 'NFC-e 000021', short: true, done: ['Entregue ao cliente', '20/12 às 08:40 · Kevin Almeida', 'Quem retirou: Marina, a própria cliente'], ver: true },
+  rreg: { ...RAF, chips: [[['Processamento concluído', 'fill'], ['Saída a registrar', 'line']]], steps: ST_REG, status: ['Nota autorizada e estoque baixado.', 'Pode entregar ao cliente.'], nf: 'NFC-e 000019', reg: true, ver: true },
+  rhist: { ...RAF, chips: [[['Processamento concluído', 'fill']]], status: ['Nota autorizada e estoque confirmado.'], nf: 'NFC-e 000019', short: true, done: ['Enviado pela loja', '20/12 às 08:52 · Kevin Almeida', 'Transporte: Lalamove'], ver: true },
+  att: { num: '#40116', date: '20/12 às 06:30', name: 'Beatriz Camargo', val: 'R$ 590,00', pay: 'parte da loja · Pix', items: [['1×', 'Travesseiro Zissou Cloud', 'T120']], chips: [[['Precisa de conferência', 'red'], ['Saída a registrar', 'line']]], steps: [['Pago', 'ok'], ['Nota', 'ok'], ['Estoque', 'warn'], ['Saída', 'wait']], status: ['Baixa do estoque precisa de conferência.', 'Saída lançada em outro depósito.'], red: true, nf: 'NFC-e 000026', short: true, reg: true, ver: true },
+  canc: { num: '#40109', date: '19/12 às 17:45', name: 'Otávio Reis', val: 'R$ 1.180,00', pay: 'parte da loja · Pix', items: [['2×', 'Travesseiro Zissou Cloud', 'T120']], chips: [[['Cancelado ou estornado', 'red']]], steps: [['Orçam.', 'ok'], ['Estorno', 'warn'], ['Nota', 'ok'], ['Estoque', 'ok']], status: ['Pedido cancelado ou estornado.', 'Não entregue e fale com o líder.'], red: true, ver: true },
+  m1: { num: 'Orçamento 6240', date: '20/12 às 09:10', name: 'Helena Prado', val: 'R$ 4.380,00', chips: [[['Parte sai pelo CD', 'line']]], mini: true },
+  m2: { num: '#40118', date: '20/12 às 08:31', name: 'Carlos Mendes', val: 'R$ 1.180,00', pay: 'parte da loja · Cartão', chips: [[['Em processamento', 'fill']]], steps: ST_PROC, mini: true },
+  m3: { num: '#40116', date: '20/12 às 06:30', name: 'Beatriz Camargo', val: 'R$ 590,00', pay: 'parte da loja · Pix', chips: [[['Precisa de conferência', 'red']]], steps: [['Pago', 'ok'], ['Nota', 'ok'], ['Estoque', 'warn'], ['Saída', 'wait']], mini: true },
+};
+// posições (dentro do cartão) de cada bloco, para os destaques e o cursor
+function cardL(d) { const p = { chips: [108, d.chips.length * 34 - 6] }; let y = 108 + d.chips.length * 34 + 6;
+  if (d.steps) { p.steps = y; y += 50; }
+  if (d.status) { p.status = [y, d.status.length * 21]; y += d.status.length * 21 + 12; }
+  if (d.mini) { p.h = y + 4; return p; }
+  p.div1 = y; y += 14; p.items = [y, d.items.length * 42]; y += d.items.length * 42;
+  if (d.nf) { y += 6; p.nfb = y; y += 50; if (!d.short) { p.note = y; y += 38; p.nfce = y; y += 24; } }
+  if (d.reg) { p.div2 = y + 4; y += 18; p.regt = y; y += 46; p.ent = y; y += 54; p.env = y; y += 54; }
+  if (d.done) { p.div3 = y + 2; y += 16; p.done = y; y += 66; }
+  if (d.abrir) { y += 4; p.abrir = y; y += 46; }
+  if (d.ver) { p.div4 = y + 4; y += 16; p.ver = y; y += 32; }
+  p.h = y; return p; }
+const Chip = ({ text, v }) => <span style={{ ...F(11.5, 700), whiteSpace: 'nowrap', padding: '0 10px', height: 26, display: 'inline-flex', alignItems: 'center', borderRadius: 14, boxSizing: 'border-box', ...(v === 'fill' ? { background: '#ECEEF2', color: ui.text } : v === 'red' ? { background: ui.red, color: '#fff' } : { border: `1.5px solid ${ui.text}`, color: ui.text }) }}>{text}</span>;
+const StepI = ({ s }) => s === 'warn' ? <Ico d={I.warn} s={18} c={ui.red} /> : <Ico d={s === 'ok' ? 'M10 2.8a7.2 7.2 0 1 0 0 14.4a7.2 7.2 0 1 0 0-14.4 M6.8 10.2l2.2 2.2 4.2-4.4' : I.clock} s={18} c={s === 'ok' ? '#4C5A73' : '#6B7280'} />;
+const Hr = ({ y }) => <div style={{ position: 'absolute', left: 20, width: 330, top: y, height: 1, background: ui.line }} />;
+const OBtn = ({ x, y, w, h = 38, icon, children, dark, press = 0, dim }) => <Abs x={x} y={y} w={w} h={h} style={{ borderRadius: 9, border: dark ? 'none' : '1.5px solid #CDD2D9', background: dark ? '#36435F' : '#fff', color: dark ? '#fff' : ui.text, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, ...F(14, 600), transform: `scale(${1 - .05 * press})`, opacity: dim ? .45 : 1, boxSizing: 'border-box' }}><Ico d={icon} s={16} c={dark ? '#fff' : ui.text} />{children}</Abs>;
+const CardBody = ({ d, press = {} }) => { const L = cardL(d);
+  return <>
+    <Abs x={20} y={18} w={330} style={{ display: 'flex', justifyContent: 'space-between', ...F(12.5, 500), color: ui.muted }}><span>{d.num}</span><span>{d.date}</span></Abs>
+    <Abs x={20} y={40} w={330} style={{ ...F(19, 700), color: ui.text }}>{d.name}</Abs>
+    <Abs x={20} y={70} w={330} style={{ display: 'flex', alignItems: 'baseline', gap: 8, whiteSpace: 'nowrap' }}><span style={{ ...F(21, 700), color: ui.text }}>{d.val}</span>{d.pay && <span style={{ ...F(13, 500), color: ui.sub }}>{d.pay}</span>}</Abs>
+    {d.chips.map((row, r) => <Abs key={r} x={20} y={108 + r * 34} w={340} style={{ display: 'flex', gap: 6 }}>{row.map(([tx, v]) => <Chip key={tx} text={tx} v={v} />)}</Abs>)}
+    {d.steps && <Abs x={20} y={L.steps} w={330} h={44}><div style={{ position: 'absolute', left: 330 / d.steps.length / 2, right: 330 / d.steps.length / 2, top: 9, height: 1.5, background: '#D5D9DF' }} />
+      {d.steps.map(([l, st], i) => <Abs key={i} x={i * 330 / d.steps.length} y={0} w={330 / d.steps.length} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}><span style={{ background: '#fff', padding: '0 5px', display: 'flex' }}><StepI s={st} /></span><span style={{ ...F(12, 500), color: st === 'warn' ? ui.red : ui.sub, marginTop: 5 }}>{l}</span></Abs>)}</Abs>}
+    {d.status && d.status.map((ln, i) => <Abs key={i} x={20} y={L.status[0] + i * 21} w={340} style={{ ...F(14.5, d.red ? 600 : 500), color: d.red ? ui.red : ui.sub, whiteSpace: 'nowrap' }}>{ln}</Abs>)}
+    {!d.mini && <><Hr y={L.div1} />{d.items.map(([q, n, sku], i) => <Abs key={i} x={20} y={L.items[0] + i * 42} w={330}><div style={{ ...F(15, 500), color: ui.text, whiteSpace: 'nowrap' }}><span style={{ color: ui.sub, marginRight: 8 }}>{q}</span>{n}</div><div style={{ ...F(12, 500), color: ui.muted, marginLeft: 26, marginTop: 2 }}>{sku}</div></Abs>)}</>}
+    {d.nf && <><OBtn x={20} y={L.nfb} w={146} icon={I.doc} press={press.cons || 0}>Consultar NF</OBtn><OBtn x={176} y={L.nfb} w={164} icon={I.printer} press={press.imp || 0}>Imprimir NFC-e</OBtn></>}
+    {d.nf && !d.short && <><Abs x={20} y={L.note} w={330} style={{ ...F(12.5, 500), color: ui.sub, lineHeight: '17px' }}>Bobina da loja: 80 mm. Na impressão,<br />selecione a térmica com esse papel.</Abs>
+      <Abs x={20} y={L.nfce} w={330} style={{ ...F(12.5, 600), color: ui.sub }}>{d.nf}</Abs></>}
+    {d.reg && <><Hr y={L.div2} /><Abs x={20} y={L.regt} w={330} style={{ ...F(15.5, 600), color: ui.text }}>Registrar a saída da loja</Abs>
+      <Abs x={20} y={L.regt + 23} w={330} style={{ ...F(12.5, 500), color: ui.sub }}>Marque quando os produtos deixarem a loja.</Abs>
+      <OBtn x={20} y={L.ent} w={330} h={46} icon={I.box} dark press={press.ent || 0}>Entregue ao cliente</OBtn>
+      <OBtn x={20} y={L.env} w={330} h={46} icon={I.truck} press={press.env || 0}>Enviado pela loja</OBtn></>}
+    {d.done && <><Hr y={L.div3} /><Abs x={20} y={L.done} w={330} style={{ display: 'flex', alignItems: 'center', gap: 8, ...F(15, 700), color: ui.text }}><Ico d={'M10 2.8a7.2 7.2 0 1 0 0 14.4a7.2 7.2 0 1 0 0-14.4 M6.8 10.2l2.2 2.2 4.2-4.4'} s={18} c={ui.green} />{d.done[0]}</Abs>
+      <Abs x={46} y={L.done + 24} w={300} style={{ ...F(12.5, 500), color: ui.sub, lineHeight: '17px', whiteSpace: 'nowrap' }}>{d.done[1]}<br />{d.done[2]}</Abs>
+      <Abs x={270} y={L.done} w={76} style={{ ...F(14, 600), color: C.blueD, textAlign: 'right', textDecoration: 'underline' }}>Corrigir</Abs></>}
+    {d.abrir && <OBtn x={20} y={L.abrir} w={160} h={34} icon={I.doc}>Abrir orçamento</OBtn>}
+    {d.ver && <><Hr y={L.div4} /><Abs x={20} y={L.ver} w={330} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', ...F(13.5, 500), color: ui.sub }}>Ver andamento completo<Ico d={I.chev} s={16} c={ui.sub} /></Abs></>}
+  </>; };
+const RCard = ({ x, y, h, layers, lift = 0, op = 1, sc = 1, press }) => op <= .01 ? null : <Abs x={x} y={y} w={CW} h={h} style={{ borderRadius: 18, background: '#fff', border: '1.5px solid #D6DAE0', overflow: 'hidden', opacity: op, transform: `scale(${sc})`, boxShadow: `0 ${6 + 30 * lift}px ${18 + 50 * lift}px rgba(20,27,38,${.06 + .16 * lift})` }}>
+  {layers.map(([d, o], i) => o > .01 && <div key={i} style={{ position: 'absolute', left: 0, top: 0, width: CW, height: 1200, opacity: o }}><CardBody d={d} press={press} /></div>)}</Abs>;
+const Empty = ({ x, op }) => op <= .01 ? null : <Abs x={x} y={CY} w={CW} h={120} style={{ borderRadius: 16, border: '1.5px dashed #CDD2D9', display: 'flex', alignItems: 'center', justifyContent: 'center', ...F(14, 500), color: ui.sub, opacity: op }}>Nenhum pedido nesta etapa.</Abs>;
+// estado do pedido da Marina: orçamento -> em processamento -> registrar saída -> saída registrada
+function marState(t) { const m1 = eio(pr(t, EV.toProc, 1.0)), m2 = eio(pr(t, EV.toReg, 1.0));
+  const [k, from, to, x] = t < EV.toReg ? [m1, 'orc', 'proc', lerp(COLX[0], COLX[1], m1)] : [m2, 'proc', 'reg', lerp(COLX[1], COLX[2], m2)];
+  const lift = Math.sin(Math.PI * k), ex = eio(pr(t, EV.entOk + .25, .7));
+  return { x, y: CY - 16 * lift - 30 * ex, h: lerp(cardL(CARDS[from]).h, cardL(CARDS[to]).h, k), layers: [[CARDS[from], 1 - clamp(k * 2)], [CARDS[to], clamp(k * 2 - 1)]], lift, op: 1 - ex, sc: 1 + .02 * lift - .06 * ex, d: k < .5 ? CARDS[from] : CARDS[to], m1, m2, ex }; }
+function rafState(t) { const dn = eio(pr(t, EV.toReg + .15, .8)) * (1 - eio(pr(t, EV.entOk + .75, .8))), ex = eio(pr(t, EV.envOk + .25, .7));
+  return { x: COLX[2], y: CY + dn * (cardL(CARDS.reg).h + 16) - 30 * ex, h: cardL(CARDS.rreg).h, op: 1 - ex, sc: 1 - .06 * ex, ex }; }
+const MX = 900, MY = 290, PRX = 660, PRY = 70, PDX = 1050, PDY = 70, BX = 900, BY = 250, AX = 252, AY = 372;
+const VIEWS = [[-1, 'home'], [EV.menu + .05, 'and'], [EV.hist, 'hist'], [EV.att, 'att'], [EV.canc, 'canc'], [EV.and2, 'and'], [EV.hist2, 'hist']];
+const viewAt = t => { let i = 0; VIEWS.forEach(([a], j) => { if (t >= a) i = j; }); return i; };
+const TYP = { quem: [EV.typ1, 'Marina, a própria cliente', 18], transp: [EV.typ2, 'Lalamove', 10] };
+const typedR = (t, k) => { const [t0, s, cps] = TYP[k]; return t < t0 ? '' : s.slice(0, Math.floor((t - t0) * cps) + 1); };
+const tap = (t, tc) => Math.exp(-Math.pow((t - tc) / .09, 2));
+const ColHead = ({ x, icon, title, n, sub }) => <><Abs x={x} y={418} w={CW} style={{ display: 'flex', alignItems: 'center', gap: 9, ...F(16.5, 700), color: ui.text }}><Ico d={icon} s={18} />{title}<span style={{ marginLeft: 'auto', ...F(14, 500), color: ui.sub }}>{n}</span></Abs>
+  <Abs x={x} y={446} w={CW} style={{ ...F(13, 500), color: ui.sub, whiteSpace: 'nowrap' }}>{sub}</Abs></>;
+const Seg3 = ({ x, y, items, sel, w }) => { const n = items.length, iw = (w - 8) / n;
+  return <Abs x={x} y={y} w={w} h={40} style={{ borderRadius: 11, background: '#EEF0F3' }}>
+    <Abs x={4 + sel * iw} y={4} w={iw} h={32} style={{ borderRadius: 8, background: '#fff', boxShadow: '0 1px 4px rgba(20,27,38,.12)' }} />
+    {items.map((it, i) => <Abs key={it} x={4 + i * iw} y={4} w={iw} h={32} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', ...F(14, 500), color: Math.abs(sel - i) < .5 ? ui.text : ui.sub }}>{it}</Abs>)}</Abs>; };
+const RetPage = ({ t }) => { const vi = viewAt(t), vt = VIEWS[vi][0], vk = eo5(pr(t, vt, .4)), prevV = vi > 0 && vk < 1 ? VIEWS[vi - 1][1] : null, view = VIEWS[vi][1];
+  const homeK = view === 'home' ? 1 : prevV === 'home' ? 1 - vk : 0;
+  const tab = v => v === 'hist' ? 1 : v === 'canc' ? 2 : 0;
+  const tabX = [262, 474, 636], tabW = [200, 150, 168], tp = prevV && prevV !== 'home' ? lerp(tab(prevV), tab(view), vk) : tab(view);
+  const tpx = lerp(tabX[Math.floor(tp)], tabX[Math.min(2, Math.ceil(tp))], tp - Math.floor(tp)), tpw = lerp(tabW[Math.floor(tp)], tabW[Math.min(2, Math.ceil(tp))], tp - Math.floor(tp));
+  const mine = eio(pr(t, EV.mine, .35)), nAnd = t < EV.entOk + .3 ? 2 : t < EV.envOk + .3 ? 1 : t < EV.att ? 0 : t < EV.and2 ? 1 : mine > .5 ? 3 : 0, nHist = t < EV.entOk + .3 ? 0 : t < EV.envOk + .3 ? 1 : 2;
+  const m = marState(t), r = rafState(t);
+  const pK = up(t, EV.prn + .2, .45) * (1 - up(t, EV.prnX, .4)), eK = up(t, EV.ent + .2, .4) * (1 - up(t, EV.entOk + .05, .3)), nK = up(t, EV.env + .2, .4) * (1 - up(t, EV.envOk + .05, .3)), bK = up(t, EV.bob + .2, .4);
+  const dim = Math.max(eK, nK, bK);
+  const vOp = v => (view === v ? vk : 0) + (prevV === v ? 1 - vk : 0);
+  const andOp = vOp('and'), histOp = vOp('hist'), attOp = vOp('att'), cancOp = vOp('canc'), leader = t >= EV.and2 - .5;
+  return <>
+    {homeK > .01 && <div style={{ position: 'absolute', inset: 0, opacity: homeK }}><Abs x={260} y={56} w={600} style={{ ...F(30, 700), color: ui.text }}>Orçamentos</Abs>
+      {[0, 1, 2, 3, 4, 5, 6, 7].map(i => <Skel key={i} x={260} y={140 + i * 118} w={1140} h={100} rows={3} />)}</div>}
+    {homeK < .99 && <div style={{ position: 'absolute', inset: 0, opacity: 1 - homeK }}>
+      <Abs x={252} y={30} w={600} style={{ ...F(30, 700), color: ui.text }}>Retiradas</Abs>
+      <Abs x={252} y={76} w={1100} style={{ ...F(15, 500), color: ui.sub }}>Acompanhe pagamentos, notas e estoque, e registre a saída quando os produtos deixarem a loja.</Abs>
+      <Abs x={252} y={118} w={1158} h={236} style={{ borderRadius: 18, background: '#fff', border: `1.5px solid ${ui.line}` }} />
+      <Abs x={268} y={134} w={1126} h={46} style={{ borderRadius: 12, border: '1.5px solid #D6DAE0', display: 'flex', alignItems: 'center', gap: 10, padding: '0 14px', boxSizing: 'border-box', ...F(15, 500), color: '#9AA0A8' }}><Ico d={I.search} s={18} c={ui.sub} />Cliente, nº do pedido, produto ou SKU</Abs>
+      <div style={{ position: 'absolute', left: 253, width: 1156, top: 196, height: 1, background: ui.line }} />
+      <Seg3 x={268} y={208} w={260} items={['Meus pedidos', 'Minha loja']} sel={mine} />
+      <Seg3 x={560} y={208} w={270} items={['Hoje', '7 dias', '30 dias']} sel={1} />
+      <Abs x={1060} y={219} w={334} style={{ ...F(13.5, 500), color: ui.sub, textAlign: 'right' }}>Atualizado às 08:45 · a cada minuto</Abs>
+      <div style={{ position: 'absolute', left: 253, width: 1156, top: 260, height: 1, background: ui.line }} />
+      <Abs x={268} y={272} w={700} style={{ display: 'flex', alignItems: 'center', gap: 10, ...F(14, 500), color: ui.sub }}><Ico d={I.printer} s={17} c={ui.sub} />Bobina da NFC-e: Zissou Itaim Bibi, 80 mm</Abs>
+      <Abs x={1270} y={272} w={124} style={{ ...F(14, 600), color: ui.text, textAlign: 'right', transform: `scale(${1 - .06 * tap(t, EV.bob)})` }}>Alterar bobina</Abs>
+      <div style={{ position: 'absolute', left: 253, width: 1156, top: 308, height: 1, background: ui.line }} />
+      <Abs x={tpx} y={315} w={tpw} h={34} style={{ borderRadius: 10, background: '#EEF0F3' }} />
+      {[['Em andamento', nAnd], ['Histórico', nHist], ['Cancelados', 1]].map(([l, n], i) => <Abs key={l} x={tabX[i]} y={315} w={tabW[i]} h={34} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, ...F(14.5, Math.abs(tp - i) < .5 ? 700 : 500), color: Math.abs(tp - i) < .5 ? ui.text : ui.sub }}>{l}<span style={{ ...F(12, 600), color: ui.sub, background: '#fff', border: `1px solid ${ui.line}`, borderRadius: 6, padding: '1px 7px' }}>{n}</span></Abs>)}
+      {andOp > .01 && <div style={{ position: 'absolute', inset: 0, opacity: andOp }}>
+        <Abs x={252} y={372} w={1100} style={{ display: 'flex', alignItems: 'center', gap: 9, ...F(13.5, 500), color: ui.sub }}><Ico d={I.info} s={17} c={ui.sub} />O pedido sai desta fila quando o processamento termina e a saída da loja é registrada. Saídas pendentes aparecem aqui em qualquer período.</Abs>
+        <ColHead x={COLX[0]} icon={I.clock} title="Aguardando pagamento" n={leader ? (mine > .5 ? 1 : 0) : m.m1 < .5 ? 1 : 0} sub="Orçamentos enviados nos últimos 30 dias." />
+        <ColHead x={COLX[1]} icon={I.spin} title="Em processamento" n={leader ? (mine > .5 ? 1 : 0) : m.m1 > .5 && m.m2 < .5 ? 1 : 0} sub="Pagamento confirmado. Acompanhe as etapas." />
+        <ColHead x={COLX[2]} icon={I.box} title="Registrar saída" n={leader ? (mine > .5 ? 1 : 0) : (m.m2 > .5 && m.ex < .5 ? 1 : 0) + (r.ex < .5 ? 1 : 0)} sub="Nota autorizada. Entregue e registre a saída." />
+        {!leader ? <>
+          <Empty x={COLX[0]} op={m.m1} /><Empty x={COLX[1]} op={clamp(1 - m.m1 + m.m2)} /><Empty x={COLX[2]} op={r.ex} />
+          <RCard x={r.x} y={r.y} h={r.h} layers={[[CARDS.rreg, 1]]} op={r.op} sc={r.sc} press={{ env: tap(t, EV.env) }} />
+          <RCard x={m.x} y={m.y} h={m.h} layers={m.layers} lift={m.lift} op={m.op} sc={m.sc} press={{ imp: tap(t, EV.prn), ent: tap(t, EV.ent) }} />
+          {m.ex > 0 && m.ex < 1 && <Abs x={COLX[2] + 85} y={CY + 280} w={200} h={200} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: Math.sin(Math.PI * m.ex) }}><span style={{ width: 120, height: 120, borderRadius: 60, background: ui.green, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${backO(m.ex * 1.6)})` }}><svg width="60" height="60" viewBox="0 0 14 14"><path d="M3.2 7.3l2.4 2.4 5.2-5.3" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></span></Abs>}
+          {r.ex > 0 && r.ex < 1 && <Abs x={COLX[2] + 85} y={CY + 240} w={200} h={200} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: Math.sin(Math.PI * r.ex) }}><span style={{ width: 120, height: 120, borderRadius: 60, background: ui.green, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${backO(r.ex * 1.6)})` }}><Ico d={I.truck} s={60} c="#fff" w={1.8} /></span></Abs>}
+        </> : <>
+          {[0, 1, 2].map(i => { const k = eo5(pr(t, EV.mine + .15 + i * .18, .6)), d = CARDS['m' + (i + 1)];
+            return <div key={i}><Empty x={COLX[i]} op={1 - k} /><RCard x={COLX[i]} y={CY + 20 * (1 - k)} h={cardL(d).h} layers={[[d, 1]]} op={k} /></div>; })}</>}
+      </div>}
+      {histOp > .01 && <div style={{ position: 'absolute', inset: 0, opacity: histOp }}>
+        <Abs x={252} y={372} w={1100} style={{ display: 'flex', alignItems: 'center', gap: 9, ...F(13.5, 500), color: ui.sub }}><Ico d={I.info} s={17} c={ui.sub} />Pedidos com o processamento concluído e a saída da loja registrada.</Abs>
+        <ColHead x={COLX[0]} icon={I.doc} title="Histórico" n={2} sub="Saídas registradas nos últimos 7 dias." />
+        <RCard x={COLX[0]} y={CY} h={cardL(CARDS.hist).h} layers={[[CARDS.hist, 1]]} />
+        <RCard x={COLX[1]} y={CY} h={cardL(CARDS.rhist).h} layers={[[CARDS.rhist, 1]]} /></div>}
+      {attOp > .01 && <div style={{ position: 'absolute', inset: 0, opacity: attOp }}>
+        <Abs x={AX} y={AY} w={410} h={96 + cardL(CARDS.att).h + 20} style={{ borderRadius: 20, background: '#FDF0EE', border: '1.5px solid #F2C4BC' }} />
+        <Abs x={AX + 20} y={AY + 20} w={370} style={{ display: 'flex', alignItems: 'center', gap: 9, ...F(17, 700), color: '#8E2F27' }}><Ico d={I.warn} s={19} c={ui.red} />Precisa de atenção<span style={{ color: ui.red }}>1</span><span style={{ marginLeft: 'auto', ...F(13, 500), color: ui.sub }}>Ocultar avisos</span></Abs>
+        <Abs x={AX + 48} y={AY + 48} w={340} style={{ ...F(13, 500), color: '#8A5A55', lineHeight: '17px' }}>Somente falhas atuais. Cancelados e<br />estornados ficam na seção própria.</Abs>
+        <RCard x={AX + 20} y={AY + 96} h={cardL(CARDS.att).h} layers={[[CARDS.att, 1]]} /></div>}
+      {cancOp > .01 && <div style={{ position: 'absolute', inset: 0, opacity: cancOp }}>
+        <ColHead x={COLX[0]} icon={I.xc} title="Cancelados" n={1} sub="Pedidos cancelados ou estornados." />
+        <RCard x={COLX[0]} y={CY} h={cardL(CARDS.canc).h} layers={[[CARDS.canc, 1]]} /></div>}
+    </div>}
+    {dim > .01 && <div style={{ position: 'absolute', inset: 0, background: `rgba(20,27,38,${.3 * clamp(dim)})` }} />}
+    {pK > .01 && <><div style={{ position: 'absolute', inset: 0, background: '#525A68', opacity: .94 * clamp(pK * 1.3) }} /><PrintView t={t} k={pK} /></>}
+    {eK > .01 && <ConfirmModal t={t} k={eK} title="Confirmar entrega ao cliente" sub={['Pedido #40111, Marina Alcântara.', 'O cliente levou os produtos da loja.']} note={['Este registro vale somente para os produtos da loja.', 'A parte do CD segue separada.']} label="Quem retirou (opcional)" field="quem" ok={EV.entOk} />}
+    {nK > .01 && <ConfirmModal t={t} k={nK} title="Confirmar envio pela loja" sub={['Pedido #40114, Rafael Toledo. Os produtos foram', 'entregues ao transportador. Isso não confirma', 'a chegada ao cliente.']} label="Transportador ou rastreio (opcional)" field="transp" ok={EV.envOk} />}
+    {bK > .01 && <BobModal t={t} k={bK} />}
+  </>; };
+// janela de confirmação da saída (entrega ou envio)
+function modalL(sub, note) { const y0 = 56 + sub.length * 20 + 14, box = y0, nt = note ? box + 92 : null, lab = (note ? nt + 46 : box + 92), inp = lab + 24, ok = inp + 58; return { box, nt, lab, inp, ok, can: ok + 58, h: ok + 98 }; }
+const ML = { ent: modalL([1, 2], [1, 2]), env: modalL([1, 2, 3], null) };
+const ConfirmModal = ({ t, k, title, sub, note, label, field, ok }) => { const L = modalL(sub, note), v = typedR(t, field), on = t >= TYP[field][0] - .5 && t < ok;
+  return <Abs x={MX} y={MY} w={480} h={L.h} style={{ borderRadius: 20, background: '#fff', boxShadow: '0 40px 90px rgba(20,27,38,.3), 0 0 0 1px rgba(20,27,38,.06)', opacity: k, transform: `translateY(${(1 - k) * 22}px) scale(${.965 + .035 * k})` }}>
+    <Abs x={20} y={22} w={440} style={{ ...F(19, 700), color: ui.text, textAlign: 'center' }}>{title}</Abs><Abs x={446} y={16} w={20} style={{ ...F(20, 500), color: ui.muted }}>×</Abs>
+    <Abs x={20} y={56} w={440} style={{ ...F(14, 500), color: ui.sub, textAlign: 'center', lineHeight: '20px' }}>{sub.map((x, i) => <div key={i}>{x}</div>)}</Abs>
+    <Abs x={20} y={L.box} w={440} h={78} style={{ borderRadius: 12, border: `1.5px solid ${ui.line}`, background: '#FAFAFB', padding: '12px 16px', boxSizing: 'border-box' }}>
+      <div style={{ ...F(12.5, 600), color: ui.sub }}>Produtos que saem da loja</div><div style={{ ...F(15.5, 600), color: ui.text, marginTop: 8 }}><span style={{ color: ui.sub, marginRight: 8 }}>1×</span>Travesseiro Zissou Cloud</div></Abs>
+    {note && <Abs x={20} y={L.nt} w={440} style={{ ...F(13, 500), color: ui.sub, lineHeight: '18px' }}>{note.map((x, i) => <div key={i}>{x}</div>)}</Abs>}
+    <Abs x={20} y={L.lab} w={440} style={{ ...F(13.5, 600), color: ui.text }}>{label}</Abs>
+    <Abs x={20} y={L.inp} w={440} h={46} style={{ borderRadius: 11, border: `${on ? 2 : 1.5}px solid ${on ? ui.black : '#D3D6DB'}`, display: 'flex', alignItems: 'center', padding: '0 14px', boxSizing: 'border-box', ...F(15, 500), color: ui.text }}>{v}{on && <Caret t={t} />}</Abs>
+    <Btn x={20} y={L.ok} w={440} h={46} press={tap(t, ok)}>Confirmar saída</Btn>
+    <Abs x={20} y={L.can + 4} w={440} style={{ ...F(14, 500), color: ui.sub, textAlign: 'center' }}>Cancelar</Abs></Abs>; };
+// cupom (ilustrativo) e janela de impressão
+const QR = () => { const n = 25, c = []; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const fin = (a, b) => a < 7 && b < 7; const inF = fin(i, j) || fin(i, n - 1 - j) || fin(n - 1 - i, j);
+  const on = inF ? ((i % (n - 7) < 7 && j % (n - 7) < 7) && (Math.max(Math.abs((i < 7 ? i : i - (n - 7)) - 3), Math.abs((j < 7 ? j : j - (n - 7)) - 3)) !== 2)) : (Math.sin(i * 12.9898 + j * 78.233) * 43758.5453 % 1 + 1) % 1 > .5;
+  if (on) c.push(<rect key={i + '-' + j} x={j * 6} y={i * 6} width={6} height={6} />); } return <svg width={150} height={150} viewBox="0 0 150 150" fill="#111">{c}</svg>; };
+const mono = (s, w = 500) => ({ fontFamily: '"DejaVu Sans Mono", "Liberation Mono", monospace', fontSize: s, fontWeight: w, color: '#111' });
+const RLine = ({ y, l, r, b }) => <Abs x={22} y={y} w={316} style={{ display: 'flex', justifyContent: 'space-between', ...mono(13, b ? 700 : 400), whiteSpace: 'nowrap' }}><span>{l}</span><span>{r}</span></Abs>;
+const RCen = ({ y, children, b, s = 13 }) => <Abs x={14} y={y} w={332} style={{ ...mono(s, b ? 700 : 400), textAlign: 'center', whiteSpace: 'nowrap' }}>{children}</Abs>;
+const Dash = ({ y }) => <div style={{ position: 'absolute', left: 18, width: 324, top: y, borderTop: '1.5px dashed #888' }} />;
+const PrintView = ({ t, k }) => { const rv = eio(pr(t, EV.prn + .45, 1.4));
+  return <div style={{ position: 'absolute', inset: 0, opacity: clamp(k) }}>
+    <Abs x={PRX} y={PRY} w={360} h={660} style={{ background: '#fff', boxShadow: '0 30px 70px rgba(0,0,0,.35)', clipPath: `inset(0 0 ${(1 - rv) * 100}% 0)`, transform: `translateY(${(1 - k) * 30}px)` }}>
+      <RCen y={20} b s={14}>ZISSOU (EXEMPLO)</RCen><RCen y={40}>CNPJ 00.000.000/0000-00</RCen><RCen y={58}>Loja Itaim Bibi, São Paulo, SP</RCen>
+      <RCen y={80} s={12}>Documento Auxiliar da Nota Fiscal</RCen><RCen y={97} s={12}>de Consumidor Eletrônica</RCen>
+      <Dash y={124} /><RLine y={136} l="T120 Travesseiro Cloud 1 UN" r="590,00" /><RLine y={156} l="Desconto Pix" r="-41,30" />
+      <Dash y={182} /><RLine y={194} l="Qtde. total de itens" r="1" /><RLine y={214} l="Valor a pagar R$" r="548,70" b /><RLine y={234} l="Pix" r="548,70" />
+      <Dash y={258} /><RCen y={270}>Consulte pela Chave de Acesso</RCen><RCen y={290} b s={12.5}>0000 0000 0000 0000 0000 0000</RCen><RCen y={308} b s={12.5}>0000 0000 0000 0000 0000</RCen>
+      <Dash y={332} /><RCen y={342} s={12}>Consumidor não identificado</RCen><RCen y={360} s={12}>NFC-e nº 000021 Série 1 20/12/2026 08:15</RCen><RCen y={378} s={12}>Protocolo: 000000000000000</RCen>
+      <Abs x={105} y={404} w={150} h={150}><QR /></Abs>
+      <RCen y={566} s={12}>Pedido #40111. Retirada ou envio</RCen><RCen y={583} s={12}>pela loja Itaim Bibi.</RCen>
+      <RCen y={620} s={11}>CUPOM ILUSTRATIVO · DADOS FICTÍCIOS</RCen></Abs>
+    <Abs x={PDX} y={PDY} w={370} h={470} style={{ borderRadius: 16, background: '#fff', boxShadow: '0 30px 70px rgba(0,0,0,.3)', transform: `translateX(${(1 - k) * 30}px)` }}>
+      <Abs x={22} y={22} w={300} style={{ ...F(21, 700), color: ui.text }}>Imprimir</Abs><Abs x={22} y={54} w={300} style={{ ...F(13.5, 500), color: ui.sub }}>1 folha de papel</Abs>
+      {[['Destino', 'Térmica · Loja Itaim Bibi', I.printer], ['Papel', '80 mm · Bobina da loja', I.doc], ['Margens', 'Nenhuma', null]].map(([l, v, ic], i) => <div key={l}>
+        <Abs x={22} y={98 + i * 84} w={326} style={{ ...F(13.5, 600), color: ui.sub }}>{l}</Abs>
+        <Abs x={22} y={122 + i * 84} w={326} h={42} style={{ borderRadius: 10, border: '1.5px solid #D3D6DB', display: 'flex', alignItems: 'center', gap: 9, padding: '0 12px', boxSizing: 'border-box', ...F(14.5, 600), color: ui.text }}>{ic && <Ico d={ic} s={16} />}{v}<span style={{ marginLeft: 'auto', display: 'flex' }}><Ico d={I.chev} s={16} c={ui.sub} /></span></Abs></div>)}
+      <Btn x={22} y={400} w={150} h={44} dark={false}>Cancelar</Btn><Btn x={186} y={400} w={162} h={44} style={{ background: '#2F5FD0' }}>Imprimir</Btn></Abs>
+  </div>; };
+// bobina da impressora térmica (líder)
+const BobModal = ({ t, k }) => <Abs x={BX} y={BY} w={480} h={384} style={{ borderRadius: 20, background: '#fff', boxShadow: '0 40px 90px rgba(20,27,38,.3), 0 0 0 1px rgba(20,27,38,.06)', opacity: k, transform: `translateY(${(1 - k) * 22}px) scale(${.965 + .035 * k})` }}>
+  <Abs x={20} y={22} w={440} style={{ ...F(19, 700), color: ui.text, textAlign: 'center' }}>Bobina da impressora térmica</Abs><Abs x={446} y={16} w={20} style={{ ...F(20, 500), color: ui.muted }}>×</Abs>
+  <Abs x={20} y={56} w={440} style={{ ...F(14, 500), color: ui.sub, textAlign: 'center', lineHeight: '20px' }}>Largura do papel usado em cada loja para<br />imprimir a NFC-e. O padrão é 80 mm.</Abs>
+  <Abs x={20} y={124} w={240} style={{ ...F(15.5, 700), color: ui.text }}>Zissou Itaim Bibi</Abs><Abs x={20} y={148} w={240} style={{ ...F(12.5, 500), color: ui.sub }}>Padrão</Abs>
+  <Seg3 x={280} y={122} w={180} items={['80 mm', '58 mm']} sel={0} />
+  <Abs x={20} y={196} w={440} h={104} style={{ borderRadius: 12, background: '#F5F6F8', padding: '12px 14px', boxSizing: 'border-box', ...F(12.5, 500), color: ui.sub, lineHeight: '19px' }}>O cupom sai no formato original e o link não permite<br />escolher a largura. Em 80 mm ele se ajusta ao papel.<br />Em 58 mm, a impressora da loja precisa estar no<br />formato de 58 mm, senão o cupom sai cortado.</Abs>
+  <Btn x={20} y={316} w={440} h={44} dark={false} style={{ gap: 8 }}><Ico d={I.printer} s={16} />Ver prévia de impressão</Btn></Abs>;
+
+// destaques, câmera e cursor das Partes 5 e 6
+const LREG = cardL(CARDS.reg), LRR = cardL(CARDS.rreg), LH_ = cardL(CARDS.hist), LRH = cardL(CARDS.rhist), LATT = cardL(CARDS.att), LCAN = cardL(CARDS.canc);
+const mR = (t, f) => { const m = marState(t); return f(m, cardL(m.d)); };
+Object.assign(R, {
+  rmenu: () => [16, 196, 188, 40], rhead0: () => [COLX[0], 410, CW, 56], rhead2: () => [COLX[2], 410, CW, 56],
+  mchips: (s, t) => mR(t, (m, L) => [m.x + 14, m.y + 104, 344, L.chips[1] + 8]), msteps: (s, t) => mR(t, (m, L) => [m.x + 12, m.y + L.steps - 6, 346, 54]),
+  mstat: (s, t) => mR(t, (m, L) => [m.x + 14, m.y + L.status[0] - 6, 344, L.status[1] + 10]), mitems: (s, t) => mR(t, (m, L) => [m.x + 14, m.y + L.items[0] - 6, 344, L.items[1] + 6]),
+  mcons: (s, t) => mR(t, (m, L) => [m.x + 20, m.y + L.nfb, 146, 38]), mimp: (s, t) => mR(t, (m, L) => [m.x + 176, m.y + L.nfb, 164, 38]),
+  ment: (s, t) => mR(t, (m, L) => [m.x + 20, m.y + L.ent, 330, 46]), mregb: (s, t) => mR(t, (m, L) => [m.x + 20, m.y + L.regt - 4, 330, L.env + 46 - L.regt + 4]),
+  renv: (s, t) => { const r = rafState(t); return [r.x + 20, r.y + LRR.env, 330, 46]; },
+  pdest: () => [PDX + 22, PDY + 122, 326, 42], ppap: () => [PDX + 22, PDY + 206, 326, 42],
+  rval: () => [PRX + 12, PRY + 188, 336, 66], rchave: () => [PRX + 12, PRY + 264, 336, 64], rqr: () => [PRX + 97, PRY + 396, 166, 166],
+  ebox: () => [MX + 20, MY + ML.ent.box, 440, 78], enote: () => [MX + 14, MY + ML.ent.nt - 6, 452, 48], ein: () => [MX + 20, MY + ML.ent.inp, 440, 46], eok: () => [MX + 20, MY + ML.ent.ok, 440, 46],
+  nsub: () => [MX + 20, MY + 50, 440, 66], nin: () => [MX + 20, MY + ML.env.inp, 440, 46],
+  hdone: () => [COLX[0] + 14, CY + LH_.done - 8, 344, 74], hcorr: () => [COLX[0] + 262, CY + LH_.done - 6, 90, 30], hdone2: () => [COLX[1] + 14, CY + LRH.done - 8, 344, 74],
+  ahead: () => [AX + 10, AY + 12, 390, 74], astat: () => [AX + 34, AY + 96 + LATT.status[0] - 6, 344, LATT.status[1] + 10], cstat: () => [COLX[0] + 14, CY + LCAN.status[0] - 6, 344, LCAN.status[1] + 10],
+  fsearch: () => [268, 134, 1126, 46], fper: () => [560, 208, 270, 40], ftabs: () => [258, 313, 550, 38], fseg: () => [268, 208, 260, 40], fbob: () => [1262, 264, 140, 34], fcols: () => [252, 410, 1158, 330],
+  mm3: () => [COLX[2], CY, CW, cardL(CARDS.m3).h], b80: () => [BX + 284, BY + 126, 86, 32], b58: () => [BX + 370, BY + 126, 86, 32], bprev: () => [BX + 20, BY + 316, 440, 44],
+});
+const RINGS2 = [
+  [K.s14abra - .1, EV.menu + .1, 'rmenu'], [K.s14ag, K.s14selo - .1, 'rhead0'], [K.s14selo, LS.s15 - .3, 'mchips'],
+  [K.s15proc + .2, K.s15nao, 'mchips'], [K.s15nao, K.s15aguarde, 'msteps'], [K.s15aguarde, K.s15avise, 'mstat'], [K.s15ainda, LS.s16 - .3, 'mitems'],
+  [K.s16reg, K.s16conf, 'rhead2'], [K.s16conf, K.s16prod, 'mstat'], [K.s16prod, K.s16col, 'mitems'], [K.s16col, LS.s17 - .3, 'mregb'],
+  [K.s17imp - .2, EV.prn + .1, 'mimp'], [K.s17esc, K.s17pap, 'pdest'], [K.s17pap, K.s17val - .1, 'ppap'], [K.s17val, K.s17chave, 'rval'], [K.s17chave, K.s17qr, 'rchave'], [K.s17qr, EV.prnX - .1, 'rqr'], [K.s17nfe + .2, LS.s18 - .4, 'mcons'],
+  [LS.s18 + .2, EV.ent + .1, 'ment'], [K.s18lista + .4, K.s18conf, 'ebox'], [K.s18conf, K.s18anote, 'eok'], [K.s18anote, K.s18vale, 'ein'], [K.s18vale, EV.entOk - .2, 'enote'],
+  [K.s19desp + .4, EV.env + .1, 'renv'], [K.s19anote + .3, K.s19diz, 'nin'], [K.s19diz, EV.envOk - .2, 'nsub'],
+  [K.s20tipo, K.s20err, 'hdone'], [K.s20err, K.s20nao, 'hcorr'], [K.s20nao, LS.s21 - .5, 'hdone2'],
+  [K.s21ap, K.s21leia, 'ahead'], [K.s21leia, EV.canc - .3, 'astat'], [EV.canc + .3, K.s21busca, 'cstat'], [K.s21busca, K.s21per, 'fsearch'], [K.s21per, CH[5].a - .2, 'fper'], [K.s21per + .12, CH[5].a - .2, 'ftabs'],
+  [K.s22minha - .1, EV.mine + .2, 'fseg'], [K.s22ini, K.s22pend, 'fper'], [K.s22pend, K.s22reg, 'fcols'], [K.s22reg, LS.s23 - .4, 'mm3'],
+  [K.s23corr, K.s23mot, 'hcorr'], [K.s23mot, EV.bob + .1, 'fbob'], [EV.bob + .6, K.s23alt, 'b80'], [K.s23alt, K.s23prev, 'b58'], [K.s23prev, WEND - .3, 'bprev'],
+];
+RINGS.push(...RINGS2);
+CAM.push(...[
+  { t: CH[4].b - .2, d: 0, z: 1.0, cx: 330, cy: 330 },
+  { t: K.s14abra + .1, d: 1.0, z: 1.3, cx: 200, cy: 260 },
+  { t: EV.menu + 1.5, d: 1.1, z: .8, cx: 608, cy: 560 },
+  { t: K.s14ag + .2, d: 1.0, z: 1.25, cx: 440, cy: 620 },
+  { t: K.s14selo + .1, d: .9, z: 1.5, cx: 450, cy: 600 },
+  { t: EV.toProc - .2, d: 1.0, z: .8, cx: 608, cy: 640 },
+  { t: K.s15proc + .3, d: 1.0, z: 1.3, cx: 831, cy: 660 },
+  { t: K.s15ainda, d: 1.0, z: 1.2, cx: 831, cy: 640 },
+  { t: EV.toReg - .2, d: 1.0, z: .8, cx: 608, cy: 700 },
+  { t: K.s16reg - .3, d: 1.0, z: 1.12, cx: 1225, cy: 800 },
+  { t: K.s16prod, d: .9, z: 1.3, cx: 1225, cy: 760 },
+  { t: K.s16col, d: 1.0, z: 1.1, cx: 1225, cy: 880 },
+  { t: K.s17imp - .5, d: .9, z: 1.5, cx: 1225, cy: CY + LREG.nfb + 12 },
+  { t: EV.prn + .35, d: 1.1, z: .95, cx: 970, cy: 420 },
+  { t: K.s17esc - .1, d: .9, z: 1.25, cx: 1235, cy: 300 },
+  { t: K.s17val - .2, d: 1.0, z: 1.35, cx: 840, cy: 300 },
+  { t: K.s17qr - .2, d: .9, z: 1.35, cx: 840, cy: 470 },
+  { t: EV.prnX + 1.0, d: .9, z: 1.5, cx: 1225, cy: CY + LREG.nfb + 12 },
+  { t: LS.s18 - .2, d: 1.0, z: 1.3, cx: 1225, cy: CY + LREG.ent },
+  { t: EV.ent + .3, d: 1.0, z: 1.2, cx: 1140, cy: MY + ML.ent.h / 2 },
+  { t: EV.entOk + 1.0, d: 1.0, z: 1.05, cx: 1225, cy: 820 },
+  { t: K.s19desp + .3, d: 1.0, z: 1.3, cx: 1225, cy: CY + LRR.ent },
+  { t: EV.env + .3, d: 1.0, z: 1.2, cx: 1140, cy: MY + ML.env.h / 2 },
+  { t: EV.envOk + .8, d: .8, z: 1.0, cx: 1225, cy: 760 },
+  { t: EV.hist - .3, d: .8, z: 1.0, cx: 540, cy: 520 },
+  { t: K.s20tipo, d: 1.0, z: 1.3, cx: 445, cy: CY + LH_.done },
+  { t: K.s20nao, d: 1.0, z: 1.2, cx: 760, cy: CY + LRH.done },
+  { t: EV.att - .1, d: 1.1, z: 1.1, cx: 470, cy: 760 },
+  { t: K.s21leia, d: 1.0, z: 1.35, cx: 457, cy: AY + 96 + LATT.status[0] },
+  { t: EV.canc - .1, d: 1.0, z: 1.3, cx: 445, cy: CY + LCAN.status[0] },
+  { t: K.s21busca - .2, d: 1.0, z: .8, cx: 620, cy: 300 },
+  { t: K.s21per, d: .9, z: 1.15, cx: 500, cy: 280 },
+  { t: CH[5].b - .2, d: 0, z: .8, cx: 608, cy: 560 },
+  { t: K.s22minha, d: 1.0, z: 1.2, cx: 500, cy: 300 },
+  { t: EV.mine + 1.3, d: 1.0, z: .8, cx: 608, cy: 600 },
+  { t: K.s22reg, d: 1.0, z: 1.25, cx: 1225, cy: 600 },
+  { t: LS.s23 - .6, d: 1.0, z: 1.3, cx: 445, cy: CY + LH_.done },
+  { t: K.s23mot - .1, d: 1.0, z: 1.2, cx: 1180, cy: 300 },
+  { t: EV.bob + .35, d: 1.0, z: 1.2, cx: 1140, cy: BY + 192 },
+  { t: K.s23alt - .2, d: .9, z: 1.4, cx: 1170, cy: BY + 160 },
+  { t: K.s23prev - .2, d: .9, z: 1.25, cx: 1140, cy: BY + 280 },
+].map(k => ({ ry: -8, rx: 3, ...k })));
+const tab1 = [549, 332], tab2 = [720, 332];
+CUR.push(
+  { a: EV.menu - 1.4, b: EV.menu + .7, pts: [[EV.menu - 1.4, 520, 420], [EV.menu - .08, 110, 216]], clicks: [EV.menu - .02] },
+  { a: EV.prn - 1.3, b: EV.prn + .6, pts: [[EV.prn - 1.3, 1180, 1000], [EV.prn - .08, COLX[2] + 258, CY + LREG.nfb + 19]], clicks: [EV.prn - .02] },
+  { a: EV.ent - 1.2, b: EV.entOk + .6, pts: [[EV.ent - 1.2, 1300, 880], [EV.ent - .08, COLX[2] + 185, CY + LREG.ent + 23], [EV.typ1 - .5, MX + 220, MY + ML.ent.inp + 23], [EV.entOk - .08, MX + 240, MY + ML.ent.ok + 23]], clicks: [EV.ent - .02, EV.typ1 - .45, EV.entOk - .02] },
+  { a: EV.env - 1.2, b: EV.envOk + .6, pts: [[EV.env - 1.2, 1300, 900], [EV.env - .08, COLX[2] + 185, CY + LRR.env + 23], [EV.typ2 - .5, MX + 220, MY + ML.env.inp + 23], [EV.envOk - .08, MX + 240, MY + ML.env.ok + 23]], clicks: [EV.env - .02, EV.typ2 - .45, EV.envOk - .02] },
+  { a: EV.hist - 1.0, b: EV.hist + .6, pts: [[EV.hist - 1.0, 1000, 640], [EV.hist - .08, ...tab1]], clicks: [EV.hist - .02] },
+  { a: EV.canc - 1.0, b: EV.canc + .6, pts: [[EV.canc - 1.0, 600, 700], [EV.canc - .08, ...tab2]], clicks: [EV.canc - .02] },
+  { a: EV.mine - 1.0, b: EV.mine + .6, pts: [[EV.mine - 1.0, 700, 420], [EV.mine - .08, 461, 228]], clicks: [EV.mine - .02] },
+  { a: EV.hist2 - .9, b: EV.hist2 + .6, pts: [[EV.hist2 - .9, 800, 600], [EV.hist2 - .08, ...tab1]], clicks: [EV.hist2 - .02] },
+  { a: EV.bob - 1.0, b: EV.bob + .7, pts: [[EV.bob - 1.0, 1150, 420], [EV.bob - .08, 1340, 283]], clicks: [EV.bob - .02] },
+);
+
 // destaque coral no elemento explicado
-const Ring = ({ t, a, b, r }) => { const k = env(t, a, b, .35, .3); if (k <= 0) return null; const [x, y, w, h] = R[r](S(t)), p = .5 + .5 * Math.sin((t - a) * 5), g = 8;
+const Ring = ({ t, a, b, r }) => { const k = env(t, a, b, .35, .3); if (k <= 0) return null; const [x, y, w, h] = R[r](S(t), t), p = .5 + .5 * Math.sin((t - a) * 5), g = 8;
   return <div style={{ position: 'absolute', left: x - g, top: y - g, width: w + 2 * g, height: h + 2 * g, borderRadius: 16, border: `3px solid ${C.coral}`, boxShadow: `0 0 ${18 + 10 * p}px rgba(228,121,111,${.45 * k}), inset 0 0 0 1px rgba(255,255,255,.6)`, opacity: k, transform: `scale(${1.08 - .08 * eo5(pr(t, a, .45))})`, pointerEvents: 'none' }} />; };
 const Cursor = ({ t, z }) => <>{CUR.map((c, i) => { if (t < c.a || t > c.b) return null; const o = env(t, c.a, c.b, .3, .3);
   let [, x, y] = c.pts[0]; for (let j = 1; j < c.pts.length; j++) { const [t0] = c.pts[j - 1], [t1, px, py] = c.pts[j]; const p = eio(pr(t, t0 + .12, t1 - t0 - .12)); x = lerp(x, px, p); y = lerp(y, py, p); }
@@ -378,6 +703,7 @@ const Cursor = ({ t, z }) => <>{CUR.map((c, i) => { if (t < c.a || t > c.b) retu
 const Screen = ({ name, t }) => {
   if (name === 'quote') return <AppWindow><QuotePage t={t} /></AppWindow>;
   if (name === 'entrega') return <Entrega t={t} />;
+  if (name === 'ret') return <AppWindow h={RH} menu={t < EV.menu ? 1 : 2}><RetPage t={t} /></AppWindow>;
   const mk = t >= K.s1open + .35 ? eo5(pr(t, K.s1open + .35, .5)) * (1 - eo5(pr(t, K.s1click + .2, .3))) : 0;
   return <AppWindow><HomePage t={t} />{mk > 0 && <><div style={{ position: 'absolute', inset: 0, background: `rgba(20,27,38,${.26 * mk})` }} /><LeadModal t={t} k={mk} /></>}</AppWindow>;
 };
@@ -390,9 +716,9 @@ const UIStage = ({ t }) => { const cam = camAt(t); let cur = 0; for (let i = 0; 
     <div style={{ position: 'absolute', left: 0, top: 0, opacity: xf }}><Screen name={BASES[cur][1]} t={t} /></div></>;
   return <AbsoluteFill style={{ perspective: '2600px', perspectiveOrigin: `${SX}px ${SY}px` }}>
     <div style={{ position: 'absolute', left: 0, top: 0, transformOrigin: '0 0', transform: `translate(${SX}px, ${SY + Math.sin(t * .5) * 4}px) rotateY(${cam.ry}deg) rotateX(${cam.rx}deg) scale(${cam.z}) translate(${-cam.cx}px, ${-cam.cy}px)`, filter: wb > .02 ? `blur(${wb * 10}px)` : 'none' }}>
-      <div style={{ position: 'absolute', left: 0, top: 0, width: 1440, height: 1100, filter: fk > .01 ? `blur(${2.6 * fk}px) brightness(${1 - .14 * fk}) saturate(${1 - .3 * fk})` : 'none' }}>{screens}</div>
-      {foc.map(([k, r], i) => { const [x, y, w, h] = R[r](S(t)), g = 10;
-        return <div key={'f' + i} style={{ position: 'absolute', left: 0, top: 0, width: 1440, height: 1100, opacity: clamp(k * 1.6), clipPath: `inset(${y - g}px ${1440 - x - w - g}px ${1100 - y - h - g}px ${x - g}px round 16px)` }}>{screens}</div>; })}
+      <div style={{ position: 'absolute', left: 0, top: 0, width: 1440, height: 1300, filter: fk > .01 ? `blur(${2.6 * fk}px) brightness(${1 - .14 * fk}) saturate(${1 - .3 * fk})` : 'none' }}>{screens}</div>
+      {foc.map(([k, r], i) => { const [x, y, w, h] = R[r](S(t), t), g = 10;
+        return <div key={'f' + i} style={{ position: 'absolute', left: 0, top: 0, width: 1440, height: 1300, opacity: clamp(k * 1.6), clipPath: `inset(${y - g}px ${1440 - x - w - g}px ${1300 - y - h - g}px ${x - g}px round 16px)` }}>{screens}</div>; })}
       {RINGS.map(([a, b, r], i) => <Ring key={i} t={t} a={a} b={b} r={r} />)}
       <Cursor t={t} z={cam.z} />
     </div></AbsoluteFill>; };
@@ -441,9 +767,39 @@ const LeftCols = ({ t }) => <>
   <Col t={t} a={LS.s9 - .3} b={CH[3].a + .05} eye="Passo 8 · Envio" size={58} lines={[[null, 'Um link.'], [null, 'Um pagamento.'], [null, 'Saídas combinadas.']]}>
     <div style={{ display: 'flex', flexWrap: 'wrap', maxWidth: 640 }}>{[['Cliente', K.s9cli], ['Loja', K.s9loja], ['Produto', K.s9prod], ['Quantidade', K.s9qtd], ['Origem', K.s9orig + .25], ['Valor', K.s9val]].map(([x, t0]) => <Pill key={x} t={t} t0={t0}>{x}</Pill>)}</div>
     <Callout t={t} t0={K.s9comb} text="Combine a retirada ou entrega de cada parte" icon="check" /><Callout t={t} t0={K.s9nao} text="Não prometa que tudo chega junto" icon="x" strong /></Col>
-  <Col t={t} a={CH[3].b - .1} b={WEND + .05} eye="Passo 9 · Entrega pela loja" size={60} lines={[[null, 'A loja pode'], [null, 'entregar.']]}>
+  <Col t={t} a={CH[3].b - .1} b={CH[4].a + .05} eye="Passo 9 · Entrega pela loja" size={60} lines={[[null, 'A loja pode'], [null, 'entregar.']]}>
     <Callout t={t} t0={K.s11lala} text="Lalamove ou outro transporte habilitado" icon="check" /><Callout t={t} t0={K.s11end} text="Endereço, disponibilidade e prazo" icon="check" />
     <Callout t={t} t0={K.s11comb} text="Combine só depois de conferir" icon="x" strong /></Col>
+  <Col t={t} a={CH[4].b - .1} b={LS.s15 - .35} eye="Passo 10 · Retiradas" size={60} lines={[[null, 'Link enviado:'], [null, 'acompanhe em'], [null, 'Retiradas.']]}>
+    <Callout t={t} t0={K.s14abra} text="Menu Retiradas, no portal" icon="check" /><Callout t={t} t0={K.s14ag} text="Aparece em Aguardando pagamento" icon="dot" />
+    <Callout t={t} t0={K.s14selo} text="Parte sai pelo CD: só uma parte é da loja" icon="info" strong /></Col>
+  <Col t={t} a={LS.s15 - .3} b={LS.s16 - .35} eye="Passo 11 · Pagou" size={60} lines={[[null, 'Pago: acompanhe'], [null, 'e aguarde'], [null, 'o painel.']]}>
+    <Callout t={t} t0={K.s15proc} text="O pedido vai para Em processamento" icon="check" /><Callout t={t} t0={K.s15nao} text="Não emita nota nem repita a venda" icon="x" />
+    <Callout t={t} t0={K.s15avise} text="Fora do normal? Avise o líder" icon="info" /><Callout t={t} t0={K.s15ainda} text="Ainda não entregue" icon="x" strong /></Col>
+  <Col t={t} a={LS.s16 - .3} b={LS.s17 - .35} eye="Passo 12 · Registrar saída" size={60} lines={[[null, 'Confira a nota'], [null, 'e os produtos'], [null, 'antes da saída.']]}>
+    <Callout t={t} t0={K.s16prod} text="Produtos e quantidades da loja" icon="check" /><Callout t={t} t0={K.s16fis} text="Estão fisicamente disponíveis?" icon="check" />
+    <Callout t={t} t0={K.s16col} text="Estar na coluna não é entregue" icon="x" strong /></Col>
+  <Col t={t} a={LS.s17 - .3} b={LS.s18 - .35} eye="Passo 13 · Nota fiscal" size={60} lines={[[null, 'Imprima no papel'], [null, 'da bobina'], [null, 'da loja.']]}>
+    <Callout t={t} t0={K.s17imp} text="Toque em Imprimir NFC-e" icon="check" /><Callout t={t} t0={K.s17esc} text="Impressora térmica e papel da loja" icon="check" />
+    <Callout t={t} t0={K.s17val} text="Valores, chave e QR Code inteiros" icon="check" /><Callout t={t} t0={K.s17nfe} text="NF-e: abra em Consultar NF e imprima" icon="info" strong /></Col>
+  <Col t={t} a={LS.s18 - .3} b={LS.s19 - .35} eye="Passo 14 · Retirada na loja" size={60} lines={[[null, 'Cliente levou:'], [null, 'Entregue'], [null, 'ao cliente.']]}>
+    <Callout t={t} t0={K.s18lista} text="Confira a lista e confirme a saída" icon="check" /><Callout t={t} t0={K.s18anote} text="Quem retirou (opcional)" icon="dot" />
+    <Callout t={t} t0={K.s18vale} text="Vale só para os produtos da loja" icon="info" /><Callout t={t} t0={K.s18cd} text="A parte do CD segue a entrega normal" icon="check" strong /></Col>
+  <Col t={t} a={LS.s19 - .3} b={LS.s20 - .35} eye="Passo 15 · Envio pela loja" size={60} lines={[[null, 'Loja despachou:'], [null, 'Enviado'], [null, 'pela loja.']]}>
+    <Callout t={t} t0={K.s19desp + .6} text="Lalamove ou transporte autorizado" icon="check" /><Callout t={t} t0={K.s19anote} text="Anote o transporte" icon="dot" />
+    <Callout t={t} t0={K.s19diz} text="Saiu da loja, ainda não chegou" icon="info" strong /></Col>
+  <Col t={t} a={LS.s20 - .3} b={LS.s21 - .35} eye="Passo 16 · Histórico" size={60} lines={[[null, 'Saída registrada:'], [null, 'vai para'], [null, 'o Histórico.']]}>
+    <div style={{ display: 'flex', flexWrap: 'wrap', maxWidth: 640 }}>{[['Tipo de saída', K.s20tipo], ['Data', K.s20tipo + .8], ['Quem registrou', K.s20quem]].map(([x, t0]) => <Pill key={x} t={t} t0={t0}>{x}</Pill>)}</div>
+    <Callout t={t} t0={K.s20err} text="Marcou errado? Procure o líder" icon="info" /><Callout t={t} t0={K.s20nao} text="Não registre outra entrega" icon="x" strong /></Col>
+  <Col t={t} a={LS.s21 - .3} b={CH[5].a + .05} eye="Passo 17 · Fora do normal" size={60} lines={[[null, 'Atenção ou'], [null, 'cancelado:'], [null, 'não entregue.']]}>
+    <Callout t={t} t0={K.s21leia} text="Leia o motivo e avise o líder" icon="check" /><Callout t={t} t0={K.s21canc} text="Cancelado ou estornado não sai da loja" icon="x" strong />
+    <Callout t={t} t0={K.s21busca} text="Busca, período e abas para encontrar" icon="dot" /></Col>
+  <Col t={t} a={CH[5].b - .1} b={LS.s23 - .35} eye="Líder · Acompanhar a loja" size={60} lines={[[null, 'Pendências'], [null, 'e saídas reais.']]}>
+    <Callout t={t} t0={K.s22minha} text="Minha loja, no início e no fim do dia" icon="check" /><Callout t={t} t0={K.s22pend} text="Pendências com a equipe" icon="check" />
+    <Callout t={t} t0={K.s22reg} text="Peça o registro das saídas que aconteceram" icon="check" /><Callout t={t} t0={K.s22prod} text="Não marque entregue para limpar o painel" icon="x" strong /></Col>
+  <Col t={t} a={LS.s23 - .3} b={WEND + .05} eye="Líder · Correção e bobina" size={60} lines={[[null, 'Corrija com motivo.'], [null, 'Bobina certa.']]}>
+    <Callout t={t} t0={K.s23corr} text="Corrigir: o que aconteceu e o motivo" icon="check" /><Callout t={t} t0={K.s23bob} text="Bobina padrão: 80 mm" icon="dot" />
+    <Callout t={t} t0={K.s23alt} text="58 mm só se for o papel da loja" icon="info" /><Callout t={t} t0={K.s23prev} text="Confira a prévia de impressão" icon="check" strong /></Col>
 </>;
 
 // ---------- mundo claro ----------
@@ -464,6 +820,7 @@ const DWords = ({ t, t0, t1, text, size, color = '#fff', w = 700, ls = '-.02em' 
 const At = ({ y, children }) => <div style={{ position: 'absolute', left: 0, width: 1920, top: y }}>{children}</div>;
 const CK = [['Cliente e loja', 'Os dados estão corretos?'], ['Cada linha', 'CD ou Loja como o combinado?'], ['Mesmo produto', 'Quantidade total e origem de cada unidade?'],
   ['Colchões e bases', 'Ficaram no CD?'], ['Valores', 'Desconto por item, total, Pix e cartão?'], ['Recebimento', 'Retirada ou entrega de cada parte combinada?']];
+const FIN = [[1, 'Orçamento', 'CD ou Loja em cada produto', K.s13esc], [2, 'Link', 'Um pagamento só', K.s13link], [3, 'Retiradas', 'Acompanhe o pedido', K.s13ret], [4, 'Nota', 'Imprima no papel da loja', K.s13imp], [5, 'Saída registrada', 'Entregue ou enviado', K.s13reg]];
 const DarkTexts = ({ t }) => <>
   <At y={478}><DWords t={t} t0={1.5} t1={4.35} text="TREINAMENTO DE VENDAS" size={24} color={C.coral} ls=".24em" /></At>
   <At y={522}><DWords t={t} t0={1.7} t1={4.35} text="Um orçamento." size={120} /></At>
@@ -480,9 +837,12 @@ const DarkTexts = ({ t }) => <>
         <span style={{ ...F(30, 700), color: '#fff', lineHeight: 1.1 }}>{q}</span></div>
       <div style={{ ...F(22, 600), color: '#C9D3E6', marginTop: 18, lineHeight: 1.35 }}>{a}</div></div>; })}</div>
   <PosPag t={t} />
-  <At y={430}><DWords t={t} t0={K.s13cada - .1} t1={TEND} text="Cada produto na origem certa." size={88} /></At>
-  <At y={556}><DWords t={t} t0={K.s13um - .1} t1={TEND} text="Um orçamento. Um pagamento." size={88} color={C.coral} /></At>
-  <At y={720}><DWords t={t} t0={K.s13conf} t1={TEND} text="Confira as duas partes e acompanhe a conclusão." size={34} color={C.blueL} w={600} ls="0" /></At>
+  <At y={300}><DWords t={t} t0={K.s13simp - .1} t1={TEND} text="Um orçamento." size={76} /></At>
+  <At y={392}><DWords t={t} t0={K.s13simp + .3} t1={TEND} text="Do link à saída registrada." size={46} color={C.coral} w={600} ls="0" /></At>
+  <div style={{ position: 'absolute', left: 166, top: 520, width: 1588, display: 'flex', gap: 22 }}>{FIN.map(([n, title, sub, t0]) => { const k = eo5(pr(t, t0 - .15, .7)), ko = ei(pr(t, TEND - .35, .35));
+    return <div key={n} style={{ width: 300, height: 220, boxSizing: 'border-box', padding: '26px 24px', borderRadius: 26, background: 'rgba(255,255,255,.075)', border: '1.5px solid rgba(255,255,255,.16)', boxShadow: '0 30px 60px rgba(0,0,0,.25)', opacity: k * (1 - ko), transform: `translateY(${(1 - k) * 40}px) scale(${1 + .05 * ko})`, filter: ko > .01 ? `blur(${ko * 10}px)` : 'none' }}>
+      <span style={{ width: 50, height: 50, borderRadius: 25, background: C.coral, display: 'flex', alignItems: 'center', justifyContent: 'center', ...F(24, 700), color: '#fff', transform: `scale(${backO(pr(t, t0, .5))})` }}>{n}</span>
+      <div style={{ ...F(30, 700), color: '#fff', marginTop: 20, lineHeight: 1.1 }}>{title}</div><div style={{ ...F(19, 600), color: '#C9D3E6', marginTop: 10, lineHeight: 1.3 }}>{sub}</div></div>; })}</div>
 </>;
 // depois do pagamento: separar, embalar, cartão; Lalamove com nome e endereço; retirada já separada (sacolas 3D à esquerda)
 const Phase = ({ t, a, b, children }) => { if (t < a - .05 || t > b + .05) return null; const k = eo5(pr(t, a, .7)), ko = ei(pr(t, b - .4, .4));
@@ -527,7 +887,7 @@ const PosPag = ({ t }) => { const A = LS.s12 - .5, B = LS.s13 - .35; if (t < A -
         <DLine t={t} t0={K.s12out} text="Ninguém vende o mesmo item por engano" icon="x" strong /><DLine t={t} t0={K.s12falt} text="Sem falta de estoque na retirada" /></div></Phase>
   </>; };
 // ícone 3D branco acetinado e caixas de entrega da abertura
-function Env() { const { gl, scene } = useThree(); useMemo(() => { const pm = new THREE.PMREMGenerator(gl); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = .55; }, [gl, scene]); return null; }
+function Env() { const { gl, scene } = useThree(); useMemo(() => { gl.localClippingEnabled = true; const pm = new THREE.PMREMGenerator(gl); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = .55; }, [gl, scene]); return null; }
 function buildModels(shape, logoTex) {
   const mat = new THREE.MeshPhysicalMaterial({ color: '#F1F3F7', roughness: .42, metalness: 0, clearcoat: .35, clearcoatRoughness: .35, sheen: .8, sheenRoughness: .5, sheenColor: '#cfdaf2', transparent: true });
   const s = new THREE.Shape(shape.pts.map(p => new THREE.Vector2(p[0], p[1])));
@@ -568,7 +928,25 @@ function buildModels(shape, logoTex) {
   const coinM = new THREE.MeshPhysicalMaterial({ color: '#EBCB9F', metalness: .75, roughness: .28, clearcoat: .4 });
   const coins = [0, 1].map(i => { const cn = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, .1, 48), coinM); cn.rotation.x = Math.PI / 2 - .35; cn.position.set(.95 - i * .18, -.55 + i * .2, .4 + i * .14); cardG.add(cn); return cn; });
   cardG.userData = { w: 2.6, anim: p => { coins.forEach((cn, i) => { cn.rotation.z = p * Math.PI * 2 * (i ? -1 : 1); }); } };
-  return { icon, boxes, objs: [null, sw, cardG, bag], pair };
+  // Parte 5: impressora térmica com o cupom saindo · Parte 6: selo de liderança com check
+  const prn = new THREE.Group(), body = new THREE.Group(); prn.add(body);
+  body.add(new THREE.Mesh(new RoundedBoxGeometry(1.9, .78, 1.15, 6, .16), new THREE.MeshPhysicalMaterial({ color: '#1D2846', roughness: .45, clearcoat: .5, clearcoatRoughness: .3 })));
+  const slot = new THREE.Mesh(new THREE.BoxGeometry(1.3, .05, .1), new THREE.MeshStandardMaterial({ color: '#0B0F18', roughness: .8 })); slot.position.set(0, .39, .12); body.add(slot);
+  const led = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, .04, 24), new THREE.MeshStandardMaterial({ color: C.coral, emissive: C.coral, emissiveIntensity: .8 })); led.rotation.x = Math.PI / 2; led.position.set(.7, .05, .58); body.add(led);
+  const paperG = new THREE.Group(); const sheet = new THREE.Mesh(new THREE.BoxGeometry(1.12, 1.7, .012), new THREE.MeshStandardMaterial({ color: '#FBFBF8', roughness: .85, emissive: '#2a2a2a' })); paperG.add(sheet);
+  const inkM = new THREE.MeshStandardMaterial({ color: '#2A2F3A', roughness: .9 });
+  [[.62, .5], [.38, .7], [.2, .55], [.02, .8], [-.14, .8], [-.32, .45]].forEach(([y, w]) => { const l = new THREE.Mesh(new THREE.BoxGeometry(w, .045, .004), inkM); l.position.set(0, y, .009); paperG.add(l); });
+  const qr = new THREE.Mesh(new THREE.BoxGeometry(.34, .34, .004), inkM); qr.position.set(0, -.6, .009); paperG.add(qr);
+  paperG.position.set(0, -.4, .12); body.add(paperG); body.position.y = -.55;
+  const clip = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0); sheet.material.clippingPlanes = [clip]; inkM.clippingPlanes = [clip];
+  prn.userData = { w: 2.3, anim: p => { paperG.position.y = lerp(-.45, .95, p); const wp = new THREE.Vector3(); body.getWorldPosition(wp); clip.constant = -(wp.y + .39 * prn.scale.y); } };
+  const badge = new THREE.Group(); badge.add(new THREE.Mesh(new THREE.CylinderGeometry(1, 1, .26, 64), new THREE.MeshPhysicalMaterial({ color: C.coral, roughness: .35, clearcoat: .8, clearcoatRoughness: .2 })));
+  badge.children[0].rotation.x = Math.PI / 2;
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.06, .07, 16, 96), new THREE.MeshPhysicalMaterial({ color: '#F1F3F7', roughness: .4, clearcoat: .5 })); badge.add(ring);
+  const ck = new THREE.Shape([[-.46, .02], [-.3, .18], [-.12, 0], [.34, .46], [.5, .3], [-.12, -.32]].map(([x, y]) => new THREE.Vector2(x, y)));
+  const ckm = new THREE.Mesh(new THREE.ExtrudeGeometry(ck, { depth: .12, bevelEnabled: true, bevelThickness: .04, bevelSize: .03, bevelSegments: 4 }), mat.clone()); ckm.material.transparent = false; ckm.position.z = .12; badge.add(ckm);
+  badge.userData = { w: 2.3, anim: p => { ckm.scale.setScalar(.2 + .8 * backO(p)); } };
+  return { icon, boxes, objs: [null, sw, cardG, bag, prn, badge], pair };
 }
 function iconState(t) {
   if (t < CH[0].b - 1.05) { const k = eo5(pr(t, .3, 2.6)), upk = eio(pr(t, 1.2, 1.4)), ch = eio(pr(t, 4.0, 1.0));
