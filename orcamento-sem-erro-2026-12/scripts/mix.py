@@ -55,6 +55,10 @@ SFX += [('print', E['prn'] + .4, -13), ('whoosh', E['menu'] + .05, -19), ('whoos
         ('soft_hit', E['entOk'] + .45, -14), ('pop', E['entOk'] + .5, -12), ('soft_hit', E['envOk'] + .45, -14), ('pop', E['envOk'] + .5, -12), ('whoosh', E['att'], -19), ('whoosh', E['canc'], -19)]
 for i in range(3): SFX.append(('pop', E['mine'] + .15 + i * .18, -17))
 TYPE += [(E['typ1'], 25 / 18), (E['typ2'], 8 / 10)]
+# Parte 5 · entrega futura: caixa marcada, data digitada, nota no pedido, dias no calendário e as viradas de câmera
+SFX += [('click', KK['s24marqE'] - .04, -9), ('pop', KK['s24marqE'] + .05, -14), ('click', KK['s24pre'] + .12, -11), ('pop', KK['s24sis'] + .55, -12), ('soft_hit', KK['s24sis'] + .6, -19),
+        ('whoosh', KK['s25liga'] - .05, -18), ('whoosh', KK['s26obs'] - .05, -18), ('pop', KK['s25des'] + .15, -13)] + [('pop', KK['s25sete'] + .3 + i * .12, -17) for i in range(4)]
+TYPE += [(KK['s24pre'] + .3, 10 / 12)]
 rb2 = src[src.index('const RINGS2 = ['):src.index('RINGS.push(')]
 for a in sorted({round(eval(m.group(1), NS), 2) for m in _re.finditer(r"\[([^,\[\]]+?), [^\[\]]+?, '\w+'\]", rb2)}):
     if a - last > .45: SFX.append(('pop', a + .02, -27)); last = a
@@ -63,7 +67,7 @@ SFX = [s for s in SFX if s[2] > -90]
 iv = [(LS[k] - .35, LS[k] + dur(k) + .25) for k in LS]
 duck = 'max(' * (len(iv) - 1) + ','.join([f'clip((t-{a:.2f})/0.35,0,1)*clip(({b + .7:.2f}-t)/0.7,0,1)' + (')' if i else '') for i, (a, b) in enumerate(iv)])
 gexpr = f"pow(10,(-6-18*({duck}))/20)"
-T0 = CH[4]['a'] - 1.5          # trilha: music_a até a Parte 4, music_b a partir da Parte 5 (cruzamento de 1,5 s)
+T0 = CH[6]['a'] - 1.5          # trilha: music_a até a Parte 4, music_b a partir da Parte 5 (entrega futura, CH[6]) (cruzamento de 1,5 s)
 inp = ['-i', 'audio/music_a.mp3', '-i', 'audio/music_b.mp3'] + sum([['-i', f'audio/vo/{k}.mp3'] for k in LS], []) + sum([['-i', f'audio/sfx/{k}.mp3'] for k, _, _ in SFX], [])
 mt = int(T0 * 1000)
 fc = [f"[0:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{T0 + 1.5:.3f},afade=t=out:st={T0:.3f}:d=1.5[ma]",
