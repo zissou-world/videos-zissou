@@ -17,10 +17,13 @@ import r8 from './vo/r8.json';
 import r9 from './vo/r9.json';
 import r10 from './vo/r10.json';
 import r11 from './vo/r11.json';
+import r12 from './vo/r12.json';
+import r13 from './vo/r13.json';
+import r14 from './vo/r14.json';
 
-// "Reposição de estoque" (treinamento de líderes, roteiro v2, 16:9). Mundo escuro: abertura, capítulos e o resumo final, com o ícone 3D.
+// "Reposição de estoque" (treinamento de líderes, roteiro v3, 16:9). Mundo escuro: abertura, capítulos e o resumo final, com o ícone 3D.
 // Mundo claro: as telas do Painel do Líder recriadas em código, com os dados de exemplo do roteiro (loja Itaim). O ícone é a porta entre os dois.
-const VO = { r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11 };
+const VO = { r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13, r14 };
 export const LS = TM.LS;
 const dur = k => VO[k].character_end_times_seconds[VO[k].character_end_times_seconds.length - 1];
 const cue = (k, ph, n = 1, end = false) => { let i = -1; for (let j = 0; j < n; j++) { i = VO[k].text.indexOf(ph, i + 1); if (i < 0) throw new Error(`cue ${k} ${ph}`); }
@@ -39,7 +42,13 @@ export const K = {
   r9divE: cue('r9', 'toque em Confirmar com divergência', 1, true), r9eq: cue('r9', 'A equipe de reposição recebe'),
   r10gan: cue('r10', 'Para ganhar tempo'), r10sugE: cue('r10', 'use Sugestões de reposição', 1, true), r10olha: cue('r10', 'O sistema olha'), r10sug2: cue('r10', 'e sugere quanto'), r10aceita: cue('r10', 'Você aceita'), r10ajusta: cue('r10', 'ajusta'), r10fora: cue('r10', 'ou deixa de fora'),
   r10revE: cue('r10', 'toque em Revisar e solicitar', 1, true), r10env: cue('r10', 'confira e envie'),
-  r11rec: cue('r11', 'Recapitulando'), r11peca: cue('r11', 'peça pelo Painel'), r11envie: cue('r11', 'envie,'), r11acomp: cue('r11', 'acompanhe pela lista'), r11conf: cue('r11', 'confirme quando'), r11sempre: cue('r11', 'Sempre confira'), r11reg: cue('r11', 'registre qualquer'), r11assim: cue('r11', 'Assim, a loja'), r11bom: cue('r11', 'Bom trabalho'),
+  r11rec: cue('r11', 'Recapitulando'), r11peca: cue('r11', 'peça pelo Painel'), r11envie: cue('r11', 'envie,'), r11acomp: cue('r11', 'acompanhe pela lista'), r11conf: cue('r11', 'confirme quando'), r11sempre: cue('r11', 'Sempre confira'), r11reg: cue('r11', 'registre qualquer'), r11redis: cue('r11', 'sinalize para redistribuição'), r11com: cue('r11', 'Com isso'), r11bom: cue('r11', 'Bom trabalho'),
+  r12contr: cue('r12', 'o caminho contrário'), r12nsai: cue('r12', 'um produto que não sai'), r12grande: cue('r12', 'um estoque grande demais'), r12outra: cue('r12', 'redistribuído para outra loja'),
+  r12quadro: cue('r12', 'É neste quadro'), r12sinE: cue('r12', 'Toque em Sinalizar produto', 1, true),
+  r13busq: cue('r13', 'Busque o produto'), r13toqE: cue('r13', 'toque nele', 1, true), r13mostra: cue('r13', 'O sistema mostra'), r13inf: cue('r13', 'Informe quantas podem sair'), r13deix: cue('r13', 'deixando na loja'),
+  r13obs: cue('r13', 'Se quiser, explique'), r13sinE: cue('r13', 'toque em Sinalizar', 1, true), r13eq: cue('r13', 'A equipe de reposição'),
+  r14lista: cue('r14', 'O produto fica na lista'), r14nao: cue('r14', 'Não envie nada'), r14quando: cue('r14', 'Quando a equipe'), r14saidas: cue('r14', 'em Saídas da sua loja'), r14volta: cue('r14', 'Se a loja voltar'),
+  r14ret: cue('r14', 'toque em Retirar'), r14canc: cue('r14', 'a sinalização é cancelada'),
 };
 const TEND = TM.TEND, WEND = TM.WEND;
 export const D = TM.D;
@@ -66,6 +75,7 @@ const CH = [
   { ...TM.CH[1], eye: 'Parte 2', title: 'Acompanhar' },
   { ...TM.CH[2], eye: 'Parte 3', title: 'Receber e conferir' },
   { ...TM.CH[3], eye: 'Parte 4', title: 'Sugestões' },
+  { ...TM.CH[4], eye: 'Parte 5', title: 'Redistribuir' },
 ];
 // win: o ícone 3D voa até a câmera e vira janela para as telas · wipe: a tela some para dentro do ícone e revela o mundo escuro
 const TR = [
@@ -79,7 +89,7 @@ function worldAt(t) { let base = 'dark';
 
 
 // ---------- linha do tempo da tela (dados de exemplo do roteiro: loja Itaim, líder Ana Lima) ----------
-const H = 1130, X0 = 260, MX = 660, MY = 60, MW = 600;
+const H = 1250, X0 = 260, MX = 660, MY = 60, MW = 600;
 const EV = {
   tabRep: K.r1botE,                      // toca em Reposição
   nova: K.r2novaE,                       // abre Nova solicitação
@@ -92,8 +102,10 @@ const EV = {
   conf: K.r7confE,
   minus: K.r9dim + .55, div: K.r9perg, av: K.r9esc + .35, foto: K.r9fotos + .25, divOk: K.r9divE,
   sug: K.r10sugE, adj: K.r10ajusta + .15, rev: K.r10revE,
+  sin: K.r12sinE, pick: K.r13toqE + .05, plus1: K.r13inf + .6, sinOk: K.r13sinE, sinClose: LS.r14 - .5,   // Parte 5: sinalizar produto parado
 };
-const TYPE = { q1: [K.r3dig + .35, 'travesseiro', 13], q2: [K.r3rep + .35, 'lençol 400', 14], mot: [K.r4mot + .25, 'Vitrine da campanha está vazia', 20], div: [K.r9desc + .2, 'Embalagem rasgada e produto manchado', 22] };
+const TYPE = { q1: [K.r3dig + .35, 'travesseiro', 13], q2: [K.r3rep + .35, 'lençol 400', 14], mot: [K.r4mot + .25, 'Vitrine da campanha está vazia', 20], div: [K.r9desc + .2, 'Embalagem rasgada e produto manchado', 22],
+  q3: [K.r13busq + .35, 'almofada', 12], obs3: [K.r13obs + .45, 'Cor que não gira nesta loja', 20] };
 const typed = (t, key) => { const [t0, s, cps] = TYPE[key]; return t < t0 ? '' : s.slice(0, Math.floor((t - t0) * cps) + 1); };
 const typing = (t, key) => { const [t0, s, cps] = TYPE[key]; return t >= t0 - .3 && t < t0 + s.length / cps + .3; };
 const tap = (t, tc) => Math.exp(-Math.pow((t - tc) / .09, 2));
@@ -169,15 +181,38 @@ function ord(t) {
   if (t < EV.send + .2) return null;
   if (t < EV.prep) return { st: 0, chip: 'Solicitado', ck: '#3E73D6', tc: EV.send };
   if (t < EV.ship) return { st: 1, chip: 'Em preparação', ck: '#8B5CF6', tc: EV.prep };
-  if (t < EV.divOk + .3) return { st: 2, chip: 'A caminho', ck: '#4F46E5', tc: EV.ship };
+  if (t < EV.divOk + .3) return { st: 2, chip: 'Enviado', ck: '#4F46E5', tc: EV.ship };
   return { st: 3, chip: 'Recebido com divergência', ck: ui.red, tc: EV.divOk + .3 };
 }
 const BAN = t => up(t, CH[2].a, .1) * (1 - up(t, EV.divOk + .3, .6));     // aviso "Chegou?" (Parte 3)
 const L = t => { const kb = BAN(t), sy = 726 + 126 * kb; return { kb, sy, ly: sy + 124 }; };
+// quadro Disponíveis para redistribuição (abaixo da lista) e o produto sinalizado na Parte 5
+const RY = t => L(t).ly + lerp(150, 108, up(t, EV.send + .2, .5)) + 20;
+const RROW = t => up(t, EV.sinClose + .15, .6), RH = t => 84 + 64 * RROW(t);
+const SAI = t => up(t, K.r14quando + .5, .6);
 const Pill = ({ x, y, l, ic, on, badge, press = 0 }) => <Abs x={x} y={y} w={pw(l) + (badge != null ? 26 : 0)} h={38} style={{ borderRadius: 19, border: on ? 'none' : `1.5px solid ${ui.line}`, background: on ? ui.black : '#fff', color: on ? '#fff' : ui.sub, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, ...F(15, 600), boxSizing: 'border-box', transform: `scale(${1 - .06 * press})` }}>
   <Ico d={ic} s={16} c={on ? '#fff' : ui.sub} />{l}{badge != null && <span style={{ width: 20, height: 20, borderRadius: 10, background: on ? '#fff' : ui.black, color: on ? ui.black : '#fff', ...F(12, 700), display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${badge})` }}>1</span>}</Abs>;
 const Card = ({ x, y, w, h, children, style }) => <Abs x={x} y={y} w={w} h={h} style={{ borderRadius: 16, background: '#fff', border: `1px solid ${ui.line}`, boxSizing: 'border-box', ...style }}>{children}</Abs>;
 const Num = ({ v, tc, t, size = 34 }) => <span style={{ display: 'inline-block', ...F(size, 700), color: ui.text, transform: `scale(${1 + .35 * pop(t, tc)})`, transformOrigin: '0 70%' }}>{v}</span>;
+const Redist = ({ t }) => { const y = RY(t), kr = RROW(t), h = RH(t), ks = SAI(t), hov = env(t, K.r14ret - .1, WEND, .3, .3);
+  return <>
+    <Card x={X0} y={y} w={1156} h={h} style={{ overflow: 'hidden' }}>
+      <Abs x={18} y={20} w={44} h={44} style={{ borderRadius: 12, background: '#F1F3F6', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Ico d={I.swap} s={22} /></Abs>
+      <Abs x={78} y={17} style={{ display: 'flex', alignItems: 'center', gap: 10 }}><span style={{ ...F(17, 700), color: ui.text }}>Disponíveis para redistribuição</span>
+        {kr > .01 && <span style={{ width: 22, height: 22, borderRadius: 11, background: ui.black, color: '#fff', ...F(12, 700), display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${backO(kr)})` }}>1</span>}</Abs>
+      <Abs x={78} y={45} style={{ ...F(14, 500), color: ui.sub, whiteSpace: 'nowrap' }}>Tem produto sobrando na loja? Sinalize para a equipe de reposição avaliar o envio para outra loja.</Abs>
+      <Btn x={948} y={19} w={190} h={46} dark={false} press={tap(t, EV.sin)}><Ico d={I.plus} s={17} />&nbsp;&nbsp;Sinalizar produto</Btn>
+      {kr > 0 && <div style={{ opacity: kr }}><div style={{ position: 'absolute', left: 0, top: 84, width: 1156, height: 1, background: ui.line }} />
+        <Abs x={18} y={98} w={36} h={36} style={{ borderRadius: 10, background: '#F1F3F6', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Ico d={I.box} s={18} /></Abs>
+        <Abs x={70} y={96} style={{ ...F(15, 700), color: ui.text }}>Almofada Cloud Cinza</Abs>
+        <Abs x={70} y={119} style={{ ...F(13.5, 500), color: ui.sub }}><b style={{ ...F(13.5, 700), color: ui.text }}>8 unidades</b> disponíveis. Cor que não gira nesta loja</Abs>
+        <Abs x={1040} y={100} w={96} h={32} style={{ borderRadius: 8, background: `rgba(21,23,26,${.06 * hov})`, display: 'flex', alignItems: 'center', justifyContent: 'center', ...F(15, 600), color: ui.text }}>Retirar</Abs></div>}
+    </Card>
+    {ks > 0 && <Card x={X0} y={y + h + 20} w={1156} h={76} style={{ border: '1.5px dashed #C9CFD8', background: 'rgba(255,255,255,.6)', opacity: ks, transform: `translateY(${(1 - ks) * 14}px)` }}>
+      <Abs x={18} y={16} w={44} h={44} style={{ borderRadius: 12, background: '#EEF1F6', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Ico d={I.truck} s={22} c={ui.sub} /></Abs>
+      <Abs x={78} y={14} style={{ ...F(16, 700), color: ui.sub }}>Saídas da sua loja</Abs>
+      <Abs x={78} y={40} style={{ ...F(14, 500), color: ui.muted }}>Quando a equipe combinar a transferência, ela aparece aqui para você separar e enviar.</Abs></Card>}
+  </>; };
 const PainelPage = ({ t }) => { const rep = t >= EV.tabRep, kr = up(t, EV.tabRep + .05, .5), o = ord(t), { kb, sy, ly } = L(t), badge = t >= CH[2].a ? backO(pr(t, CH[2].a + .2, .5)) * (1 - up(t, EV.divOk + .3, .4)) : null;
   const cnt = i => o && (o.st === i || (i === 3 && o.st === 3)) ? 1 : 0;
   return <>
@@ -210,8 +245,15 @@ const PainelPage = ({ t }) => { const rep = t >= EV.tabRep, kr = up(t, EV.tabRep
       {o && <Card x={X0} y={ly} w={1156} h={108} style={{ opacity: up(t, EV.send + .2, .5) }}>
         <Abs x={22} y={16} style={{ display: 'flex', alignItems: 'center', gap: 12 }}><span style={{ ...F(19, 700), color: ui.text }}>#1001</span><span style={{ ...F(14, 700), color: ui.red }}><Dot c={ui.red} s={7} />Urgente</span></Abs>
         <Abs x={22} y={46} style={{ ...F(15, 500), color: ui.sub }}>2 produtos, 11 unidades, {o.st >= 3 ? 'recebido hoje' : 'há menos de 1 hora'}</Abs>
-        <Abs x={22} y={72} style={{ display: 'flex' }}><span style={{ ...F(13, 700), color: o.ck, background: '#F3F4F7', borderRadius: 13, padding: '4px 12px', transform: `scale(${1 + .2 * pop(t, o.tc)})` }}><Dot c={o.ck} s={7} />{o.chip}</span></Abs>
+        <Abs x={22} y={72} style={{ display: 'flex', alignItems: 'center', gap: 8 }}><span style={{ ...F(13, 700), color: o.ck, background: '#F3F4F7', borderRadius: 13, padding: '4px 12px', transform: `scale(${1 + .2 * pop(t, o.tc)})` }}><Dot c={o.ck} s={7} />{o.chip}</span>
+          {o.st >= 1 && <span style={{ ...F(13, 600), color: ui.sub, border: `1.5px solid ${ui.line}`, borderRadius: 13, padding: '3px 11px' }}>Aprovação parcial</span>}
+          {o.st === 2 && <span style={{ ...F(13, 600), color: ui.sub, marginLeft: 4 }}>Previsão 23/12</span>}</Abs>
         <Abs x={1110} y={42}><Ico d={I.chev} s={22} c={ui.sub} /></Abs></Card>}
+      {t < EV.send + .8 && <Card x={X0} y={ly} w={1156} h={150} style={{ border: `1.5px dashed #D3D7DE`, background: 'transparent', opacity: 1 - up(t, EV.send + .1, .5) }}>
+        <Abs x={556} y={24} w={44} h={44} style={{ borderRadius: 22, background: '#F1F3F6', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Ico d={I.box} s={20} /></Abs>
+        <Abs x={0} y={80} w={1156} style={{ ...F(15, 600), color: ui.text, textAlign: 'center' }}>Nenhuma solicitação de reposição ainda.</Abs>
+        <Abs x={0} y={104} w={1156} style={{ ...F(14, 500), color: ui.sub, textAlign: 'center' }}>Toque em Nova solicitação para pedir produtos para a loja.</Abs></Card>}
+      <Redist t={t} />
     </div>}
   </>; };
 
@@ -303,7 +345,7 @@ const ConfModal = ({ t, k }) => { const s = cfState(t), hc = 172 + CB * s.kd, av
   return <Modal k={k} h={s.h}>
     <Abs x={28} y={20} style={{ ...F(14, 600), color: ui.muted }}>Solicitação #1001 · remessa 1001-1</Abs>
     <Abs x={28} y={40} style={{ ...F(26, 700), color: ui.text }}>Confirmar recebimento</Abs>
-    <Abs x={28} y={76} w={530} style={{ ...F(14.5, 500), color: ui.sub, whiteSpace: 'nowrap' }}>Confira os produtos e informe quantas unidades chegaram em ordem.</Abs><Abs x={548} y={28}><Ico d={I.x} s={22} c={ui.sub} /></Abs>
+    <Abs x={28} y={76} w={530} style={{ ...F(14.5, 500), color: ui.sub, whiteSpace: 'nowrap' }}>Enviada de Martins. Confira e informe quantas unidades chegaram em ordem.</Abs><Abs x={548} y={28}><Ico d={I.x} s={22} c={ui.sub} /></Abs>
     <Box y={104} h={54} style={{ background: '#F6F7F9', border: 'none' }}><Abs x={16} y={16} style={{ ...F(15, 600), color: ui.text }}>A entrega não chegou</Abs>
       <Abs x={482} y={14} w={46} h={26} style={{ borderRadius: 13, background: '#D5D9E0' }}><div style={{ position: 'absolute', left: 3, top: 3, width: 20, height: 20, borderRadius: 10, background: '#fff', boxShadow: '0 1px 3px rgba(0,0,0,.2)' }} /></Abs></Box>
     <Box y={176} h={hc}><PIcon x={14} y={14} /><Abs x={72} y={14} style={{ ...F(16, 700), color: ui.text }}>Travesseiro Fluff Queen</Abs><Abs x={72} y={38} style={{ ...F(13, 500), color: ui.muted }}>Enviado: 10 unidades</Abs>
@@ -341,15 +383,44 @@ const SugModal = ({ t, k }) => { const q = t >= EV.adj ? 6 : 7;
     <Foot h={SGH} left={`2 produtos, ${6 + q} unidades`}><Btn x={362} y={SGH - 70} w={210} h={48} press={tap(t, EV.rev)}>Revisar e solicitar</Btn></Foot>
   </Modal>; };
 
+// sinalizar produto disponível (Parte 5)
+const SNH = 660;
+function snState(t) { const kp = up(t, EV.pick, .4), on = typing(t, 'q3') || (t > TYPE.q3[0] && t < EV.pick), rk = up(t, TYPE.q3[0] + 8 / 12 + .1, .3) * (1 - up(t, EV.pick + .05, .25));
+  const q = t < EV.plus1 ? 1 : Math.min(8, 2 + Math.floor((t - EV.plus1) / .14)); return { kp, on, rk, q, ok: up(t, EV.sinOk + .3, .5) }; }
+const SinModal = ({ t, k }) => { const s = snState(t), q3 = typed(t, 'q3'), ob = typed(t, 'obs3'), ct = typing(t, 'q3'), co = typing(t, 'obs3');
+  return <Modal k={k} h={SNH}>
+    <Abs x={28} y={30} style={{ ...F(26, 700), color: ui.text }}>Sinalizar produto disponível</Abs><Abs x={548} y={32}><Ico d={I.x} s={22} c={ui.sub} /></Abs>
+    <Abs x={28} y={74} w={530} style={{ ...F(15, 500), color: ui.sub, lineHeight: 1.45 }}>A sinalização não movimenta estoque. A equipe de reposição avalia e combina a transferência.</Abs>
+    <div style={{ position: 'absolute', left: 0, top: 136, width: MW, height: 1, background: ui.line }} />
+    {s.kp < 1 && <div style={{ opacity: 1 - s.kp }}><Lbl y={156}>Produto</Lbl>
+      <Box y={182} h={54} style={{ border: `1.5px solid ${ct ? C.blue : ui.line}` }}><Abs x={16} y={15}><Ico d={I.search} s={20} c={ui.sub} /></Abs>
+        <Abs x={48} y={15} style={{ ...F(16, 500), color: q3 ? ui.text : '#A9AEB6' }}>{q3 || 'Nome, SKU ou código de barras'}{ct && <Caret t={t} />}</Abs></Box></div>}
+    {s.kp > 0 && <Box y={156} h={90} style={{ opacity: s.kp, transform: `scale(${.97 + .03 * s.kp})` }}><PIcon x={16} y={22} />
+      <Abs x={74} y={20} style={{ ...F(17, 700), color: ui.text }}>Almofada Cloud Cinza</Abs><Abs x={74} y={48} style={{ ...F(14, 500), color: ui.sub }}>18 na loja</Abs>
+      <Abs x={470} y={34} style={{ ...F(14, 600), color: ui.sub, textDecoration: 'underline' }}>Trocar</Abs></Box>}
+    <div style={{ opacity: .4 + .6 * s.kp }}><Lbl y={270}>Quantidade que pode sair</Lbl>
+      <Step x={28} y={296} q={s.q} t={t} w={170} tc={s.q === 8 ? EV.plus1 + .84 : null} pp={Math.max(...[...Array(7)].map((_, i) => tap(t, EV.plus1 + i * .14)))} />
+      <Lbl y={362}>Observação (opcional)</Lbl><Box y={388} h={60} style={{ border: `1.5px solid ${co ? C.blue : ui.line}` }}><Abs x={16} y={18} style={{ ...F(16, 500), color: ui.text }}>{ob}{co && <Caret t={t} />}</Abs></Box>
+      <Abs x={28} y={466} w={540} style={{ ...F(13.5, 500), color: ui.muted, opacity: 1 - s.rk }}>Deixe na loja o que você precisa para vender e para o mostruário.</Abs></div>
+    {s.rk > .01 && <Abs x={28} y={244} w={544} h={144} style={{ borderRadius: 14, background: '#fff', boxShadow: '0 18px 40px rgba(20,27,38,.16), 0 0 0 1px rgba(20,27,38,.08)', opacity: s.rk, transform: `translateY(${(1 - s.rk) * -10}px)`, overflow: 'hidden' }}>
+      {[['Almofada Cloud Cinza', 'SKU ALM-CLD-CZ · 18 na loja'], ['Almofada Cloud Areia', 'SKU ALM-CLD-AR · 4 na loja']].map(([n, d], i) => <div key={n}>
+        {i === 0 && <div style={{ position: 'absolute', left: 0, top: 0, width: 544, height: 72, background: `rgba(90,113,150,${.08 * tap(t, EV.pick) + .03})` }} />}
+        <PIcon x={14} y={14 + i * 72} /><Abs x={72} y={14 + i * 72} style={{ ...F(16, 700), color: ui.text }}>{n}</Abs><Abs x={72} y={38 + i * 72} style={{ ...F(13, 500), color: ui.sub }}>{d}</Abs>
+        {i === 0 && <div style={{ position: 'absolute', left: 14, top: 72, width: 516, height: 1, background: ui.line }} />}</div>)}</Abs>}
+    <Foot h={SNH} left=""><Abs x={318} y={SNH - 56} style={{ ...F(15, 600), color: ui.sub }}>Voltar</Abs><Btn x={412} y={SNH - 70} w={160} h={48} press={tap(t, EV.sinOk)}>Sinalizar</Btn></Foot>
+    <Done k={s.ok} title="Produto sinalizado" text="A equipe de reposição foi avisada no painel e por e-mail. O estoque só se movimenta quando a transferência for combinada." />
+  </Modal>; };
+
 // ---------- palco ----------
-const MODALS = [['nova', EV.nova + .1, EV.send + 2.6], ['det', EV.det + .1, CH[2].a - .2], ['conf', EV.conf + .1, EV.divOk + 3.2], ['sug', EV.sug + .1, EV.rev + .35], ['rev', EV.rev + .3, WEND]];
+const MODALS = [['nova', EV.nova + .1, EV.send + 2.6], ['det', EV.det + .1, CH[2].a - .2], ['conf', EV.conf + .1, EV.divOk + 3.2], ['sug', EV.sug + .1, EV.rev + .35], ['rev', EV.rev + .3, CH[4].a - .6], ['sin', EV.sin + .1, EV.sinClose]];
 const mk = (t, a, b) => t < a || t > b + .5 ? 0 : eo5(pr(t, a, .45)) * (1 - eio(pr(t, b, .45)));
 const Screen = ({ name, t }) => <AppWindow h={H}><PainelPage t={t} />
   {t < CH[1].a && <NovaModal t={t} k={mk(t, MODALS[0][1], MODALS[0][2])} />}
   {t > CH[1].a && t < CH[2].a && <DetModal t={t} k={mk(t, MODALS[1][1], MODALS[1][2])} />}
   {t > CH[2].a && t < CH[3].a && <ConfModal t={t} k={mk(t, MODALS[2][1], MODALS[2][2])} />}
   {t > CH[3].a && t < EV.rev + 1.2 && <SugModal t={t} k={mk(t, MODALS[3][1], MODALS[3][2])} />}
-  {t > EV.rev && <NovaModal t={t} rev k={mk(t, MODALS[4][1], MODALS[4][2])} />}
+  {t > EV.rev && t < CH[4].a && <NovaModal t={t} rev k={mk(t, MODALS[4][1], MODALS[4][2])} />}
+  {t > CH[4].a && t < LS.r14 + .5 && <SinModal t={t} k={mk(t, MODALS[5][1], MODALS[5][2])} />}
 </AppWindow>;
 const BASES = [[-1, 'painel']];
 const WHIPS = [];
@@ -367,6 +438,9 @@ const R = {
   dtot: M(28, 214, 544, 84), dapr: M(214, 214, 172, 84), denv: M(400, 214, 172, 84), dhist: M(20, 612, 560, 190), dparc: M(42, 526, 516, 58), dstep: M(20, 126, 560, 66),
   cprod: M(28, 176, 544, 172), cord: M(16 + 28, 176 + 80, 520, 40), cnao: M(28, 104, 544, 54), cbtn: t => { const h = cfState(t).h; return [MX + 352, MY + h - 70, 220, 48]; },
   cstep: M(406, 256, 150, 40), cdiv: M(42, 308, 512, 64), cseg: M(42, 350, 484, 40), ctxt: M(42, 402, 484, 70), cfoto: M(42, 480, 230, 60),
+  redist: t => [X0, RY(t), 1156, RH(t)], sinb: t => [X0 + 948, RY(t) + 19, 190, 46], redrow: t => [X0, RY(t) + 84, 1156, 64], retirar: t => [X0 + 1040, RY(t) + 100, 96, 32],
+  saidas: t => [X0, RY(t) + RH(t) + 20, 1156, 76],
+  snsearch: M(28, 182, 544, 54), snres: M(28, 244, 544, 72), snstock: M(100, 202, 120, 26), snqty: M(28, 296, 170, 40), snobs: M(28, 388, 544, 60), snbtn: () => [MX + 412, MY + SNH - 70, 160, 48], snok: M(40, 350, 520, 130),
   sline: M(138, 388, 410, 44), sstep: M(138, 438, 140, 40), schk: M(44, 340, 24, 24), schk2: M(44, 528, 24, 24), sfoot: () => [MX + 352, MY + SGH - 70, 220, 48],
 };
 const RINGS = [
@@ -380,7 +454,11 @@ const RINGS = [
   [K.r8prod, K.r8ordem, 'cprod'], [K.r8ordem, K.r8certo, 'cord'], [K.r8certo, K.r8nao, 'cbtn'], [K.r8nao, LS.r9 - .3, 'cnao'],
   [K.r9dim, EV.minus + .5, 'cstep'], [K.r9perg + .5, K.r9esc, 'cdiv'], [K.r9esc, K.r9desc, 'cseg'], [K.r9desc, K.r9fotos, 'ctxt'], [K.r9fotos, EV.foto + 1.0, 'cfoto'], [EV.foto + 1.0, EV.divOk + .2, 'cbtn'],
   [K.r10gan, EV.sug + .2, 'sugb'], [K.r10olha, K.r10sug2 + .8, 'sline'], [K.r10sug2 + .8, K.r10aceita, 'sstep'], [K.r10aceita, K.r10ajusta, 'schk'], [K.r10ajusta, K.r10fora, 'sstep'], [K.r10fora, K.r10fora + 1.0, 'schk2'], [K.r10fora + 1.0, EV.rev + .2, 'sfoot'],
-  [K.r10env, WEND - .3, 'nsfoot'],
+  [K.r10env, CH[4].a - .3, 'nsfoot'],
+  [K.r12contr + .3, K.r12quadro + 1.6, 'redist'], [K.r12quadro + 1.6, EV.sin + .2, 'sinb'],
+  [K.r13busq, TYPE.q3[0] + 1.0, 'snsearch'], [TYPE.q3[0] + 1.0, EV.pick + .1, 'snres'], [K.r13mostra, K.r13inf, 'snstock'], [K.r13inf, K.r13obs - .1, 'snqty'], [K.r13obs, K.r13sinE - 1.0, 'snobs'],
+  [K.r13sinE - 1.0, EV.sinOk + .2, 'snbtn'], [K.r13eq, EV.sinClose - .1, 'snok'],
+  [K.r14lista + .2, K.r14quando + .3, 'redrow'], [K.r14quando + .6, K.r14volta, 'saidas'], [K.r14ret - .3, WEND - .3, 'retirar'],
 ];
 // câmera
 const CAM = [
@@ -415,6 +493,14 @@ const CAM = [
   { t: EV.sug + 1.2, d: 1.1, z: 1.1, cx: 935, cy: 470 },
   { t: K.r10fora + 1.0, d: .9, z: 1.05, cx: 940, cy: 820 },
   { t: EV.rev + 1.2, d: 1.0, z: 1.0, cx: 945, cy: 600 },
+  { t: CH[4].b - .2, d: 0, z: .78, cx: 690, cy: 930 },
+  { t: K.r12contr + .3, d: 1.4, z: .8, cx: 690, cy: 1000 },
+  { t: K.r12quadro + 1.8, d: 1.0, z: 1.05, cx: 1080, cy: 1000 },
+  { t: EV.sin + 1.0, d: 1.0, z: 1.05, cx: 940, cy: 380 },
+  { t: K.r13inf + .2, d: .9, z: 1.1, cx: 935, cy: 360 },
+  { t: K.r13obs + .2, d: .9, z: 1.05, cx: 940, cy: 470 },
+  { t: LS.r14 + .3, d: 1.2, z: .8, cx: 690, cy: 1050 },
+  { t: K.r14ret - .2, d: 1.0, z: 1.0, cx: 1000, cy: 1070 },
 ].map(k => ({ ry: -8, rx: 3, ...k }));
 function camAt(t) { let v = { ...CAM[0] };
   for (const k of CAM.slice(1)) { const p = eio(pr(t, k.t - k.d, k.d)); if (p <= 0) break; for (const f of ['z', 'cx', 'cy', 'ry', 'rx']) v[f] = lerp(v[f], k[f], p); }
@@ -433,6 +519,11 @@ const CUR = [
   { a: EV.av - 1.0, b: EV.foto + .6, pts: [[EV.av - 1.0, MX + 420, MY + 300], [EV.av - .08, MX + 42 + 260, MY + 308 + 62], [EV.foto - .9, MX + 42 + 165, MY + 308 + 62], [EV.foto - .08, MX + 42 + 78, MY + 308 + 198]], clicks: [EV.av - .02, EV.foto - .02] },
   { a: EV.divOk - 1.1, b: EV.divOk + .6, pts: [[EV.divOk - 1.1, MX + 300, MY + 900], [EV.divOk - .08, MX + 462, MY + cfState(EV.divOk).h - 46]], clicks: [EV.divOk - .02] },
   { a: EV.sug - 1.1, b: EV.sug + .6, pts: [[EV.sug - 1.1, 1100, 760], [EV.sug - .08, 1025, 595]], clicks: [EV.sug - .02] },
+  { a: EV.sin - 1.1, b: EV.sin + .6, pts: [[EV.sin - 1.1, 1000, 900], [EV.sin - .08, X0 + 948 + 95, RY(EV.sin) + 42]], clicks: [EV.sin - .02] },
+  { a: TYPE.q3[0] - 1.0, b: EV.pick + .6, pts: [[TYPE.q3[0] - 1.0, MX + 300, MY + 420], [TYPE.q3[0] - .3, MX + 300, MY + 209], [EV.pick - .8, MX + 300, MY + 209], [EV.pick - .08, MX + 300, MY + 280]], clicks: [TYPE.q3[0] - .25, EV.pick - .02] },
+  { a: EV.plus1 - 1.0, b: EV.sinOk + .6, pts: [[EV.plus1 - 1.0, MX + 300, MY + 300], [EV.plus1 - .08, MX + 177, MY + 316], [EV.plus1 + 1.0, MX + 177, MY + 316], [TYPE.obs3[0] - .3, MX + 300, MY + 418], [EV.sinOk - 1.0, MX + 300, MY + 418], [EV.sinOk - .08, MX + 492, MY + SNH - 46]],
+    clicks: [...[...Array(7)].map((_, i) => EV.plus1 + i * .14 - .02), TYPE.obs3[0] - .25, EV.sinOk - .02] },
+  { a: K.r14ret - 1.2, b: WEND - .2, pts: [[K.r14ret - 1.2, 1000, 900], [K.r14ret - .1, X0 + 1088, RY(K.r14ret) + 122]], clicks: [] },
   { a: EV.adj - 1.0, b: EV.rev + .6, pts: [[EV.adj - 1.0, MX + 400, MY + 520], [EV.adj - .08, MX + 28 + 110 + 21, MY + 318 + 140], [EV.rev - 1.0, MX + 28 + 110 + 21, MY + 318 + 140], [EV.rev - .08, MX + 462, MY + SGH - 46]], clicks: [EV.adj - .02, EV.rev - .02] },
 ];
 
@@ -483,7 +574,7 @@ const LeftCols = ({ t }) => <>
     <Callout t={t} t0={K.r1ped} text="Pedir reposição para a loja" icon="check" /><Callout t={t} t0={K.r1acomp} text="Acompanhar o pedido" icon="check" />
     <Callout t={t} t0={K.r1conf} text="Confirmar quando chegar" icon="check" /><Callout t={t} t0={K.r1bot} text="Toque em Reposição" icon="info" strong /></Col>
   <Col t={t} a={LS.r2 - .3} b={LS.r3 - .35} eye="Passo 1 · Tela de Reposição" size={58} lines={[[null, 'Próximo'], [null, 'abastecimento'], [null, 'e etapas.']]}>
-    <Callout t={t} t0={K.r2data} text="Data e horário limite para pedir" icon="dot" /><Callout t={t} t0={K.r2quad} text="Quatro quadros: a etapa de cada pedido" icon="dot" />
+    <Callout t={t} t0={K.r2data} text="Data e horário limite para pedir" icon="dot" /><Callout t={t} t0={K.r2hora + .9} text="Aparece com a rotina da loja cadastrada" icon="info" /><Callout t={t} t0={K.r2quad} text="Quatro quadros: a etapa de cada pedido" icon="dot" />
     <Callout t={t} t0={K.r2ped} text="Toque em Nova solicitação" icon="check" strong /></Col>
   <Col t={t} a={LS.r3 - .3} b={LS.r4 - .35} eye="Passo 2 · Buscar o produto" size={58} lines={[[null, 'Nome, SKU ou'], [null, 'código de barras.']]}>
     <Callout t={t} t0={K.r3lista} text="Veja quanto a loja tem hoje" icon="check" /><Callout t={t} t0={K.r3so + .6} text="Saldo desatualizado? Confira a prateleira" icon="info" />
@@ -494,7 +585,8 @@ const LeftCols = ({ t }) => <>
     <Callout t={t} t0={K.r4mot + 1.2} text="Não terminou? Salvar rascunho" icon="dot" /></Col>
   <Col t={t} a={LS.r5 - .3} b={CH[1].a + .05} eye="Passo 4 · Enviar" size={60} lines={[[null, 'Enviou.'], [null, 'Equipe avisada.']]}>
     <Callout t={t} t0={K.r5res} text="Confira o resumo no rodapé" icon="check" /><Callout t={t} t0={K.r5num} text="O pedido recebe um número" icon="check" />
-    <Callout t={t} t0={K.r5email} text="Aviso no painel e por e-mail" icon="check" /><Callout t={t} t0={K.r5nao} text="Não precisa mandar mensagem" icon="x" strong /></Col>
+    <Callout t={t} t0={K.r5email} text="Aviso no painel e por e-mail" icon="check" /><Callout t={t} t0={K.r5nao} text="Não precisa mandar mensagem" icon="x" strong />
+    <Callout t={t} t0={K.r5nao + 1.3} text="Produto já em outro pedido? Explique" icon="info" /></Col>
   <Col t={t} a={CH[1].b - .1} b={CH[2].a + .05} eye="Passo 5 · Acompanhar" size={60} lines={[[null, 'Análise,'], [null, 'preparação'], [null, 'e envio.']]}>
     <Callout t={t} t0={K.r6toque} text="Toque no pedido para ver tudo" icon="check" /><Callout t={t} t0={K.r6apr} text="Aprovado, enviado e histórico" icon="dot" />
     <Callout t={t} t0={K.r6parc} text="Aprovação parcial mostra o motivo" icon="info" strong /><Callout t={t} t0={K.r6mot + 1.0} text="Dúvida? Comente no próprio pedido" icon="dot" /></Col>
@@ -506,10 +598,23 @@ const LeftCols = ({ t }) => <>
     <Callout t={t} t0={K.r8nao} text="Não chegou? Ligue a chave" icon="info" /><Callout t={t} t0={K.r8chave + .8} text="Só confirme o que chegou de verdade" icon="x" strong /></Col>
   <Col t={t} a={LS.r9 - .3} b={CH[3].a + .05} eye="Passo 8 · Algo veio errado" size={58} lines={[[null, 'Falta, avaria'], [null, 'ou produto'], [null, 'incorreto.']]}>
     <Callout t={t} t0={K.r9dim} text="Diminua a quantidade em ordem" icon="check" /><Callout t={t} t0={K.r9esc} text="Escolha, descreva e adicione fotos" icon="check" />
-    <Callout t={t} t0={EV.divOk} text="Confirmar com divergência" icon="check" strong /><Callout t={t} t0={K.r9eq} text="Avaria não entra como recebido" icon="info" /></Col>
-  <Col t={t} a={CH[3].b - .1} b={WEND + .05} eye="Passo 9 · Sugestões" size={60} lines={[[null, 'O sistema sugere.'], [null, 'Você decide.']]}>
-    <Callout t={t} t0={K.r10olha} text="Estoque, vendas e o que está a caminho" icon="dot" /><Callout t={t} t0={K.r10aceita} text="Aceite, ajuste ou deixe de fora" icon="check" />
+    <Callout t={t} t0={EV.divOk} text="Confirmar com divergência" icon="check" strong /><Callout t={t} t0={K.r9eq} text="Avaria não entra como recebido" icon="info" />
+    <Callout t={t} t0={K.r9eq + 1.4} text="Veio a mais? Use Chegou a mais" icon="dot" /></Col>
+  <Col t={t} a={CH[3].b - .1} b={CH[4].a + .05} eye="Passo 9 · Sugestões" size={60} lines={[[null, 'O sistema sugere.'], [null, 'Você decide.']]}>
+    <Callout t={t} t0={K.r10olha} text="Estoque, vendas e o que está a caminho" icon="dot" /><Callout t={t} t0={K.r10olha + 2.4} text="Para os produtos do mix da loja" icon="dot" />
+    <Callout t={t} t0={K.r10aceita} text="Aceite, ajuste ou deixe de fora" icon="check" />
     <Callout t={t} t0={K.r10fora + .9} text="Acima da sugestão pede explicação" icon="info" /><Callout t={t} t0={EV.rev} text="Revisar e solicitar" icon="check" strong /></Col>
+  <Col t={t} a={CH[4].b - .1} b={LS.r13 - .35} eye="Passo 10 · Produto parado" size={60} lines={[[null, 'Sobrou na loja?'], [null, 'Redistribua.']]}>
+    <Callout t={t} t0={K.r12nsai} text="Produto, cor ou tamanho que não gira" icon="dot" /><Callout t={t} t0={K.r12grande} text="Estoque acima do que a loja vende" icon="dot" />
+    <Callout t={t} t0={K.r12outra} text="Vai para outra loja" icon="check" /><Callout t={t} t0={K.r12quadro + 1.6} text="Toque em Sinalizar produto" icon="check" strong /></Col>
+  <Col t={t} a={LS.r13 - .3} b={LS.r14 - .35} eye="Passo 11 · Sinalizar" size={60} lines={[[null, 'Quanto pode'], [null, 'sair da loja?']]}>
+    <Callout t={t} t0={K.r13mostra} text="O sistema mostra o saldo da loja" icon="dot" /><Callout t={t} t0={K.r13deix} text="Deixe o que precisa para vender e expor" icon="check" />
+    <Callout t={t} t0={K.r13obs} text="Motivo na observação, se quiser" icon="dot" /><Callout t={t} t0={K.r13sinE + .2} text="Sinalizar não movimenta o estoque" icon="info" strong />
+    <Callout t={t} t0={K.r13eq} text="Equipe avisada no painel e por e-mail" icon="check" /></Col>
+  <Col t={t} a={LS.r14 - .3} b={WEND + .05} eye="Passo 12 · Depois de sinalizar" size={60} lines={[[null, 'Aguarde a'], [null, 'transferência.']]}>
+    <Callout t={t} t0={K.r14lista} text="Fica na lista com a quantidade liberada" icon="check" /><Callout t={t} t0={K.r14nao} text="Não envie nada por conta própria" icon="x" strong />
+    <Callout t={t} t0={K.r14saidas} text="Combinou? Aparece em Saídas da sua loja" icon="dot" /><Callout t={t} t0={K.r14ret} text="Precisa de volta? Toque em Retirar" icon="check" />
+    <Callout t={t} t0={K.r14canc + .9} text="Até lá, o produto segue à venda na loja" icon="info" /></Col>
 </>;
 
 // ---------- mundo claro ----------
@@ -530,22 +635,22 @@ const DWords = ({ t, t0, t1, text, size, color = '#fff', w = 700, ls = '-.02em' 
 const At = ({ y, children }) => <div style={{ position: 'absolute', left: 0, width: 1920, top: y }}>{children}</div>;
 const DLine = ({ t, t0, text, icon = 'check', strong }) => { const k = eo5(pr(t, t0, .6));
   return <div style={{ display: 'flex', alignItems: 'center', marginTop: 16, opacity: k, transform: `translateX(${(1 - k) * -24}px)` }}><Icon k={icon} /><span style={{ ...F(28, strong ? 700 : 600), color: strong ? '#F3A59C' : '#DCE4F2', lineHeight: 1.25 }}>{text}</span></div>; };
-const FIN = [[1, 'Peça', 'Painel do Líder, Reposição, Nova solicitação', K.r11peca], [2, 'Envie', 'Prioridade certa e Enviar solicitação', K.r11envie], [3, 'Acompanhe', 'Situação na lista e detalhes do pedido', K.r11acomp], [4, 'Confirme', 'Mercadoria na mão. Problema? Foto.', K.r11conf]];
+const FIN = [[1, 'Peça', 'Painel do Líder, Reposição, Nova solicitação', K.r11peca], [2, 'Envie', 'Prioridade certa e Enviar solicitação', K.r11envie], [3, 'Acompanhe', 'Situação na lista e detalhes do pedido', K.r11acomp], [4, 'Confirme', 'Mercadoria na mão. Problema? Foto.', K.r11conf], [5, 'Redistribua', 'Produto parado? Sinalizar produto', K.r11redis]];
 const DarkTexts = ({ t }) => <>
   <At y={478}><DWords t={t} t0={1.5} t1={4.35} text="TREINAMENTO DE LÍDERES" size={24} color={C.coral} ls=".24em" /></At>
   <At y={522}><DWords t={t} t0={1.7} t1={4.35} text="Reposição de estoque." size={110} /></At>
-  <At y={680}><DWords t={t} t0={2.4} t1={4.35} text="Peça, acompanhe e confirme." size={50} color={C.coral} w={600} ls="0" /></At>
+  <At y={680}><DWords t={t} t0={2.4} t1={4.35} text="Peça, acompanhe, confirme e redistribua." size={50} color={C.coral} w={600} ls="0" /></At>
   {CH.map((c, i) => <div key={i}>
     <At y={548}><DWords t={t} t0={c.a + .45} t1={c.b - .75} text={c.eye.toUpperCase()} size={24} color={C.coral} ls=".24em" /></At>
     <At y={592}><DWords t={t} t0={c.a + .6} t1={c.b - .75} text={c.title} size={104} /></At></div>)}
   <At y={286}><DWords t={t} t0={WEND + .7} t1={TEND} text="RECAPITULANDO" size={22} color={C.coral} ls=".24em" /></At>
   <At y={322}><DWords t={t} t0={WEND + .85} t1={TEND} text="Do pedido à prateleira." size={72} /></At>
-  <div style={{ position: 'absolute', left: 204, top: 470, width: 1512, display: 'flex', gap: 24 }}>{FIN.map(([n, title, sub, t0]) => { const k = eo5(pr(t, t0 - .15, .7)), ko = ei(pr(t, TEND - .35, .35));
-    return <div key={n} style={{ width: 360, height: 230, boxSizing: 'border-box', padding: '28px 28px', borderRadius: 26, background: 'rgba(255,255,255,.075)', border: '1.5px solid rgba(255,255,255,.16)', boxShadow: '0 30px 60px rgba(0,0,0,.25)', opacity: k * (1 - ko), transform: `translateY(${(1 - k) * 40}px) scale(${1 + .05 * ko})`, filter: ko > .01 ? `blur(${ko * 10}px)` : 'none' }}>
+  <div style={{ position: 'absolute', left: 184, top: 466, width: 1552, display: 'flex', gap: 20 }}>{FIN.map(([n, title, sub, t0]) => { const k = eo5(pr(t, t0 - .15, .7)), ko = ei(pr(t, TEND - .35, .35));
+    return <div key={n} style={{ width: 294.4, height: 244, boxSizing: 'border-box', padding: '26px 24px', borderRadius: 26, background: 'rgba(255,255,255,.075)', border: '1.5px solid rgba(255,255,255,.16)', boxShadow: '0 30px 60px rgba(0,0,0,.25)', opacity: k * (1 - ko), transform: `translateY(${(1 - k) * 40}px) scale(${1 + .05 * ko})`, filter: ko > .01 ? `blur(${ko * 10}px)` : 'none' }}>
       <span style={{ width: 56, height: 56, borderRadius: 28, background: C.coral, display: 'flex', alignItems: 'center', justifyContent: 'center', ...F(26, 700), color: '#fff', transform: `scale(${backO(pr(t, t0, .5))})` }}>{n}</span>
-      <div style={{ ...F(36, 700), color: '#fff', marginTop: 20 }}>{title}</div><div style={{ ...F(20, 600), color: '#C9D3E6', marginTop: 8, lineHeight: 1.3 }}>{sub}</div></div>; })}</div>
+      <div style={{ ...F(32, 700), color: '#fff', marginTop: 18 }}>{title}</div><div style={{ ...F(19, 600), color: '#C9D3E6', marginTop: 8, lineHeight: 1.3 }}>{sub}</div></div>; })}</div>
   <div style={{ position: 'absolute', left: 0, width: 1920, top: 760, display: 'flex', justifyContent: 'center', gap: 60, opacity: 1 - ei(pr(t, TEND - .35, .35)) }}>
-    <DLine t={t} t0={K.r11sempre} text="Confira antes de confirmar" /><DLine t={t} t0={K.r11reg} text="Problema? Registre com foto" icon="info" strong /></div>
+    <DLine t={t} t0={K.r11sempre} text="Confira antes de confirmar" /><DLine t={t} t0={K.r11reg} text="Problema? Registre com foto" icon="info" strong /><DLine t={t} t0={K.r11redis} text="Parado ou sobrando? Sinalize" icon="info" /></div>
 </>;
 
 
@@ -593,7 +698,15 @@ function buildModels(shape) {
   const arr = new THREE.Group(), am = phys(C.coralD); const shaft = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, 1.9, 16), am); shaft.rotation.z = -Math.PI / 2 + .55; arr.add(shaft);
   const head = new THREE.Mesh(new THREE.ConeGeometry(.12, .26, 24), am); head.position.set(.92 * Math.cos(.55), .92 * Math.sin(.55), 0); head.rotation.z = -Math.PI / 2 + .55; arr.add(head); arr.position.set(-.1, .15, .3); chart.add(arr);
   chart.userData = { w: 2.5, anim: p => { bars.forEach((b, i) => { b.scale.y = Math.max(.02, backO(clamp(p * 1.6 - i * .18))); }); arr.scale.setScalar(Math.max(.001, eo(clamp(p * 1.5 - .5)))); } };
-  return { icon, boxes, objs: [null, truck, recv, chart] };
+  // Parte 5 (redistribuir): duas caixas trocam de lugar dentro de um círculo de setas
+  const redis = new THREE.Group(), bA = cardboard('#EADBC8', C.coral, .78, .54, .6), bB = cardboard('#5A7196', '#EADBC8', .78, .54, .6); redis.add(bA, bB);
+  const am2 = phys(C.coral), arrows = new THREE.Group(); redis.add(arrows);
+  [[20, 160], [200, 340]].forEach(([a0, a1]) => { const arc = new THREE.Mesh(new THREE.TorusGeometry(1.12, .055, 14, 64, (a1 - a0) * Math.PI / 180), am2); arc.rotation.z = a0 * Math.PI / 180; arrows.add(arc);
+    const hd = new THREE.Mesh(new THREE.ConeGeometry(.15, .32, 28), am2), a = a1 * Math.PI / 180; hd.position.set(1.12 * Math.cos(a), 1.12 * Math.sin(a), 0); hd.rotation.z = a; arrows.add(hd); });
+  arrows.position.z = -.25;
+  redis.userData = { w: 2.6, anim: (p, t) => { const th = Math.PI * eio(p); bA.position.set(.62 * Math.cos(Math.PI + th), .3 * Math.sin(Math.PI + th), .25 * Math.sin(th)); bB.position.set(.62 * Math.cos(th), .3 * Math.sin(th), -.25 * Math.sin(th));
+    bA.rotation.set(.35, .5 + th * .5, 0); bB.rotation.set(.35, -.4 - th * .5, 0); arrows.rotation.z = -th * .5; } };
+  return { icon, boxes, objs: [null, truck, recv, chart, redis] };
 }
 function iconState(t) {
   if (t < CH[0].b - 1.05) { const k = eo5(pr(t, .3, 2.6)), upk = eio(pr(t, 1.2, 1.4)), ch = eio(pr(t, 4.0, 1.0));

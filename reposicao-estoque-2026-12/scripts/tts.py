@@ -1,4 +1,4 @@
-"""Narração do treinamento de reposição de estoque para líderes (roteiro v2) com a voz clonada (ElevenLabs, tempos por caractere). Uso: python3 scripts/tts.py [k1 k2 ...]"""
+"""Narração do treinamento de reposição de estoque para líderes (roteiro v3) com a voz clonada (ElevenLabs, tempos por caractere). Uso: python3 scripts/tts.py [k1 k2 ...]"""
 import json, base64, os, sys, urllib.request
 VOICE = 'cJSKs33JAhtkV2YLS9Cd'
 WARM = dict(stability=.6, similarity_boost=.74, style=.2, speed=.95, use_speaker_boost=True)
@@ -15,7 +15,10 @@ LINES = {
   'r8': ('Confira produto por produto, com a mercadoria na mão. Em Chegaram em ordem, deixe a quantidade que chegou em perfeito estado. Se está tudo certo, é só confirmar. Se a entrega não chegou, ligue a chave A entrega não chegou.', WARM),
   'r9': ('Se faltou unidade, veio produto avariado ou veio o produto errado, diminua a quantidade que chegou em ordem. O sistema pergunta o que houve. Escolha a opção, descreva em poucas palavras e adicione fotos. Depois, toque em Confirmar com divergência. A equipe de reposição recebe o aviso e resolve com você.', WARM),
   'r10': ('Para ganhar tempo, use Sugestões de reposição. O sistema olha o estoque da loja, as vendas e o que já está a caminho, e sugere quanto pedir de cada produto. Você aceita, ajusta ou deixa de fora. Depois, toque em Revisar e solicitar, confira e envie.', RISE),
-  'r11': ('Recapitulando: peça pelo Painel do Líder, envie, acompanhe pela lista e confirme quando a mercadoria chegar. Sempre confira antes de confirmar e registre qualquer problema com foto. Assim, a loja não fica sem produto e todo mundo sabe onde está cada pedido. Bom trabalho e boas vendas!', PEAK),
+  'r11': ('Recapitulando: peça pelo Painel do Líder, envie, acompanhe pela lista e confirme quando a mercadoria chegar. Sempre confira antes de confirmar e registre qualquer problema com foto. E quando um produto estiver parado ou sobrando, sinalize para redistribuição. Com isso, a loja não fica sem produto, não acumula estoque parado e todo mundo sabe onde está cada pedido. Bom trabalho e boas vendas!', PEAK),
+  'r12': ('A Reposição também serve para o caminho contrário. Se a loja tem um produto que não sai, ou um estoque grande demais de algum produto, você pode pedir que ele seja redistribuído para outra loja. É neste quadro, Disponíveis para redistribuição. Toque em Sinalizar produto.', RISE),
+  'r13': ('Busque o produto e toque nele. O sistema mostra quantas unidades a loja tem. Informe quantas podem sair, deixando na loja o que você precisa para vender e para o mostruário. Se quiser, explique o motivo na observação. Depois, toque em Sinalizar. A equipe de reposição é avisada na hora, no painel e por e-mail.', WARM),
+  'r14': ('O produto fica na lista, com a quantidade que você liberou. Não envie nada por conta própria. Quando a equipe de reposição combinar a transferência, ela aparece nesta mesma tela, em Saídas da sua loja, para separar e enviar. Se a loja voltar a precisar do produto, toque em Retirar e a sinalização é cancelada.', WARM),
 }
 only = sys.argv[1:] or list(LINES)
 os.makedirs('audio/vo', exist_ok=True)
