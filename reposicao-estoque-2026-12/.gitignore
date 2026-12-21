@@ -1,0 +1,5 @@
+out/
+entregas/
+audio/mix_raw.wav
+ref/
+node_modules
