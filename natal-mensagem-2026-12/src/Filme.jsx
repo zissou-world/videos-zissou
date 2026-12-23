@@ -73,7 +73,7 @@ function buildModels(shape) {
     const cap = new THREE.Mesh(new THREE.CylinderGeometry(r * .17, r * .2, r * .26, 20), goldM); cap.position.y = -L - r * .1; g.add(cap);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(r * .07, r * .025, 8, 16), goldM); ring.position.y = -L + r * .06; g.add(ring);
     const b = new THREE.Mesh(new THREE.SphereGeometry(r, 56, 40), color === 'pearl' ? new THREE.MeshPhysicalMaterial({ color: '#F7F3EC', roughness: .28, metalness: .05, clearcoat: 1, clearcoatRoughness: .1, sheen: 1, sheenRoughness: .35, sheenColor: '#E9D6B0', iridescence: .35, iridescenceIOR: 1.4 }) : metal(color, rough)); b.castShadow = true; b.position.y = -L - r * .2 - r; g.add(b); return g; };
-  const ORN = [[-3.7, 4.6, -1.2, 2.3, .62, 'pearl'], [-2.2, 4.6, -4.5, 1.9, .5, C.champ], [-5.6, 4.6, -6, 2.1, .6, C.silver], [2.0, 4.6, -.8, 2.0, .52, C.navyB], [4.4, 4.6, -2.8, 1.6, .7, 'pearl'],
+  const ORN = [[-3.7, 4.6, -1.2, 2.6, .62, 'pearl'], [-2.2, 4.6, -4.5, 1.9, .5, C.champ], [-5.6, 4.6, -6, 2.1, .6, C.silver], [2.0, 4.6, -.8, 2.4, .52, C.navyB], [4.4, 4.6, -2.8, 2.25, .7, 'pearl'],
     [5.7, 4.6, -6.5, 2.4, .58, C.champ], [.4, 4.6, -10, .8, .66, C.navyB], [-1.2, 4.6, -7.5, 1.6, .45, 'pearl'], [1.9, 4.6, -5.5, 1.3, .44, C.champ]];
   const ornaments = new THREE.Group(); const orns = ORN.map(([x, y, z, L, r, c], i) => { const o = bauble(c, r, L, i % 3 === 2 ? .3 : .12); o.position.set(x, y, z); o.userData.ph = i * 1.3; ornaments.add(o); return o; });
   // ----- ícone e presentes -----
@@ -88,11 +88,22 @@ function buildModels(shape) {
   const gifts = [gift('#1E2D5A', '#D9DEE6', 1.0, .7, 1.0), gift('#FBF8F2', '#D4B37A', .8, .6, .8), gift('#E9DDC8', '#1F2E55', .7, .55, .7)];
   const orn2 = [[-3.6, 4.4, -1.5, 2.6, .5, 'pearl'], [3.5, 4.4, -1.8, 2.2, .55, C.champ], [-5.2, 4.4, -4.5, 1.7, .45, C.navyB], [5.3, 4.4, -4, 3.0, .5, C.silver]]
     .map(([x, y, z, L, r, c], i) => { const o = bauble(c, r, L, .16); o.traverse(q => { q.castShadow = false; }); o.position.set(x, y, z); o.userData = { ph: i * 1.7, x, y }; return o; });
+  // árvore de Natal feita de ícones Zissou (pérola, champanhe, azul-marinho e prata), com o ícone dourado como estrela
+  const ig2 = new THREE.ExtrudeGeometry(s, { depth: .42, bevelEnabled: true, bevelThickness: .13, bevelSize: .11, bevelSegments: 4, curveSegments: 10 }); ig2.center();
+  const pearlM = new THREE.MeshPhysicalMaterial({ color: '#FFFFFF', roughness: .3, clearcoat: .7, clearcoatRoughness: .18, sheen: 1, sheenRoughness: .4, sheenColor: '#E6CFA2' });
+  const tMats = [pearlM, metal('#D4B37A', .2), phys('#1F2E55', { roughness: .32, clearcoat: 1, clearcoatRoughness: .12 }), metal('#CBD0D8', .18)];
+  // fileiras de ícones em volta de um cone, todos de frente para fora e inclinados como os galhos; cores alternadas por fileira
+  const tree = new THREE.Group(), tIcons = [], ROWS = 9;
+  for (let k = 0; k < ROWS; k++) { const q = k / (ROWS - 1), R = 1.12 * (1 - q * .86) + .04, w = lerp(.52, .3, q), n = Math.max(3, Math.round(Math.PI * 2 * R / (w * .9)));
+    for (let j = 0; j < n; j++) { const a = (j + (k % 2) * .5) / n * Math.PI * 2, mi = (j + k * 2) % 7 === 0 ? 2 : k % 2 ? 1 : (j % 5 === 2 ? 3 : 0);
+      const o = new THREE.Mesh(ig2, tMats[mi]); o.castShadow = true; o.rotation.order = 'YXZ';
+      o.userData = { x: Math.sin(a) * R, y: -1.0 + q * 1.96, z: Math.cos(a) * R, a, s: w / 1.887, k, j: j / n }; tree.add(o); tIcons.push(o); } }
+  const star = new THREE.Mesh(ig, metal('#DDBF86', .16)); star.castShadow = true;
   const NSP = 260, spk = []; const R3 = rng(11); for (let i = 0; i < NSP; i++) spk.push([R3() * Math.PI * 2, 1.4 + R3() * 3.2, (R3() - .5) * 3, .3 + R3() * .8, R3()]);
   const spg = new THREE.BufferGeometry(); spg.setAttribute('position', new THREE.Float32BufferAttribute(new Array(NSP * 3).fill(0), 3));
   const sparks = new THREE.Points(spg, new THREE.PointsMaterial({ size: .07, map: GT, color: '#CFA867', transparent: true, depthWrite: false }));
   const catcher = new THREE.Mesh(new THREE.PlaneGeometry(60, 34), new THREE.ShadowMaterial({ color: '#5A4632', opacity: .11 })); catcher.position.z = -2.2; catcher.receiveShadow = true;
-  return { ornaments, orns, icon, gifts, orn2, spk, sparks, catcher };
+  return { ornaments, orns, icon, gifts, orn2, spk, sparks, catcher, tree, tIcons, star };
 }
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -117,30 +128,37 @@ function Env() { const { gl, scene } = useThree(); useState(() => { const pm = n
 function CamSet({ p, q, fov = 30 }) { const { camera } = useThree(); camera.fov = fov; camera.near = .1; camera.far = 400; camera.position.copy(p); camera.lookAt(q); camera.updateProjectionMatrix(); return null; }
 
 function OrnScene({ t, m }) {
-  const p = pr(t, X3, X4 - X3);
+  const p = pr(t, X3, X4 - X3); m.ornaments.position.y = -.42;
   m.orns.forEach((o, i) => { o.rotation.z = .045 * Math.sin(t * .9 + o.userData.ph); o.rotation.x = .03 * Math.sin(t * .7 + o.userData.ph * 1.7); o.children[o.children.length - 1].rotation.y = t * .25 + i; });
   return <><CamSet p={V(lerp(-.4, .4, p), lerp(.15, -.05, p), lerp(10.5, 9.2, eo(p)))} q={V(0, .2, -3)} /><Env /><ambientLight intensity={.15} />
     <directionalLight position={[5, 4, 8]} intensity={2.0} color="#FFF1DC" /><directionalLight position={[-7, 3, -5]} intensity={1.8} color="#FFFFFF" /><directionalLight position={[3, -4, -6]} intensity={.9} color="#DDE5F3" />
     <primitive object={m.ornaments} /></>;
 }
-function iconState(t) {
-  const k = eo5(pr(t, X7 + .5, 2.2)), lift = eio(pr(t, X8, 1.2)), fin = eio(pr(t, X9, 1.2));
-  return { x: 0, y: lerp(lerp(-1.4, 1.05, k), lerp(1.2, 1.1, fin), lift), s: lerp(.55, 1, k) * lerp(1, .78, lift), ry: (1 - k) * -2.6 + Math.sin(t * .55) * .14, op: clamp(pr(t, X7 + .45, .8)) };
-}
+// árvore: monta de baixo para cima, a estrela pousa no topo; no Feliz Natal ela sobe e diminui um pouco para dar lugar ao texto
+function treeState(t) { const lift = eio(pr(t, X8 - .6, 1.0)); return { y: lerp(.33, .715, lift), s: lerp(1, .84, lift) }; }
+const STAR_Y = 1.18, BUILD = [X7 + .1, 2.6], STAR_T = X7 + 2.55;
 function IconScene({ t, m }) {
-  const s = iconState(t), ic = m.icon, W = 2.35;
-  ic.position.set(s.x, s.y + Math.sin(t * 1.1) * .04, 0); ic.rotation.set(.08, s.ry, 0); ic.scale.setScalar(s.s * W / ic.userData.w); ic.children[0].material.opacity = s.op;
+  const ts = treeState(t), T = m.tree, n = m.tIcons.length, ry = .5 + t * .22;
+  T.position.set(0, ts.y, 0); T.scale.setScalar(ts.s); T.rotation.y = ry;
+  m.tIcons.forEach(o => { const u = o.userData, k = eo5(pr(t, BUILD[0] + (u.k + u.j * .6) / 9.6 * BUILD[1], .9)); o.visible = k > .002;
+    o.position.set(u.x * (1 + (1 - k) * .6), u.y + (1 - k) * .9, u.z * (1 + (1 - k) * .6)); o.rotation.set(-.42 * k, u.a + (1 - k) * 1.6, 0); o.scale.setScalar(u.s * (.2 + .8 * k)); });
+  const ks = eo5(pr(t, STAR_T, 1.3)), st = m.star; st.visible = ks > .002;
+  st.position.set(0, ts.y + (STAR_Y + (1 - ks) * 1.3) * ts.s + Math.sin(t * 1.1) * .025, .2); st.rotation.set(.06, (1 - ks) * -3.2 + Math.sin(t * .55) * .28, 0); st.scale.setScalar(.9 * ts.s * (.3 + .7 * ks) / 1.887);
   m.orn2.forEach((o, i) => { const d = eo5(pr(t, X7 + .9 + i * .25, 1.6)); o.position.y = o.userData.y + (1 - d) * 5; o.rotation.z = .05 * Math.sin(t * .9 + o.userData.ph); o.children[o.children.length - 1].rotation.y = t * .3; });
-  [[-4.4, -1.4, -1.2], [4.5, -1.3, -2.0], [-5.6, .5, -4]].forEach(([x, y, z], i) => { const g = m.gifts[i], d = eo5(pr(t, X7 + 1.4 + i * .3, 2)); g.position.set(x, y - (1 - d) * 4 + Math.sin(t * .9 + i) * .08, z); g.rotation.set(.25 + Math.sin(t * .4 + i) * .1, t * .22 + i * 1.3, .08 * Math.sin(t * .5 + i)); g.scale.setScalar(.85); });
-  const sp = m.sparks.geometry.attributes.position, burst = pr(t, X8, 2.4);
-  m.spk.forEach(([a, r, z, v, ph], i) => { const ang = a + t * v * .35, rr = r + ei(burst) * 0 + eo(burst) * 6 * (1 - burst * .4) * (ph > .5 ? 1 : .4), yy = Math.sin(t * .8 + ph * 6) * .5;
-    sp.setXYZ(i, Math.cos(ang) * rr, s.y + Math.sin(ang) * rr * .55 + yy, z); }); sp.needsUpdate = true;
-  m.sparks.material.opacity = clamp(pr(t, X7 + .6, 1.2)) * (.65 + .35 * Math.sin(t * 3)) ;
+  [[-4.3, -.6, -1.2], [4.4, -.55, -2.0], [-5.6, .75, -4.5]].forEach(([x, y, z], i) => { const g = m.gifts[i], d = eo5(pr(t, X7 + 1.4 + i * .3, 2)); g.position.set(x, y - (1 - d) * 4 + Math.sin(t * .9 + i) * .08, z); g.rotation.set(.25 + Math.sin(t * .4 + i) * .1, t * .22 + i * 1.3, .08 * Math.sin(t * .5 + i)); g.scale.setScalar(.85); });
+  // luzinhas: duas guirlandas em espiral na árvore, acendendo conforme ela monta, e algumas faíscas soltas no ar
+  const sp = m.sparks.geometry.attributes.position, bp = pr(t, BUILD[0] + .5, BUILD[1]);
+  m.spk.forEach(([a, r, z, v, ph], i) => {
+    if (i % 4 === 0) { const ang = a + t * v * .3, rr = 1.7 + r * .6, yy = ((ph * 4 + t * .12 * v) % 4) - 1.6; sp.setXYZ(i, Math.cos(ang) * rr, ts.y + yy, Math.sin(ang) * rr * .6 - 1); return; }
+    const h = ph * .95, ang = h * Math.PI * 2 * 5.5 + (i % 2) * Math.PI + ry + (a - Math.PI) * .03, R = (1.12 * (1 - h * .86) + .04 + .2) * ts.s;
+    if (h > bp) { sp.setXYZ(i, 0, -100, 0); return; }
+    sp.setXYZ(i, Math.sin(ang) * R, ts.y + (-1.0 + h * 1.96 - .05) * ts.s, Math.cos(ang) * R); }); sp.needsUpdate = true;
+  m.sparks.material.opacity = clamp(pr(t, X7 + .6, 1.2)) * (.7 + .3 * Math.sin(t * 3));
   return <><CamSet p={V(Math.sin(t * .2) * .3, 0, 10)} q={V(0, 0, 0)} /><Env /><ambientLight intensity={.25} />
     <directionalLight castShadow position={[1.2, 3.2, 10]} intensity={2.2} color="#FFF3E2" shadow-mapSize={[1024, 1024]} shadow-bias={-.0006} shadow-radius={8}
       shadow-camera-left={-9} shadow-camera-right={9} shadow-camera-top={6} shadow-camera-bottom={-6} shadow-camera-near={1} shadow-camera-far={30} />
     <directionalLight position={[-7, 2, -5]} intensity={1.8} color="#FFFFFF" /><directionalLight position={[6, -3, -5]} intensity={.9} color="#DDE5F3" />
-    <primitive object={m.catcher} /><primitive object={ic} />{m.orn2.map((o, i) => <primitive key={i} object={o} />)}{m.gifts.map((g, i) => <primitive key={'g' + i} object={g} />)}<primitive object={m.sparks} /></>;
+    <primitive object={m.catcher} /><primitive object={T} /><primitive object={m.star} />{m.orn2.map((o, i) => <primitive key={i} object={o} />)}{m.gifts.map((g, i) => <primitive key={'g' + i} object={g} />)}<primitive object={m.sparks} /></>;
 }
 const Canvas3D = ({ children, shadows = false }) => <AbsoluteFill><ThreeCanvas width={1920} height={1080} flat shadows={shadows ? 'soft' : false} camera={{ fov: 30, position: [0, 0, 10], near: .1, far: 400 }} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}>{children}</ThreeCanvas></AbsoluteFill>;
 
@@ -173,8 +191,8 @@ const sel = (k, a, b) => WORDS[k].slice(a, b);
 // legenda na faixa de cinema
 const BAR = 138;
 const Caption = ({ t, k, i0 = 0, i1, barK }) => { const all = WORDS[k], ws = all.slice(i0, i1), a = ws[0].t - .2, b = i1 && i1 < all.length ? all[i1].t + .5 : END(k) + .9; if (t < a || t > b) return null; const ko = 1 - sm(pr(t, b - .5, .5));
-  return <div style={{ position: 'absolute', left: 230, right: 230, top: 1080 - BAR * barK + 14, height: BAR - 28, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', opacity: ko * barK }}>
-    <div style={{ lineHeight: 1.32 }}>{ws.map((x, i) => { const kk = eo(pr(t, x.t - .1, .45)); return <span key={i} style={{ display: 'inline-block', marginRight: '.28em', ...F(32, 600), color: `rgba(22,35,63,${.18 + .82 * kk})`, filter: `blur(${(1 - kk) * 3}px)` }}>{x.w}</span>; })}</div></div>; };
+  return <div style={{ position: 'absolute', left: 120, right: 120, top: 1080 - BAR * barK + 12, height: BAR - 24, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', opacity: ko * barK }}>
+    <div style={{ lineHeight: 1.16 }}>{ws.map((x, i) => { const kk = eo(pr(t, x.t - .1, .45)); return <span key={i} style={{ display: 'inline-block', marginRight: '.28em', ...F(44, 600), color: `rgba(22,35,63,${.18 + .82 * kk})`, filter: `blur(${(1 - kk) * 3}px)` }}>{x.w}</span>; })}</div></div>; };
 
 // lembranças em fotos
 const POL = [['abraco', 1430, 360, 7, 360, F2 + .45], ['ceia', 1440, 690, -6, 360, F2 + .7], ['casa', 470, 350, -7, 360, F2 + .95], ['sofa', 460, 690, 5, 360, F2 + 1.2]];
@@ -211,12 +229,14 @@ export const Filme = ({ mudo = false }) => {
   const L = [];
   // A · o bairro ao entardecer (0 → W1): o céu, a câmera desce, a casa principal acende e a luz se espalha
   if (t < W1 + .05) L.push(<AbsoluteFill key="a"><Bairro t={t} allOn={false} />
-      <Line t={t} words={sel('n1', 0, 1)} y={285} size={96} weight={600} t1={cue('n1', 'durante') + 1.6} light />
-      <Line t={t} words={sel('n1', 9, 16)} y={210} size={66} gold={[1, 2, 3]} t1={W1 - 1.1} light /></AbsoluteFill>);
+      <Line t={t} words={sel('n1', 0, 1)} y={255} size={132} weight={600} t1={cue('n1', 'durante') + 1.6} light />
+      <Line t={t} words={sel('n1', 9, 13)} y={175} size={84} gold={[1, 2, 3]} t1={W1 - 1.1} light />
+      <Line t={t} words={sel('n1', 13, 16)} y={272} size={84} t1={W1 - 1.1} light /></AbsoluteFill>);
   // E · a ceia volta para a janela da casa e a câmera se afasta: o bairro inteiro aceso
   if (t > X5 - .95 && t < X6 + .7) { const op = 1 - sm(pr(t, X6 + .4, .25));
     L.push(<AbsoluteFill key="e" style={{ opacity: op }}><Bairro t={t} allOn />
-      <Line t={t} words={sel('n5', 10, 19)} y={210} size={62} gold={[5, 6, 7, 8]} t1={X6 + .1} light /></AbsoluteFill>);
+      <Line t={t} words={sel('n5', 10, 14)} y={175} size={84} t1={X6 + .1} light />
+      <Line t={t} words={sel('n5', 14, 19)} y={272} size={84} gold={[1, 2, 3, 4]} t1={X6 + .1} light /></AbsoluteFill>);
     if (t < X5 + 1.0) { const e = eio(pr(t, X5 - .9, 1.0)), rr = winRect(t), R = rr.map((v, i) => lerp([0, 0, 1920, 1080][i], v, e)), fade = sm(pr(t, X5 + .1, .8));
       L.push(<div key="e1" style={{ position: 'absolute', left: R[0], top: R[1], width: R[2], height: R[3], overflow: 'hidden', opacity: 1 - fade, boxShadow: `0 0 ${50 * e}px rgba(255,200,120,${.8 * e})` }}>
         <Clip t={t} src="c3_ceia" a={D2} b={X5 + 1.0} from={0} rate={.8} rect={[0, 0, R[2], R[3]]} z0={1.02} z1={1.1} ox={-50} />
@@ -233,9 +253,9 @@ export const Filme = ({ mudo = false }) => {
   // C · enfeites e título
   if (t > X3 - .3 && t < X4 + .9) { const op = sm(pr(t, X3 - .1, .5));
     L.push(<AbsoluteFill key="c" style={{ opacity: op }}><NavyBG t={t} /><Bokeh t={t} n={30} seed={9} op={.9} /><Canvas3D><OrnScene t={t} m={m} /></Canvas3D>
-      <Line t={t} words={sel('n3', 0, 2)} y={335} size={46} weight={600} t1={X4 - .6} />
-      <Line t={t} words={sel('n3', 2, 6)} y={405} size={46} weight={600} t1={X4 - .6} />
-      <Line t={t} words={sel('n3', 6, 10)} y={470} size={128} gold={[0, 1, 2, 3]} t1={X4 - .5} dur={.9} /></AbsoluteFill>); }
+      <Line t={t} words={sel('n3', 0, 2)} y={394} size={62} weight={600} t1={X4 - .6} />
+      <Line t={t} words={sel('n3', 2, 6)} y={472} size={62} weight={600} t1={X4 - .6} />
+      <Line t={t} words={sel('n3', 6, 10)} y={556} size={144} gold={[0, 1, 2, 3]} t1={X4 - .5} dur={.9} /></AbsoluteFill>); }
   // ícone abre para o abraço
   if (t > X4 - .85 && t < X4 + .15) { const p = pr(t, X4 - .85, .95), W = 40 * Math.pow(120, ei(p) * .7 + p * .3);
     L.push(<AbsoluteFill key="iw" style={maskStyle(W, 560)}><Clip t={t} src="c2_abraco" a={X4 - .85} b={X4 + .2} from={0} z0={1.15} z1={1.08} /></AbsoluteFill>);
@@ -254,19 +274,19 @@ export const Filme = ({ mudo = false }) => {
         transform: `rotate(${-3 * pk}deg) scale(${1 + out * .3})`, boxShadow: `0 34px 80px rgba(70,52,32,${.24 * pk})`, opacity: 1 - out, filter: `blur(${out * 10}px)` }}>
         <div style={{ width: '100%', height: '100%', overflow: 'hidden', position: 'relative' }}><Clip t={t} src="c4_sono" a={X6 - .8} b={X7 + .9} from={0} rate={.78} rect={[0, 0, '100%', '100%']} z0={1.04} z1={1.12} /></div></div>
       {pk < .99 && <Grade warm={.12 * (1 - pk)} />}
-      <Line t={t} words={sel('n6', 9, 15)} y={858} size={44} gold={[4, 5]} t1={X7 - .2} /></AbsoluteFill>); }
+      <Line t={t} words={sel('n6', 9, 15)} y={848} size={60} gold={[4, 5]} t1={X7 - .2} /></AbsoluteFill>); }
   // G, H, I · ícone 3D, Feliz Natal, assinatura
   if (t > X7 - .6) { const op = sm(pr(t, X7 - .6, 1.1));
     L.push(<AbsoluteFill key="g" style={{ opacity: op }}><NavyBG t={t} /><Bokeh t={t} n={36} seed={33} op={.8} />
-      <div style={{ position: 'absolute', left: 960 - 520, top: 300 - 520, width: 1040, height: 1040, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(255,240,214,.9), rgba(246,226,192,.25) 50%, rgba(255,255,255,0))', opacity: eo(pr(t, X7, 1.5)) * (.85 + .15 * Math.sin(t * 1.2)) }} />
+      <div style={{ position: 'absolute', left: 960 - 520, top: 250 - 520, width: 1040, height: 1040, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(255,240,214,.9), rgba(246,226,192,.25) 50%, rgba(255,255,255,0))', opacity: eo(pr(t, X7, 1.5)) * (.85 + .15 * Math.sin(t * 1.2)) }} />
       <Canvas3D shadows><IconScene t={t} m={m} /></Canvas3D>
-      <Line t={t} words={sel('n7', 0, 11)} y={610} size={44} weight={600} t1={X8 + .2} />
-      <Line t={t} words={sel('n7', 11, 21)} y={675} size={44} weight={600} gold={[7, 8, 9]} t1={X8 + .2} />
-      <Line t={t} words={sel('n8', 0, 2)} y={560} size={170} gold={[0, 1]} t1={X9 + .1} dur={1.0} />
-      <Line t={t} words={sel('n8', 2, 7)} y={770} size={52} weight={600} t1={X9 + .1} />
-      <Line t={t} words={sel('n9', 0, 2)} y={600} size={60} weight={600} />
+      <Line t={t} words={sel('n7', 0, 11)} y={742} size={50} weight={600} t1={X8 + .2} />
+      <Line t={t} words={sel('n7', 11, 21)} y={808} size={50} weight={600} gold={[7, 8, 9]} t1={X8 + .2} />
+      <Line t={t} words={sel('n8', 0, 2)} y={645} size={150} gold={[0, 1]} t1={X9 + .1} dur={1.0} />
+      <Line t={t} words={sel('n8', 2, 7)} y={818} size={60} weight={600} t1={X9 + .1} />
+      <Line t={t} words={sel('n9', 0, 2)} y={650} size={66} weight={600} />
       {t > X9 && (() => { const k = eo5(pr(t, cue('n9', 'Zissou') - .1, 1.4)), sw = -30 + 160 * eio(pr(t, cue('n9', 'Zissou') + .5, 1.6));
-        return <div style={{ position: 'absolute', left: 960 - 260, top: 700 + 24 * (1 - k), width: 520, height: 159, opacity: k, filter: `blur(${(1 - k) * 8}px)` }}>
+        return <div style={{ position: 'absolute', left: 960 - 260, top: 740 + 24 * (1 - k), width: 520, height: 159, opacity: k, filter: `blur(${(1 - k) * 8}px)` }}>
           <div style={{ position: 'absolute', inset: 0, WebkitMaskImage: `url(${staticFile('logo.png')})`, WebkitMaskSize: '100% 100%', background: C.ink }} />
           <div style={{ position: 'absolute', inset: 0, WebkitMaskImage: `url(${staticFile('logo.png')})`, WebkitMaskSize: '100% 100%', background: `linear-gradient(105deg, rgba(201,164,106,0) ${sw - 12}%, rgba(214,180,120,1) ${sw}%, rgba(201,164,106,0) ${sw + 12}%)` }} /></div>; })()}
     </AbsoluteFill>); }

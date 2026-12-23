@@ -7,6 +7,8 @@
   - As luzes acendem a partir dessa casa.
 - **Passagens:** a maioria das trocas de cena abre de dentro do ícone Zissou, com um brilho dourado suave.
 - **Cenas refeitas:** abraço, ceia e sono, em casas claras e sofisticadas.
+- **Árvore de ícones:** no agradecimento, uma árvore de Natal feita de ícones Zissou 3D, com o ícone dourado como estrela. Ela fica até a assinatura.
+- **Textos maiores** para telão. As legendas são de 44 px.
 - **Enfeites e ícone:** os enfeites são de pérola, champanhe, azul-marinho e prata. O ícone é de pérola, com sombra suave.
 
 **Formato:** 1min10s · 16:9 · 1920×1080 · 30 fps.
@@ -32,7 +34,7 @@
 | 0:25 | Abraço e ceia | O ícone Zissou se abre como janela para o abraço; depois a ceia em família. |
 | 0:34 | A casa | A ceia encolhe até virar a janela da casa, e a câmera se afasta até mostrar o bairro inteiro aceso. "esteja também na casa de **cada um de vocês.**" |
 | 0:41 | Lembranças | A mãe cobre a filha que dorme. A cena vira uma foto, e as outras cenas chegam como fotos. "**lembranças felizes.**" |
-| 0:49 | Agradecimento | O ícone Zissou 3D de pérola surge na luz, em fundo branco, com enfeites e presentes da Zissou. |
+| 0:49 | Agradecimento | Uma árvore de Natal se monta, fileira por fileira, com ícones Zissou 3D de pérola, champanhe, azul-marinho e prata, com luzinhas em espiral. O ícone dourado pousa no topo como estrela. |
 | 0:58 | Feliz Natal | As faixas creme se abrem, com um clarão dourado. "**Feliz Natal** para vocês e suas famílias!" |
 | 1:02 | Assinatura | "Com carinho," e o logo Zissou com brilho. |
 

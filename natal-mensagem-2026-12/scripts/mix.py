@@ -16,7 +16,7 @@ SFX = [('amb_natal', 0.0, -30), ('twinkle', 2.2, -24),
        ('whoosh', T['X5'] - 1.0, -19), ('twinkle', T['X5'] + .3, -20), ('twinkle', T['X5'] + 1.2, -22), ('swell', T['X6'] - 1.2, -19),
        ('whoosh', T['X6'] - .75, -20), ('sparkle', T['X6'] - .55, -22),
        ('paper', T['F2'] + .5, -20), ('paper', T['F2'] + 1.1, -23), ('ribbon', T['F2'] + .2, -24),
-       ('swell', T['X7'] - 1.0, -16), ('reveal', T['X7'] + .4, -14), ('sparkle', T['X7'] + .8, -16), ('chime', T['X7'] + 1.0, -16),
+       ('swell', T['X7'] - 1.0, -16), ('reveal', T['X7'] + .4, -14), ('sparkle', T['X7'] + .8, -16), ('chime', T['X7'] + 1.0, -16), ('twinkle', T['X7'] + 1.5, -21), ('twinkle', T['X7'] + 2.2, -21), ('sparkle', T['X7'] + 2.85, -17), ('chime', T['X7'] + 3.05, -18),
        ('swell', T['X8'] - 1.3, -13), ('impact', T['X8'] - .02, -15), ('sparkle', T['X8'] + .1, -12), ('chime', T['X8'] + .25, -13),
        ('chime', cue('n9', 'Zissou') - .05, -14), ('sparkle', cue('n9', 'Zissou') + .4, -17), ('twinkle', D - 4.5, -22)]
 iv = [(LS[k] - .3, LS[k] + dur(k) + .2) for k in LS]
