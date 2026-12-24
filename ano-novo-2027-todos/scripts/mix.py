@@ -1,4 +1,4 @@
-"""Mix do filme "De novo": falas dos planos com sincronia labial (o próprio som do clipe, no tempo exato da boca),
+"""Mix do filme "De novo": falas dos planos com sincronia labial (voz pt-BR do ElevenLabs encaixada no tempo da boca, audio/br, ver scripts/br_sync.py),
 narração e falas fora de quadro (ElevenLabs), trilha original abaixada sob as vozes e efeitos discretos; −14 LUFS.
 Uso: python3 scripts/timing.py && python3 scripts/mix.py -> public/mix.wav"""
 import json, re, subprocess
@@ -15,9 +15,9 @@ REF = sum(lufs(['-i', src(k)]) for k in ['d01', 'd02', 'd04', 'd05', 'd06', 'd11
 # janelas de fala dentro de cada clipe
 WIN = []
 for sh, ks in SYNC.items():
-    s = S[sh]; clen = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f'audio/clip/{sh}.wav'], capture_output=True, text=True).stdout)
+    s = S[sh]; clen = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f'audio/br/{sh}.wav'], capture_output=True, text=True).stdout)
     sp = SP[sh]['span']; s0 = max(0, sp[0] - .3, s['fr']); s1 = min(clen, sp[1] + .6, s['fr'] + (s['b'] - s['a']) * s['rate'])
-    g = REF - lufs(['-ss', f'{s0:.3f}', '-t', f'{s1 - s0:.3f}', '-i', f'audio/clip/{sh}.wav'])
+    g = REF - lufs(['-ss', f'{s0:.3f}', '-t', f'{s1 - s0:.3f}', '-i', f'audio/br/{sh}.wav'])
     WIN.append((sh, s0, s1, s['a'] + (s0 - s['fr']) / s['rate'], g))
     print(f'{sh}: clipe {s0:.2f}-{s1:.2f}s no filme {s["a"] + (s0 - s["fr"]) / s["rate"]:.2f}s ganho {g:+.1f} dB')
 iv = [(LS[k] - .25, LS[k] + DUR[k] + .2) for k in TTS] + [(t, t + (b - a)) for _, a, b, t, _ in WIN]
@@ -36,7 +36,7 @@ SFX = [('amb_loja', .0, -33, 20), ('amb_loja', 14.6, -36, 10), ('amb_loja', S['B
        ('chime', TM['VW']['y2027'][0][1] - .05, -19, 0), ('sparkle', TM['VW']['hist'][3][1] - .05, -20, 0),
        ('swell', TM['T']['NAMES'] - 1.2, -22, 0), ('twinkle', TM['T']['NAMES'] + .6, -24, 0), ('twinkle', TM['T']['NAMES'] + 2.2, -25, 0), ('twinkle', TM['T']['NAMES'] + 3.8, -25, 0), ('sparkle', TM['T']['NAMES'] + 7.6, -22, 0),
        ('impact', TM['T']['FELIZ'] + .15, -22, 0), ('sparkle', TM['T']['FELIZ'] + .25, -19, 0), ('chime', TM['T']['LOGO'], -18, 0), ('twinkle', D - 3.5, -24, 0)]
-inp = ['-i', 'audio/music.mp3'] + sum([['-i', src(k)] for k in TTS], []) + sum([['-i', f'audio/clip/{sh}.wav'] for sh, *_ in WIN], []) + sum([['-i', f'audio/sfx/{k}.mp3'] for k, *_ in SFX], [])
+inp = ['-i', 'audio/music.mp3'] + sum([['-i', src(k)] for k in TTS], []) + sum([['-i', f'audio/br/{sh}.wav'] for sh, *_ in WIN], []) + sum([['-i', f'audio/sfx/{k}.mp3'] for k, *_ in SFX], [])
 fc = [f"[0:a]aresample=48000,aformat=channel_layouts=stereo,volume='{gexpr}':eval=frame,afade=t=out:st={D - 3.2:.2f}:d=3.2[m]"]
 v = []
 for j, k in enumerate(TTS):
@@ -47,7 +47,7 @@ for j, k in enumerate(TTS):
 n0 = 1 + len(TTS)
 for j, (sh, s0, s1, t, g) in enumerate(WIN):
     ms = int(t * 1000)
-    fc.append(f"[{n0 + j}:a]aresample=48000,aformat=channel_layouts=stereo,atrim={s0:.3f}:{s1:.3f},asetpts=PTS-STARTPTS,highpass=f=85,afftdn=nf=-45,volume={g:.2f}dB,afade=t=in:d=0.12,afade=t=out:st={s1 - s0 - .25:.3f}:d=0.25,adelay={ms}|{ms}[w{j}]"); v.append(f'[w{j}]')
+    fc.append(f"[{n0 + j}:a]aresample=48000,aformat=channel_layouts=stereo,atrim={s0:.3f}:{s1:.3f},asetpts=PTS-STARTPTS,equalizer=f=180:t=q:w=1:g=-1.5,volume={g:.2f}dB,afade=t=in:d=0.12,afade=t=out:st={s1 - s0 - .25:.3f}:d=0.25,adelay={ms}|{ms}[w{j}]"); v.append(f'[w{j}]')
 n1 = n0 + len(WIN); sx = []
 for j, (k, t, g, L) in enumerate(SFX):
     ms = int(max(0, t) * 1000); ex = f',aloop=loop=-1:size=2e6,atrim=0:{L:.2f},afade=t=in:d=1.2,afade=t=out:st={max(0, L - 1.5):.2f}:d=1.5' if L else ''
