@@ -1,0 +1,6 @@
+node_modules
+out/
+ref/
+entregas/
+audio/*.wav
+audio/fc.txt
