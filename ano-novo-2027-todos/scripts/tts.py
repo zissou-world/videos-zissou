@@ -32,7 +32,7 @@ L = {
  'd12': (FI, '[shouting with joy] A gente vai viajar!'),
  # cena 4b · a promessa entregue
  'd15': (BIA, '[warm, smiling] Oi, Ana! Aqui é a Bia, do pós-venda da Ziçu. O colchão chegou direitinho?'),
- 'd16': (AN, '[delighted, laughing softly] Chegou! Faz anos que eu não durmo tão bem.'),
+ 'd16': (AN, 'Chegou! Faz anos que eu não durmo tão bem!'),
  'nc3': (NAR, 'Cada um de nós tem o seu "amanhã eu te ligo". E é assim, de promessa cumprida em promessa cumprida, que a gente vira um time.'),
  # cena 5
  'n4':  (NAR, 'Pra dois mil e vinte e sete, a gente deseja muitas conquistas a cada um de vocês. E muitos dias em que a melhor parte do trabalho... seja ligar pra casa e contar o que, enfim, vai dar pra fazer.'),
@@ -44,12 +44,15 @@ L = {
  'n7':  (NAR, '[with emotion] Em dois mil e vinte e sete, a gente vai quebrar todos os recordes. E fazer história. [softly] Juntos.'),
  'n8':  (NAR, '[warmly] Feliz Ano Novo. Com carinho, Ziçu.'),
 }
+# no eleven_v3 algumas falas puxaram para o sotaque de Portugal; estas usam o modelo multilíngue, que mantém o sotaque brasileiro da voz
+MODEL = {'d16': 'eleven_multilingual_v2'}
 only = sys.argv[1:] or list(L)
 os.makedirs('audio/vo', exist_ok=True)
 for k in only:
     v, text = L[k]
     st = .5 if v == NAR else .4
-    body = json.dumps({'text': text, 'model_id': 'eleven_v3', 'voice_settings': {'stability': st, 'similarity_boost': .8}}).encode()
+    m = MODEL.get(k, 'eleven_v3'); vs = {'stability': st, 'similarity_boost': .8} if m == 'eleven_v3' else {'stability': .45, 'similarity_boost': .9, 'style': .35, 'use_speaker_boost': True, 'speed': .8}
+    body = json.dumps({'text': text, 'model_id': m, 'voice_settings': vs}).encode()
     req = urllib.request.Request(f'https://api.elevenlabs.io/v1/text-to-speech/{v}/with-timestamps?output_format=mp3_44100_192', data=body,
                                  headers={'xi-api-key': os.environ.get('ELEVENLABS_API_KEY', 'proxy-injected'), 'Content-Type': 'application/json'})
     d = json.load(urllib.request.urlopen(req, timeout=180))
