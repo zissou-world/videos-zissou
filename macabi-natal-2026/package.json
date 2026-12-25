@@ -1,0 +1,1 @@
+{ "name": "macabi-natal-2026", "private": true, "scripts": { "studio": "remotion studio", "render": "remotion render Filme out/stories.mp4" } }
