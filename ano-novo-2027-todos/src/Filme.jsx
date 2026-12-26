@@ -85,11 +85,15 @@ function Shot({ t, s, style }) {
   let body;
   if (s.src.startsWith('img:')) body = <Img src={staticFile(`img/${s.src.slice(4)}.jpg`)} style={{ width: '100%', height: '100%', objectFit: 'cover', ...tf }} />;
   else { const from = Math.max(0, s.from - d * s.rate);
-    body = <Sequence from={Math.round(vs * 30)} durationInFrames={Math.max(1, Math.round((ve - vs) * 30) + 3)} layout="none">
-      <OffthreadVideo src={staticFile(`clips/${s.src}.mp4`)} trimBefore={Math.round(from * 30)} playbackRate={s.rate} muted style={{ width: '100%', height: '100%', objectFit: 'cover', ...tf, filter: 'contrast(1.03) saturate(.94) brightness(1.02)' }} /></Sequence>; }
+    // fala sincronizada: se a fusão começa antes do início do clipe, segura o primeiro quadro em vez de adiantar o vídeo (a boca fica no tempo do som)
+    const lead = FIRST[s.src] && s.from < d * s.rate ? (d * s.rate - s.from) / s.rate : 0;
+    const still = lead && t < vs + lead ? <Img src={staticFile(FIRST[s.src])} style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', ...tf, filter: 'contrast(1.03) saturate(.94) brightness(1.02)' }} /> : null;
+    body = <>{still}<Sequence from={Math.round((vs + lead) * 30)} durationInFrames={Math.max(1, Math.round((ve - vs - lead) * 30) + 3)} layout="none">
+      <OffthreadVideo src={staticFile(`clips/${s.src}.mp4`)} trimBefore={Math.round(from * 30)} playbackRate={s.rate} muted style={{ width: '100%', height: '100%', objectFit: 'cover', ...tf, filter: 'contrast(1.03) saturate(.94) brightness(1.02)' }} /></Sequence></>; }
   return <AbsoluteFill style={{ opacity: op, overflow: 'hidden', ...style }}>{body}<Grade /></AbsoluteFill>;
 }
 const ORDER = SH.map(s => s[0]);
+const FIRST = { D1a: 'img/D1a_0.jpg' };   // primeiro quadro dos clipes com fala que entram em fusão
 const nextOf = id => ORDER[ORDER.indexOf(id) + 1];
 
 // ---------- camadas de interface ----------
