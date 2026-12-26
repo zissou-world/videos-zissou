@@ -31,7 +31,7 @@ const WIPES = { B1: S.B1.a, P1: S.P1.a };   // estas cenas abrem de dentro do í
 const END = S.F3.b - 1.0;           // cartão final abre de dentro do ícone
 const DISS = { A2b: .7, C2: .9, D1a: .9, G1: .5, DR: .7, E2: 1.3, F1: .8, E1b: .3, K9: .4, E1: .5 };  // fusões (segundos)
 const SHIFT = { P1: 92, A3: 105, A5: 110, F4: 70, F3: 60, F1: 85 };   // desce o quadro para a fachada não ficar sob a faixa de cima
-const ORIG = { K4b: '22% 62%', K6b: '52% 26%', A2: '46% 80%', A2b: '46% 80%', DR: '52% 58%', C1: '50% 45%', F1: '62% 70%' };
+const ORIG = { K4b: '22% 62%', K6b: '52% 26%', A2: '46% 80%', A2b: '46% 80%', DR: '52% 58%', F1: '62% 70%' };
 const CARDS = [['No dia seguinte', S.B1.a + .9, S.B1.a + 4.2], ['Alguns dias depois', S.C2.a + .3, S.C2.a + 3.4], ['Uma semana depois', S.P1.a + 1.0, S.P1.a + 4.2], ['31 de dezembro', S.E2.a + .5, S.E2.b + .3]];
 const WIPE = 1.0;
 
