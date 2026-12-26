@@ -69,3 +69,17 @@ npx remotion render Filme out/filme_v2.mp4
 ```
 
 **Entrega** (fora do git): `entregas/Zissou_Ano_Novo_2027_Todos_v2.mp4`
+
+## Versão 3
+
+O que mudou está em `ROTEIRO.md`, seção "Versão 3".
+
+- **Cenas novas (Higgsfield):**
+  - `LuR`: a reação da Lu.
+  - `BiaH`: a Bia desliga.
+  - `LuW`: a Lu chega à loja no dia 31.
+
+  Os IDs estão em `ref/jobs.json`, na chave `v3`. Os quadros-chave e as referências ficam em `ref/kf5`.
+- **Fala nova:** `d17` (`python3 scripts/tts.py d17`).
+
+**Entrega** (fora do git): `entregas/Zissou_Ano_Novo_2027_Todos_v3.mp4`

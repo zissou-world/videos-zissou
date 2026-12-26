@@ -31,8 +31,8 @@ const WIPES = { B1: S.B1.a, P1: S.P1.a };   // estas cenas abrem de dentro do í
 const END = S.F3.b - 1.0;           // cartão final abre de dentro do ícone
 const DISS = { A2b: .7, C2: .9, D1a: .9, G1: .5, DR: .7, E2: 1.3, F1: .8, E1b: .3, K9: .4, E1: .5 };  // fusões (segundos)
 const SHIFT = { P1: 92, A3: 105, A5: 110, F4: 70, F3: 60, F1: 85 };   // desce o quadro para a fachada não ficar sob a faixa de cima
-const ORIG = { K4b: '22% 62%', K6b: '60% 45%', A2: '46% 80%', A2b: '46% 80%', DR: '52% 58%', C1: '50% 45%', F1: '62% 70%' };
-const CARDS = [['No dia seguinte', S.B1.a + .9, S.B1.a + 4.2], ['Alguns dias depois', S.C2.a + .3, S.C2.a + 3.4], ['Uma semana depois', S.P1.a + 1.0, S.P1.a + 4.2], ['Primeiro dia de trabalho de 2027', S.F1.a + .2, S.F1.b + .2]];
+const ORIG = { K4b: '22% 62%', K6b: '52% 26%', A2: '46% 80%', A2b: '46% 80%', DR: '52% 58%', C1: '50% 45%', F1: '62% 70%' };
+const CARDS = [['No dia seguinte', S.B1.a + .9, S.B1.a + 4.2], ['Alguns dias depois', S.C2.a + .3, S.C2.a + 3.4], ['Uma semana depois', S.P1.a + 1.0, S.P1.a + 4.2], ['31 de dezembro', S.E2.a + .5, S.E2.b + .3]];
 const WIPE = 1.0;
 
 // ---------- ícone ----------
@@ -62,14 +62,16 @@ const ICON_Y = 300;
 // durante os nomes do time o ícone sobe e diminui para abrir espaço
 const iconMove = t => eio(pr(t, TM.T.NAMES - .8, 1.3));
 const iconY = t => lerp(LAY.iy0, LAY.iy1, iconMove(t)), iconS = t => lerp(1, LAY.is1, iconMove(t));
+// clarões dos fogos refletidos no ícone
+const fogo = t => .25 + .75 * Math.max(0, Math.sin(t * 2.3)) ** 6 + .5 * Math.max(0, Math.sin(t * 3.7 + 1.3)) ** 8;
 function IconScene({ t, icon }) {
   const k = eo5(pr(t, ICON0, 1.9)) * (1 - ei(pr(t, NE - .7, .8))), y = (LAY.H / 2 - iconY(t)) / (LAY.H / 5.359);
   icon.position.set(0, y + (1 - k) * -.5 + Math.sin(t * .9) * .03, 0);
   icon.rotation.set(.12 * (1 - k) + Math.sin(t * .6) * .04, -1.6 * (1 - k) + Math.sin(t * .45) * .22, 0);
-  icon.scale.setScalar(.8 * LAY.ik * iconS(t) * (.4 + .6 * k)); icon.children[0].material.opacity = 1;
+  icon.scale.setScalar(.56 * LAY.ik * iconS(t) * (.4 + .6 * k)); icon.children[0].material.opacity = 1;
   icon.visible = k > .002;
-  return <><CamSet /><Env /><ambientLight intensity={.3} /><directionalLight position={[2, 4, 9]} intensity={2.1} color="#FFF4EA" />
-    <directionalLight position={[-6, 2, -4]} intensity={1.5} color="#FFFFFF" /><directionalLight position={[5, -3, -4]} intensity={.8} color="#D8E1F0" /><primitive object={icon} /></>;
+  return <><CamSet /><Env /><ambientLight intensity={.3} /><directionalLight position={[2, 4, 9]} intensity={1.6} color="#FFF4EA" />
+    <directionalLight position={[-6, 2, -4]} intensity={1.5} color="#FFFFFF" /><directionalLight position={[5, -3, -4]} intensity={.8} color="#D8E1F0" /><pointLight position={[2.5, 3, 4]} intensity={fogo(t) * 40} distance={30} color="#FFB070" /><primitive object={icon} /></>;
 }
 
 // ---------- imagem ----------
@@ -107,10 +109,10 @@ const Lembrete = ({ t, t0 }) => { const k = eo5(pr(t, t0, .7)), ko = 1 - sm(pr(t
 
 // legendas na faixa de baixo e cartelas de tempo na faixa de cima
 const BAR = 136;
-const Captions = ({ t, barK }) => { const c = CAPS.find(c => t >= c[1] && t <= c[2]); if (!c) return null; const k = sm(pr(t, c[1], .18)) * (1 - sm(pr(t, c[2] - .18, .18)));
+const Captions = ({ t, barK }) => { const c = CAPS.find(c => t >= c[1] && t <= c[2]); if (!c) return null; const k = sm(pr(t, c[1], .1)) * (1 - sm(pr(t, c[2] - .1, .1)));
   return <div style={{ position: 'absolute', left: 140, right: 140, top: 1080 - BAR * barK, height: BAR, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', opacity: k * barK }}>
     <div style={{ ...F(42, 600), color: C.cream, lineHeight: 1.16, letterSpacing: '.005em' }}>{c[3]}</div></div>; };
-const TimeCard = ({ t, barK }) => { const c = CARDS.find(c => t >= c[1] && t <= c[2]); if (!c) return null; const k = sm(pr(t, c[1], .6)) * (1 - sm(pr(t, c[2] - .6, .6)));
+const TimeCard = ({ t, barK }) => { const c = CARDS.find(c => t >= c[1] && t <= c[2]); if (!c) return null; const k = sm(pr(t, c[1], .45)) * (1 - sm(pr(t, c[2] - .45, .45)));
   return <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: BAR * barK, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: k }}>
     <div style={{ ...F(27, 600), color: C.cream, letterSpacing: `${.42 - .06 * k}em`, textTransform: 'uppercase', opacity: .9 }}>{c[0]}</div></div>; };
 
@@ -119,8 +121,8 @@ const TimeCard = ({ t, barK }) => { const c = CARDS.find(c => t >= c[1] && t <= 
 let NOMES = [];
 
 const Names = ({ t }) => { const T0 = TM.T.NAMES, T1 = NE; if (!NOMES.length || t < T0 - .1 || t > T1) return null;
-  const out = 1 - sm(pr(t, T1 - .7, .7)), R = rng(41), order = NOMES.map((_, i) => [R(), i]).sort((a, b) => a[0] - b[0]), when = []; order.forEach(([, i], j) => { when[i] = T0 + .9 + j * .072; });
-  const { NC, NW, NH, NY } = LAY; const rows = Math.ceil(NOMES.length / NC), kh = eo(pr(t, T0, .9)), kc = eo(pr(t, T0 + 7.6, 1.0));
+  const out = 1 - sm(pr(t, T1 - .7, .7)), R = rng(41), order = NOMES.map((_, i) => [R(), i]).sort((a, b) => a[0] - b[0]), when = []; order.forEach(([, i], j) => { when[i] = T0 + .7 + j * .042; });
+  const { NC, NW, NH, NY } = LAY; const rows = Math.ceil(NOMES.length / NC), kh = eo(pr(t, T0, .9)), kc = eo(pr(t, T0 + 5.4, 1.0));
   return <AbsoluteFill style={{ opacity: out }}>
     <div style={{ position: 'absolute', left: 0, right: 0, top: LAY.hy, textAlign: 'center', ...F(LAY.hfs, 600), color: '#F08C80', textShadow: '0 2px 20px rgba(0,0,0,.5)', letterSpacing: '.02em', opacity: kh, transform: `translateY(${(1 - kh) * 14}px)` }}>2026 foi escrito por</div>
     {NOMES.map((n, i) => { const r = Math.floor(i / NC), c = i % NC, inRow = r === rows - 1 ? NOMES.length - r * NC : NC, x = LAY.W / 2 + (c - (inRow - 1) / 2) * NW, k = eo(pr(t, when[i], .8));
@@ -147,6 +149,8 @@ function useAssets() {
 // cartão final (2027, nomes do time, Feliz Ano Novo); usa as medidas de LAY
 // as cenas reais do final: Réveillon na praia (a Lu e o filho), o céu de fogos atrás dos nomes e o abraço
 const ICON0 = TM.VW.y2027[0][1] - 1.0, NE = TM.T.FELIZ - 2.9;
+const Sussurro = ({ t }) => { const [a, b] = TM.T.D17; if (t < a - .1 || t > TM.T.FELIZ + .2) return null; const k = sm(pr(t, a - .05, .35)) * (1 - sm(pr(t, Math.min(b + .5, TM.T.FELIZ - .3), .4)));
+  return <div style={{ position: 'absolute', left: 0, right: 0, top: 930, textAlign: 'center', ...F(46, 600), color: C.cream, textShadow: '0 3px 24px rgba(0,0,0,.6)', opacity: k }}>“A gente veio mesmo, mãe.”</div>; };
 const Plate = ({ t, id, a, b, rate, from = 0, blur = 0, dark = 0, fi = 0, z0 = 1.02, z1 = 1.08 }) => {
   if (t < a - .05 || t > b + .05) return null; const op = fi ? sm(pr(t, a, fi)) : 1, sc = lerp(z0, z1, pr(t, a, b - a));
   return <AbsoluteFill style={{ opacity: op, overflow: 'hidden' }}>
@@ -159,12 +163,13 @@ const EndCard = ({ t, icon }) => { const f1 = sm(pr(t, ICON0 - .2, 1.4)), f3 = s
       <AbsoluteFill style={{ background: C.night }} />
       <Plate t={t} id="R1" a={END} b={TM.T.NAMES - .2} rate={.9} blur={9 * f1} dark={.42 * f1} z0={1.0} z1={1.07} />
       <Plate t={t} id="R2" a={TM.T.NAMES - 1.0} b={NE + .5} rate={.46} blur={13} dark={.5} fi={1.0} z0={1.06} z1={1.12} />
-      <Plate t={t} id="R3" a={NE - .5} b={D} rate={.95} blur={7 * f3} dark={.4 * f3} fi={1.1} z0={1.0} z1={1.08} />
+      <Plate t={t} id="R3" a={NE - .5} b={D} rate={.89} blur={7 * f3} dark={.4 * f3} fi={1.1} z0={1.0} z1={1.08} />
       <AbsoluteFill><ThreeCanvas width={LAY.W} height={LAY.H} flat camera={{ fov: 30, position: [0, 0, 10], near: .1, far: 100 }} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}><IconScene t={t} icon={icon} /></ThreeCanvas></AbsoluteFill>
       <Line t={t} words={TM.VW.y2027} y={LAY.y2027} size={LAY.s2027} weight={700} hi={[0]} t1={TM.T.NAMES - .2} />
       <Line t={t} words={TM.VW.rec} y={LAY.rec} size={LAY.sline} weight={600} t1={TM.T.NAMES - .2} />
       <Line t={t} words={TM.VW.hist} y={LAY.hist} size={LAY.sline} weight={600} hi={[3]} t1={TM.T.NAMES - .2} />
       <Names t={t} />
+      <Sussurro t={t} />
       <Line t={t} words={TM.VW.feliz} y={LAY.feliz} size={LAY.sfeliz} weight={700} />
       <Line t={t} words={TM.VW.carinho} y={LAY.carinho} size={50} weight={600} />
       {t > TM.T.LOGO - .2 && (() => { const k = eo5(pr(t, TM.T.LOGO, 1.4)), sw = -30 + 160 * eio(pr(t, TM.T.LOGO + .5, 1.6));
@@ -202,8 +207,8 @@ export const Filme = ({ mudo = false }) => {
       <EndCard t={t} icon={icon} />
     </AbsoluteFill>, <WipeGlow key="endg" t={t} t0={END} />); }
   // luzes de passagem: manhã, dias passando, pôr do sol, sonho virando praia, primeiro dia
-  const leak = Math.max(flash(S.B1.a + .7, .35) * .5, flash(S.C2.a - .4, .45) * .45, flash(S.D1a.a - .35, .4) * .4, flash(S.E2.a - .6, .6) * .55, flash(S.F1.a - .3, .4) * .4, flash(S.P1.a + .1, .3) * .4, flash(S.K1.a + .05, .25) * .3);
-  const fadeIn = 1 - sm(pr(t, .2, 1.6)), fadeOut = sm(pr(t, D - 1.9, 1.8));
+  const leak = Math.max(flash(S.B1.a + 1.35, .3) * .3, flash(S.C2.a - .4, .45) * .45, flash(S.D1a.a - .35, .4) * .4, flash(S.E2.a - .6, .6) * .55, flash(S.F1.a - .3, .4) * .4, flash(S.P1.a + .1, .3) * .4, flash(S.K1.a + .05, .25) * .3);
+  const fadeIn = 1 - sm(pr(t, .2, 1.6)), fadeOut = sm(pr(t, D - 1.25, 1.2));
   return <AbsoluteFill style={{ background: C.night }}>
     {L}
     <Leak k={leak} />

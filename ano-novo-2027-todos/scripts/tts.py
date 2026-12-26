@@ -43,6 +43,8 @@ L = {
  'd14': (LU, '[smiling, confident] Vamos.'),
  'n7':  (NAR, '[with emotion] Em dois mil e vinte e sete, a gente vai quebrar todos os recordes. E fazer história. [softly] Juntos.'),
  'n8':  (NAR, '[warmly] Feliz Ano Novo. Com carinho, Ziçu.'),
+ # versão 2: o filho, no abraço do Réveillon, responde ao "A gente vai mesmo?"
+ 'd17': (FI, '[whispering, moved] A gente veio mesmo, mãe.'),
 }
 # no eleven_v3 algumas falas puxaram para o sotaque de Portugal; estas usam o modelo multilíngue, que mantém o sotaque brasileiro da voz
 MODEL = {'d16': 'eleven_multilingual_v2'}

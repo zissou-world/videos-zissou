@@ -117,3 +117,21 @@
   - "Feliz Ano Novo" entra sobre o abraço dos dois.
   - A narração final começa 2 s depois, para a cena respirar.
 - **Nomes e legendas:** os nomes estão maiores (legíveis no celular), e as legendas também.
+
+# Versão 3 (segunda passada, depois da crítica de direção)
+
+- **A Lu reage quando a Ana volta:** close da Lu emocionada, com a mão no peito, logo depois de "Voltei pra fechar com você".
+- **A entrega entra na corrente:** "Gente que o cliente nem sempre vê, mas sente" cai sobre a entrega na porta da Ana, com a campainha. Antes era o atendimento repetido.
+- **A Bia desliga e sorri:** depois de "Faz anos que eu não durmo tão bem", ela põe o celular na mesa ("Cada um de nós tem o seu 'amanhã eu te ligo'"). A ordem ficou coerente: entrega, uma semana depois, a ligação.
+- **Silêncio:** 2 s sem música depois de "A gente vai viajar!", e a música volta na lágrima da Lu.
+- **A ordem do final:** saiu a corrida na praia ao pôr do sol e saiu a cartela "Primeiro dia de trabalho de 2027".
+  - Agora é **31 de dezembro**: a Lu chega cedo ao shopping para abrir a loja.
+  - À noite, o Réveillon na praia.
+  - O desenho do filho vira realidade só nos fogos.
+- **O filho responde no abraço:** "A gente veio mesmo, mãe.", em sussurro, com legenda. É a resposta ao "A gente vai mesmo?".
+- **Acabamento:**
+  - ícone menor sobre os fogos, com a luz dos clarões;
+  - os nomes aparecem em 3 s e ficam parados mais tempo para cada um achar o seu, e a música fica 3 dB mais baixa sob os nomes;
+  - assinatura final firme por mais tempo;
+  - legendas com entrada e saída rápidas;
+  - a transição depois do título ficou sem o clarão cinza.
