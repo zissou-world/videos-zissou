@@ -10,6 +10,7 @@ import TM from './timing.json';
 // Curta de cinema: faixas escuras com legendas, cortes secos nos diálogos, fusões quando o tempo passa,
 // a cena abrindo de dentro do ícone Zissou nas viradas da história e o ícone 3D no cartão final.
 export const D = TM.D;
+export const FPS = 24;   // os clipes são 24 qps: render em 24 evita a trepidação da conversão para 30
 const LS = TM.LS, SH = TM.SH, CAPS = TM.CAPS;
 const C = { night: '#0C111D', ink: '#101725', slate: '#5A7196', coral: '#E4796F', coralD: '#C95F56', cream: '#F6EADF', paper: '#FBF6F0', sand: '#EFE3D6' };
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -31,7 +32,7 @@ const WIPES = { B1: S.B1.a, P1: S.P1.a };   // estas cenas abrem de dentro do í
 const END = S.F3.b - 1.0;           // cartão final abre de dentro do ícone
 const DISS = { A2b: .7, C2: .9, D1a: .9, G1: .5, DR: .7, E2: 1.3, F1: .8, E1b: .3, K9: .4, E1: .5 };  // fusões (segundos)
 const SHIFT = { P1: 92, A3: 105, A5: 110, F4: 70, F3: 60, F1: 85 };   // desce o quadro para a fachada não ficar sob a faixa de cima
-const ORIG = { K4b: '22% 62%', K6b: '52% 26%', A2: '46% 80%', A2b: '46% 80%', DR: '52% 58%', F1: '62% 70%' };
+const ORIG = { E2: '50% 8%', K4b: '22% 62%', K6b: '52% 26%', A2: '46% 80%', A2b: '46% 80%', DR: '52% 58%', F1: '62% 70%' };
 const CARDS = [['No dia seguinte', S.B1.a + .9, S.B1.a + 4.2], ['Alguns dias depois', S.C2.a + .3, S.C2.a + 3.4], ['Uma semana depois', S.P1.a + 1.0, S.P1.a + 4.2], ['31 de dezembro', S.E2.a + .5, S.E2.b + .3]];
 const WIPE = 1.0;
 
@@ -85,15 +86,15 @@ function Shot({ t, s, style }) {
   let body;
   if (s.src.startsWith('img:')) body = <Img src={staticFile(`img/${s.src.slice(4)}.jpg`)} style={{ width: '100%', height: '100%', objectFit: 'cover', ...tf }} />;
   else { const from = Math.max(0, s.from - d * s.rate);
-    // fala sincronizada: se a fusão começa antes do início do clipe, segura o primeiro quadro em vez de adiantar o vídeo (a boca fica no tempo do som)
-    const lead = FIRST[s.src] && s.from < d * s.rate ? (d * s.rate - s.from) / s.rate : 0;
-    const still = lead && t < vs + lead ? <Img src={staticFile(FIRST[s.src])} style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', ...tf, filter: 'contrast(1.03) saturate(.94) brightness(1.02)' }} /> : null;
-    body = <>{still}<Sequence from={Math.round((vs + lead) * 30)} durationInFrames={Math.max(1, Math.round((ve - vs - lead) * 30) + 3)} layout="none">
-      <OffthreadVideo src={staticFile(`clips/${s.src}.mp4`)} trimBefore={Math.round(from * 30)} playbackRate={s.rate} muted style={{ width: '100%', height: '100%', objectFit: 'cover', ...tf, filter: 'contrast(1.03) saturate(.94) brightness(1.02)' }} /></Sequence></>; }
+    // se a fusão começa antes do início do clipe, segura o primeiro quadro em vez de adiantar o vídeo
+    // (senão o clipe acaba antes do plano e a imagem congela no fim; nas falas, a boca sai do tempo do som)
+    const lead = s.from < d * s.rate ? (d * s.rate - s.from) / s.rate : 0;
+    const still = lead && t < vs + lead ? <Img src={staticFile(`img/first/${s.src}.jpg`)} style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', ...tf, filter: 'contrast(1.03) saturate(.94) brightness(1.02)' }} /> : null;
+    body = <>{still}<Sequence from={Math.round((vs + lead) * FPS)} durationInFrames={Math.max(1, Math.round((ve - vs - lead) * FPS) + 3)} layout="none">
+      <OffthreadVideo src={staticFile(`clips/${s.src}.mp4`)} trimBefore={Math.round(from * FPS)} playbackRate={s.rate} muted style={{ width: '100%', height: '100%', objectFit: 'cover', ...tf, filter: 'contrast(1.03) saturate(.94) brightness(1.02)' }} /></Sequence></>; }
   return <AbsoluteFill style={{ opacity: op, overflow: 'hidden', ...style }}>{body}<Grade /></AbsoluteFill>;
 }
 const ORDER = SH.map(s => s[0]);
-const FIRST = { D1a: 'img/D1a_0.jpg' };   // primeiro quadro dos clipes com fala que entram em fusão
 const nextOf = id => ORDER[ORDER.indexOf(id) + 1];
 
 // ---------- camadas de interface ----------
@@ -158,8 +159,8 @@ const Sussurro = ({ t }) => { const [a, b] = TM.T.D17; if (t < a - .1 || t > TM.
 const Plate = ({ t, id, a, b, rate, from = 0, blur = 0, dark = 0, fi = 0, z0 = 1.02, z1 = 1.08 }) => {
   if (t < a - .05 || t > b + .05) return null; const op = fi ? sm(pr(t, a, fi)) : 1, sc = lerp(z0, z1, pr(t, a, b - a));
   return <AbsoluteFill style={{ opacity: op, overflow: 'hidden' }}>
-    <Sequence from={Math.round(a * 30)} durationInFrames={Math.max(1, Math.round((b - a) * 30) + 3)} layout="none">
-      <OffthreadVideo src={staticFile(`clips/${id}.mp4`)} trimBefore={Math.round(from * 30)} playbackRate={rate} muted
+    <Sequence from={Math.round(a * FPS)} durationInFrames={Math.max(1, Math.round((b - a) * FPS) + 3)} layout="none">
+      <OffthreadVideo src={staticFile(`clips/${id}.mp4`)} trimBefore={Math.round(from * FPS)} playbackRate={rate} muted
         style={{ width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${sc})`, filter: `blur(${blur}px) brightness(${1 - dark}) saturate(.96)` }} /></Sequence>
     <Grade /></AbsoluteFill>; };
 const EndCard = ({ t, icon }) => { const f1 = sm(pr(t, ICON0 - .2, 1.4)), f3 = sm(pr(t, TM.T.FELIZ - .4, 1.2));
@@ -185,7 +186,7 @@ const EndCard = ({ t, icon }) => { const f1 = sm(pr(t, ICON0 - .2, 1.4)), f3 = s
 
 export const Filme = ({ mudo = false }) => {
   LAY = LH;
-  const frame = useCurrentFrame(), t = frame / 30;
+  const frame = useCurrentFrame(), t = frame / FPS;
   const icon = useAssets();
   if (!icon) return null;
   const flash = (t0, w) => Math.exp(-Math.pow((t - t0) / w, 2));
