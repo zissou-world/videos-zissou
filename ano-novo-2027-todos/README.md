@@ -48,3 +48,24 @@ A tela do computador no K1 foi desfocada, para não mostrar nomes de clientes fi
 ## Entrega
 
 `entregas/Zissou_Ano_Novo_2027_Todos.mp4` (fora do git)
+
+## Versão 2
+
+O que mudou está em `ROTEIRO.md`, seção "Versão 2".
+
+**Cenas novas (Higgsfield):**
+- `B1n`: a Ana chega à loja.
+- `E3n`: a entrega do colchão.
+- `R1`, `R2` e `R3`: o Réveillon.
+
+Os IDs estão em `ref/jobs.json`, na chave `v2`.
+
+**Tela do monitor:** `python3 scripts/tela_k1.py` encaixa a tela `ref/tela/tela.png`, desenhada a partir de `ref/tela/tela.html`, no plano K1, seguindo os cantos do monitor quadro a quadro.
+
+**Renderizar:**
+```
+python3 scripts/timing.py && python3 scripts/mix.py
+npx remotion render Filme out/filme_v2.mp4
+```
+
+**Entrega** (fora do git): `entregas/Zissou_Ano_Novo_2027_Todos_v2.mp4`

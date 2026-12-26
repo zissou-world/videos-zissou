@@ -101,3 +101,19 @@
 **Final**
 - Depois de "E fazer história juntos.": "2026 foi escrito por", os nomes de todo o time e "E 2027 também vai ser."
 - Depois: Feliz Ano Novo. Com carinho, Zissou.
+
+---
+
+# Versão 2 (o que mudou)
+
+- **"Ela volta pela porta da frente":** cena nova da Ana entrando na loja, vinda do corredor do shopping. Antes era a loja cheia repetida.
+- **"Cada um de nós tem o seu 'amanhã eu te ligo'":** cena nova da entrega do colchão na porta da casa da Ana, com campainha e o plástico da embalagem. Antes era o "toca aqui" repetido.
+- **Tela do e-commerce:** o monitor mostra uma tela de pedidos da Zissou em português, com o pedido novo da Ana em destaque. Os dados são de exemplo. Antes era uma tela em inglês borrada.
+- **Pós-venda:** o papel em inglês na mesa da Bia saiu do quadro.
+- **Final no Réveillon:** a cena da loja se abre de dentro do ícone para uma noite de Réveillon na praia, e o desenho do filho vira realidade.
+  - A Lu e o filho, de branco, veem os fogos.
+  - "2027" entra sobre o céu.
+  - Os nomes do time entram sobre os fogos refletidos no mar.
+  - "Feliz Ano Novo" entra sobre o abraço dos dois.
+  - A narração final começa 2 s depois, para a cena respirar.
+- **Nomes e legendas:** os nomes estão maiores (legíveis no celular), e as legendas também.

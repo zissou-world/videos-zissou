@@ -30,7 +30,7 @@ const TITLE = 25.0;                 // cartela "De novo."
 const WIPES = { B1: S.B1.a, P1: S.P1.a };   // estas cenas abrem de dentro do ícone
 const END = S.F3.b - 1.0;           // cartão final abre de dentro do ícone
 const DISS = { A2b: .7, C2: .9, D1a: .9, G1: .5, DR: .7, E2: 1.3, F1: .8, E1b: .3, K9: .4, E1: .5 };  // fusões (segundos)
-const SHIFT = { A3: 105, A5: 110, F4: 70, F3: 60, F1: 85 };   // desce o quadro para a fachada não ficar sob a faixa de cima
+const SHIFT = { P1: 92, A3: 105, A5: 110, F4: 70, F3: 60, F1: 85 };   // desce o quadro para a fachada não ficar sob a faixa de cima
 const ORIG = { K4b: '22% 62%', K6b: '60% 45%', A2: '46% 80%', A2b: '46% 80%', DR: '52% 58%', C1: '50% 45%', F1: '62% 70%' };
 const CARDS = [['No dia seguinte', S.B1.a + .9, S.B1.a + 4.2], ['Alguns dias depois', S.C2.a + .3, S.C2.a + 3.4], ['Uma semana depois', S.P1.a + 1.0, S.P1.a + 4.2], ['Primeiro dia de trabalho de 2027', S.F1.a + .2, S.F1.b + .2]];
 const WIPE = 1.0;
@@ -54,15 +54,19 @@ function buildIcon(shape) {
 }
 function Env() { const { gl, scene } = useThree(); useState(() => { const pm = new THREE.PMREMGenerator(gl); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = .8; return 1; }); return null; }
 function CamSet() { const { camera } = useThree(); camera.fov = 30; camera.near = .1; camera.far = 100; camera.position.set(0, 0, 10); camera.lookAt(0, 0, 0); camera.updateProjectionMatrix(); return null; }
+// medidas do cartão final
+const LH = { W: 1920, H: 1080, iy0: 300, iy1: 112, is1: .42, ik: 1, y2027: 470, s2027: 190, rec: 700, hist: 784, sline: 62, feliz: 520, sfeliz: 140, carinho: 700, logo: 790,
+  NC: 5, NW: 376, NH: 44, NY: 262, nfs: 33, hy: 196, hfs: 42, cfs: 50 };
+let LAY = LH;
 const ICON_Y = 300;
 // durante os nomes do time o ícone sobe e diminui para abrir espaço
-const iconMove = t => eio(pr(t, TM.T.NAMES - .8, 1.3)) * (1 - eio(pr(t, TM.T.FELIZ - 1.3, 1.2)));
-const iconY = t => lerp(ICON_Y, 168, iconMove(t)), iconS = t => lerp(1, .6, iconMove(t));
+const iconMove = t => eio(pr(t, TM.T.NAMES - .8, 1.3));
+const iconY = t => lerp(LAY.iy0, LAY.iy1, iconMove(t)), iconS = t => lerp(1, LAY.is1, iconMove(t));
 function IconScene({ t, icon }) {
-  const k = eo5(pr(t, END + .25, 1.9)), y = (540 - iconY(t)) / 201;
+  const k = eo5(pr(t, ICON0, 1.9)) * (1 - ei(pr(t, NE - .7, .8))), y = (LAY.H / 2 - iconY(t)) / (LAY.H / 5.359);
   icon.position.set(0, y + (1 - k) * -.5 + Math.sin(t * .9) * .03, 0);
   icon.rotation.set(.12 * (1 - k) + Math.sin(t * .6) * .04, -1.6 * (1 - k) + Math.sin(t * .45) * .22, 0);
-  icon.scale.setScalar(.8 * iconS(t) * (.4 + .6 * k)); icon.children[0].material.opacity = 1;
+  icon.scale.setScalar(.8 * LAY.ik * iconS(t) * (.4 + .6 * k)); icon.children[0].material.opacity = 1;
   icon.visible = k > .002;
   return <><CamSet /><Env /><ambientLight intensity={.3} /><directionalLight position={[2, 4, 9]} intensity={2.1} color="#FFF4EA" />
     <directionalLight position={[-6, 2, -4]} intensity={1.5} color="#FFFFFF" /><directionalLight position={[5, -3, -4]} intensity={.8} color="#D8E1F0" /><primitive object={icon} /></>;
@@ -105,7 +109,7 @@ const Lembrete = ({ t, t0 }) => { const k = eo5(pr(t, t0, .7)), ko = 1 - sm(pr(t
 const BAR = 136;
 const Captions = ({ t, barK }) => { const c = CAPS.find(c => t >= c[1] && t <= c[2]); if (!c) return null; const k = sm(pr(t, c[1], .18)) * (1 - sm(pr(t, c[2] - .18, .18)));
   return <div style={{ position: 'absolute', left: 140, right: 140, top: 1080 - BAR * barK, height: BAR, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', opacity: k * barK }}>
-    <div style={{ ...F(38, 600), color: C.cream, lineHeight: 1.18, letterSpacing: '.005em' }}>{c[3]}</div></div>; };
+    <div style={{ ...F(42, 600), color: C.cream, lineHeight: 1.16, letterSpacing: '.005em' }}>{c[3]}</div></div>; };
 const TimeCard = ({ t, barK }) => { const c = CARDS.find(c => t >= c[1] && t <= c[2]); if (!c) return null; const k = sm(pr(t, c[1], .6)) * (1 - sm(pr(t, c[2] - .6, .6)));
   return <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: BAR * barK, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: k }}>
     <div style={{ ...F(27, 600), color: C.cream, letterSpacing: `${.42 - .06 * k}em`, textTransform: 'uppercase', opacity: .9 }}>{c[0]}</div></div>; };
@@ -113,25 +117,24 @@ const TimeCard = ({ t, barK }) => { const c = CARDS.find(c => t >= c[1] && t <= 
 
 // os nomes de todo o time (só o primeiro nome; public/nomes.json fica fora do git)
 let NOMES = [];
-const NC = 5, NW = 340, NH = 40, NY = 318;
-const Names = ({ t }) => { const T0 = TM.T.NAMES, T1 = TM.T.FELIZ - .3; if (!NOMES.length || t < T0 - .1 || t > T1) return null;
+
+const Names = ({ t }) => { const T0 = TM.T.NAMES, T1 = NE; if (!NOMES.length || t < T0 - .1 || t > T1) return null;
   const out = 1 - sm(pr(t, T1 - .7, .7)), R = rng(41), order = NOMES.map((_, i) => [R(), i]).sort((a, b) => a[0] - b[0]), when = []; order.forEach(([, i], j) => { when[i] = T0 + .9 + j * .072; });
-  const rows = Math.ceil(NOMES.length / NC), kh = eo(pr(t, T0, .9)), kc = eo(pr(t, T0 + 7.6, 1.0));
+  const { NC, NW, NH, NY } = LAY; const rows = Math.ceil(NOMES.length / NC), kh = eo(pr(t, T0, .9)), kc = eo(pr(t, T0 + 7.6, 1.0));
   return <AbsoluteFill style={{ opacity: out }}>
-    <div style={{ position: 'absolute', left: 0, right: 0, top: 252, textAlign: 'center', ...F(40, 600), color: C.coral, letterSpacing: '.02em', opacity: kh, transform: `translateY(${(1 - kh) * 14}px)` }}>2026 foi escrito por</div>
-    {NOMES.map((n, i) => { const r = Math.floor(i / NC), c = i % NC, inRow = r === rows - 1 ? NOMES.length - r * NC : NC, x = 960 + (c - (inRow - 1) / 2) * NW, k = eo(pr(t, when[i], .8));
-      return <div key={i} style={{ position: 'absolute', left: x - NW / 2, width: NW, top: NY + r * NH, textAlign: 'center', ...F(29, 600), color: C.ink, opacity: k, filter: `blur(${(1 - k) * 6}px)`, transform: `translateY(${(1 - k) * 10}px)`, whiteSpace: 'nowrap' }}>{n}</div>; })}
-    <div style={{ position: 'absolute', left: 0, right: 0, top: NY + rows * NH + 22, textAlign: 'center', ...F(46, 700), color: C.ink, opacity: kc, filter: `blur(${(1 - kc) * 8}px)`, letterSpacing: '-.01em' }}>E <span style={{ color: C.coral }}>2027</span> também vai ser.</div>
+    <div style={{ position: 'absolute', left: 0, right: 0, top: LAY.hy, textAlign: 'center', ...F(LAY.hfs, 600), color: '#F08C80', textShadow: '0 2px 20px rgba(0,0,0,.5)', letterSpacing: '.02em', opacity: kh, transform: `translateY(${(1 - kh) * 14}px)` }}>2026 foi escrito por</div>
+    {NOMES.map((n, i) => { const r = Math.floor(i / NC), c = i % NC, inRow = r === rows - 1 ? NOMES.length - r * NC : NC, x = LAY.W / 2 + (c - (inRow - 1) / 2) * NW, k = eo(pr(t, when[i], .8));
+      return <div key={i} style={{ position: 'absolute', left: x - NW / 2, width: NW, top: NY + r * NH, textAlign: 'center', ...F(LAY.nfs, 600), color: C.cream, textShadow: '0 2px 18px rgba(0,0,0,.5)', opacity: k, filter: `blur(${(1 - k) * 6}px)`, transform: `translateY(${(1 - k) * 10}px)`, whiteSpace: 'nowrap' }}>{n}</div>; })}
+    <div style={{ position: 'absolute', left: 0, right: 0, top: NY + rows * NH + 18, textAlign: 'center', ...F(LAY.cfs, 700), color: C.cream, textShadow: '0 3px 24px rgba(0,0,0,.5)', opacity: kc, filter: `blur(${(1 - kc) * 8}px)`, letterSpacing: '-.01em' }}>E <span style={{ color: '#F08C80' }}>2027</span> também vai ser.</div>
   </AbsoluteFill>; };
 
 // texto do cartão final, palavra a palavra com a voz
-const Word = ({ w, k, color, size, weight = 700 }) => <span style={{ display: 'inline-block', marginRight: '.24em', opacity: k, transform: `translateY(${(1 - k) * .3}em)`, filter: `blur(${(1 - k) * 8}px)`, ...F(size, weight), color }}>{w}</span>;
+const Word = ({ w, k, color, size, weight = 700 }) => <span style={{ display: 'inline-block', marginRight: '.24em', opacity: k, transform: `translateY(${(1 - k) * .3}em)`, filter: `blur(${(1 - k) * 8}px)`, ...F(size, weight), color, textShadow: '0 4px 32px rgba(0,0,0,.5)' }}>{w}</span>;
 const Line = ({ t, words, y, size, weight, t1, hi = [] }) => { const ko = t1 ? 1 - sm(pr(t, t1 - .5, .5)) : 1; if (ko <= 0 || t < words[0][1] - .3) return null;
   return <div style={{ position: 'absolute', left: 80, right: 80, top: y, textAlign: 'center', opacity: ko, lineHeight: 1.1, letterSpacing: '-.02em' }}>
-    {words.map(([w, t0], i) => <Word key={i} w={w} k={eo(pr(t, t0 - .1, .7))} color={hi.includes(i) ? C.coral : C.ink} size={size} weight={weight} />)}</div>; };
+    {words.map(([w, t0], i) => <Word key={i} w={w} k={eo(pr(t, t0 - .1, .7))} color={hi.includes(i) ? '#F08C80' : C.cream} size={size} weight={weight} />)}</div>; };
 
-export const Filme = ({ mudo = false }) => {
-  const frame = useCurrentFrame(), t = frame / 30;
+function useAssets() {
   const [icon, setIcon] = useState(null); const [h] = useState(() => delayRender('fontes e ícone'));
   useEffect(() => { (async () => {
     const f1 = new FontFace('Zona', `url(${staticFile('ZonaPro-Bold.woff2')})`, { weight: '700' }), f2 = new FontFace('Zona', `url(${staticFile('ZonaPro-SemiBold.woff2')})`, { weight: '600' });
@@ -139,6 +142,42 @@ export const Filme = ({ mudo = false }) => {
     try { NOMES = (await (await fetch(staticFile('nomes.json'))).json()).slice().sort((a, b) => a.localeCompare(b, 'pt-BR')); } catch (e) { NOMES = []; }
     const shp = await (await fetch(staticFile('icon_shape.json'))).json(); ICON = iconSvg(shp); setIcon(buildIcon(shp)); continueRender(h);
   })(); }, [h]);
+  return icon;
+}
+// cartão final (2027, nomes do time, Feliz Ano Novo); usa as medidas de LAY
+// as cenas reais do final: Réveillon na praia (a Lu e o filho), o céu de fogos atrás dos nomes e o abraço
+const ICON0 = TM.VW.y2027[0][1] - 1.0, NE = TM.T.FELIZ - 2.9;
+const Plate = ({ t, id, a, b, rate, from = 0, blur = 0, dark = 0, fi = 0, z0 = 1.02, z1 = 1.08 }) => {
+  if (t < a - .05 || t > b + .05) return null; const op = fi ? sm(pr(t, a, fi)) : 1, sc = lerp(z0, z1, pr(t, a, b - a));
+  return <AbsoluteFill style={{ opacity: op, overflow: 'hidden' }}>
+    <Sequence from={Math.round(a * 30)} durationInFrames={Math.max(1, Math.round((b - a) * 30) + 3)} layout="none">
+      <OffthreadVideo src={staticFile(`clips/${id}.mp4`)} trimBefore={Math.round(from * 30)} playbackRate={rate} muted
+        style={{ width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${sc})`, filter: `blur(${blur}px) brightness(${1 - dark}) saturate(.96)` }} /></Sequence>
+    <Grade /></AbsoluteFill>; };
+const EndCard = ({ t, icon }) => { const f1 = sm(pr(t, ICON0 - .2, 1.4)), f3 = sm(pr(t, TM.T.FELIZ - .4, 1.2));
+  return <>
+      <AbsoluteFill style={{ background: C.night }} />
+      <Plate t={t} id="R1" a={END} b={TM.T.NAMES - .2} rate={.9} blur={9 * f1} dark={.42 * f1} z0={1.0} z1={1.07} />
+      <Plate t={t} id="R2" a={TM.T.NAMES - 1.0} b={NE + .5} rate={.46} blur={13} dark={.5} fi={1.0} z0={1.06} z1={1.12} />
+      <Plate t={t} id="R3" a={NE - .5} b={D} rate={.95} blur={7 * f3} dark={.4 * f3} fi={1.1} z0={1.0} z1={1.08} />
+      <AbsoluteFill><ThreeCanvas width={LAY.W} height={LAY.H} flat camera={{ fov: 30, position: [0, 0, 10], near: .1, far: 100 }} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}><IconScene t={t} icon={icon} /></ThreeCanvas></AbsoluteFill>
+      <Line t={t} words={TM.VW.y2027} y={LAY.y2027} size={LAY.s2027} weight={700} hi={[0]} t1={TM.T.NAMES - .2} />
+      <Line t={t} words={TM.VW.rec} y={LAY.rec} size={LAY.sline} weight={600} t1={TM.T.NAMES - .2} />
+      <Line t={t} words={TM.VW.hist} y={LAY.hist} size={LAY.sline} weight={600} hi={[3]} t1={TM.T.NAMES - .2} />
+      <Names t={t} />
+      <Line t={t} words={TM.VW.feliz} y={LAY.feliz} size={LAY.sfeliz} weight={700} />
+      <Line t={t} words={TM.VW.carinho} y={LAY.carinho} size={50} weight={600} />
+      {t > TM.T.LOGO - .2 && (() => { const k = eo5(pr(t, TM.T.LOGO, 1.4)), sw = -30 + 160 * eio(pr(t, TM.T.LOGO + .5, 1.6));
+        return <div style={{ position: 'absolute', left: LAY.W / 2 - 230, top: LAY.logo + 20 * (1 - k), width: 460, height: 141, opacity: k, filter: `blur(${(1 - k) * 8}px)` }}>
+          <div style={{ position: 'absolute', inset: 0, WebkitMaskImage: `url(${staticFile('logo.png')})`, WebkitMaskSize: '100% 100%', background: C.cream }} />
+          <div style={{ position: 'absolute', inset: 0, WebkitMaskImage: `url(${staticFile('logo.png')})`, WebkitMaskSize: '100% 100%', background: `linear-gradient(105deg, rgba(228,121,111,0) ${sw - 12}%, rgba(228,121,111,1) ${sw}%, rgba(228,121,111,0) ${sw + 12}%)` }} /></div>; })()}
+
+</>; };
+
+export const Filme = ({ mudo = false }) => {
+  LAY = LH;
+  const frame = useCurrentFrame(), t = frame / 30;
+  const icon = useAssets();
   if (!icon) return null;
   const flash = (t0, w) => Math.exp(-Math.pow((t - t0) / w, 2));
   const barK = 1 - eio(pr(t, END + .2, 1.3));
@@ -160,21 +199,7 @@ export const Filme = ({ mudo = false }) => {
   // cartão final
   if (t > END - .05) {
     L.push(<AbsoluteFill key="end" style={{ ...wipe(t, END) }}>
-      <AbsoluteFill style={{ background: 'radial-gradient(ellipse 95% 85% at 50% 38%, #FFFFFF 0%, #FBF6F0 50%, #EFE3D6 100%)' }} />
-      <Bokeh t={t} n={34} seed={27} op={.9} />
-      <div style={{ position: 'absolute', left: 960 - 460, top: iconY(t) - 460, width: 920, height: 920, transform: `scale(${iconS(t)})`, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(255,226,214,.85), rgba(246,214,196,.2) 55%, rgba(255,255,255,0))', opacity: eo(pr(t, END + .3, 1.6)) * (.85 + .15 * Math.sin(t * 1.1)) }} />
-      <div style={{ position: 'absolute', left: 960 - 170, top: iconY(t) + 128 * iconS(t), width: 340, height: 44, transform: `scale(${iconS(t)})`, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(120,70,50,.22), rgba(120,70,50,0))', opacity: eo(pr(t, END + .8, 1.5)), filter: 'blur(4px)' }} />
-      <AbsoluteFill><ThreeCanvas width={1920} height={1080} flat camera={{ fov: 30, position: [0, 0, 10], near: .1, far: 100 }} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}><IconScene t={t} icon={icon} /></ThreeCanvas></AbsoluteFill>
-      <Line t={t} words={TM.VW.y2027} y={470} size={190} weight={700} hi={[0]} t1={TM.T.NAMES - .2} />
-      <Line t={t} words={TM.VW.rec} y={700} size={62} weight={600} t1={TM.T.NAMES - .2} />
-      <Line t={t} words={TM.VW.hist} y={784} size={62} weight={600} hi={[3]} t1={TM.T.NAMES - .2} />
-      <Names t={t} />
-      <Line t={t} words={TM.VW.feliz} y={520} size={140} weight={700} />
-      <Line t={t} words={TM.VW.carinho} y={700} size={50} weight={600} />
-      {t > TM.T.LOGO - .2 && (() => { const k = eo5(pr(t, TM.T.LOGO, 1.4)), sw = -30 + 160 * eio(pr(t, TM.T.LOGO + .5, 1.6));
-        return <div style={{ position: 'absolute', left: 960 - 230, top: 790 + 20 * (1 - k), width: 460, height: 141, opacity: k, filter: `blur(${(1 - k) * 8}px)` }}>
-          <div style={{ position: 'absolute', inset: 0, WebkitMaskImage: `url(${staticFile('logo.png')})`, WebkitMaskSize: '100% 100%', background: C.ink }} />
-          <div style={{ position: 'absolute', inset: 0, WebkitMaskImage: `url(${staticFile('logo.png')})`, WebkitMaskSize: '100% 100%', background: `linear-gradient(105deg, rgba(228,121,111,0) ${sw - 12}%, rgba(228,121,111,1) ${sw}%, rgba(228,121,111,0) ${sw + 12}%)` }} /></div>; })()}
+      <EndCard t={t} icon={icon} />
     </AbsoluteFill>, <WipeGlow key="endg" t={t} t0={END} />); }
   // luzes de passagem: manhã, dias passando, pôr do sol, sonho virando praia, primeiro dia
   const leak = Math.max(flash(S.B1.a + .7, .35) * .5, flash(S.C2.a - .4, .45) * .45, flash(S.D1a.a - .35, .4) * .4, flash(S.E2.a - .6, .6) * .55, flash(S.F1.a - .3, .4) * .4, flash(S.P1.a + .1, .3) * .4, flash(S.K1.a + .05, .25) * .3);
@@ -189,8 +214,9 @@ export const Filme = ({ mudo = false }) => {
     <div style={{ position: 'absolute', left: 0, top: 1080 - BAR * barK, width: 1920, height: BAR * barK, background: C.night }} />
     <Captions t={t} barK={barK} /><TimeCard t={t} barK={barK} />
     <AbsoluteFill style={{ background: C.night, opacity: fadeIn }} />
-    <AbsoluteFill style={{ background: C.paper, opacity: fadeOut }} />
+    <AbsoluteFill style={{ background: C.night, opacity: fadeOut }} />
     {!mudo && <Audio src={staticFile('mix.wav')} />}
   </AbsoluteFill>;
 };
 export const FilmeMudo = () => <Filme mudo />;
+
